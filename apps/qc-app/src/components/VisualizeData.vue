@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div
     v-if="currentView === DrawerType.Select"
     class="select-view fill-height d-flex flex-column pa-4"
@@ -79,6 +79,12 @@
             </div>
           </template>
         </v-tooltip>
+      </div>
+
+      <v-divider />
+
+      <div class="select-view__time px-4 py-2">
+        <DataVisTimeFilters />
       </div>
 
       <v-divider />
@@ -530,6 +536,7 @@
 <script setup lang="ts">
 import DataVisDatasetsTable from '@/components/VisualizeData/DataVisDatasetsTable.vue'
 import DataVisualization from '@/components/VisualizeData/DataVisualization.vue'
+import DataVisTimeFilters from '@/components/VisualizeData/DataVisTimeFilters.vue'
 import EditHistory from '@/components/EditData/EditHistory.vue'
 import OperationPanel from '@/components/EditData/OperationPanel.vue'
 import EditDrawer from '@/components/Navigation/EditDrawer.vue'

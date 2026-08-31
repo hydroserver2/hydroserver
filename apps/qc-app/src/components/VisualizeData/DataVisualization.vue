@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div
     v-if="isUpdating"
     class="data-vis-state fill-height d-flex flex-column align-center justify-center pa-6 text-center"
@@ -41,7 +41,7 @@
     <div class="text-body-medium text-medium-emphasis" style="max-width: 360px">
       The selected datastream{{ plottedDatastreams.length === 1 ? '' : 's' }}
       returned no data for the current time window. Try a different range from
-      the drawer on the left.
+      the time controls above the plot.
     </div>
   </div>
 
@@ -61,8 +61,8 @@
         <div class="data-vis-state__step-body">
           <div class="text-title-small font-weight-bold">Find a datastream</div>
           <div class="text-body-small text-medium-emphasis">
-            Use the filters on the left drawer and the search bar at the top of
-            the table to narrow the list.
+            Use the filter dropdowns and search bar above the table to narrow
+            the list.
           </div>
         </div>
       </div>
@@ -95,8 +95,8 @@
         <div class="data-vis-state__step-body">
           <div class="text-title-small font-weight-bold">Set the time range</div>
           <div class="text-body-small text-medium-emphasis">
-            Adjust <b>Time filters</b> from the left drawer to cover the period
-            you want to inspect.
+            Adjust the <b>time range</b> above the plot to cover the period you
+            want to inspect.
           </div>
         </div>
       </div>

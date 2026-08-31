@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="datasets-table d-flex flex-column">
     <v-toolbar flat density="compact" class="datasets-table__toolbar px-2">
       <div class="d-flex align-center ga-2" style="min-width: 0">
@@ -97,6 +97,12 @@
         </v-card>
       </v-menu>
     </v-toolbar>
+
+    <v-divider />
+
+    <div class="datasets-table__filters px-2 py-2">
+      <DatastreamFilters />
+    </div>
 
     <v-divider />
 
@@ -231,7 +237,7 @@
             <v-icon icon="mdi-database-search-outline" size="32" class="mb-2" />
             <div class="text-body-medium mb-1">No datastreams to show</div>
             <div class="text-body-small text-medium-emphasis">
-              Adjust the filters in the left drawer or clear the search.
+              Adjust the filter dropdowns above or clear the search.
             </div>
           </div>
         </template>
@@ -252,6 +258,7 @@ import { useDataVisStore } from '@/store/dataVisualization'
 import { storeToRefs } from 'pinia'
 import { computed, reactive, ref } from 'vue'
 import DatastreamInformationCard from './DatastreamInformationCard.vue'
+import DatastreamFilters from '@/components/VisualizeData/DatastreamFilters.vue'
 import { Datastream } from '@hydroserver/client'
 import type { DatastreamExtended } from '@hydroserver/client'
 import { downloadDatastreamsCsvZip } from '@/utils/csvExport'

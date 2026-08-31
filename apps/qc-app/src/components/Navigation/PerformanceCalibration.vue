@@ -324,11 +324,11 @@ function fmtSamples(arr: number[] | undefined): string {
 }
 
 .rail-btn-secondary {
-  color: #5f6368;
+  color: var(--hs-text-secondary);
 }
 
 .rail-btn-secondary:hover .rail-pill-secondary {
-  background: rgba(21, 101, 192, 0.08);
+  background: rgba(var(--v-theme-primary), 0.08);
 }
 
 .rail-pill-secondary {
@@ -337,7 +337,7 @@ function fmtSamples(arr: number[] | undefined): string {
 
 .rail-label {
   font-size: 10.5px;
-  color: #49454f;
+  color: var(--hs-text-secondary);
   line-height: 1.2;
   text-align: center;
 }

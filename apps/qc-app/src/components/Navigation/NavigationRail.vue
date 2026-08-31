@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <v-navigation-drawer permanent :width="88" class="nav-rail">
     <div class="rail-main">
       <button
@@ -114,7 +114,6 @@
     </div>
   </v-navigation-drawer>
 
-  <SelectDrawer v-if="isDrawerOpen && selectedDrawer === DrawerType.Select" />
 
   <v-dialog v-model="showExitConfirm" max-width="520" persistent>
     <v-card rounded="lg">
@@ -168,7 +167,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import HydroServerIcon from '@/assets/icon-color-thick.svg'
-import SelectDrawer from '@/components/Navigation/SelectDrawer.vue'
 import PerformanceCalibration from '@/components/Navigation/PerformanceCalibration.vue'
 import { useUIStore, DrawerType } from '@/store/userInterface'
 import { Snackbar } from '@uwrl/qc-utils'
@@ -299,8 +297,8 @@ async function onSwitchWorkspace() {
 <style scoped>
 .nav-rail {
   width: 88px;
-  border-right: 1px solid #e8e8e8;
-  background: #fafafa;
+  border-right: 1px solid var(--hs-border);
+  background: var(--hs-surface-muted);
   flex-shrink: 0;
 }
 
@@ -326,7 +324,7 @@ async function onSwitchWorkspace() {
   margin: 0 0 10px;
   border: none;
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--hs-surface);
   box-shadow:
     0 1px 3px rgba(0, 0, 0, 0.18),
     0 1px 2px rgba(0, 0, 0, 0.12);
@@ -341,7 +339,7 @@ async function onSwitchWorkspace() {
 }
 
 .home-icon-btn:hover {
-  background: #f8fbff;
+  background: rgba(var(--v-theme-primary), 0.04);
   box-shadow:
     0 2px 6px rgba(0, 0, 0, 0.2),
     0 1px 3px rgba(0, 0, 0, 0.14);
@@ -381,7 +379,7 @@ async function onSwitchWorkspace() {
 
 .rail-btn.disabled {
   cursor: default;
-  color: #9aa0a6;
+  color: var(--hs-text-muted);
 }
 
 .rail-btn.disabled:hover .rail-pill {
@@ -402,12 +400,12 @@ async function onSwitchWorkspace() {
 
 .rail-btn-secondary,
 :deep(.rail-btn-secondary) {
-  color: #5f6368;
+  color: var(--hs-text-secondary);
 }
 
 .rail-btn-secondary:hover .rail-pill-secondary,
 :deep(.rail-btn-secondary:hover .rail-pill-secondary) {
-  background: rgba(21, 101, 192, 0.08);
+  background: rgba(var(--v-theme-primary), 0.08);
 }
 
 .rail-pill-secondary,
@@ -418,7 +416,7 @@ async function onSwitchWorkspace() {
 .rail-label,
 :deep(.rail-label) {
   font-size: 10.5px;
-  color: #49454f;
+  color: var(--hs-text-secondary);
   line-height: 1.2;
   text-align: center;
 }
