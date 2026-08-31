@@ -29,29 +29,27 @@ describe('timeSpacingUnitToTimeUnitKey', () => {
   it('returns null for null', () => expect(timeSpacingUnitToTimeUnitKey(null)).toBeNull())
 })
 
-describe('useUIStore drawer', () => {
+describe('useUIStore view', () => {
   beforeEach(() => { setActivePinia(createPinia()); qcDatastreamRef.value = null })
 
-  it('defaults to Select drawer open', () => {
+  it('defaults to the Select view', () => {
     const store = useUIStore()
-    expect(store.selectedDrawer).toBe(DrawerType.Select)
-    expect(store.isDrawerOpen).toBe(true)
+    expect(store.currentView).toBe(DrawerType.Select)
   })
-  it('onRailItemClicked switches drawer', () => {
+  it('onRailItemClicked switches to the Edit view', () => {
     const store = useUIStore()
     store.onRailItemClicked(DrawerType.Edit)
-    expect(store.selectedDrawer).toBe(DrawerType.Edit)
+    expect(store.currentView).toBe(DrawerType.Edit)
   })
-  it('onRailItemClicked same drawer toggles closed', () => {
+  it('onRailItemClicked on the active view keeps the view', () => {
     const store = useUIStore()
     store.onRailItemClicked(DrawerType.Select)
-    expect(store.isDrawerOpen).toBe(false)
+    expect(store.currentView).toBe(DrawerType.Select)
   })
-  it('onRailItemClicked same drawer twice re-opens', () => {
+  it('no longer exposes drawer state', () => {
     const store = useUIStore()
-    store.onRailItemClicked(DrawerType.Select)
-    store.onRailItemClicked(DrawerType.Select)
-    expect(store.isDrawerOpen).toBe(true)
+    expect('isDrawerOpen' in store).toBe(false)
+    expect('selectedDrawer' in store).toBe(false)
   })
 })
 

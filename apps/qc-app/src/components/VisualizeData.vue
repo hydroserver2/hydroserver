@@ -594,7 +594,7 @@ const {
   selectedObservedPropertyNames,
   selectedProcessingLevelNames,
 } = storeToRefs(useDataVisStore())
-const { currentView, selectedDrawer, isDrawerOpen, selectedOperation } =
+const { currentView, selectedOperation } =
   storeToRefs(useUIStore())
 const { selectedWorkspaceId } = storeToRefs(useWorkspaceStore())
 const {
@@ -789,8 +789,6 @@ const historyPaneStyle = computed(() => {
 
 function exitToSelect() {
   currentView.value = DrawerType.Select
-  selectedDrawer.value = DrawerType.Select
-  isDrawerOpen.value = true
   // Leaving the editor deliberately, so a later reload shouldn't reopen it.
   resumeDatastreamId.value = null
   // Put the source back in the plot so the catalog table shows the row the
@@ -944,11 +942,8 @@ const hydrateFromUrl = () => {
 
   if (state.editView) {
     currentView.value = DrawerType.Edit
-    selectedDrawer.value = DrawerType.Edit
-    isDrawerOpen.value = true
   } else {
     currentView.value = DrawerType.Select
-    selectedDrawer.value = DrawerType.Select
   }
 
   if (state.tableTab) activeTab.value = 'table'
@@ -1246,8 +1241,6 @@ async function enterEdit() {
     return
   }
   currentView.value = DrawerType.Edit
-  selectedDrawer.value = DrawerType.Edit
-  isDrawerOpen.value = true
   // Remember the target so a page reload can come back to this session.
   resumeDatastreamId.value = qcDatastream.value?.id ?? null
   if (needsSession.value) await startSessionForWindow()

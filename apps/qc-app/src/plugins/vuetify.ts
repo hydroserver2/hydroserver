@@ -1,52 +1,35 @@
-import '@mdi/font/css/materialdesignicons.css'
-import '@fortawesome/fontawesome-free/css/all.css'
 import 'vuetify/styles'
 
-import { createVuetify, ThemeDefinition } from 'vuetify'
+import { createVuetify, type ThemeDefinition } from 'vuetify'
 import { VBtn } from 'vuetify/components'
 import * as directives from 'vuetify/directives'
 import { md3 } from 'vuetify/blueprints'
+import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
+import { vuetifyColors } from '@hydroserver/design-system/vue/vuetify-colors'
 
-// Material theme Colors: https://vuetifyjs.com/en/styles/colors/
-const light: ThemeDefinition = {
+// colors.css (imported in main.ts) is the canonical palette; vuetifyColors is
+// generated from it so Vuetify gets the same concrete values.
+const theme: ThemeDefinition = {
   dark: false,
-  colors: {
-    primary: '#2196F3', // blue
-    secondary: '#4CAF50', // green
-    // background: '#FAFAFA', // grey-lighten-5
-    background: '#f3f7fa',
-    surface: '#FFFFFF', // white
-    default: '#757575', // grey-darken-1
-    delete: '#F44336', // red
-    error: '#F44336', // red
-    info: '#03A9F4', // light-blue
-    success: '#4CAF50', // green
-    warning: '#FF9800', // orange
-    navbar: '#272e3d',
-  },
-}
-
-const dark: ThemeDefinition = {
-  dark: true,
-  colors: {
-    primary: '#2196F3', // blue
-    secondary: '#4CAF50', // green
-    default: '#757575', // grey-darken-1
-    delete: '#F44336', // red
-    error: '#F44336', // red
-    info: '#03A9F4', // light-blue
-    success: '#4CAF50', // green
-    warning: '#FF9800', // orange
-
-    navbar: '#272e3d',
-    surface: '#18212a',
-    background: '#f3f7fa',
-  },
+  colors: vuetifyColors,
 }
 
 const textFieldAttrs = {
-  density: 'comfortable',
   variant: 'outlined',
+}
+
+const btnAttrs = {
+  color: 'primary',
+  style: 'text-transform: none;', // Remove uppercase text
+  rounded: 'lg',
+}
+
+const menuDefaults = {
+  menuProps: { maxHeight: 320 },
+  virtualScroll: false,
+  // Disable browser/Google autofill suggestions, which overlay the dropdown
+  // options and make them hard to read (see issue #420).
+  autocomplete: 'off',
 }
 
 export default createVuetify({
@@ -54,67 +37,79 @@ export default createVuetify({
   directives,
   aliases: {
     VBtnPrimary: VBtn,
-    VBtnSecondary: VBtn,
+    VBtnDialogAction: VBtn,
     VBtnCancel: VBtn,
-    VBtnDelete: VBtn,
-    VBtnAdd: VBtn,
+    VBtnDestructive: VBtn,
+    VBtnIcon: VBtn,
+    VBtnPageAction: VBtn,
   },
   defaults: {
-    // Vuetify 4 / md3 blueprint defaults v-icon to 28px; v3 default
-    // was 24px. Use 'small' (20px) to match the icon weight used
-    // explicitly elsewhere in the app.
-    VIcon: { size: 'small' },
-    VTextField: textFieldAttrs,
-    VAutocomplete: textFieldAttrs,
-    VTextarea: textFieldAttrs,
-    VCheckbox: textFieldAttrs,
-    VSelect: textFieldAttrs,
-    VTable: {
-      density: 'comfortable',
+    global: {
+      density: 'compact',
     },
+    // qc-app's tables and plot chrome are icon-dense; keep the smaller icon
+    // size the rest of the app was already built around instead of md3's
+    // default (28px), which crowds the compact rows.
+    VIcon: { size: 'small' },
+    VToolbar: { density: 'default' },
+    VDataTable: { density: 'default' },
+    VTextField: textFieldAttrs,
+    VAutocomplete: { ...textFieldAttrs, ...menuDefaults },
+    VSelect: menuDefaults,
     VCombobox: {
       variant: 'outlined',
+      ...menuDefaults,
     },
-    // VBtn: {
-    //   color: 'primary',
-    //   density: 'comfortable',
-    //   rounded: false,
-    // },
-    VBtnPrimary: {
+    VVirtualScroll: {
+      itemHeight: 64,
+      bench: 12,
+      height: 320,
+    },
+    VTextarea: textFieldAttrs,
+    VCheckbox: textFieldAttrs,
+    VBtn: btnAttrs,
+    VBtnPrimary: btnAttrs,
+    VBtnDialogAction: {
+      ...btnAttrs,
       color: 'primary',
-      density: 'comfortable',
+      rounded: 'lg',
     },
-    VBtnSecondary: {
-      color: 'secondary',
-      density: 'comfortable',
-    },
-    VBtnDelete: {
+    VBtnDestructive: {
+      ...btnAttrs,
       color: 'delete',
-      density: 'comfortable',
     },
     VBtnCancel: {
+      ...btnAttrs,
       color: 'grey',
-      density: 'comfortable',
       variant: 'text',
     },
-    VBtnAdd: {
+    VBtnIcon: {
+      ...btnAttrs,
+      color: 'grey',
+      rounded: 'sm',
+      variant: 'text',
+    },
+    VBtnPageAction: {
+      ...btnAttrs,
       color: 'secondary',
-      prependIcon: 'mdi-plus',
-      rounded: true,
-      density: 'comfortable',
-      variant: 'elevated',
+      rounded: 'sm',
+      variant: 'flat',
     },
   },
   theme: {
-    defaultTheme: 'light',
+    defaultTheme: 'theme',
     themes: {
-      light,
-      dark,
+      theme,
     },
     variations: {
       colors: ['primary', 'secondary', 'surface'],
       lighten: 6,
       darken: 6,
     },
+  },
+  icons: {
+    defaultSet: 'mdi',
+    aliases,
+    sets: { mdi },
   },
 })

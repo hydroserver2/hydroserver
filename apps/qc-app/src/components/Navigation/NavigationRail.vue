@@ -180,7 +180,7 @@ import { useQcSubmission } from '@/composables/useQcSubmission'
 import { useDataSelection } from '@/composables/useDataSelection'
 
 const { onRailItemClicked } = useUIStore()
-const { selectedDrawer, isDrawerOpen, currentView } = storeToRefs(useUIStore())
+const { currentView } = storeToRefs(useUIStore())
 const { resetState, refreshGraphSeriesArray } = useDataVisStore()
 const { qcDatastream, qcDatastreamId } = storeToRefs(useDataVisStore())
 const { hs } = storeToRefs(useHydroServer())
@@ -260,8 +260,6 @@ function goHome() {
   resetState()
   qcDatastreamId.value = null
   currentView.value = DrawerType.Select
-  selectedDrawer.value = DrawerType.Select
-  isDrawerOpen.value = true
   window.location.assign('/')
 }
 
@@ -289,8 +287,6 @@ async function onSwitchWorkspace() {
   await router.push({ name: 'Workspaces', query: { switch: '1' } })
   qcDatastreamId.value = null
   currentView.value = DrawerType.Select
-  selectedDrawer.value = DrawerType.Select
-  isDrawerOpen.value = true
 }
 </script>
 

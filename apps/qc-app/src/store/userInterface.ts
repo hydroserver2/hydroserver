@@ -45,10 +45,6 @@ export enum DrawerType {
 type View = DrawerType.Edit | DrawerType.Select
 
 export const useUIStore = defineStore('userInterface', () => {
-  // Navigation Drawer
-  const selectedDrawer = ref<DrawerType>(DrawerType.Select)
-  const isDrawerOpen = ref(true)
-
   // View
   const currentView = ref<View>(DrawerType.Select)
 
@@ -61,14 +57,8 @@ export const useUIStore = defineStore('userInterface', () => {
   const tableHeight = ref(35)
 
   const onRailItemClicked = (title: DrawerType) => {
-    if (selectedDrawer.value === title) {
-      isDrawerOpen.value = !isDrawerOpen.value
-    } else {
-      selectedDrawer.value = title
-      if (title === DrawerType.Edit) currentView.value = DrawerType.Edit
-      if (title === DrawerType.Select) currentView.value = DrawerType.Select
-      isDrawerOpen.value = true
-    }
+    if (title === DrawerType.Edit) currentView.value = DrawerType.Edit
+    if (title === DrawerType.Select) currentView.value = DrawerType.Select
   }
 
   // Change Values
@@ -178,8 +168,6 @@ export const useUIStore = defineStore('userInterface', () => {
   const filterRangeToTs = ref<number | null>(null)
 
   return {
-    selectedDrawer,
-    isDrawerOpen,
     currentView,
     selectedOperation,
     cardHeight,

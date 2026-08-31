@@ -1,3 +1,8 @@
+import '@hydroserver/design-system/fonts.css'
+import '@hydroserver/design-system/colors.css'
+import '@hydroserver/design-system/layout.css'
+import '@hydroserver/design-system/typography.css'
+import '@hydroserver/design-system/components.css'
 import '@/styles/global.scss'
 
 import { createApp } from 'vue'
