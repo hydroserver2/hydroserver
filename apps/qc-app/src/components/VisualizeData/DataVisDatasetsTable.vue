@@ -448,7 +448,7 @@ const resetSort = () => {
 }
 
 :deep(.v-table .v-data-table__tr:nth-child(even) td) {
-  background: #f7f7f7;
+  background: var(--hs-surface-muted);
 }
 
 /* Tint + primary leading bar so a plotted row reads even when the

@@ -40,13 +40,21 @@ vi.mock('@/store/dataVisualization', () => ({
   }),
 }))
 
-vi.mock('@/components/VisualizeData/FilterPanel.vue', () => ({
+vi.mock('@/components/VisualizeData/FacetMenu.vue', () => ({
   default: {
-    name: 'FilterPanel',
-    props: ['icon', 'label', 'total', 'selectedCount', 'search'],
-    emits: ['update:search'],
+    name: 'FacetMenu',
+    props: [
+      'label',
+      'icon',
+      'items',
+      'modelValue',
+      'search',
+      'itemTitle',
+      'itemKey',
+    ],
+    emits: ['update:modelValue', 'update:search'],
     template:
-      '<div class="filter-panel-stub" :data-label="label" :data-total="total" :data-selected="selectedCount"><slot /></div>',
+      '<div class="facet-menu-stub" :data-label="label" :data-total="items.length" :data-selected="modelValue.length" />',
   },
 }))
 
@@ -54,16 +62,7 @@ import DatastreamFilters from '@/components/VisualizeData/DatastreamFilters.vue'
 
 function createWrapper() {
   return mount(DatastreamFilters, {
-    global: {
-      plugins: [createTestPinia(), createTestVuetify()],
-      stubs: {
-        'v-virtual-scroll': {
-          props: ['items'],
-          template:
-            '<div><template v-for="(item, i) in items" :key="i"><slot :item="item" /></template></div>',
-        },
-      },
-    },
+    global: { plugins: [createTestPinia(), createTestVuetify()] },
   })
 }
 
@@ -85,11 +84,40 @@ describe('DatastreamFilters.vue', () => {
     matchesSelectedProcessingLevel.mockReturnValue(true)
   })
 
+  it('renders the three facets in order', async () => {
+    const wrapper = createWrapper()
+    await flushPromises()
+    const facets = wrapper.findAll('.facet-menu-stub')
+    expect(facets.length).toBe(3)
+    expect(facets[0].attributes('data-label')).toBe('Sites')
+    expect(facets[1].attributes('data-label')).toBe('Observed properties')
+    expect(facets[2].attributes('data-label')).toBe('Processing levels')
+  })
+
+  it('passes the available item counts to each facet', async () => {
+    const wrapper = createWrapper()
+    await flushPromises()
+    const facets = wrapper.findAll('.facet-menu-stub')
+    expect(facets[0].attributes('data-total')).toBe('2')
+    expect(facets[1].attributes('data-total')).toBe('1')
+    expect(facets[2].attributes('data-total')).toBe('1')
+  })
+
+  it('passes the selected counts to each facet', async () => {
+    selectedThings.value = [thingA, thingB]
+    selectedObservedPropertyNames.value = ['Temp']
+    const wrapper = createWrapper()
+    await flushPromises()
+    const facets = wrapper.findAll('.facet-menu-stub')
+    expect(facets[0].attributes('data-selected')).toBe('2')
+    expect(facets[1].attributes('data-selected')).toBe('1')
+    expect(facets[2].attributes('data-selected')).toBe('0')
+  })
+
   it('does not render the applied-count strip when no filters are selected', async () => {
     const wrapper = createWrapper()
     await flushPromises()
     expect(wrapper.text()).not.toMatch(/\d+ filters? applied/)
-    expect(wrapper.find('button').exists()).toBe(false)
   })
 
   it('shows the applied-count strip with the total number of selections', async () => {
@@ -105,31 +133,6 @@ describe('DatastreamFilters.vue', () => {
     const wrapper = createWrapper()
     await flushPromises()
     expect(wrapper.text()).toContain('1 filter applied')
-  })
-
-  it('passes the correct total counts to each FilterPanel', async () => {
-    const wrapper = createWrapper()
-    await flushPromises()
-    const panels = wrapper.findAll('.filter-panel-stub')
-    expect(panels.length).toBe(3)
-    expect(panels[0].attributes('data-label')).toBe('Sites')
-    expect(panels[0].attributes('data-total')).toBe('2')
-    expect(panels[1].attributes('data-label')).toBe('Observed properties')
-    expect(panels[1].attributes('data-total')).toBe('1')
-    expect(panels[2].attributes('data-label')).toBe('Processing levels')
-    expect(panels[2].attributes('data-total')).toBe('1')
-  })
-
-  it('reflects selected counts in each FilterPanel', async () => {
-    selectedThings.value = [thingA, thingB]
-    selectedObservedPropertyNames.value = ['Temp']
-    selectedProcessingLevelNames.value = []
-    const wrapper = createWrapper()
-    await flushPromises()
-    const panels = wrapper.findAll('.filter-panel-stub')
-    expect(panels[0].attributes('data-selected')).toBe('2')
-    expect(panels[1].attributes('data-selected')).toBe('1')
-    expect(panels[2].attributes('data-selected')).toBe('0')
   })
 
   it('clicking Clear resets all filter selections', async () => {

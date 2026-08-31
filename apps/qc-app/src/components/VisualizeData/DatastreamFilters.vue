@@ -1,109 +1,45 @@
-﻿<template>
-  <div class="ds-filters">
-    <div
-      v-if="appliedCount"
-      class="d-flex align-center justify-space-between text-body-small text-medium-emphasis mb-1"
-    >
-      <span>
+<template>
+  <div class="ds-filters d-flex align-center flex-wrap">
+    <FacetMenu
+      label="Sites"
+      icon="mdi-map-marker-outline"
+      :items="sortedThings"
+      item-title="name"
+      item-key="id"
+      v-model="selectedThings"
+      v-model:search="searchThing"
+    />
+
+    <FacetMenu
+      label="Observed properties"
+      icon="mdi-chart-bell-curve-cumulative"
+      :items="sortedObservedPropertyNames"
+      v-model="selectedObservedPropertyNames"
+      v-model:search="searchObservedProperty"
+    />
+
+    <FacetMenu
+      label="Processing levels"
+      icon="mdi-layers-triple-outline"
+      :items="sortedProcessingLevelNames"
+      v-model="selectedProcessingLevelNames"
+      v-model:search="searchProcessingLevel"
+    />
+
+    <template v-if="appliedCount">
+      <span class="hs-label text-medium-emphasis ds-filters__applied">
         {{ appliedCount }} filter{{ appliedCount === 1 ? '' : 's' }} applied
       </span>
       <v-btn
-        size="x-small"
+        size="small"
         variant="text"
-        density="compact"
+        density="comfortable"
         prepend-icon="mdi-close-circle-outline"
         @click="clearFilters"
       >
         Clear
       </v-btn>
-    </div>
-
-    <v-expansion-panels v-model="panels" multiple variant="accordion">
-      <FilterPanel
-        icon="mdi-map-marker-outline"
-        label="Sites"
-        :total="sortedThings.length"
-        :selected-count="selectedThings.length"
-        v-model:search="searchThing"
-      >
-        <template #default>
-          <v-virtual-scroll
-            :items="sortedThings"
-            :height="sortedThings.length < 6 ? 'auto' : 180"
-            item-height="28"
-          >
-            <template #default="{ item }">
-              <v-checkbox
-                :key="item.id"
-                v-model="selectedThings"
-                :label="item.name"
-                :value="item"
-                hide-details
-                density="compact"
-                color="primary"
-                class="ds-filters__checkbox"
-              />
-            </template>
-          </v-virtual-scroll>
-        </template>
-      </FilterPanel>
-
-      <FilterPanel
-        icon="mdi-chart-bell-curve-cumulative"
-        label="Observed properties"
-        :total="sortedObservedPropertyNames.length"
-        :selected-count="selectedObservedPropertyNames.length"
-        v-model:search="searchObservedProperty"
-      >
-        <template #default>
-          <v-virtual-scroll
-            :items="sortedObservedPropertyNames"
-            :height="sortedObservedPropertyNames.length < 6 ? 'auto' : 180"
-            item-height="28"
-          >
-            <template #default="{ item }">
-              <v-checkbox
-                v-model="selectedObservedPropertyNames"
-                :label="item"
-                :value="item"
-                hide-details
-                density="compact"
-                color="primary"
-                class="ds-filters__checkbox"
-              />
-            </template>
-          </v-virtual-scroll>
-        </template>
-      </FilterPanel>
-
-      <FilterPanel
-        icon="mdi-layers-triple-outline"
-        label="Processing levels"
-        :total="sortedProcessingLevelNames.length"
-        :selected-count="selectedProcessingLevelNames.length"
-        v-model:search="searchProcessingLevel"
-      >
-        <template #default>
-          <v-virtual-scroll
-            :items="sortedProcessingLevelNames"
-            :height="sortedProcessingLevelNames.length < 6 ? 'auto' : 180"
-            item-height="28"
-          >
-            <template #default="{ item }">
-              <v-checkbox
-                v-model="selectedProcessingLevelNames"
-                :label="item"
-                :value="item"
-                hide-details
-                density="compact"
-                color="primary"
-                class="ds-filters__checkbox"
-              />
-            </template>
-          </v-virtual-scroll>
-        </template>
-      </FilterPanel>
-    </v-expansion-panels>
+    </template>
   </div>
 </template>
 
@@ -111,8 +47,7 @@
 import { computed, ref, watch } from 'vue'
 import { useDataVisStore } from '@/store/dataVisualization'
 import { storeToRefs } from 'pinia'
-import FilterPanel from '@/components/VisualizeData/FilterPanel.vue'
-import { usePersistedFlag } from '@/composables/useResizable'
+import FacetMenu from '@/components/VisualizeData/FacetMenu.vue'
 
 const {
   matchesSelectedObservedProperty,
@@ -225,81 +160,14 @@ const clearFilters = () => {
   searchProcessingLevel.value = ''
 }
 
-const sitesOpen = usePersistedFlag('qc:dsFilters:sites', true)
-const observedPropsOpen = usePersistedFlag('qc:dsFilters:observedProps', false)
-const processingLevelsOpen = usePersistedFlag('qc:dsFilters:processingLevels', false)
-
-const panels = computed<number[]>({
-  get() {
-    const open: number[] = []
-    if (sitesOpen.value) open.push(0)
-    if (observedPropsOpen.value) open.push(1)
-    if (processingLevelsOpen.value) open.push(2)
-    return open
-  },
-  set(val: number[]) {
-    sitesOpen.value = val.includes(0)
-    observedPropsOpen.value = val.includes(1)
-    processingLevelsOpen.value = val.includes(2)
-  },
-})
 </script>
 
 <style scoped>
-.ds-filters :deep(.v-expansion-panel) {
-  background: transparent;
+.ds-filters {
+  gap: var(--hs-space-8);
 }
 
-.ds-filters :deep(.v-expansion-panel-title) {
-  min-height: 32px;
-  padding: 2px 8px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  border-radius: 6px;
-  transition: background-color 120ms ease;
-}
-
-.ds-filters :deep(.v-expansion-panel-title--active) {
-  min-height: 32px;
-}
-
-.ds-filters :deep(.v-expansion-panel-title:hover),
-.ds-filters :deep(.v-expansion-panel-title--active) {
-  background-color: rgba(var(--v-theme-primary), 0.06);
-}
-
-.ds-filters :deep(.v-expansion-panel-text__wrapper) {
-  padding: 4px 2px 8px;
-}
-
-/* Tight rows so the 180px virtual viewport fits more items. */
-.ds-filters__checkbox {
-  min-height: 24px;
-}
-
-.ds-filters__checkbox :deep(.v-selection-control) {
-  min-height: 24px;
-}
-
-.ds-filters__checkbox :deep(.v-label) {
-  font-size: 0.8125rem;
-  line-height: 1.2;
-  opacity: 0.92;
-  padding-top: 2px;
-}
-
-.ds-filters__checkbox :deep(.v-selection-control__wrapper),
-.ds-filters__checkbox :deep(.v-selection-control__input) {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
-.ds-filters__checkbox :deep(.v-selection-control__input > .v-icon) {
-  font-size: 1.125rem;
-}
-
-:deep(.v-selection-control),
-:deep(.v-label) {
-  align-items: start;
+.ds-filters__applied {
+  margin-left: var(--hs-space-4);
 }
 </style>

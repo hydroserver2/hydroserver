@@ -478,7 +478,7 @@ function reorder(from: number, to: number) {
 
 .plotted-item__dot--active {
   background: currentColor;
-  box-shadow: inset 0 0 0 2px #fff;
+  box-shadow: inset 0 0 0 2px var(--hs-surface);
 }
 
 .plotted-item__dot:disabled {

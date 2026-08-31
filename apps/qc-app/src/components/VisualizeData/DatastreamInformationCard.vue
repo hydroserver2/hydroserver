@@ -469,7 +469,7 @@ onMounted(async () => {
   text-transform: uppercase;
   color: rgba(0, 0, 0, 0.56) !important;
   padding: 0.55rem 0.9rem;
-  background-color: #f5f7fa;
+  background-color: var(--hs-background);
   border-right: 1px solid rgba(0, 0, 0, 0.08);
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   display: flex;
@@ -485,7 +485,7 @@ onMounted(async () => {
   padding: 0.55rem 0.9rem;
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   word-break: break-word;
-  background-color: #ffffff;
+  background-color: var(--hs-surface);
   display: flex;
   align-items: center;
   min-height: 2.25rem;
