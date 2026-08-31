@@ -33,6 +33,7 @@ export default defineConfig(({ command, mode }) => {
     optimizeDeps: {
       exclude: [
         'vuetify',
+        '@hydroserver/design-system',
         ...(useLocalQcUtils ? ['@uwrl/qc-utils'] : []),
         ...(useLocalClient ? ['@hydroserver/client'] : []),
       ],
