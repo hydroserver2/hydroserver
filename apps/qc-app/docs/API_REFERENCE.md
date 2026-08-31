@@ -235,8 +235,8 @@ controls and to mark each workspace's role on the picker.
 
 ### `useResizable()`
 
-Generic pointer-drag-resize hook. Used by `SelectDrawer`, `EditDrawer`,
-and the plot's table-vs-chart splitter.
+Generic pointer-drag-resize hook. Used by `EditDrawer` and the plot's
+table-vs-chart splitter.
 
 ### `useBufferedNumber()`
 
@@ -418,8 +418,6 @@ defaults are reseeded from the datastream on each mount.
 
 | Name                              | Kind   | Type / signature                                  | Notes |
 |-----------------------------------|--------|---------------------------------------------------|-------|
-| `selectedDrawer`                  | state  | `DrawerType`                                      | `Edit`, `Select`, or `None` — which left drawer is active. |
-| `isDrawerOpen`                    | state  | `boolean`                                         | Drawer open/collapsed. |
 | `currentView`                     | state  | `'Edit' \| 'Select'`                              | Current main view (drives the nav rail's active state). |
 | `selectedOperation`               | state  | `string \| null`                                  | Open operation panel id; `null` when nothing is open. |
 | `cardHeight` / `tableHeight`      | state  | `number`                                          | Select-view top/bottom split. |

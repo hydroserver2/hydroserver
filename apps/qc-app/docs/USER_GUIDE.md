@@ -48,7 +48,7 @@ Everything runs in your web browser. The backend never sees your edit history un
 
    ![Workspaces picker](./images/workspaces.png)
 
-4. On **Home**, the left filter drawer is open. Pick a time range and filter the datastream list by site / observed property / processing level. Click a row to plot it.
+4. On **Home**, pick a time range from the strip above the plot, then narrow the datastream list with the filter dropdowns above the table by site / observed property / processing level. Click a row to plot it.
 
 If the screen ever stays blank with a console error like `Failed to fetch app settings`, ask your administrator to check the API URL and COOP/COEP configuration ([DEPLOYMENT.md](./DEPLOYMENT.md) covers this).
 
@@ -73,23 +73,38 @@ If you click any of these while you have unsaved edits in the Edit view, the app
 
 ### Select view
 
-The select view is the default landing surface after picking a workspace. The left filter drawer is **collapsible** via the chevron icon at its top, and it is **resizable** by dragging its right edge.
+The select view is the default landing surface after picking a workspace. Its
+two filter surfaces sit directly on the content they act on: the time range
+strip in the plot card's header, and the filter bar above the datastreams
+table.
 
 ![Select view (Home)](./images/home-select.png)
 
-The filter drawer has two collapsible sections:
+> The screenshots in this section predate the filter-bar redesign and still
+> show the old left-hand filter drawer.
 
-- **Time range**: the loaded time window for the selected datastreams. The two date pickers (`From` / `To`) are the source of truth. They will respond when you make a selection in the row of preset chips below them:
-  **1w**, **1m**, **6m**, **1y**, **YTD**, **All**. Picking a preset re-fetches observations from the server. A `Custom` chip appears when the dates were edited manually in the `From` and `To` data pickers.
+- **Time range strip** (plot card header): the loaded time window for the
+  selected datastreams, as a row of presets: **1w**, **1m**, **6m**, **1y**,
+  **YTD**, **All**. Picking a preset re-fetches observations from the server.
+  The **Custom range** dropdown next to them holds the two date pickers
+  (`From` / `To`); editing a date by hand clears the active preset and the
+  button label switches to the loaded window, for example `Mar 1, 2024 - Jun
+  15, 2024`.
 
   > **Tip:** when previewing a brand-new datastream whose observations
   > might be years old, click **All** first. The default `1w` preset
   > can show an empty window for old data and make the plot look
   > broken.
 
-- **Datastream filters**: These filters allow you control the list of datastreams shown in the datastreams table by picking the site, observed property, and/or processing level. The list of matching datastreams updates live in the datastreams table.
+- **Filter bar** (above the datastreams table): the **Sites**, **Observed
+  properties**, and **Processing levels** dropdowns control which datastreams
+  the table lists. Each dropdown holds a checkbox list, plus a search field
+  once the facet has ten or more entries, and shows a count once it has
+  selections. A `N filters applied` label and a **Clear** button appear at the
+  end of the bar whenever any filter is active. The list of matching
+  datastreams updates live in the datastreams table.
 
-The main area to the right of the window is split top/bottom:
+The main area is split top/bottom:
 
 - **Top card** carries the preview plot, the current QC target's name (or "No datastream plotted"), and the **Start editing** button that jumps to the Edit view. The right pane of the card lists currently plotted datastreams.
 - **Bottom card** is the **Datastreams selection table**: listing every datastream the filters match. Each row is a datastream and has a plot toggle (check box); the first datastream you toggle on becomes the QC target (radio button column in the Plotted Datastreams List).

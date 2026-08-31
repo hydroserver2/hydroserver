@@ -90,7 +90,7 @@ src/
 ├─ App.vue, main.ts             Entry point, plugin wiring (Vuetify, Pinia, router).
 ├─ pages/                       Top-level routed views (Home, Workspaces).
 ├─ components/
-│  ├─ Navigation/               NavigationRail, SelectDrawer, EditDrawer, PerformanceCalibration.
+│  ├─ Navigation/               NavigationRail, EditDrawer, PerformanceCalibration.
 │  ├─ VisualizeData/            DataVisualization (Plotly host), data table, info card, filters.
 │  ├─ FilterPoints/             One panel per filter op (ValueThreshold, GapFinder, Persistence, …).
 │  ├─ EditData/                 One panel per edit op (FillGaps, ChangeValues, Interpolate, …)

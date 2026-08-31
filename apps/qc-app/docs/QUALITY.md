@@ -91,10 +91,10 @@ HydroServer API team either making the columnar response carry
 qualifiers via opt-in (`include=resultQualifierCodes`) or speeding up
 the row mode. Tracked inline as a TODO.
 
-### 2. Three large SFCs not yet unit-tested
+### 2. Two large SFCs not yet unit-tested
 
-`DataVisualization.vue`, `PlottedDatastreams.vue`, and `FilterPanel.vue`
-are the three highest-complexity SFCs without unit tests. They are
+`DataVisualization.vue` and `PlottedDatastreams.vue` are the two
+highest-complexity SFCs without unit tests. They are
 exercised by E2E specs but lack the per-branch coverage the rest of the
 project has.
 
