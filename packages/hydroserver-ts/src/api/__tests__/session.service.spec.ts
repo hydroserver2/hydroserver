@@ -80,6 +80,52 @@ describe('SessionService account URLs', () => {
   })
 })
 
+describe('SessionService on the app origin', () => {
+  // A dev server proxying a remote backend: Django sees its own host, so it
+  // only honors return destinations given as paths.
+  function stubAppLocation() {
+    const location = {
+      origin: 'http://127.0.0.1:1203',
+      pathname: '/qc/',
+      search: '?ws=1',
+      hash: '',
+      assign: vi.fn(),
+    }
+    vi.stubGlobal('location', location)
+    vi.stubGlobal('window', {
+      location,
+      localStorage: { removeItem: vi.fn() },
+      sessionStorage: { removeItem: vi.fn() },
+    })
+    return location
+  }
+
+  it('returns to a path from the account pages', () => {
+    stubAppLocation()
+    const client = new HydroServer({ host: '' })
+
+    expect(client.session.getAccountProfileUrl('/qc/?ws=1')).toBe(
+      'http://127.0.0.1:1203/accounts/profile/?next=%2Fqc%2F%3Fws%3D1'
+    )
+    expect(client.session.getAccountSignupUrl('/qc/')).toBe(
+      'http://127.0.0.1:1203/accounts/signup/?next=%2Fqc%2F'
+    )
+  })
+
+  it('returns to a path after sign-in and sign-out', async () => {
+    const location = stubAppLocation()
+    const client = new HydroServer({ host: '' })
+
+    await client.session.login()
+    await client.session.logout('/qc/')
+
+    expect(location.assign.mock.calls).toEqual([
+      ['http://127.0.0.1:1203/accounts/login/?next=%2Fqc%2F%3Fws%3D1'],
+      ['http://127.0.0.1:1203/accounts/logout/?next=%2Fqc%2F'],
+    ])
+  })
+})
+
 describe('SessionService with an access token provider', () => {
   it('cannot be combined with OIDC options', () => {
     expect(

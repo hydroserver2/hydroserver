@@ -54,7 +54,8 @@ qc-utils service layer lives under `packages/qc-utils/src/services/`.
 - **No OData, no GraphQL, no OGC SensorThings.** Bridging to those
   standards is a HydroServer-backend concern; the QC App will inherit
   whatever HydroServer exposes.
-- **Login / OAuth.** Delegated to the HydroServer Data Management app.
+- **Login / OAuth.** Handled by the backend's account pages under
+  `/accounts/`.
 
 ### Observation read
 

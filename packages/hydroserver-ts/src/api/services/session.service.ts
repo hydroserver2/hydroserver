@@ -131,9 +131,7 @@ export class SessionService {
     if (!this._client.oidc) {
       if (!isBrowser()) return
       removeHydroServerStorage()
-      const url = new URL(this._client.resolveUrl('/accounts/logout/'))
-      url.searchParams.set('next', this._client.resolveAppUrl(returnTo))
-      window.location.assign(url.toString())
+      window.location.assign(this.getAccountUrl('/accounts/logout/', returnTo))
       return
     }
 
@@ -279,7 +277,15 @@ export class SessionService {
 
   private getAccountUrl(path: string, returnTo: string): string {
     const url = new URL(this._client.resolveUrl(path))
-    url.searchParams.set('next', this._client.resolveAppUrl(returnTo))
+    const next = new URL(this._client.resolveAppUrl(returnTo), url)
+    // Django accepts a path regardless of the host it sees, which a dev proxy
+    // to a remote backend relies on.
+    url.searchParams.set(
+      'next',
+      next.origin === url.origin
+        ? next.pathname + next.search + next.hash
+        : next.toString()
+    )
     return url.toString()
   }
 

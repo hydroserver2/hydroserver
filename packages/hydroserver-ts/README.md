@@ -56,6 +56,10 @@ window.location.assign(hs.session.getAccountSignupUrl('/browse'))
 window.location.assign(hs.session.getAccountProfileUrl('/settings'))
 ```
 
+When the app and the backend share an origin, the return destination is sent
+as a path. Django accepts a path whatever host it sees, so this also works
+behind a dev server that proxies a remote backend.
+
 ## Services
 
 - Account: `session`, `user`
