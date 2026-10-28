@@ -15,8 +15,9 @@ import { ensureCalibration } from '@uwrl/qc-utils'
 
 const app = createApp(App)
 
-// Django embeds its settings in the page it serves. Vite's dev page doesn't
-// have them, so the client falls back to its default cookie name.
+// Django embeds its settings in the page it serves. In dev the Vite server
+// copies them in when it proxies a backend; otherwise the client falls back
+// to its default cookie name.
 function readCsrfCookieName(): string | undefined {
   const raw = document.getElementById('app-settings')?.textContent
   if (!raw) return undefined
@@ -32,15 +33,14 @@ async function initializeApp() {
   // Restores the chosen time zone before anything is formatted.
   useQcPreferencesStore()
 
-  const hydroServerHost = import.meta.env.VITE_APP_PROXY_BASE_URL || ''
-
   // The session must be initialized before the router so auth guards
   // can read `hs.session.isAuthenticated` on the first navigation, and
   // so the user/workspace rehydration below has a live client to talk
-  // to. Mirrors data-management-app/src/main.ts.
-  //
+  // to. The backend is always on the page's origin: Django serves the
+  // app in production, and the dev server proxies it, so the session
+  // cookie belongs to this origin.
   await createHydroServer({
-    host: hydroServerHost,
+    host: '',
     csrfCookieName: readCsrfCookieName(),
   })
 

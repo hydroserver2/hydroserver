@@ -58,6 +58,9 @@ export default defineConfig({
     env: {
       ...process.env,
       VITE_APP_E2E_HOOKS: '1',
+      // Mocks stand in for the backend, so `.env.local` must not point the
+      // dev server at a real one.
+      VITE_APP_PROXY_BASE_URL: '',
     },
   },
 })

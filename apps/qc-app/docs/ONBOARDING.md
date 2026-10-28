@@ -39,6 +39,25 @@ Management at `http://127.0.0.1:1203/qc/`. The shared VS Code task
 Management entrypoint.** The playground backend's CORS allowlist pins the
 IP literal.
 
+### Signing in against a remote backend
+
+Set `VITE_APP_PROXY_BASE_URL` in `apps/qc-app/.env.local` to the backend,
+for example `https://hydroservertest.waterrights.utah.gov`. The QC dev
+server then:
+
+- forwards `/api`, `/accounts`, `/identity`, `/.well-known` and `/static`
+  to it, so signing in stores the session cookie on `127.0.0.1`;
+- serves the page with the `app-settings` and `current-user` data Django
+  would render, fetched from the backend's `/qc/` page with your cookies
+  (`vite/backend.ts`).
+
+Open `http://127.0.0.1:1203/qc/` and sign in with email when the app
+redirects you. The sign-in page comes from the backend but stays on
+`127.0.0.1`, and you return to the QC app afterwards. Data Management
+itself still talks to the backend directly, so it stays signed out; use it
+only to reach `/qc/`. Single sign-on providers such as UtahID return to the
+backend's own site, so use email.
+
 If you hit a blank page with `Failed to fetch app settings` in the
 console, it's almost always one of:
 
