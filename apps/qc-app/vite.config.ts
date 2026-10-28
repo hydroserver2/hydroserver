@@ -4,6 +4,7 @@ import { defineConfig, loadEnv } from 'vite'
 import { resolve } from 'path'
 import vue from '@vitejs/plugin-vue'
 import vuetify from 'vite-plugin-vuetify'
+import { backendProxy, backendShell } from './vite/backend'
 
 // @ts-ignore
 export default defineConfig(({ command, mode }) => {
@@ -30,6 +31,7 @@ export default defineConfig(({ command, mode }) => {
         // Vuetify installation in clean CI checkouts.
         styles: { configFile: designSystemVuetifySettings },
       }),
+      ...(apiProxyTarget ? [backendShell(apiProxyTarget)] : []),
     ],
     css: {
       preprocessorOptions: {
@@ -50,16 +52,7 @@ export default defineConfig(({ command, mode }) => {
       host: '127.0.0.1',
       port: 5173,
       strictPort: true,
-      proxy: {
-        ...(apiProxyTarget
-          ? {
-              '/api': {
-                target: apiProxyTarget,
-                changeOrigin: true,
-              },
-            }
-          : {}),
-      },
+      proxy: apiProxyTarget ? backendProxy(apiProxyTarget) : {},
       // COOP/COEP headers enable SharedArrayBuffer-backed workers (fast
       // shared-memory data ops) but also block cross-origin responses
       // that don't carry CORP, including the `playground.hydroserver.org`
@@ -117,7 +110,10 @@ export default defineConfig(({ command, mode }) => {
     },
     test: {
       globals: true,
-      include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+      include: [
+        'src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}',
+        'vite/**/*.spec.ts',
+      ],
       exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'],
       environmentMatchGlobs: [['src/components/**', 'jsdom']],
       server: {
