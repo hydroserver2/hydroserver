@@ -9,7 +9,7 @@
     "build": "vue-tsc --noEmit -p tsconfig.app.json && vite build",
     "build-prod": "vue-tsc --noEmit -p tsconfig.app.json && vite build --mode prod",
     "django-build": "vue-tsc --noEmit -p tsconfig.app.json && vite build --mode django",
-    "typecheck": "vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.test.json",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.test.json && vue-tsc --noEmit -p tsconfig.node.json",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -476,9 +476,9 @@ Three constraints shape the implementation:
 vue-router 5, two routes (Home, Workspaces). Guards run on every navigation,
 in this order:
 
-- **`hasAuthGuard`**: redirects unauthenticated users to the
-  data-management app's `/login` route and remembers the intended QC
-  destination.
+- **`hasAuthGuard`**: redirects unauthenticated users to the backend's
+  `/accounts/login/` page on the same origin, with the intended QC
+  destination as the return path.
 - **`hasWorkspaceGuard`**: redirects users without a selected workspace
   to `/workspaces`. The picker itself sends a user who already has one on to
   the page they asked for.
