@@ -3,9 +3,11 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   plugins: [vue()],
+  resolve: { dedupe: ['vue', 'vuetify', '@mdi/js'] },
+  server: { fs: { allow: ['..'] } },
   test: {
     environment: 'jsdom',
-    include: ['**/__tests__/*.spec.ts'],
+    include: ['*.spec.ts'],
     server: { deps: { inline: ['vuetify'] } },
   },
 })

@@ -65,10 +65,8 @@ export function parseQualifiedQuery<K extends string>(
   keys: readonly K[],
   qualifiers: readonly QueryQualifier[] = []
 ) {
-  const filters = Object.fromEntries(keys.map((key) => [key, []])) as Record<
-    K,
-    string[]
-  >
+  const filters = {} as Record<K, string[]>
+  for (const key of keys) filters[key] = []
   const textParts: string[] = []
   let lastIndex = 0
   const tokens = queryQualifierTokens(

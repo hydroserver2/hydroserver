@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { hsDataVizColors } from '../index'
-import { vuetifyColors } from '../vuetify-colors'
+import { hsDataVizColors } from '../vue/index'
+import { vuetifyColors } from '../vue/vuetify-colors'
 
 describe('hsDataVizColors', () => {
   it('orders series by token suffix with the QC slot first', () => {

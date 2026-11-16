@@ -137,18 +137,22 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: packages/design-system/package-lock.json
-
-      - name: Install design system dependencies
-        working-directory: packages/design-system
-        run: npm ci --workspaces=false
+          cache-dependency-path: packages/design-system/test/package-lock.json
 
       - name: Verify generated Vuetify colors
         working-directory: packages/design-system
         run: npm run check:vuetify-colors
 
+      - name: Install design system test dependencies
+        working-directory: packages/design-system/test
+        run: npm ci --workspaces=false
+
+      - name: Type check design system
+        working-directory: packages/design-system/test
+        run: npm run typecheck
+
       - name: Run design system tests
-        working-directory: packages/design-system
+        working-directory: packages/design-system/test
         run: npm test
 
   qc-app:
