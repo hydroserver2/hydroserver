@@ -1,38 +1,28 @@
 <template>
   <nav class="hs-nav-rail" :aria-label="ariaLabel">
-    <button
+    <slot name="header" />
+    <HsNavRailButton
       v-for="item in items"
       :key="item.id"
-      type="button"
-      class="hs-nav-rail__item"
+      :icon="item.icon"
+      :label="item.label"
+      :badge="item.badge"
+      :active="modelValue === item.id"
+      :disabled="item.disabled"
+      :tooltip="item.tooltip"
+      :active-color="item.activeColor"
+      :active-background="item.activeBackground"
       :aria-current="modelValue === item.id ? 'page' : undefined"
       @click="emit('update:modelValue', item.id)"
-    >
-      <span
-        class="hs-nav-rail__pill"
-        :style="modelValue === item.id ? activePillStyle(item) : undefined"
-      >
-        <v-icon
-          :icon="item.icon"
-          size="22"
-          :style="modelValue === item.id ? activeTextStyle(item) : undefined"
-        />
-        <span v-if="item.badge" class="hs-nav-rail__badge hs-label">
-          {{ item.badge }}
-        </span>
-      </span>
-      <span
-        class="hs-nav-rail__label hs-text-2xs"
-        :class="{ 'font-weight-semibold': modelValue === item.id }"
-        :style="modelValue === item.id ? activeTextStyle(item) : undefined"
-      >
-        {{ item.label }}
-      </span>
-    </button>
+    />
+    <div v-if="$slots.footer" class="hs-nav-rail__footer">
+      <slot name="footer" />
+    </div>
   </nav>
 </template>
 
 <script setup lang="ts">
+import HsNavRailButton from './HsNavRailButton.vue'
 import type { HsNavRailItem } from './types'
 
 defineOptions({ name: 'HsNavRail' })
@@ -49,14 +39,6 @@ withDefaults(
 const emit = defineEmits<{
   'update:modelValue': [value: string]
 }>()
-
-const activeTextStyle = (item: HsNavRailItem) => ({
-  color: item.activeColor || 'rgb(var(--v-theme-primary))',
-})
-
-const activePillStyle = (item: HsNavRailItem) => ({
-  background: item.activeBackground || 'rgba(var(--v-theme-primary), 0.12)',
-})
 </script>
 
 <style scoped>
@@ -71,54 +53,12 @@ const activePillStyle = (item: HsNavRailItem) => ({
   border-right: 1px solid var(--hs-border);
 }
 
-.hs-nav-rail__item {
+.hs-nav-rail__footer {
   display: flex;
   flex-direction: column;
-  gap: var(--hs-space-4);
   align-items: center;
   width: 100%;
-  padding: var(--hs-space-8) var(--hs-space-4);
-  font-family: inherit;
-  cursor: pointer;
-  background: transparent;
-  border: 0;
-}
-
-.hs-nav-rail__item:hover .hs-nav-rail__pill {
-  background: rgba(var(--v-theme-text-primary), 0.05);
-}
-
-.hs-nav-rail__pill {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 58px;
-  height: 32px;
-  border-radius: var(--hs-radius-xl);
-  transition: background 0.15s;
-}
-
-.hs-nav-rail__badge {
-  position: absolute;
-  top: 1px;
-  right: var(--hs-space-4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 3px;
-  color: white;
-  line-height: 1;
-  background: var(--hs-danger);
-  border-radius: var(--hs-radius-pill);
-}
-
-.hs-nav-rail__label {
-  color: var(--hs-text-secondary);
-  line-height: 1.2;
-  text-align: center;
+  margin-top: auto;
 }
 
 @media (max-width: 700px) {
@@ -131,9 +71,11 @@ const activePillStyle = (item: HsNavRailItem) => ({
     border-bottom: 1px solid var(--hs-border);
   }
 
-  .hs-nav-rail__item {
+  .hs-nav-rail__footer {
+    flex-direction: row;
     width: auto;
-    min-width: 88px;
+    margin-top: 0;
+    margin-left: auto;
   }
 }
 </style>

@@ -80,6 +80,9 @@ already has an answer. Check here first, then the organized token files,
 - Before building a new empty state, nav rail, detail panel, stat
   card, or search input, check `vue/` and `components.css` — there is
   likely an `Hs*` component or `.hs-*` recipe already covering it.
+- Use `HsNavRail` items for sections (they can be `disabled` with a `tooltip`).
+  Put actions, such as a menu or dialog trigger, in the `#footer` slot as
+  `HsNavRailButton`, which forwards attrs so it can be a Vuetify activator.
 - Pair `HsQuerySearchInput` with `parseQualifiedQuery` and
   `serializeQualifiedQuery` rather than writing a per-app query parser.
 - Extend a shared component/recipe when the need is close but not
