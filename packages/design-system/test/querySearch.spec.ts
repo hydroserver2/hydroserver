@@ -3,7 +3,7 @@ import {
   parseQualifiedQuery,
   quoteQualifierValue,
   serializeQualifiedQuery,
-} from '../querySearch'
+} from '../vue/querySearch'
 
 const keys = ['site'] as const
 

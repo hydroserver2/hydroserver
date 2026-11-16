@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { createVuetify } from 'vuetify'
 import * as components from 'vuetify/components'
 import * as directives from 'vuetify/directives'
-import { HsNavRail, HsNavRailButton } from '../index'
-import type { HsNavRailItem } from '../types'
+import { HsNavRail, HsNavRailButton } from '../vue/index'
+import type { HsNavRailItem } from '../vue/types'
 
 const vuetify = createVuetify({ components, directives })
 const mountOpts = { global: { plugins: [vuetify] } }

@@ -16,8 +16,7 @@
   ],
   "scripts": {
     "generate:vuetify-colors": "node ./scripts/generate-vuetify-colors.mjs",
-    "check:vuetify-colors": "node ./scripts/generate-vuetify-colors.mjs --check",
-    "test": "vitest run"
+    "check:vuetify-colors": "node ./scripts/generate-vuetify-colors.mjs --check"
   },
   "sideEffects": [
     "*.css",
@@ -42,14 +41,5 @@
     "@mdi/js": "^7.4.47",
     "vue": "^3.5.0",
     "vuetify": "^4.1.0"
-  },
-  "devDependencies": {
-    "@mdi/js": "^7.4.47",
-    "@vitejs/plugin-vue": "^6.0.11",
-    "@vue/test-utils": "^2.4.11",
-    "jsdom": "^27.4.0",
-    "vitest": "^4.1.8",
-    "vue": "^3.5.40",
-    "vuetify": "^4.1.1"
   }
 }
