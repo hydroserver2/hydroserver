@@ -30,7 +30,11 @@ already has an answer. Check here first, then the organized token files,
   utility classes like `.text-primary`) or an `--hs-*` semantic CSS token.
 - Add a new color only in `colors.css` as a named semantic role — never as a
   raw value in a component, app, or Vuetify adapter. Regenerate
-  `vue/vuetify-colors.ts` after changing it.
+  `vue/vuetify-colors.ts` and `vue/data-viz-colors.ts` after changing it
+  (`npm run generate:vuetify-colors`).
+- `--hs-data-*` roles (series, label, qualifier, context) are for plot series
+  only, never UI chrome. They are not Vuetify theme roles; read them from
+  `hsDataVizColors` in `vue/data-viz-colors.ts`.
 
 ## Spacing & radius
 
