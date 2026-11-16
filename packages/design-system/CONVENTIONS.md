@@ -76,6 +76,8 @@ already has an answer. Check here first, then the organized token files,
 - Before building a new empty state, nav rail, detail panel, stat
   card, or search input, check `vue/` and `components.css` — there is
   likely an `Hs*` component or `.hs-*` recipe already covering it.
+- Pair `HsQuerySearchInput` with `parseQualifiedQuery` and
+  `serializeQualifiedQuery` rather than writing a per-app query parser.
 - Extend a shared component/recipe when the need is close but not
   exact, rather than forking a parallel implementation in one app.
 - Use `HsTableFilterMenu` for table filter dropdowns. Its title and search

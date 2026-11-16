@@ -56,3 +56,55 @@ export function queryQualifierTokens(
   }
   return tokens
 }
+
+export const quoteQualifierValue = (value: string) =>
+  /[\s:]/.test(value) ? `"${value}"` : value
+
+export function parseQualifiedQuery<K extends string>(
+  raw: string,
+  keys: readonly K[],
+  qualifiers: readonly QueryQualifier[] = []
+) {
+  const filters = Object.fromEntries(keys.map((key) => [key, []])) as Record<
+    K,
+    string[]
+  >
+  const textParts: string[] = []
+  let lastIndex = 0
+  const tokens = queryQualifierTokens(
+    raw,
+    keys.map((key) => ({
+      key,
+      values: qualifiers.find((item) => item.key === key)?.values ?? [],
+    }))
+  )
+
+  for (const token of tokens) {
+    textParts.push(raw.slice(lastIndex, token.start))
+    const key = keys.find(
+      (item) => item.toLocaleLowerCase() === token.key.toLocaleLowerCase()
+    )!
+    const value = token.value.trim()
+    if (value) filters[key].push(value)
+    lastIndex = token.end
+  }
+  textParts.push(raw.slice(lastIndex))
+
+  return {
+    filters,
+    text: textParts.join(' ').replace(/\s+/g, ' ').trim(),
+  }
+}
+
+export function serializeQualifiedQuery<K extends string>(
+  keys: readonly K[],
+  filters: Record<K, string[]>,
+  text: string
+) {
+  return [
+    ...keys.flatMap((key) =>
+      filters[key].map((value) => `${key}:${quoteQualifierValue(value)}`)
+    ),
+    ...(text.trim() ? [text.trim()] : []),
+  ].join(' ')
+}
