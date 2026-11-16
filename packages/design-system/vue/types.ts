@@ -3,6 +3,8 @@ export type HsNavRailItem = {
   label: string
   icon: string
   badge?: number
+  disabled?: boolean
+  tooltip?: string
   activeColor?: string
   activeBackground?: string
 }

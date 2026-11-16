@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hsDataVizColors } from '../data-viz-colors'
+import { hsDataVizColors } from '../index'
 import { vuetifyColors } from '../vuetify-colors'
 
 describe('hsDataVizColors', () => {
