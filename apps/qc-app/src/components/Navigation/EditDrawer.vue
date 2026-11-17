@@ -140,14 +140,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiChevronDown,
-  mdiChevronRight,
-  mdiFilterVariant,
-  mdiLockOutline,
-  mdiPencil,
-  mdiPlusCircleOutline,
-} from '@mdi/js'
+import { mdiChevronDown, mdiChevronRight, mdiFilterVariant, mdiLockOutline, mdiPencil, mdiPlusCircleOutline } from '@mdi/js'
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useDataVisStore } from '@/store/dataVisualization'

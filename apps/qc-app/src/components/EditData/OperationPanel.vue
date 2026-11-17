@@ -154,13 +154,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiArrowExpandHorizontal,
-  mdiClose,
-  mdiEyeOutline,
-  mdiLockOutline,
-  mdiSelectionEllipseArrowInside,
-} from '@mdi/js'
+import { mdiArrowExpandHorizontal, mdiClose, mdiEyeOutline, mdiLockOutline, mdiSelectionEllipseArrowInside } from '@mdi/js'
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useUIStore } from '@/store/userInterface'

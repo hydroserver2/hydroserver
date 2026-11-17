@@ -258,13 +258,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiDeleteAlertOutline,
-  mdiDeleteOutline,
-  mdiPencilBoxOutline,
-  mdiPlus,
-  mdiTrashCanOutline,
-} from '@mdi/js'
+import { mdiDeleteAlertOutline, mdiDeleteOutline, mdiPencilBoxOutline, mdiPlus, mdiTrashCanOutline } from '@mdi/js'
 import { computed, ref } from 'vue'
 import type { Datastream, QualityControlSession } from '@hydroserver/client'
 import type { ManagedDatastreamOption } from '@/composables/useManagedDatastreams'

@@ -10,7 +10,7 @@ the end-user perspective, see [USER_GUIDE.md](./USER_GUIDE.md).
 | Layer            | Technology                                   | Why this choice                                                                 |
 |------------------|----------------------------------------------|---------------------------------------------------------------------------------|
 | UI framework     | Vue 3 (Composition API, `<script setup>`)    | Same framework as `hydroserver-data-management-app`; lets HydroServer maintainers move between apps without re-learning the runtime. Composition API + `<script setup>` keeps components small and testable. |
-| UI kit           | Vuetify 3 + MDI icons                        | Material Design, accessible primitives, theming, and a ready-made navigation drawer pattern. Cuts custom CSS to a minimum. |
+| UI kit           | Vuetify 3 + MDI SVG icons                      | Material Design, accessible primitives, theming, and a ready-made navigation drawer pattern. Cuts custom CSS to a minimum. |
 | State            | Pinia (+ `pinia-plugin-persistedstate`)      | Pinia is the official Vue 3 store; tree-shakeable, fully typed, no boilerplate. The persistence plugin handles `localStorage` rehydration for workspace + UI prefs. |
 | Routing          | vue-router 5                                 | Only two routes; vue-router is the standard.                                    |
 | Charting         | Plotly.js (`plotly.js-dist`)                 | Multi-axis synchronized plotting, lasso + box selection, programmatic restyle, mature in the science community. ECharts and uPlot were prototyped; Plotly's mature selection model was the deciding factor. |
@@ -135,7 +135,7 @@ src/
 │  ├─ timeZone.ts               The chosen display time zone and wall-time conversion.
 │  └─ time.ts                   Date formatting in that zone.
 ├─ router/                      vue-router setup, auth + workspace guards.
-├─ plugins/vuetify.ts           Vuetify theme + icon set.
+├─ plugins/vuetify.ts           Vuetify theme + mdi-svg icon set (icons are @mdi/js paths bound with :icon).
 ├─ models/, types/              TypeScript models and ambient declarations.
 └─ testHooks.ts                 `window.__vbwTestHooks` for Playwright (gated on VITE_APP_E2E_HOOKS).
 ```

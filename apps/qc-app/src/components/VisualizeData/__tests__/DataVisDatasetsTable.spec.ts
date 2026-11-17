@@ -8,13 +8,13 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { ref, type Component } from 'vue'
 import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest'
 import { createTestVuetify } from '@/utils/test/vuetify'
-import {
-  mdiCheckboxMarked,
-  mdiCheckboxIntermediate,
-  mdiCheckboxBlankOutline,
-} from '@mdi/js'
 import PlotSourceDialog from '../PlotSourceDialog.vue'
 import DatastreamInformationCard from '../DatastreamInformationCard.vue'
+import {
+  mdiCheckboxBlankOutline,
+  mdiCheckboxIntermediate,
+  mdiCheckboxMarked,
+} from '@mdi/js'
 ;(globalThis as any).ResizeObserver ||= class {
   observe() {}
   unobserve() {}
@@ -242,26 +242,21 @@ describe('DataVisDatasetsTable plot checkbox', () => {
   it('shows a checked box when the raw datastream is plotted', async () => {
     plottedDatastreams.value = [raw]
     const wrapper = await mountTable()
-    expect(checkbox(wrapper, 'src').find('svg path').attributes('d')).toBe(
-      mdiCheckboxMarked
-    )
+    expect(checkbox(wrapper, 'src').html()).toContain(mdiCheckboxMarked)
   })
 
   // The row must not claim the raw line is plotted when only a QC version is.
   it('shows an indeterminate box when only a managed datastream is plotted', async () => {
     plottedDatastreams.value = [{ id: 'mgd', name: 'Raw (QC)' }]
     const wrapper = await mountTable()
-    expect(checkbox(wrapper, 'src').find('svg path').attributes('d')).toBe(
-      mdiCheckboxIntermediate
-    )
+    const html = checkbox(wrapper, 'src').html()
+    expect(html).toContain(mdiCheckboxIntermediate)
     expect(checkbox(wrapper, 'src').attributes('aria-pressed')).toBe('true')
   })
 
   it('shows an empty box when nothing from the group is plotted', async () => {
     const wrapper = await mountTable()
-    expect(checkbox(wrapper, 'src').find('svg path').attributes('d')).toBe(
-      mdiCheckboxBlankOutline
-    )
+    expect(checkbox(wrapper, 'src').html()).toContain(mdiCheckboxBlankOutline)
   })
 })
 

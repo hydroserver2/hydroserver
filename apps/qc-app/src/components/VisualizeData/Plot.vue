@@ -384,29 +384,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiArrowExpandVertical,
-  mdiArrowUpDown,
-  mdiChartAreaspline,
-  mdiChartLine,
-  mdiChartTimelineVariant,
-  mdiCheckCircle,
-  mdiChevronDown,
-  mdiChevronUp,
-  mdiCircleOutline,
-  mdiClose,
-  mdiCursorDefaultClickOutline,
-  mdiCursorMove,
-  mdiHelpCircleOutline,
-  mdiMenuDown,
-  mdiMouse,
-  mdiRedoVariant,
-  mdiSelectionDrag,
-  mdiShareVariantOutline,
-  mdiTable,
-  mdiTriangleSmallDown,
-  mdiUndoVariant,
-} from '@mdi/js'
+import { mdiArrowExpandVertical, mdiArrowUpDown, mdiChartAreaspline, mdiChartLine, mdiChartTimelineVariant, mdiCheckCircle, mdiChevronDown, mdiChevronUp, mdiCircleOutline, mdiClose, mdiCursorDefaultClickOutline, mdiCursorMove, mdiHelpCircleOutline, mdiMenuDown, mdiMouse, mdiRedoVariant, mdiSelectionDrag, mdiShareVariantOutline, mdiTable, mdiTriangleSmallDown, mdiUndoVariant } from '@mdi/js'
 import { computed, nextTick, ref, onMounted, onBeforeUnmount, watch } from 'vue'
 
 import { usePlotlyStore } from '@/store/plotly'

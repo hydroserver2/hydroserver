@@ -1,20 +1,3 @@
-import {
-  mdiAlignVerticalCenter,
-  mdiCalendar,
-  mdiCalendarRange,
-  mdiChartSankey,
-  mdiCircleSmall,
-  mdiCursorDefaultClick,
-  mdiDelta,
-  mdiDotsHorizontal,
-  mdiFlag,
-  mdiKeyboardSpace,
-  mdiPencil,
-  mdiPlus,
-  mdiSwapVertical,
-  mdiTransitConnectionHorizontal,
-  mdiTrashCan,
-} from '@mdi/js'
 import { markRaw, type Component } from 'vue'
 import {
   EnumEditOperations,
@@ -37,6 +20,7 @@ import ShiftDatetimes from '@/components/EditData/ShiftDatetimes.vue'
 import FillGaps from '@/components/EditData/FillGaps.vue'
 import QualifyingComments from '@/components/EditData/QualifyingComments.vue'
 import { QUALIFIER_TOOL_ENABLED } from '@/store/qualifiers'
+import { mdiAlignVerticalCenter, mdiCalendar, mdiCalendarRange, mdiChartSankey, mdiCircleSmall, mdiCursorDefaultClick, mdiDelta, mdiDotsHorizontal, mdiFlag, mdiKeyboardSpace, mdiPencil, mdiPlus, mdiSwapVertical, mdiTransitConnectionHorizontal, mdiTrashCan } from '@mdi/js'
 
 export type OperationGroup = 'filter' | 'edit' | 'add'
 

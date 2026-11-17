@@ -211,24 +211,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiChartLine,
-  mdiCounter,
-  mdiDatabaseOutline,
-  mdiDownload,
-  mdiGauge,
-  mdiInformationOutline,
-  mdiLayers,
-  mdiLayersOutline,
-  mdiLock,
-  mdiLockOpenVariant,
-  mdiMapMarker,
-  mdiMapMarkerOutline,
-  mdiPlus,
-  mdiRuler,
-  mdiWater,
-  mdiWaterOutline,
-} from '@mdi/js'
+import { mdiChartLine, mdiCounter, mdiDatabaseOutline, mdiDownload, mdiGauge, mdiInformationOutline, mdiLayers, mdiLayersOutline, mdiLock, mdiLockOpenVariant, mdiMapMarker, mdiMapMarkerOutline, mdiPlus, mdiRuler, mdiWater, mdiWaterOutline } from '@mdi/js'
 import { useDataVisStore } from '@/store/dataVisualization'
 import { storeToRefs } from 'pinia'
 import { computed, ref, h } from 'vue'

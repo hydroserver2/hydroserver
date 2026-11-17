@@ -69,13 +69,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiChevronDown,
-  mdiChevronLeft,
-  mdiChevronRight,
-  mdiFilterVariant,
-  mdiTune,
-} from '@mdi/js'
+import { mdiChevronDown, mdiChevronLeft, mdiChevronRight, mdiFilterVariant, mdiTune } from '@mdi/js'
 import DatastreamFilters from '@/components/VisualizeData/DatastreamFilters.vue'
 import { useResizable, usePersistedFlag } from '@/composables/useResizable'
 

@@ -108,12 +108,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiChartBellCurveCumulative,
-  mdiCloseCircleOutline,
-  mdiLayersTripleOutline,
-  mdiMapMarkerOutline,
-} from '@mdi/js'
+import { mdiChartBellCurveCumulative, mdiCloseCircleOutline, mdiLayersTripleOutline, mdiMapMarkerOutline } from '@mdi/js'
 import { computed, ref, watch } from 'vue'
 import { useDataVisStore } from '@/store/dataVisualization'
 import { storeToRefs } from 'pinia'

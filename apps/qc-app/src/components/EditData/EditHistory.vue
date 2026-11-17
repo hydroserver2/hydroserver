@@ -474,24 +474,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiAlertCircle,
-  mdiChartLine,
-  mdiChartLineVariant,
-  mdiChevronDown,
-  mdiChevronRight,
-  mdiClockOutline,
-  mdiCloudDownloadOutline,
-  mdiCommentTextOutline,
-  mdiDatabaseCheck,
-  mdiEyeOutline,
-  mdiHistory,
-  mdiOpenInNew,
-  mdiProgressDownload,
-  mdiRedoVariant,
-  mdiTrayArrowDown,
-  mdiUndoVariant,
-} from '@mdi/js'
+import { mdiAlertCircle, mdiChartLine, mdiChartLineVariant, mdiChevronDown, mdiChevronRight, mdiClockOutline, mdiCloudDownloadOutline, mdiCommentTextOutline, mdiDatabaseCheck, mdiEyeOutline, mdiHistory, mdiOpenInNew, mdiProgressDownload, mdiRedoVariant, mdiTrayArrowDown, mdiUndoVariant } from '@mdi/js'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { usePlotlyStore } from '@/store/plotly'

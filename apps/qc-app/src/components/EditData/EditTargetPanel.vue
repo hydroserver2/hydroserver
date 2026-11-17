@@ -59,11 +59,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiCheckCircleOutline,
-  mdiContentSaveAlertOutline,
-  mdiPencil,
-} from '@mdi/js'
+import { mdiCheckCircleOutline, mdiContentSaveAlertOutline, mdiPencil } from '@mdi/js'
 /**
  * What the Select view says about an open edit session: the managed
  * datastream, its session window, whether anything is unsaved, and the way

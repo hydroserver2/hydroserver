@@ -70,14 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiDivision,
-  mdiEqual,
-  mdiMinus,
-  mdiMultiplication,
-  mdiPlus,
-  mdiVectorSelection,
-} from '@mdi/js'
+import { mdiDivision, mdiEqual, mdiMinus, mdiMultiplication, mdiPlus, mdiVectorSelection } from '@mdi/js'
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useDataVisStore } from '@/store/dataVisualization'

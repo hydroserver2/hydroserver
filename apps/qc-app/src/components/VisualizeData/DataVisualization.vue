@@ -137,13 +137,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiCalendarRange,
-  mdiCalendarRemoveOutline,
-  mdiCheckboxMarkedOutline,
-  mdiFilterVariant,
-  mdiPencil,
-} from '@mdi/js'
+import { mdiCalendarRange, mdiCalendarRemoveOutline, mdiCheckboxMarkedOutline, mdiFilterVariant, mdiPencil } from '@mdi/js'
 import { useDataVisStore } from '@/store/dataVisualization'
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'

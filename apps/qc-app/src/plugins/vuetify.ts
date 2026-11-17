@@ -52,6 +52,7 @@ const textFieldAttrs = {
 export default createVuetify({
   blueprint: md3,
   directives,
+  icons: { defaultSet: 'mdi', aliases, sets: { mdi } },
   aliases: {
     VBtnPrimary: VBtn,
     VBtnSecondary: VBtn,
@@ -104,11 +105,6 @@ export default createVuetify({
       density: 'comfortable',
       variant: 'elevated',
     },
-  },
-  icons: {
-    defaultSet: 'mdi',
-    aliases,
-    sets: { mdi },
   },
   theme: {
     defaultTheme: 'light',

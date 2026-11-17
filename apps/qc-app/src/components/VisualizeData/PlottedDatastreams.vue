@@ -230,19 +230,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiClose,
-  mdiCloseCircleOutline,
-  mdiDatabaseOffOutline,
-  mdiDragVertical,
-  mdiEye,
-  mdiEyeOff,
-  mdiHistory,
-  mdiLock,
-  mdiLockOpenVariantOutline,
-  mdiToggleSwitch,
-  mdiToggleSwitchOffOutline,
-} from '@mdi/js'
+import { mdiClose, mdiCloseCircleOutline, mdiDatabaseOffOutline, mdiDragVertical, mdiEye, mdiEyeOff, mdiHistory, mdiLock, mdiLockOpenVariantOutline, mdiToggleSwitch, mdiToggleSwitchOffOutline } from '@mdi/js'
 import { storeToRefs } from 'pinia'
 import { useDataVisStore } from '@/store/dataVisualization'
 import {

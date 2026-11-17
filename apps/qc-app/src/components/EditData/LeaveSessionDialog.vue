@@ -97,15 +97,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiBackupRestore,
-  mdiClose,
-  mdiContentSaveAlertOutline,
-  mdiContentSaveOutline,
-  mdiDeleteOutline,
-  mdiHelpCircleOutline,
-  mdiPauseCircleOutline,
-} from '@mdi/js'
+import { mdiBackupRestore, mdiClose, mdiContentSaveAlertOutline, mdiContentSaveOutline, mdiDeleteOutline, mdiHelpCircleOutline, mdiPauseCircleOutline } from '@mdi/js'
 /**
  * The one dialog for leaving an edit session. Every exit routes through
  * `useLeaveSession`, which decides which of the three cases applies and

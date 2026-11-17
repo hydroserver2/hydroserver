@@ -7,12 +7,7 @@
     :location="snack.position"
   >
     <div class="d-flex align-center ga-4 text-white">
-      <v-icon
-        v-if="snack.icon !== SnackIcon.None"
-        :icon="iconMap[snack.icon]"
-        color="white"
-        size="45"
-      />
+      <v-icon color="white" size="45" :icon="icon" />
       <div>
         <h6 class="text-title-large">{{ snack.title }}</h6>
         <div>{{ snack.message }}</div>
@@ -22,24 +17,24 @@
 </template>
 
 <script lang="ts" setup>
-import { onBeforeUnmount, ref } from 'vue'
-import { Snackbar, Snack, SnackIcon } from '@uwrl/qc-utils'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import {
-  mdiCheckboxMarkedCircle,
   mdiAlert,
   mdiAlertCircle,
+  mdiCheckboxMarkedCircle,
   mdiInformation,
 } from '@mdi/js'
+import { Snackbar, Snack, SnackColor } from '@uwrl/qc-utils'
 
-const iconMap: Record<SnackIcon, string> = {
-  [SnackIcon.Success]: mdiCheckboxMarkedCircle,
-  [SnackIcon.Warning]: mdiAlert,
-  [SnackIcon.Error]: mdiAlertCircle,
-  [SnackIcon.Info]: mdiInformation,
-  [SnackIcon.None]: '',
+const ICONS: Record<SnackColor, string> = {
+  [SnackColor.Success]: mdiCheckboxMarkedCircle,
+  [SnackColor.Warning]: mdiAlert,
+  [SnackColor.Error]: mdiAlertCircle,
+  [SnackColor.Info]: mdiInformation,
 }
 
 const snack = ref<Snack>(new Snack())
+const icon = computed(() => ICONS[snack.value.color])
 
 const showSnack = (newSnack: Snack) => (snack.value = { ...newSnack })
 let subscription = Snackbar.snack$.subscribe(showSnack)

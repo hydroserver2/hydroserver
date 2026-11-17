@@ -122,12 +122,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiBriefcaseOutline,
-  mdiCursorDefaultClickOutline,
-  mdiLogout,
-  mdiPencil,
-} from '@mdi/js'
+import { mdiBriefcaseOutline, mdiCursorDefaultClickOutline, mdiLogout, mdiPencil } from '@mdi/js'
 import { ref } from 'vue'
 import HydroServerIcon from '@/assets/icon-color-thick.svg'
 import SelectDrawer from '@/components/Navigation/SelectDrawer.vue'

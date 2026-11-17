@@ -183,16 +183,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiAlertCircleOutline,
-  mdiAlertOctagonOutline,
-  mdiAlertOutline,
-  mdiCheck,
-  mdiCheckCircleOutline,
-  mdiLinkVariant,
-  mdiMagnifyScan,
-  mdiSelectionEllipseArrowInside,
-} from '@mdi/js'
+import { mdiAlertCircleOutline, mdiAlertOctagonOutline, mdiAlertOutline, mdiCheck, mdiCheckCircleOutline, mdiLinkVariant, mdiMagnifyScan, mdiSelectionEllipseArrowInside } from '@mdi/js'
 import {
   computed,
   onBeforeUnmount,

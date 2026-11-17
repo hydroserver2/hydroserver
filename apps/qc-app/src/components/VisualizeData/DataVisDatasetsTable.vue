@@ -311,24 +311,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiChartLine,
-  mdiCheckboxBlankOutline,
-  mdiCheckboxIntermediate,
-  mdiCheckboxMarked,
-  mdiClose,
-  mdiCloseCircleOutline,
-  mdiDatabase,
-  mdiDatabaseSearchOutline,
-  mdiDotsVertical,
-  mdiDownload,
-  mdiFilter,
-  mdiFilterOutline,
-  mdiMagnify,
-  mdiMagnifyClose,
-  mdiPencil,
-  mdiSortVariantRemove,
-} from '@mdi/js'
+import { mdiChartLine, mdiCheckboxBlankOutline, mdiCheckboxIntermediate, mdiCheckboxMarked, mdiClose, mdiCloseCircleOutline, mdiDatabase, mdiDatabaseSearchOutline, mdiDotsVertical, mdiDownload, mdiFilter, mdiFilterOutline, mdiMagnify, mdiMagnifyClose, mdiPencil, mdiSortVariantRemove } from '@mdi/js'
 import { useDataVisStore } from '@/store/dataVisualization'
 import { storeToRefs } from 'pinia'
 import { computed, reactive, ref } from 'vue'

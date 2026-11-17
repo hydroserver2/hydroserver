@@ -16,14 +16,6 @@ export enum SnackColor {
   Info = 'info',
 }
 
-export enum SnackIcon {
-  Success = 'mdi-checkbox-marked-circle',
-  Warning = 'mdi-alert',
-  Error = 'mdi-alert-circle',
-  Info = 'mdi-information',
-  None = 'none',
-}
-
 export enum SnackTitle {
   Warning = 'Warning',
   Success = 'Success',
@@ -43,7 +35,6 @@ export class Snack {
   constructor(
     public message: string = '',
     public color: SnackColor = SnackColor.Info,
-    public icon: SnackIcon = SnackIcon.None,
     public title: SnackTitle = SnackTitle.Info,
     public timeout: number = DEFAULT_SNACK_DURATION,
     public position: Position = Position.Center,
@@ -63,7 +54,6 @@ export class Snackbar {
       new Snack(
         message,
         SnackColor[type],
-        SnackIcon[type],
         SnackTitle[type],
         DEFAULT_SNACK_DURATION,
         Position.Bottom,

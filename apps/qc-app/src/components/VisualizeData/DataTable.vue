@@ -158,13 +158,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiContentSaveOutline,
-  mdiFormatListNumbered,
-  mdiPencilCircle,
-  mdiTableEdit,
-  mdiUndoVariant,
-} from '@mdi/js'
+import { mdiContentSaveOutline, mdiFormatListNumbered, mdiPencilCircle, mdiTableEdit, mdiUndoVariant } from '@mdi/js'
 import {
   computed,
   nextTick,

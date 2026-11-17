@@ -153,17 +153,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiAlertOutline,
-  mdiArrowRight,
-  mdiChartTimelineVariant,
-  mdiEarth,
-  mdiEyeOutline,
-  mdiFlagOutline,
-  mdiLockOutline,
-  mdiPencil,
-  mdiViewGridOutline,
-} from '@mdi/js'
+import { mdiAlertOutline, mdiArrowRight, mdiChartTimelineVariant, mdiEarth, mdiEyeOutline, mdiFlagOutline, mdiLockOutline, mdiPencil, mdiViewGridOutline } from '@mdi/js'
 import { onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter, useRoute } from 'vue-router'

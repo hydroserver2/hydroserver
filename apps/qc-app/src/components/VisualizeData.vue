@@ -467,18 +467,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiBackupRestore,
-  mdiChartLine,
-  mdiChevronDown,
-  mdiChevronLeft,
-  mdiChevronRight,
-  mdiClose,
-  mdiCloudCheckOutline,
-  mdiContentSaveAlertOutline,
-  mdiContentSaveOutline,
-  mdiPlus,
-} from '@mdi/js'
+import { mdiBackupRestore, mdiChartLine, mdiChevronDown, mdiChevronLeft, mdiChevronRight, mdiClose, mdiCloudCheckOutline, mdiContentSaveAlertOutline, mdiContentSaveOutline, mdiPlus } from '@mdi/js'
 import DataVisDatasetsTable from '@/components/VisualizeData/DataVisDatasetsTable.vue'
 import DataVisualization from '@/components/VisualizeData/DataVisualization.vue'
 import EditHistory from '@/components/EditData/EditHistory.vue'
