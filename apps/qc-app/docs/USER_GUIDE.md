@@ -78,7 +78,7 @@ A thin, always-visible column of icons. On a narrow screen (under 700 px) it bec
 | Icon | Action |
 |------|--------|
 | HydroServer logo | Top left. Go home. Resets the current view. Asks what should happen to an open edit session first. |
-| Cursor (Select) | Top left. Show the datastream Select drawer + plot. While you are editing, this keeps the session open behind it. |
+| Cursor (Select) | Top left. Show the Select view: the plot and the datastreams table with its filter bar. While you are editing, this keeps the session open behind it. |
 | Pencil (Edit) | Top left. Return to the Edit view. **Disabled** until you're editing: pick a datastream to edit with its row's Edit button first. |
 | Globe (time zone) | Bottom left. Labelled "Time zone" with the zone in use underneath (for example `MDT`). Pick the time zone dates are shown in. |
 | Stopwatch (Performance) | Bottom left. Open the Performance Calibration dialog. See "Performance" below. |
@@ -91,11 +91,15 @@ Home, Workspaces and Logout do leave the session, so they go through the same qu
 
 ### Select view
 
-The select view is the default landing surface after picking a workspace. The left filter drawer is **collapsible** via the chevron icon at its top, and it is **resizable** by dragging its right edge.
+The select view is the default landing surface after picking a workspace.
 
 ![Select view (Home)](./images/home-select.png)
 
-The filter drawer holds the **Datastream filters**. They let you control the list of datastreams shown in the datastreams table by picking the site, observed property, and/or processing level. The list of matching datastreams updates live in the datastreams table.
+The filters sit in a **filter bar** between the datastreams table's title row and its column headers: **Site**, **Observed property** and **Processing level**, then a **Plotted only** toggle. Each filter opens a dropdown with its own search box. Sites read `CODE · Name`. A count badge on a filter shows how many values it holds. A dropdown lists only what the other two filters still leave, and the values you picked are pinned at the top under "Selected" so you can always remove them. The table updates live.
+
+The search box above the bar is the same filter state in text form: ticking a value writes `site:CODE`, `observed-property:Name` or `processing-level:Name` into it, and typing one ticks it. Type a qualifier name (or `site:`) to get suggestions; a value with spaces is quoted. Anything else you type searches the table. The box is never rewritten except when you tick or untick a value, and a value that matches nothing is kept as typed: the filter just shows no rows until you change it. The clear button empties the search and every filter.
+
+**Plotted only** narrows the table to the datastreams on the plot, so you can see what you have selected among many.
 
 The main area to the right of the window is split top/bottom:
 
@@ -347,7 +351,7 @@ The URL encodes everything needed to reproduce what the sender is looking at - q
 
 Reloading the page reopens exactly this view: the editor reopens under an "Opening the edit session…" overlay, and the address bar keeps the link unchanged until the view, tab and zoom are restored, so reloading again mid-load lands in the same place.
 
-Defaults are elided to keep URLs short. Sidebar filters (things / observed properties / processing levels) are kept in the
+Defaults are elided to keep URLs short. Table filters (sites / observed properties / processing levels) are kept in the
 URL only on the Select view, because they drive the datastreams table rather than the plot.
 
 ### Plotted datastreams list
@@ -413,7 +417,7 @@ The `?` (help) menu in the plot toolbar carries a "Plot tips" card listing the h
 
 ### Edit drawer (left)
 
-The Edit drawer is a vertical column of operation rows, grouped into three collapsible sections that share the same chevron + tinted-header treatment as the Select drawer.
+The Edit drawer is a vertical column of operation rows, grouped into three collapsible sections that share the same chevron + tinted-header treatment.
 
 | Group | Tint | Purpose |
 |-------|------|---------|

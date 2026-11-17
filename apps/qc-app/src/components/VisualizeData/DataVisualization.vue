@@ -76,8 +76,8 @@
           <div class="data-vis-state__step-body">
             <div class="hs-title">Find a datastream</div>
             <div class="hs-text-sm text-medium-emphasis">
-              Use the filters on the left drawer and the search bar at the top of
-              the table to narrow the list.
+              Use the filter bar and the search box at the top of the table to
+              narrow the list.
             </div>
           </div>
         </div>
@@ -192,7 +192,7 @@ const isDataAvailable = computed(() => {
 .data-vis-state__steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--hs-space-12);
   width: 100%;
 }
 
@@ -200,9 +200,9 @@ const isDataAvailable = computed(() => {
   position: relative;
   display: grid;
   grid-template-columns: 32px 1fr;
-  column-gap: 10px;
+  column-gap: var(--hs-space-10);
   align-items: start;
-  padding: 12px 14px;
+  padding: var(--hs-space-12) var(--hs-space-16);
   background-color: rgb(var(--v-theme-surface));
   border: 1px solid rgba(var(--v-theme-primary), 0.15);
   border-radius: var(--hs-radius-md);
@@ -212,7 +212,7 @@ const isDataAvailable = computed(() => {
   grid-row: 1;
   grid-column: 1;
   align-self: start;
-  margin-top: 2px;
+  margin-top: var(--hs-space-2);
 }
 
 .data-vis-state__step-body {
@@ -224,11 +224,11 @@ const isDataAvailable = computed(() => {
 
 .data-vis-state__step-num {
   position: absolute;
-  top: -9px;
-  left: 12px;
+  top: calc(-1 * var(--hs-space-10));
+  left: var(--hs-space-12);
   min-width: 20px;
   height: 20px;
-  padding: 0 6px;
+  padding: 0 var(--hs-space-6);
   background-color: rgb(var(--v-theme-primary));
   color: rgb(var(--v-theme-on-primary));
   font-size: 0.7rem;

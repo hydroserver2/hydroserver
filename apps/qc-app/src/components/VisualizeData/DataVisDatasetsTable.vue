@@ -14,16 +14,14 @@
         </v-chip>
       </div>
 
-      <v-text-field
-        class="mx-3 flex-grow-1"
-        clearable
-        v-model="datastreamQuery"
-        :prepend-inner-icon="mdiMagnify"
-        placeholder="Search datastreams…"
-        hide-details
-        density="compact"
-        variant="outlined"
-      />
+      <div class="datasets-table__search mx-3 flex-grow-1">
+        <HsQuerySearchInput
+          v-model="datastreamQuery"
+          placeholder="Search datastreams…"
+          aria-label="Search datastreams"
+          :qualifiers="searchQualifiers"
+        />
+      </div>
 
       <v-menu location="bottom end" :close-on-content-click="false">
         <template #activator="{ props: menuProps }">
@@ -44,17 +42,6 @@
               @click="onClearPlot"
             >
               <v-list-item-title>Clear plot</v-list-item-title>
-            </v-list-item>
-
-            <v-list-item
-              :prepend-icon="
-                showOnlySelected ? mdiFilter : mdiFilterOutline
-              "
-              @click="showOnlySelected = !showOnlySelected"
-            >
-              <v-list-item-title>
-                {{ showOnlySelected ? 'Show all' : 'Show selected only' }}
-              </v-list-item-title>
             </v-list-item>
 
             <v-list-item
@@ -96,6 +83,10 @@
         </v-card>
       </v-menu>
     </v-toolbar>
+
+    <v-divider />
+
+    <DatastreamFilterBar v-model:plotted-only="plottedOnly" />
 
     <v-divider />
 
@@ -275,7 +266,7 @@
             <v-icon :icon="mdiDatabaseSearchOutline" size="32" class="mb-2" />
             <div class="mb-1">No datastreams to show</div>
             <div class="hs-text-sm text-medium-emphasis">
-              Adjust the filters in the left drawer or clear the search.
+              Adjust the filters above or clear the search.
             </div>
           </div>
         </template>
@@ -310,10 +301,12 @@
 </template>
 
 <script setup lang="ts">
-import { mdiChartLine, mdiCheckboxBlankOutline, mdiCheckboxIntermediate, mdiCheckboxMarked, mdiClose, mdiCloseCircleOutline, mdiDatabase, mdiDatabaseSearchOutline, mdiDotsVertical, mdiDownload, mdiFilter, mdiFilterOutline, mdiMagnify, mdiMagnifyClose, mdiPencil, mdiSortVariantRemove } from '@mdi/js'
+import { mdiChartLine, mdiCheckboxBlankOutline, mdiCheckboxIntermediate, mdiCheckboxMarked, mdiClose, mdiCloseCircleOutline, mdiDatabase, mdiDatabaseSearchOutline, mdiDotsVertical, mdiDownload, mdiMagnifyClose, mdiPencil, mdiSortVariantRemove } from '@mdi/js'
 import { useDataVisStore } from '@/store/dataVisualization'
 import { storeToRefs } from 'pinia'
 import { computed, reactive, ref } from 'vue'
+import { HsQuerySearchInput } from '@hydroserver/design-system/vue'
+import DatastreamFilterBar from './DatastreamFilterBar.vue'
 import DatastreamInformationCard from './DatastreamInformationCard.vue'
 import PlotSourceDialog from './PlotSourceDialog.vue'
 import { Datastream } from '@hydroserver/client'
@@ -330,6 +323,7 @@ import { useClearPlot } from '@/composables/useClearPlot'
 import { isSnapshotId } from '@/utils/snapshotId'
 import { PLOT_CAP } from '@/utils/plotCap'
 import { formatDateTime } from '@/utils/time'
+import { QC_QUERY_KEYS, type QcQueryKey } from '@/utils/datastreamQuery'
 
 const emit = defineEmits<{
   (e: 'edit', datastream: Datastream & DatastreamExtended): void
@@ -347,6 +341,9 @@ const {
   historiesBySource,
   qcDatastream,
   editSourceDatastream,
+  monitoringSites,
+  observedProperties,
+  processingLevels,
 } = storeToRefs(useDataVisStore())
 // History comparison lines are plotted too, but take no slot.
 const plottedSeries = computed(() =>
@@ -360,7 +357,29 @@ const {
 const { loadForSource } = useManagedDatastreams()
 const { closeEditor } = useEditEntry()
 
-const showOnlySelected = ref(false)
+const plottedOnly = ref(false)
+
+const uniqueSorted = (values: string[]) =>
+  [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b))
+
+const QUALIFIER_LABELS: Record<QcQueryKey, string> = {
+  site: 'Sites',
+  'observed-property': 'Observed properties',
+  'processing-level': 'Processing levels',
+}
+
+const searchQualifiers = computed(() => {
+  const values: Record<QcQueryKey, string[]> = {
+    site: monitoringSites.value.map((s) => s.code),
+    'observed-property': observedProperties.value.map((o) => o.name),
+    'processing-level': processingLevels.value.map((p) => p.name),
+  }
+  return QC_QUERY_KEYS.map((key) => ({
+    key,
+    label: QUALIFIER_LABELS[key],
+    values: uniqueSorted(values[key]),
+  }))
+})
 const openInfoCard = ref(false)
 const downloading = ref(false)
 // The catalog endpoint returns enriched datastream records with the
@@ -398,7 +417,7 @@ const displayDatastreams = computed(() => {
   // filteredDatastreams can be momentarily undefined during
   // workspace-switch / store-reset; .map on undefined would throw.
   const rows = filteredDatastreams.value ?? []
-  if (showOnlySelected.value) {
+  if (plottedOnly.value) {
     return rows.filter((ds) =>
       plottedDatastreams.value.some((sds) => sds.id === ds.id)
     )
@@ -436,7 +455,7 @@ const formatTableDate = (raw: unknown): string => {
 
 const { canClearPlot, clearPlot } = useClearPlot()
 const onClearPlot = async () => {
-  showOnlySelected.value = false
+  plottedOnly.value = false
   await clearPlot()
 }
 
@@ -604,6 +623,14 @@ const resetSort = () => {
   background-color: rgb(var(--v-theme-surface));
 }
 
+.datasets-table__search {
+  min-width: 0;
+}
+
+.datasets-table__search :deep(.hs-query-search) {
+  max-width: none;
+}
+
 .datasets-table__body {
   min-height: 0;
 }
@@ -694,7 +721,7 @@ const resetSort = () => {
 }
 
 .datasets-table__empty {
-  padding: 32px 16px;
+  padding: var(--hs-space-32) var(--hs-space-16);
   color: rgba(var(--v-theme-on-surface), 0.7);
 }
 
@@ -730,7 +757,7 @@ const resetSort = () => {
 .managed-count {
   height: 18px;
   min-width: 18px;
-  padding: 0 5px;
+  padding: 0 var(--hs-space-4);
   font-size: 0.65rem;
   font-weight: 700;
   color: rgb(var(--v-theme-primary));

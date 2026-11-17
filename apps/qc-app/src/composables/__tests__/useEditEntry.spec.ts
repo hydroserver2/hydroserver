@@ -11,7 +11,6 @@ const {
   startSession,
   currentView,
   selectedDrawer,
-  isDrawerOpen,
   resumeDatastreamId,
   openingDatastreamId,
   success,
@@ -36,7 +35,6 @@ const {
     startSession: vi.fn(),
     currentView: r('Select'),
     selectedDrawer: r('Select'),
-    isDrawerOpen: r(false),
     resumeDatastreamId,
     openingDatastreamId: r<string | null>(null),
     success: vi.fn(),
@@ -68,11 +66,9 @@ vi.mock('@/store/userInterface', async () => {
     useUIStore: defineStore('userInterface', () => ({
       currentView,
       selectedDrawer,
-      isDrawerOpen,
       showView: (view: string) => {
         currentView.value = view
         selectedDrawer.value = view
-        isDrawerOpen.value = true
       },
     })),
   }
@@ -115,7 +111,6 @@ beforeEach(() => {
   vi.clearAllMocks()
   currentView.value = 'Select'
   selectedDrawer.value = 'Select'
-  isDrawerOpen.value = false
   resumeDatastreamId.value = null
   openingDatastreamId.value = null
   qcDatastream.value = null
@@ -375,7 +370,6 @@ describe('useEditEntry', () => {
     useEditEntry().openEditor()
     expect(currentView.value).toBe('Edit')
     expect(selectedDrawer.value).toBe('Edit')
-    expect(isDrawerOpen.value).toBe(true)
     expect(clearEditTarget).not.toHaveBeenCalled()
     expect(resumeDatastreamId.value).toBe('mgd')
   })

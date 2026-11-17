@@ -47,7 +47,6 @@ export type View = DrawerType.Edit | DrawerType.Select
 export const useUIStore = defineStore('userInterface', () => {
   // Navigation Drawer
   const selectedDrawer = ref<DrawerType>(DrawerType.Select)
-  const isDrawerOpen = ref(true)
 
   // View
   const currentView = ref<View>(DrawerType.Select)
@@ -65,12 +64,10 @@ export const useUIStore = defineStore('userInterface', () => {
   const showView = (view: View) => {
     currentView.value = view
     selectedDrawer.value = view
-    isDrawerOpen.value = true
   }
 
   const onRailItemClicked = (title: DrawerType) => {
-    if (selectedDrawer.value === title) isDrawerOpen.value = !isDrawerOpen.value
-    else if (title !== DrawerType.None) showView(title)
+    if (title !== DrawerType.None) showView(title)
   }
 
   /** True while the plot is the Select view's read-only preview. An edit
@@ -201,7 +198,6 @@ export const useUIStore = defineStore('userInterface', () => {
 
   return {
     selectedDrawer,
-    isDrawerOpen,
     currentView,
     isPlotPreview,
     selectedOperation,

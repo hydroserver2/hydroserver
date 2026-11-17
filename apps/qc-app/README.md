@@ -50,7 +50,7 @@ Cross-origin isolation is on by default (`vite.config.ts` sends `Cross-Origin-Op
 src/
 ├─ pages/                       Routed views: Home (the Select and Edit views) and Workspaces.
 ├─ components/
-│  ├─ Navigation/               NavigationRail, EditDrawer, SelectDrawer.
+│  ├─ Navigation/               NavigationRail, EditDrawer.
 │  ├─ FilterPoints/             One panel per filter op (ValueThreshold, GapFinder, …).
 │  ├─ EditData/                 One panel per edit op (FillGaps, ChangeValues, …) + EditHistory.
 │  └─ VisualizeData/            DataVisualization, DataVisDatasetsTable, DatastreamInformationCard.

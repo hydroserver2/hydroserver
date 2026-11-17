@@ -1123,6 +1123,21 @@ describe('useDataVisStore.datastreamQuery', () => {
     expect(store.selectedProcessingLevelNames).toEqual(['Raw'])
   })
 
+  it('empties the table but keeps the site when the property is not measured there', async () => {
+    const { useDataVisStore } = await import('@/store/dataVisualization')
+    const store = useDataVisStore()
+    const site = { id: 's1', code: 'A' }
+    store.monitoringSites = [site] as any
+    store.datastreams = [
+      makeDs({ id: 'a', monitoringSite: site, observedProperty: { name: 'Temperature' } }),
+    ] as any
+    store.toggleDatastreamFilter('site', 'A')
+    store.toggleDatastreamFilter('observed-property', 'Flow')
+    expect(store.filteredDatastreams).toEqual([])
+    expect(store.selectedMonitoringSites).toEqual([site])
+    expect(store.parsedDatastreamQuery.filters.site).toEqual(['A'])
+  })
+
   it('does not repeat a site typed twice', async () => {
     const { useDataVisStore } = await import('@/store/dataVisualization')
     const store = useDataVisStore()

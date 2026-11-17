@@ -44,33 +44,27 @@ describe('useUIStore drawer', () => {
     qcDatastreamRef.value = null
   })
 
-  it('defaults to Select drawer open', () => {
+  it('defaults to the Select view', () => {
     const store = useUIStore()
     expect(store.selectedDrawer).toBe(DrawerType.Select)
-    expect(store.isDrawerOpen).toBe(true)
+    expect(store.currentView).toBe(DrawerType.Select)
   })
   it('onRailItemClicked switches drawer', () => {
     const store = useUIStore()
     store.onRailItemClicked(DrawerType.Edit)
     expect(store.selectedDrawer).toBe(DrawerType.Edit)
   })
-  it('onRailItemClicked same drawer toggles closed', () => {
-    const store = useUIStore()
-    store.onRailItemClicked(DrawerType.Select)
-    expect(store.isDrawerOpen).toBe(false)
-  })
-  it('onRailItemClicked same drawer twice re-opens', () => {
+  it('onRailItemClicked on the current view keeps it', () => {
     const store = useUIStore()
     store.onRailItemClicked(DrawerType.Select)
     store.onRailItemClicked(DrawerType.Select)
-    expect(store.isDrawerOpen).toBe(true)
+    expect(store.currentView).toBe(DrawerType.Select)
   })
   it('showView moves both the view and the drawer', () => {
     const store = useUIStore()
     store.showView(DrawerType.Edit)
     expect(store.currentView).toBe(DrawerType.Edit)
     expect(store.selectedDrawer).toBe(DrawerType.Edit)
-    expect(store.isDrawerOpen).toBe(true)
     store.showView(DrawerType.Select)
     expect(store.currentView).toBe(DrawerType.Select)
     expect(store.selectedDrawer).toBe(DrawerType.Select)
