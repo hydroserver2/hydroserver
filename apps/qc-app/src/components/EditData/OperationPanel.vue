@@ -177,7 +177,6 @@ function close() {
   gap: var(--hs-space-8);
   padding: var(--hs-space-8) var(--hs-space-12);
   background: var(--hs-surface-muted);
-  min-height: 40px;
 }
 
 .operation-panel__body {
@@ -246,9 +245,11 @@ function close() {
 
 /* The panel header already names the operation: hide the embedded
    card title (and the divider that follows it) to avoid duplication. */
-.operation-panel__section--op :deep(.v-card > .v-card-title),
+.operation-panel__section--op :deep(> .v-card > .v-card-title),
+.operation-panel__section--op :deep(> .v-form > .v-card > .v-card-title),
+.operation-panel__section--op :deep(> .v-card > .v-card-title + .v-divider),
 .operation-panel__section--op
-  :deep(.v-card > .v-card-title + .v-divider) {
+  :deep(> .v-form > .v-card > .v-card-title + .v-divider) {
   display: none !important;
 }
 </style>
