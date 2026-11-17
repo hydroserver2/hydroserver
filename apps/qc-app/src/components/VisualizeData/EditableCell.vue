@@ -192,7 +192,7 @@ watch(
 }
 
 .editable-cell__btn:hover {
-  background-color: rgba(0, 0, 0, 0.06);
+  background-color: rgba(var(--v-theme-on-surface), 0.06);
 }
 
 .editable-cell__btn--confirm {

@@ -28,6 +28,7 @@
       <v-menu location="bottom end" :close-on-content-click="false">
         <template #activator="{ props: menuProps }">
           <v-btn-icon
+            size="small"
             v-bind="menuProps"
             :icon="mdiDotsVertical"
             aria-label="Table options"

@@ -309,7 +309,7 @@ function fmtSamples(arr: number[] | undefined): string {
 }
 
 .rail-btn:hover .rail-pill {
-  background: rgba(0, 0, 0, 0.05);
+  background: rgba(var(--v-theme-on-surface), 0.05);
 }
 
 .rail-pill {

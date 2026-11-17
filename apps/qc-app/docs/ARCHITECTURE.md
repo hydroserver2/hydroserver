@@ -561,11 +561,12 @@ The app follows `packages/design-system` (see its `CONVENTIONS.md`).
   that most advances the page: Commit, Open editor, New session),
   `v-btn-dialog-action` (blue: Save, Apply, dialog submit),
   `v-btn-destructive` (solid red: Discard, Delete), `v-btn-cancel` and
-  `v-btn-icon`. Roles set color, variant and shape, so do not repeat them or
-  add a `size` to a role button. Any other button (toggles, row actions,
+  `v-btn-icon`. Roles set color, variant and shape, so do not repeat them. Set a `size`
+  where the layout needs one, as on `v-btn-icon` in dense rows. Any other button (toggles, row actions,
   menu triggers) stays a plain `v-btn`. There is no `v-btn-primary`.
 - **Color** is a Vuetify theme role (`color="primary"`, `bg-surface-muted`)
-  or an `--hs-*` token. No hex literals and no palette names such as `teal`
+  or an `--hs-*` token. No hex or `rgb()`/`rgba()` literals (use `rgba(var(--v-theme-<role>), x)`;
+  Plotly gets `themeRgba` from `utils/plotting/themeColor.ts`) and no palette names such as `teal`
   or `grey-darken-1`. Selection stays red (`error`).
 - **Plot colors** are not theme roles. `COLORS`, `LABEL_COLORS`,
   `QUALIFIER_COLORS` and the source-context colors in

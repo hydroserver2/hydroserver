@@ -191,6 +191,7 @@
         </div>
 
         <v-btn-icon
+          size="small"
           v-if="tab === 'plot' && !isPlotPreview"
           :icon="mdiShareVariantOutline"
           title="Copy shareable link"
@@ -207,6 +208,7 @@
         >
           <template v-slot:activator="{ props: menuProps }">
             <v-btn-icon
+              size="small"
               v-bind="menuProps"
               :icon="mdiHelpCircleOutline"
               title="Plot controls"
@@ -878,11 +880,11 @@ const onTabChange = async () => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  background-color: rgba(255, 255, 255, 0.92);
+  background-color: rgba(var(--v-theme-surface), 0.92);
   border: 1px solid rgba(var(--v-theme-primary), 0.2);
   border-radius: 4px;
   color: inherit;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 3px rgba(var(--v-theme-on-surface), 0.06);
   /* Re-enable so the native title tooltip fires. */
   pointer-events: auto;
 }
@@ -903,12 +905,12 @@ const onTabChange = async () => {
 
 .plot-crosshair--v {
   width: 0;
-  border-left: 1px dotted rgba(60, 60, 60, 0.45);
+  border-left: 1px dotted rgba(var(--v-theme-on-surface), 0.45);
 }
 
 .plot-crosshair--h {
   height: 0;
-  border-top: 1px dotted rgba(60, 60, 60, 0.45);
+  border-top: 1px dotted rgba(var(--v-theme-on-surface), 0.45);
 }
 
 .plot-coords {
@@ -918,12 +920,12 @@ const onTabChange = async () => {
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  background-color: rgba(255, 255, 255, 0.92);
+  background-color: rgba(var(--v-theme-surface), 0.92);
   border: 1px solid rgba(var(--v-theme-primary), 0.2);
   border-radius: 4px;
   color: rgba(var(--v-theme-on-surface), 0.75);
   z-index: 2;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 3px rgba(var(--v-theme-on-surface), 0.06);
 }
 
 /* Combobox-style data-points control. Wrapper owns the chrome
