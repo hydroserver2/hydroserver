@@ -9,7 +9,7 @@
     <div class="d-flex align-center ga-4 text-white">
       <v-icon color="white" size="45" :icon="icon" />
       <div>
-        <h6 class="text-title-large">{{ snack.title }}</h6>
+        <h6 class="hs-heading">{{ snack.title }}</h6>
         <div>{{ snack.message }}</div>
       </div>
     </div>

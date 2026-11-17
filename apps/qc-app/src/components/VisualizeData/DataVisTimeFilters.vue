@@ -1,7 +1,7 @@
 <template>
   <div class="d-flex flex-column ga-2 w-100">
     <div>
-      <div class="text-body-small text-medium-emphasis">
+      <div class="hs-text-sm text-medium-emphasis">
         <template v-if="description">{{ description }}</template>
         <template v-else>
           <strong>Loaded time window.</strong>
@@ -12,7 +12,7 @@
 
     <div class="d-flex flex-column ga-1">
       <div>
-        <div class="text-body-small text-medium-emphasis mb-1">From</div>
+        <div class="hs-text-sm text-medium-emphasis mb-1">From</div>
         <DatePickerField
           data-testid="date-range-from"
           :model-value="beginDate"
@@ -21,7 +21,7 @@
         />
       </div>
       <div>
-        <div class="text-body-small text-medium-emphasis mb-1">To</div>
+        <div class="hs-text-sm text-medium-emphasis mb-1">To</div>
         <DatePickerField
           data-testid="date-range-to"
           :model-value="endDate"

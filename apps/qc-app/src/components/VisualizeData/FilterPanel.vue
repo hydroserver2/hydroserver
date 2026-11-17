@@ -17,7 +17,7 @@
           v-else
           size="x-small"
           variant="tonal"
-          color="grey-lighten-1"
+          color="default"
           class="ml-2"
         >
           {{ total }}

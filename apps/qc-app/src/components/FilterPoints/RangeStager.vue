@@ -1,6 +1,6 @@
 ﻿<template>
   <div>
-    <div class="text-body-small text-medium-emphasis mb-2">Date range</div>
+    <div class="hs-text-sm text-medium-emphasis mb-2">Date range</div>
     <DatePickerField
       placeholder="From"
       :modelValue="fromDate"
@@ -28,7 +28,7 @@
       </v-chip>
     </div>
 
-    <div class="text-body-small text-medium-emphasis">
+    <div class="hs-text-sm text-medium-emphasis">
       Drag the blue band on the plot to resize, or edit the dates above.
     </div>
 
@@ -40,7 +40,7 @@
       density="compact"
       :icon="mdiCursorMove"
     >
-      <div class="text-body-small">
+      <div class="hs-text-sm">
         Range overlay hidden while the zoom, box-select, or lasso tool is
         active. Switch back to pan to resize it on the plot.
       </div>
@@ -54,7 +54,7 @@
       density="compact"
       :icon="mdiAlertOutline"
     >
-      <div class="text-body-small">{{ rangeWarning }}</div>
+      <div class="hs-text-sm">{{ rangeWarning }}</div>
     </v-alert>
   </div>
 </template>

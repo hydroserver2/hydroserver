@@ -32,13 +32,13 @@
     </template>
 
     <v-card max-width="440">
-      <v-card-title class="text-title-medium d-flex align-center ga-2">
+      <v-card-title class="hs-subheading d-flex align-center ga-2">
         <v-icon :icon="mdiSpeedometer" size="20" />
         Performance calibration
       </v-card-title>
       <v-divider />
 
-      <v-card-text class="text-body-medium">
+      <v-card-text>
         <p class="text-medium-emphasis mb-3">
           qc-utils decides per-operation whether to spawn web workers or run
           inline on the main thread. The crossover depends on your device:
@@ -48,12 +48,11 @@
         <div class="d-flex align-center justify-space-between mb-2">
           <div>
             <div class="font-weight-medium">Last calibrated</div>
-            <div class="text-body-small text-medium-emphasis">
+            <div class="hs-text-sm text-medium-emphasis">
               {{ lastCalibratedLabel }}
             </div>
           </div>
           <v-btn
-            size="small"
             variant="tonal"
             color="primary"
             :loading="running"
@@ -69,7 +68,7 @@
           type="warning"
           variant="tonal"
           density="compact"
-          class="mt-2 text-body-small"
+          class="mt-2 hs-text-sm"
         >
           SharedArrayBuffer is unavailable in this context: all operations are
           forced inline. Enable COOP/COEP headers to restore workers.
@@ -80,11 +79,11 @@
           <v-expansion-panels variant="accordion" flat>
             <v-expansion-panel>
               <v-expansion-panel-title
-                class="text-body-small font-weight-medium"
+                class="hs-text-sm font-weight-medium"
               >
                 Benchmark details
               </v-expansion-panel-title>
-              <v-expansion-panel-text class="text-body-small">
+              <v-expansion-panel-text class="hs-text-sm">
                 <table class="calibration-table">
                   <tbody>
                     <tr>
@@ -146,11 +145,11 @@
 
             <v-expansion-panel>
               <v-expansion-panel-title
-                class="text-body-small font-weight-medium"
+                class="hs-text-sm font-weight-medium"
               >
                 Operation table
               </v-expansion-panel-title>
-              <v-expansion-panel-text class="text-body-small">
+              <v-expansion-panel-text class="hs-text-sm">
                 <p class="text-medium-emphasis mb-2">
                   Weight is the operation's relative per-element cost against
                   the reference
@@ -325,11 +324,11 @@ function fmtSamples(arr: number[] | undefined): string {
 }
 
 .rail-btn-secondary {
-  color: #5f6368;
+  color: var(--hs-text-secondary);
 }
 
 .rail-btn-secondary:hover .rail-pill-secondary {
-  background: rgba(21, 101, 192, 0.08);
+  background: rgba(var(--v-theme-primary), 0.08);
 }
 
 .rail-pill-secondary {
@@ -338,7 +337,7 @@ function fmtSamples(arr: number[] | undefined): string {
 
 .rail-label {
   font-size: 10.5px;
-  color: #49454f;
+  color: var(--hs-text-secondary);
   line-height: 1.2;
   text-align: center;
 }
@@ -351,7 +350,7 @@ function fmtSamples(arr: number[] | undefined): string {
 }
 
 .op-table td:first-child {
-  font-family: monospace;
+  font-family: var(--hs-font-data);
   font-size: 0.75rem;
 }
 </style>

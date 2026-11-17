@@ -10,7 +10,7 @@
         computing-hint="Rebuilding fill preview…"
       />
 
-      <div class="text-body-small text-medium-emphasis mt-4 mb-2">
+      <div class="hs-text-sm text-medium-emphasis mt-4 mb-2">
         Fill with a value every
       </div>
       <div class="d-flex ga-2">
@@ -94,7 +94,7 @@
         density="compact"
         :icon="cadenceWarning.icon"
       >
-        <div class="text-body-small">{{ cadenceWarning.text }}</div>
+        <div class="hs-text-sm">{{ cadenceWarning.text }}</div>
       </v-alert>
 
       <v-alert
@@ -106,7 +106,7 @@
         density="compact"
         data-testid="fill-gaps-over-limit"
       >
-        <div class="text-body-small">
+        <div class="hs-text-sm">
           This would add {{ estimatedInsertions.toLocaleString() }} points.
           One fill can add at most {{ limit.toLocaleString() }} so the tab
           doesn't run out of memory. Choose a coarser cadence or a larger gap
@@ -134,7 +134,7 @@
             indeterminate
             color="primary"
           />
-          <div class="text-body-small">
+          <div class="hs-text-sm">
             <template v-if="isComputing"> Rebuilding fill preview… </template>
             <template v-else-if="!thresholdMs || !fillDeltaMs">
               Pick a gap threshold and fill cadence to preview the edit.
@@ -164,9 +164,7 @@
         Re-select gaps
       </v-btn>
       <v-spacer />
-      <v-btn
-        color="primary"
-        variant="flat"
+      <v-btn-dialog-action
         :disabled="
           isUpdating ||
           isComputing ||
@@ -177,7 +175,7 @@
         @click="onFillGaps"
       >
         Fill gaps
-      </v-btn>
+      </v-btn-dialog-action>
     </v-card-actions>
   </v-card>
 </template>

@@ -12,7 +12,7 @@
     </v-card-subtitle>
 
     <v-card-text>
-      <div class="text-body-small text-medium-emphasis mb-2">
+      <div class="hs-text-sm text-medium-emphasis mb-2">
         Pick one or more qualifier flags to apply.
       </div>
 
@@ -42,7 +42,7 @@
       </div>
 
       <div v-if="existingAtSelection.length">
-        <div class="text-body-small font-weight-medium mb-1">
+        <div class="hs-text-sm font-weight-medium mb-1">
           Already applied
         </div>
         <div class="d-flex flex-wrap ga-1">
@@ -61,14 +61,12 @@
 
     <v-card-actions>
       <v-spacer />
-      <v-btn
-        color="primary"
-        variant="flat"
+      <v-btn-dialog-action
         :disabled="!canApply"
         @click="onApply"
       >
         Apply
-      </v-btn>
+      </v-btn-dialog-action>
     </v-card-actions>
   </v-card>
 
@@ -94,11 +92,10 @@
       <v-card-actions>
         <v-spacer />
         <v-btn-cancel @click="closeNewQualifier">Cancel</v-btn-cancel>
-        <v-btn
-          color="primary"
+        <v-btn-dialog-action
           :disabled="!newName.trim()"
           @click="onCreateQualifier"
-        >Create</v-btn>
+        >Create</v-btn-dialog-action>
       </v-card-actions>
     </v-card>
   </v-dialog>

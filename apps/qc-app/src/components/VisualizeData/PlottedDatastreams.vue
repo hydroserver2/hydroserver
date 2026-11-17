@@ -54,7 +54,7 @@
           class="plotted-item__drag cursor-grab"
           :icon="mdiDragVertical"
           size="16"
-          :color="contextCount > 1 ? 'grey' : 'grey-lighten-2'"
+          :color="contextCount > 1 ? 'default' : 'text-muted'"
           title="Drag to reorder"
         />
         <span v-else />

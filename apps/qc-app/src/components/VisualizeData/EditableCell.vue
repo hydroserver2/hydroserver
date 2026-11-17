@@ -1,6 +1,6 @@
 <template>
   <div
-    class="editable-cell d-flex align-center w-100 ga-1"
+    class="editable-cell hs-font-data d-flex align-center w-100 ga-1"
     :class="{
       'editable-cell--edited': edited,
       'justify-end': align === 'end',

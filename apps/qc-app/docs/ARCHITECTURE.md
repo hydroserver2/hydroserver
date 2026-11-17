@@ -552,6 +552,28 @@ so older HydroServer deployments that don't yet serve CORP headers need
 the worker layer falls back to inline kernels, so the app keeps working
 either way (just slower on large edits).
 
+## Design system conventions
+
+The app follows `packages/design-system` (see its `CONVENTIONS.md`).
+`src/__tests__/designSystemConventions.spec.ts` enforces the rules below.
+
+- **Buttons** use a role alias: `v-btn-page-action` (green, the one action
+  that most advances the page: Commit, Open editor, New session),
+  `v-btn-dialog-action` (blue: Save, Apply, dialog submit),
+  `v-btn-destructive` (solid red: Discard, Delete), `v-btn-cancel` and
+  `v-btn-icon`. Roles set color, variant and shape, so do not repeat them or
+  add a `size` to a role button. Any other button (toggles, row actions,
+  menu triggers) stays a plain `v-btn`. There is no `v-btn-primary`.
+- **Color** is a Vuetify theme role (`color="primary"`, `bg-surface-muted`)
+  or an `--hs-*` token. No hex literals and no palette names such as `teal`
+  or `grey-darken-1`. Selection stays red (`error`).
+- **Plot colors** are not theme roles. `COLORS`, `LABEL_COLORS`,
+  `QUALIFIER_COLORS` and the source-context colors in
+  `utils/plotting/options.ts` read from `hsDataVizColors`.
+- **Type** uses the `typography.css` recipes: `hs-heading`, `hs-subheading`,
+  `hs-title`, `hs-label`, `hs-text-sm` and `hs-text-md`, plus `hs-font-data`
+  for IDs, timestamps and values. MD3 `text-*-*` classes are not used.
+
 ## See also
 
 - [README](../README.md): quick start, config, scripts

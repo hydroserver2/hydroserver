@@ -4,10 +4,10 @@
       <div class="d-flex align-center flex-shrink-0">
         <v-icon :icon="mdiTableEdit" class="mr-2" color="primary" size="20" />
         <div class="d-flex flex-column">
-          <span class="text-title-small font-weight-bold lh-1">
+          <span class="hs-title lh-1">
             Observations
           </span>
-          <span class="text-body-small text-medium-emphasis lh-1 mt-1">
+          <span class="hs-text-sm text-medium-emphasis lh-1 mt-1">
             <template v-if="editLock === 'readOnly'">
               Committed session, read-only
             </template>
@@ -27,7 +27,7 @@
           v-if="rowCount"
           size="small"
           variant="tonal"
-          color="grey-darken-1"
+          color="default"
           :prepend-icon="mdiFormatListNumbered"
         >
           {{ rowCount.toLocaleString() }} row{{ rowCount === 1 ? '' : 's' }}
@@ -45,18 +45,15 @@
           {{ pendingEditCount }} unsaved
         </v-chip>
 
-        <v-btn
+        <v-btn-destructive
           :disabled="!pendingEditCount || isUpdating"
-          variant="text"
-          size="small"
-          color="grey-darken-1"
           :prepend-icon="mdiUndoVariant"
           @click="discardEdits"
         >
           Discard
-        </v-btn>
+        </v-btn-destructive>
 
-        <v-btn
+        <v-btn-dialog-action
           :disabled="!pendingEditCount || isUpdating || editLock !== null"
           :title="
             editLock === 'preview'
@@ -64,14 +61,11 @@
               : undefined
           "
           :loading="isSaving"
-          color="primary"
-          variant="flat"
-          size="small"
           :prepend-icon="mdiContentSaveOutline"
           @click="onSaveChanges"
         >
           Save changes
-        </v-btn>
+        </v-btn-dialog-action>
       </div>
     </div>
 

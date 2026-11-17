@@ -6,34 +6,31 @@
           <v-icon :icon="copy.icon" size="22" />
         </v-avatar>
         <div class="d-flex flex-column">
-          <div class="text-title-large font-weight-bold">{{ copy.title }}</div>
-          <div class="text-body-small text-medium-emphasis">
+          <div class="hs-heading">{{ copy.title }}</div>
+          <div class="hs-text-sm text-medium-emphasis">
             {{ copy.subtitle }}
           </div>
         </div>
       </div>
 
-      <v-card-text class="text-body-medium pt-2 pb-4 px-6">
+      <v-card-text class="pt-2 pb-4 px-6">
         {{ copy.body }}
       </v-card-text>
 
       <v-divider />
 
       <v-card-actions class="d-flex align-center ga-2 px-4 py-3">
-        <v-btn
-          variant="text"
+        <v-btn-cancel
           data-testid="leave-cancel-btn"
           :disabled="!!leaveWork"
           @click="cancelLeave"
         >
           Cancel
-        </v-btn>
+        </v-btn-cancel>
         <v-spacer />
 
         <template v-if="leavePrompt.kind === 'unsaved'">
-          <v-btn
-            color="error"
-            variant="tonal"
+          <v-btn-destructive
             :prepend-icon="mdiBackupRestore"
             data-testid="leave-discard-edits-btn"
             :disabled="!!leaveWork"
@@ -41,10 +38,8 @@
             @click="discardEditsAndLeave"
           >
             Discard changes and close
-          </v-btn>
-          <v-btn
-            color="primary"
-            variant="flat"
+          </v-btn-destructive>
+          <v-btn-dialog-action
             :prepend-icon="mdiContentSaveOutline"
             data-testid="leave-save-btn"
             :disabled="!!leaveWork || !leavePrompt.canSave"
@@ -52,13 +47,11 @@
             @click="saveAndLeave"
           >
             Save and close
-          </v-btn>
+          </v-btn-dialog-action>
         </template>
 
         <template v-else-if="leavePrompt.kind === 'empty'">
-          <v-btn
-            color="error"
-            variant="tonal"
+          <v-btn-destructive
             :prepend-icon="mdiDeleteOutline"
             data-testid="leave-discard-session-btn"
             :disabled="!!leaveWork"
@@ -66,30 +59,26 @@
             @click="discardSessionAndLeave"
           >
             Discard session
-          </v-btn>
-          <v-btn
-            color="primary"
-            variant="flat"
+          </v-btn-destructive>
+          <v-btn-dialog-action
             :prepend-icon="mdiPauseCircleOutline"
             data-testid="leave-keep-btn"
             :disabled="!!leaveWork"
             @click="keepSession"
           >
             Keep session
-          </v-btn>
+          </v-btn-dialog-action>
         </template>
 
         <template v-else>
-          <v-btn
-            color="primary"
-            variant="flat"
+          <v-btn-dialog-action
             :prepend-icon="mdiClose"
             data-testid="leave-close-btn"
             :disabled="!!leaveWork"
             @click="keepSession"
           >
             Close
-          </v-btn>
+          </v-btn-dialog-action>
         </template>
       </v-card-actions>
     </v-card>

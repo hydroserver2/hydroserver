@@ -9,7 +9,6 @@
       <v-btn
         v-if="isEditing"
         v-bind="menuProps"
-        size="small"
         :variant="showSourceContext ? 'tonal' : 'text'"
         :color="showSourceContext ? 'primary' : undefined"
         :prepend-icon="
@@ -28,7 +27,6 @@
       <v-btn
         v-else
         v-bind="menuProps"
-        size="small"
         variant="tonal"
         color="primary"
         :prepend-icon="mdiCalendarRange"

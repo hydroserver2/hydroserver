@@ -46,4 +46,29 @@ describe('design system conventions', () => {
     }
     expect(existsSync(join(SRC, 'plugins', 'vuetify.ts'))).toBe(false)
   })
+
+  it('hardcodes no hex colors outside the nav rail', () => {
+    const hits = scanSource(/(?<![\w&/])#[0-9a-fA-F]{3,8}\b/).filter(
+      (hit) => !hit.includes('NavigationRail.vue'),
+    )
+    expect(hits).toEqual([])
+  })
+
+  it('uses no MD3 type classes', () => {
+    expect(
+      scanSource(/\btext-(display|headline|title|body|label)-(small|medium|large)\b/),
+    ).toEqual([])
+  })
+
+  it('uses no v-btn-primary', () => {
+    expect(scanSource(/v-btn-primary|VBtnPrimary/)).toEqual([])
+  })
+
+  it('uses no literal palette colors', () => {
+    const palette = '(red|teal|orange|green|blue|deep-purple|blue-grey|grey)'
+    expect(scanSource(new RegExp(`color="${palette}[a-z0-9-]*"`))).toEqual([])
+    expect(
+      scanSource(new RegExp(`\b(bg|text)-${palette}[a-z0-9-]*`)),
+    ).toEqual([])
+  })
 })

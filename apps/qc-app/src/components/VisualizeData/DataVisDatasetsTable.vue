@@ -3,7 +3,7 @@
     <v-toolbar flat density="compact" class="datasets-table__toolbar px-2">
       <div class="d-flex align-center ga-2" style="min-width: 0">
         <v-icon :icon="mdiDatabase" color="primary" size="18" />
-        <span class="text-body-medium font-weight-bold">Datastreams</span>
+        <span class="font-weight-bold">Datastreams</span>
         <v-chip
           size="x-small"
           :color="plottedSeries.length ? 'primary' : undefined"
@@ -27,11 +27,9 @@
 
       <v-menu location="bottom end" :close-on-content-click="false">
         <template #activator="{ props: menuProps }">
-          <v-btn
+          <v-btn-icon
             v-bind="menuProps"
             :icon="mdiDotsVertical"
-            size="small"
-            variant="text"
             aria-label="Table options"
             title="Table options"
           />
@@ -81,7 +79,7 @@
           <v-divider />
 
           <div class="pa-3">
-            <div class="text-body-small text-medium-emphasis mb-1">
+            <div class="hs-text-sm text-medium-emphasis mb-1">
               Visible columns
             </div>
             <v-checkbox
@@ -126,7 +124,7 @@
         </template>
 
         <template #header.edit>
-          <span class="text-body-small">Edit</span>
+          <span class="hs-text-sm">Edit</span>
         </template>
 
         <template v-slot:item.plot="{ item }">
@@ -255,11 +253,11 @@
         </template>
 
         <template #item.valueCount="{ item }">
-          <span class="num-cell">{{ formatCount(item.valueCount) }}</span>
+          <span class="num-cell hs-font-data">{{ formatCount(item.valueCount) }}</span>
         </template>
 
         <template #item.phenomenonEndTime="{ item }">
-          <span class="date-cell" :title="item.phenomenonEndTime || ''">{{
+          <span class="date-cell hs-font-data" :title="item.phenomenonEndTime || ''">{{
             formatTableDate(item.phenomenonEndTime)
           }}</span>
         </template>
@@ -267,15 +265,15 @@
         <template #no-data>
           <div v-if="search" class="datasets-table__empty d-flex flex-column align-center justify-center text-center">
             <v-icon :icon="mdiMagnifyClose" size="32" class="mb-2" />
-            <div class="text-body-medium mb-1">No matches for "{{ search }}"</div>
-            <div class="text-body-small text-medium-emphasis">
+            <div class="mb-1">No matches for "{{ search }}"</div>
+            <div class="hs-text-sm text-medium-emphasis">
               Try a shorter search term or clear it to see all datastreams.
             </div>
           </div>
           <div v-else class="datasets-table__empty d-flex flex-column align-center justify-center text-center">
             <v-icon :icon="mdiDatabaseSearchOutline" size="32" class="mb-2" />
-            <div class="text-body-medium mb-1">No datastreams to show</div>
-            <div class="text-body-small text-medium-emphasis">
+            <div class="mb-1">No datastreams to show</div>
+            <div class="hs-text-sm text-medium-emphasis">
               Adjust the filters in the left drawer or clear the search.
             </div>
           </div>
@@ -609,7 +607,7 @@ const resetSort = () => {
 }
 
 :deep(.v-table .v-data-table__tr:nth-child(even) td) {
-  background: #f7f7f7;
+  background: var(--hs-surface-muted);
 }
 
 /* Tint + primary leading bar so a plotted row reads even when the

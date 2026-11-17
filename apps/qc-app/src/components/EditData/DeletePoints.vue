@@ -16,7 +16,6 @@
         type="warning"
         density="compact"
         variant="tonal"
-        class="text-body-medium"
       >
         This removes
         <b>{{ selectedData?.length }}</b>
@@ -28,15 +27,13 @@
 
     <v-card-actions>
       <v-spacer />
-      <v-btn
-        color="error"
-        variant="flat"
+      <v-btn-destructive
         :prepend-icon="mdiTrashCanOutline"
         :disabled="isUpdating || !selectedData?.length"
         @click="onDeleteDataPoints"
       >
         Delete
-      </v-btn>
+      </v-btn-destructive>
     </v-card-actions>
   </v-card>
 </template>

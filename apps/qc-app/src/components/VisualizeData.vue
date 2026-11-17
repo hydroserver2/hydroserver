@@ -9,7 +9,7 @@
       >
         <v-icon :icon="mdiChartLine" color="primary" size="24" class="mr-1" />
         <div class="d-flex flex-column flex-1-1-auto" style="min-width: 0">
-          <span class="text-title-medium font-weight-bold">
+          <span class="hs-subheading">
             <template v-if="plottedDatastreams.length">
               {{ plottedDatastreams.length }}
               datastream{{ plottedDatastreams.length === 1 ? '' : 's' }}
@@ -17,7 +17,7 @@
             </template>
             <template v-else>No datastream plotted</template>
           </span>
-          <span class="text-body-small text-medium-emphasis">
+          <span class="hs-text-sm text-medium-emphasis">
             <template v-if="qcDatastream">
               Choose what to plot around the session you are editing
             </template>
@@ -83,15 +83,12 @@
       >
         <span
           v-if="!drawerCollapsed"
-          class="text-body-small text-medium-emphasis pl-2"
+          class="hs-text-sm text-medium-emphasis pl-2"
         >
           Operations
         </span>
         <v-spacer v-if="!drawerCollapsed" />
-        <v-btn
-          size="x-small"
-          variant="text"
-          density="comfortable"
+        <v-btn-icon
           :icon="drawerCollapsed ? mdiChevronRight : mdiChevronLeft"
           :title="drawerCollapsed ? 'Expand operations' : 'Collapse operations'"
           @click="drawerCollapsed = !drawerCollapsed"
@@ -141,10 +138,7 @@
         <div
           class="edit-view__sidebar-bar d-flex justify-center align-center py-1"
         >
-          <v-btn
-            size="x-small"
-            variant="text"
-            density="comfortable"
+          <v-btn-icon
             :icon="mdiChevronLeft"
             title="Expand panel"
             @click="auxCollapsed = false"
@@ -156,10 +150,7 @@
         <div
           class="edit-view__sidebar-bar d-flex align-center px-1 py-1 border-b"
         >
-          <v-btn
-            size="x-small"
-            variant="text"
-            density="comfortable"
+          <v-btn-icon
             :icon="mdiChevronRight"
             title="Collapse panel"
             @click="auxCollapsed = true"
@@ -183,7 +174,7 @@
               "
             />
             <v-icon :icon="mdiChartLine" color="primary" size="16" />
-            <span class="text-body-small font-weight-medium">
+            <span class="hs-text-sm font-weight-medium">
               Plotted Datastreams
             </span>
           </div>
@@ -231,23 +222,17 @@
                 <!-- Committing ends the session, so the footer swaps Save and
                      Commit for the one action left: opening the next one. -->
                 <template v-if="inProgressSession">
-                  <v-btn
+                  <v-btn-dialog-action
                     data-testid="exit-save-btn"
-                    size="small"
-                    variant="flat"
-                    color="primary"
                     :prepend-icon="mdiContentSaveOutline"
                     :disabled="saveDisabled"
                     :loading="isSavingDraft"
                     @click="onSaveDraft"
                   >
                     Save
-                  </v-btn>
-                  <v-btn
+                  </v-btn-dialog-action>
+                  <v-btn-destructive
                     data-testid="exit-discard-btn"
-                    size="small"
-                    variant="tonal"
-                    color="error"
                     :prepend-icon="mdiBackupRestore"
                     :disabled="!hasUnsavedChanges || isUpdating || isSavingDraft || isCommitting"
                     :loading="isDiscarding"
@@ -255,12 +240,9 @@
                     @click="showDiscardConfirm = true"
                   >
                     Discard
-                  </v-btn>
-                  <v-btn
+                  </v-btn-destructive>
+                  <v-btn-page-action
                     data-testid="exit-commit-btn"
-                    size="small"
-                    variant="flat"
-                    color="success"
                     :prepend-icon="mdiCloudCheckOutline"
                     :disabled="commitDisabled"
                     :loading="isCommitting"
@@ -268,14 +250,11 @@
                     @click="openCommit"
                   >
                     Commit
-                  </v-btn>
+                  </v-btn-page-action>
                 </template>
-                <v-btn
+                <v-btn-page-action
                   v-else
                   data-testid="exit-new-session-btn"
-                  size="small"
-                  variant="flat"
-                  color="primary"
                   :prepend-icon="mdiPlus"
                   :disabled="!canEditWorkspace"
                   :title="
@@ -286,11 +265,10 @@
                   @click="startEditing?.openNewSession()"
                 >
                   New session
-                </v-btn>
+                </v-btn-page-action>
                 <v-spacer />
                 <v-btn
                   data-testid="exit-close-btn"
-                  size="small"
                   variant="tonal"
                   :prepend-icon="mdiClose"
                   :disabled="isSavingDraft || isCommitting"
@@ -346,13 +324,13 @@
             <v-icon :icon="mdiCloudCheckOutline" size="22" />
           </v-avatar>
           <div class="d-flex flex-column">
-            <div class="text-title-large font-weight-bold">Commit session to datastream?</div>
-            <div class="text-body-small text-medium-emphasis">
+            <div class="hs-heading">Commit session to datastream?</div>
+            <div class="hs-text-sm text-medium-emphasis">
               Materializes this session into the managed datastream
             </div>
           </div>
         </div>
-        <v-card-text class="text-body-medium pt-2 pb-4 px-6">
+        <v-card-text class="pt-2 pb-4 px-6">
           If the source data hasn't changed since you started, your edits
           <strong>replace</strong> the managed datastream over this session's
           range. The session then becomes read-only.
@@ -370,17 +348,16 @@
         </div>
         <v-divider />
         <v-card-actions class="d-flex align-center ga-2 px-4 py-3">
-          <v-btn variant="text" @click="showCommitConfirm = false">Cancel</v-btn>
+          <v-btn-cancel @click="showCommitConfirm = false">Cancel</v-btn-cancel>
           <v-spacer />
-          <v-btn
+          <v-btn-dialog-action
             color="success"
-            variant="flat"
             :prepend-icon="mdiCloudCheckOutline"
             :loading="isCommitting"
             @click="onCommit"
           >
             Commit
-          </v-btn>
+          </v-btn-dialog-action>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -392,29 +369,27 @@
             <v-icon :icon="mdiContentSaveAlertOutline" size="22" />
           </v-avatar>
           <div class="d-flex flex-column">
-            <div class="text-title-large font-weight-bold">Discard unsaved edits?</div>
-            <div class="text-body-small text-medium-emphasis">
+            <div class="hs-heading">Discard unsaved edits?</div>
+            <div class="hs-text-sm text-medium-emphasis">
               {{ unsavedEditCount }} edit{{ unsavedEditCount === 1 ? '' : 's' }}
               since the last save
             </div>
           </div>
         </div>
-        <v-card-text class="text-body-medium pt-2 pb-4 px-6">
+        <v-card-text class="pt-2 pb-4 px-6">
           Viewing another session drops the edits made since the last save.
           Save first to keep them.
         </v-card-text>
         <v-divider />
         <v-card-actions class="d-flex align-center ga-2 px-4 py-3">
-          <v-btn variant="text" @click="showViewConfirm = false">Cancel</v-btn>
+          <v-btn-cancel @click="showViewConfirm = false">Cancel</v-btn-cancel>
           <v-spacer />
-          <v-btn
-            color="warning"
-            variant="flat"
+          <v-btn-destructive
             data-testid="confirm-view-session-btn"
             @click="onConfirmViewSession"
           >
             Discard and view
-          </v-btn>
+          </v-btn-destructive>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -426,31 +401,29 @@
             <v-icon :icon="mdiBackupRestore" size="22" />
           </v-avatar>
           <div class="d-flex flex-column">
-            <div class="text-title-large font-weight-bold">Discard unsaved edits?</div>
-            <div class="text-body-small text-medium-emphasis">
+            <div class="hs-heading">Discard unsaved edits?</div>
+            <div class="hs-text-sm text-medium-emphasis">
               {{ unsavedEditCount }} edit{{ unsavedEditCount === 1 ? '' : 's' }}
               since the last save
             </div>
           </div>
         </div>
-        <v-card-text class="text-body-medium pt-2 pb-4 px-6">
+        <v-card-text class="pt-2 pb-4 px-6">
           The session returns to its last saved state. Edits already saved to
           the session stay. This cannot be undone.
         </v-card-text>
         <v-divider />
         <v-card-actions class="d-flex align-center ga-2 px-4 py-3">
-          <v-btn variant="text" @click="showDiscardConfirm = false">Cancel</v-btn>
+          <v-btn-cancel @click="showDiscardConfirm = false">Cancel</v-btn-cancel>
           <v-spacer />
-          <v-btn
-            color="error"
-            variant="flat"
+          <v-btn-destructive
             :prepend-icon="mdiBackupRestore"
             data-testid="confirm-discard-btn"
             :loading="isDiscarding"
             @click="onDiscardUnsaved"
           >
             Discard edits
-          </v-btn>
+          </v-btn-destructive>
         </v-card-actions>
       </v-card>
     </v-dialog>

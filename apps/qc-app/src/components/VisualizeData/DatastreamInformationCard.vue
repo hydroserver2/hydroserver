@@ -18,13 +18,13 @@
       </v-btn>
     </v-toolbar>
 
-    <div v-if="datastream.name || datastream.description" class="pa-4 bg-grey-lighten-5">
-      <div v-if="datastream.name" class="text-title-large text-grey-darken-3">
+    <div v-if="datastream.name || datastream.description" class="pa-4 bg-surface-subtle">
+      <div v-if="datastream.name" class="hs-heading">
         {{ datastream.name }}
       </div>
       <div
         v-if="datastream.description"
-        class="text-body-medium text-medium-emphasis mt-1"
+        class="text-medium-emphasis mt-1"
       >
         {{ datastream.description }}
       </div>
@@ -43,7 +43,7 @@
         <v-chip
           v-if="datastream.observedProperty"
           size="small"
-          color="blue-grey"
+          color="default"
           variant="tonal"
           :prepend-icon="mdiWater"
           :title="`Filter table by observed property: ${datastream.observedProperty.name}`"
@@ -54,7 +54,7 @@
         <v-chip
           v-if="datastream.processingLevel"
           size="small"
-          color="deep-purple"
+          color="default"
           variant="tonal"
           :prepend-icon="mdiLayers"
           :title="`Filter table by processing level: ${datastream.processingLevel.name}`"
@@ -64,7 +64,7 @@
         </v-chip>
         <v-chip
           size="small"
-          color="teal"
+          color="default"
           variant="tonal"
           :prepend-icon="mdiCounter"
         >
@@ -72,7 +72,7 @@
         </v-chip>
         <v-chip
           size="small"
-          :color="datastream.isPrivate ? 'orange' : 'green'"
+          :color="datastream.isPrivate ? 'warning' : 'success'"
           variant="tonal"
           :prepend-icon="datastream.isPrivate ? mdiLock : mdiLockOpenVariant"
         >
@@ -83,7 +83,7 @@
 
     <v-divider />
 
-    <v-card-text class="pa-0 bg-grey-lighten-4">
+    <v-card-text class="pa-0 bg-surface-muted">
       <v-expansion-panels
         v-model="expandedPanels"
         multiple
@@ -109,8 +109,8 @@
                       v-for="[key, value] in Object.entries(item.value as Tags)"
                       :key="key"
                       size="small"
-                      color="blue-grey-lighten-4"
-                      variant="flat"
+                      color="default"
+                      variant="tonal"
                       class="tag-chip"
                     >
                       <strong>{{ key }}</strong>:&nbsp;{{ value }}
@@ -189,23 +189,23 @@
 
     <v-divider />
 
-    <v-card-actions class="pa-3 bg-grey-lighten-5">
+    <v-card-actions class="pa-3 bg-surface-subtle">
       <v-spacer />
       <v-btn-cancel @click="$emit('close')">Cancel</v-btn-cancel>
-      <v-btn-primary
+      <v-btn
+        variant="tonal"
         :prepend-icon="mdiPlus"
-        color="blue-lighten-3"
         @click="addToPlot(datastream)"
       >
         Add to Current Plot
-      </v-btn-primary>
-      <v-btn-primary
+      </v-btn>
+      <v-btn-dialog-action
         type="submit"
         :prepend-icon="mdiChartLine"
         @click="clearAndPlot(datastream)"
       >
         Clear and Plot
-      </v-btn-primary>
+      </v-btn-dialog-action>
     </v-card-actions>
   </v-card>
 </template>
@@ -266,7 +266,7 @@ function filterByProcessingLevel() {
   emit('close')
 }
 
-const MetadataList = (props: { items: { label: string; value: any }[] }, { slots }: any) =>
+const MetadataList = (props: { items: { label: string; value: any; data?: boolean }[] }, { slots }: any) =>
   h(
     'dl',
     { class: 'metadata-list' },
@@ -274,7 +274,10 @@ const MetadataList = (props: { items: { label: string; value: any }[] }, { slots
       h('dt', { key: `k-${index}`, class: 'metadata-list__key' }, item.label),
       h(
         'dd',
-        { key: `v-${index}`, class: 'metadata-list__value' },
+        {
+          key: `v-${index}`,
+          class: ['metadata-list__value', { 'hs-font-data': item.data }],
+        },
         slots.value
           ? slots.value({ item })
           : [item.value === null || item.value === undefined || item.value === '' ? '–' : String(item.value)]
@@ -308,14 +311,14 @@ const generalItems = computed(() => [
   { label: 'Workspace Name', value: d.value.workspace?.name },
   { label: 'Datastream Name', value: d.value.name },
   { label: 'Description', value: d.value.description },
-  { label: 'Number Of Observations', value: d.value.valueCount?.toLocaleString() },
-  { label: 'Date Last Updated', value: formatTimeWithZone(d.value.phenomenonEndTime) },
-  { label: 'Begin Date', value: formatTimeWithZone(d.value.phenomenonBeginTime) },
-  { label: 'End Date', value: formatTimeWithZone(d.value.phenomenonEndTime) },
+  { label: 'Number Of Observations', value: d.value.valueCount?.toLocaleString(), data: true },
+  { label: 'Date Last Updated', value: formatTimeWithZone(d.value.phenomenonEndTime), data: true },
+  { label: 'Begin Date', value: formatTimeWithZone(d.value.phenomenonBeginTime), data: true },
+  { label: 'End Date', value: formatTimeWithZone(d.value.phenomenonEndTime), data: true },
   { label: 'Type', value: DATASTREAM_TYPE_LABELS[d.value.type] ?? d.value.type },
   { label: 'Sample Medium', value: d.value.sampledMedium },
-  { label: 'No-data Value', value: d.value.noDataValue },
-  { label: 'Id', value: d.value.id },
+  { label: 'No-data Value', value: d.value.noDataValue, data: true },
+  { label: 'Id', value: d.value.id, data: true },
   { label: 'Aggregation Statistic', value: d.value.aggregationStatistic },
   { label: 'Intended Time Spacing', value: d.value.intendedTimeSpacing },
   { label: 'Intended Time Spacing Unit', value: d.value.intendedTimeSpacingUnit },
@@ -335,15 +338,15 @@ const locationItems = computed(() => {
     { label: 'Site Code', value: t.code },
     { label: 'Description', value: t.description },
     { label: 'Site Type', value: t.type },
-    { label: 'Latitude', value: l.latitude },
-    { label: 'Longitude', value: l.longitude },
-    { label: 'Elevation (m)', value: l.elevationM },
+    { label: 'Latitude', value: l.latitude, data: true },
+    { label: 'Longitude', value: l.longitude, data: true },
+    { label: 'Elevation (m)', value: l.elevationM, data: true },
     { label: 'Elevation Datum', value: l.elevationDatum },
     { label: 'State/Province/Region', value: l.adminArea1 },
     { label: 'County/District', value: l.adminArea2 },
     { label: 'Country', value: l.country },
     { label: 'Is Private', value: t.isPrivate ? 'Yes' : 'No' },
-    { label: 'MonitoringSite Id', value: t.id },
+    { label: 'MonitoringSite Id', value: t.id, data: true },
   ]
 })
 
@@ -446,7 +449,7 @@ const processingLevelItems = computed(() => {
   margin: 0;
   border-radius: 6px;
   overflow: hidden;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
 }
 
 .metadata-list__key {
@@ -455,11 +458,11 @@ const processingLevelItems = computed(() => {
   font-weight: 700 !important;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: rgba(0, 0, 0, 0.56) !important;
+  color: rgba(var(--v-theme-on-surface), 0.56) !important;
   padding: 0.55rem 0.9rem;
-  background-color: #f5f7fa;
-  border-right: 1px solid rgba(0, 0, 0, 0.08);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  background-color: var(--hs-surface-muted);
+  border-right: 1px solid rgba(var(--v-theme-on-surface), 0.08);
+  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.06);
   display: flex;
   align-items: center;
   margin: 0;
@@ -467,13 +470,13 @@ const processingLevelItems = computed(() => {
 
 .metadata-list__value {
   margin: 0;
-  color: rgba(0, 0, 0, 0.9) !important;
+  color: rgba(var(--v-theme-on-surface), 0.9) !important;
   font-size: 0.925rem !important;
   font-weight: 500 !important;
   padding: 0.55rem 0.9rem;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.06);
   word-break: break-word;
-  background-color: #ffffff;
+  background-color: var(--hs-surface);
   display: flex;
   align-items: center;
   min-height: 2.25rem;

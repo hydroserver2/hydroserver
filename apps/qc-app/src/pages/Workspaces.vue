@@ -3,8 +3,8 @@
     <div class="d-flex align-center mb-6">
       <v-icon :icon="mdiViewGridOutline" color="primary" size="28" class="mr-3" />
       <div>
-        <h1 class="text-headline-medium mb-1">Select a workspace</h1>
-        <p class="text-body-medium text-medium-emphasis mb-0">
+        <h1 class="hs-heading mb-1">Select a workspace</h1>
+        <p class="text-medium-emphasis mb-0">
           Pick the workspace you'd like to work in. Only workspaces you
           own or have been given a role on are listed.
         </p>
@@ -25,7 +25,7 @@
 
     <v-card v-if="isLoading" class="pa-6 text-center">
       <v-progress-circular indeterminate color="primary" size="32" />
-      <div class="text-body-small text-medium-emphasis mt-3">
+      <div class="hs-text-sm text-medium-emphasis mt-3">
         Loading workspaces…
       </div>
     </v-card>
@@ -35,7 +35,7 @@
       class="pa-6 text-center"
     >
       <v-icon :icon="mdiAlertOutline" color="warning" size="32" class="mb-2" />
-      <div class="text-body-medium">
+      <div>
         You don't have access to any workspaces yet. Ask a workspace
         owner to add you as a collaborator, then reload this page.
       </div>
@@ -59,7 +59,7 @@
           </template>
 
           <template #subtitle>
-            <span v-if="ws.owner?.name" class="text-body-small">
+            <span v-if="ws.owner?.name" class="hs-text-sm">
               Owned by {{ ws.owner.name }}
             </span>
           </template>
@@ -80,7 +80,7 @@
                     :data-testid="`workspace-role-${ws.id}`"
                     size="x-small"
                     variant="tonal"
-                    :color="canEdit(ws) ? 'primary' : 'grey-darken-1'"
+                    :color="canEdit(ws) ? 'primary' : 'default'"
                     :prepend-icon="canEdit(ws) ? mdiPencil : mdiEyeOutline"
                   >
                     {{ roleName(ws) }}
@@ -99,7 +99,7 @@
                     :color="
                       !datastreamCountsLoading && datastreamCount(ws.id) > 0
                         ? 'primary'
-                        : 'grey-darken-1'
+                        : 'default'
                     "
                     :prepend-icon="mdiChartTimelineVariant"
                   >
@@ -122,7 +122,7 @@
                     :color="
                       !qualifierCountsLoading && qualifierCount(ws.id) > 0
                         ? 'primary'
-                        : 'grey-darken-1'
+                        : 'default'
                     "
                     :prepend-icon="mdiFlagOutline"
                   >
@@ -135,7 +135,6 @@
               </v-tooltip>
               <v-btn
                 :data-testid="`workspace-pick-${ws.id}`"
-                size="small"
                 variant="flat"
                 color="primary"
                 :append-icon="isCurrent(ws) ? mdiArrowRight : undefined"

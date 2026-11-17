@@ -6,7 +6,7 @@
   >
     <div class="edit-target-panel__header d-flex align-center ga-1 px-3 py-1">
       <v-icon :icon="mdiPencil" color="primary" size="16" />
-      <span class="text-body-small font-weight-medium">Editing</span>
+      <span class="hs-text-sm font-weight-medium">Editing</span>
     </div>
 
     <v-divider />
@@ -14,12 +14,12 @@
     <div class="d-flex flex-column ga-2 pa-3">
       <div style="min-width: 0">
         <div
-          class="text-body-medium font-weight-medium"
+          class="font-weight-medium"
           :title="qcDatastream.name"
         >
           {{ qcDatastream.name }}
         </div>
-        <div class="text-body-small text-medium-emphasis">
+        <div class="hs-text-sm text-medium-emphasis">
           Session {{ sessionWindow }}
         </div>
       </div>
@@ -30,7 +30,7 @@
           :color="unsavedEditCount ? 'warning' : 'success'"
           size="16"
         />
-        <span class="text-body-small" data-testid="edit-target-unsaved">
+        <span class="hs-text-sm" data-testid="edit-target-unsaved">
           <template v-if="unsavedEditCount">
             {{ unsavedEditCount }} unsaved
             edit{{ unsavedEditCount === 1 ? '' : 's' }}
@@ -39,21 +39,18 @@
         </span>
       </div>
 
-      <div class="text-body-small text-medium-emphasis">
+      <div class="hs-text-sm text-medium-emphasis">
         Plot other datastreams around this session, then open the editor.
       </div>
 
-      <v-btn
+      <v-btn-page-action
         data-testid="open-editor-btn"
-        size="small"
-        variant="flat"
-        color="primary"
         :prepend-icon="mdiPencil"
         block
         @click="openEditor"
       >
         Open editor
-      </v-btn>
+      </v-btn-page-action>
     </div>
   </div>
 </template>

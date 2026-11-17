@@ -15,16 +15,16 @@
           class="mb-4"
         />
         <template v-if="loadingCount">
-          <div class="text-title-medium font-weight-bold mb-1">
+          <div class="hs-subheading mb-1">
             Loading observations…
           </div>
-          <div class="text-body-small text-medium-emphasis">
+          <div class="hs-text-sm text-medium-emphasis">
             Fetching data for
             {{ loadingCount }}
             datastream{{ loadingCount === 1 ? '' : 's' }}
           </div>
         </template>
-        <div v-else class="text-title-medium font-weight-bold">
+        <div v-else class="hs-subheading">
           Opening the edit session…
         </div>
       </div>
@@ -50,10 +50,10 @@
         color="warning"
         class="mb-3"
       />
-      <div class="text-title-medium font-weight-bold mb-1">
+      <div class="hs-subheading mb-1">
         No observations in this range
       </div>
-      <div class="text-body-medium text-medium-emphasis" style="max-width: 360px">
+      <div class="text-medium-emphasis" style="max-width: 360px">
         The selected datastream{{ seriesDatastreams.length === 1 ? '' : 's' }}
         returned no data for the current time window. Try a different range
         from the <b>Time range</b> menu above.
@@ -74,8 +74,8 @@
             class="data-vis-state__step-icon"
           />
           <div class="data-vis-state__step-body">
-            <div class="text-title-small font-weight-bold">Find a datastream</div>
-            <div class="text-body-small text-medium-emphasis">
+            <div class="hs-title">Find a datastream</div>
+            <div class="hs-text-sm text-medium-emphasis">
               Use the filters on the left drawer and the search bar at the top of
               the table to narrow the list.
             </div>
@@ -91,8 +91,8 @@
             class="data-vis-state__step-icon"
           />
           <div class="data-vis-state__step-body">
-            <div class="text-title-small font-weight-bold">Plot datastreams</div>
-            <div class="text-body-small text-medium-emphasis">
+            <div class="hs-title">Plot datastreams</div>
+            <div class="hs-text-sm text-medium-emphasis">
               Click the <b>Plot</b> checkbox on rows to preview them together.
             </div>
           </div>
@@ -107,8 +107,8 @@
             class="data-vis-state__step-icon"
           />
           <div class="data-vis-state__step-body">
-            <div class="text-title-small font-weight-bold">Set the time range</div>
-            <div class="text-body-small text-medium-emphasis">
+            <div class="hs-title">Set the time range</div>
+            <div class="hs-text-sm text-medium-emphasis">
               Pick the period to inspect from the <b>Time range</b> menu
               above, before or after plotting.
             </div>
@@ -124,8 +124,8 @@
             class="data-vis-state__step-icon"
           />
           <div class="data-vis-state__step-body">
-            <div class="text-title-small font-weight-bold">Edit one</div>
-            <div class="text-body-small text-medium-emphasis">
+            <div class="hs-title">Edit one</div>
+            <div class="hs-text-sm text-medium-emphasis">
               Click <b>Edit</b> on a row to pick or create its QC datastream and
               start a session.
             </div>

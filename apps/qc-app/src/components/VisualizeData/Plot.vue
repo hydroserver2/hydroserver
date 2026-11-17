@@ -124,7 +124,7 @@
               data-testid="tooltips-mode-menu"
             >
               <v-list-subheader
-                class="text-uppercase text-body-small font-weight-bold"
+                class="text-uppercase hs-label"
               >
                 Data points
               </v-list-subheader>
@@ -142,14 +142,14 @@
                         ? mdiCheckCircle
                         : mdiCircleOutline
                     "
-                    :color="tooltipsMode === opt.value ? 'primary' : 'grey'"
+                    :color="tooltipsMode === opt.value ? 'primary' : 'default'"
                     size="18"
                   />
                 </template>
-                <v-list-item-title class="text-body-medium">
+                <v-list-item-title>
                   {{ opt.title }}
                 </v-list-item-title>
-                <v-list-item-subtitle class="text-body-small">
+                <v-list-item-subtitle class="hs-text-sm">
                   {{ opt.subtitle }}
                 </v-list-item-subtitle>
               </v-list-item>
@@ -157,7 +157,7 @@
               <template v-if="tooltipsMode === 'auto'">
                 <v-divider class="my-1" />
                 <div class="px-3 pt-1 pb-3">
-                  <div class="text-body-small text-medium-emphasis mb-2">
+                  <div class="hs-text-sm text-medium-emphasis mb-2">
                     Points stop rendering above this count; only the line
                     remains.<br />Raise on fast machines, lower on slow ones.
                   </div>
@@ -176,16 +176,13 @@
                       class="flex-grow-1"
                       @keyup.enter="applyThreshold"
                     />
-                    <v-btn
+                    <v-btn-dialog-action
                       data-testid="threshold-apply-btn"
-                      color="primary"
-                      size="small"
-                      variant="flat"
                       :disabled="!isPendingThresholdValid"
                       @click="applyThreshold"
                     >
                       Apply
-                    </v-btn>
+                    </v-btn-dialog-action>
                   </div>
                 </div>
               </template>
@@ -193,10 +190,8 @@
           </v-menu>
         </div>
 
-        <v-btn
+        <v-btn-icon
           v-if="tab === 'plot' && !isPlotPreview"
-          size="small"
-          variant="text"
           :icon="mdiShareVariantOutline"
           title="Copy shareable link"
           aria-label="Copy shareable link"
@@ -211,10 +206,8 @@
           offset="6"
         >
           <template v-slot:activator="{ props: menuProps }">
-            <v-btn
+            <v-btn-icon
               v-bind="menuProps"
-              variant="text"
-              size="small"
               :icon="mdiHelpCircleOutline"
               title="Plot controls"
               aria-label="Plot controls"
@@ -222,13 +215,13 @@
           </template>
 
           <v-card max-width="360" class="plot-help">
-            <v-card-title class="text-title-medium d-flex align-center ga-2">
+            <v-card-title class="hs-subheading d-flex align-center ga-2">
               Plot tips
             </v-card-title>
             <v-divider />
             <v-list density="compact" class="py-1" lines="two">
               <v-list-subheader
-                class="text-uppercase text-body-small font-weight-bold"
+                class="text-uppercase hs-label"
               >
                 Gestures
               </v-list-subheader>
@@ -240,10 +233,10 @@
                 <template v-slot:prepend>
                   <v-icon :icon="g.icon" size="18" class="mr-2" />
                 </template>
-                <v-list-item-title class="text-body-medium font-weight-medium">
+                <v-list-item-title class="font-weight-medium">
                   {{ g.title }}
                 </v-list-item-title>
-                <v-list-item-subtitle class="text-body-small">
+                <v-list-item-subtitle class="hs-text-sm">
                   {{ g.desc }}
                 </v-list-item-subtitle>
               </v-list-item>
@@ -251,7 +244,7 @@
               <v-divider class="my-1" />
 
               <v-list-subheader
-                class="text-uppercase text-body-small font-weight-bold"
+                class="text-uppercase hs-label"
               >
                 Keyboard
               </v-list-subheader>
@@ -263,10 +256,10 @@
                 <template v-slot:prepend>
                   <v-icon :icon="k.icon" size="18" class="mr-2" />
                 </template>
-                <v-list-item-title class="text-body-medium font-weight-medium">
+                <v-list-item-title class="font-weight-medium">
                   {{ k.title }}
                 </v-list-item-title>
-                <v-list-item-subtitle class="text-body-small">
+                <v-list-item-subtitle class="hs-text-sm">
                   <kbd class="plot-help__kbd">{{ k.keys }}</kbd>
                   {{ k.desc }}
                 </v-list-item-subtitle>
@@ -359,7 +352,7 @@
             />
             <div
               v-show="showCoordinates && tab === 'plot'"
-              class="plot-coords position-absolute pointer-events-none"
+              class="plot-coords hs-font-data position-absolute pointer-events-none"
               aria-live="polite"
             >
               <span class="mr-2">
