@@ -6,22 +6,14 @@
     offset="8"
   >
     <template #activator="{ props: menuProps }">
-      <v-tooltip location="right" :open-delay="400">
-        <template #activator="{ props: tipProps }">
-          <button
-            v-bind="{ ...menuProps, ...tipProps }"
-            type="button"
-            class="rail-btn rail-btn-secondary"
-            data-testid="nav-rail-time-zone"
-          >
-            <span class="rail-pill rail-pill-secondary">
-              <v-icon :icon="mdiEarth" size="22" />
-            </span>
-            <span class="rail-label">{{ abbreviation }}</span>
-          </button>
-        </template>
-        <span>Time zone: {{ description }}</span>
-      </v-tooltip>
+      <HsNavRailButton
+        v-bind="menuProps"
+        :icon="mdiEarth"
+        label="Time zone"
+        :sublabel="abbreviation"
+        :tooltip="`Time zone: ${description}`"
+        data-testid="nav-rail-time-zone"
+      />
     </template>
 
     <v-card width="380" data-testid="time-zone-menu">
@@ -97,6 +89,7 @@ import { mdiCrosshairsGps, mdiEarth } from '@mdi/js'
  *  the same choice a data connection's timestamps offer. */
 
 import { computed, ref } from 'vue'
+import { HsNavRailButton } from '@hydroserver/design-system/vue'
 import { DST_AWARE_TIMEZONES, FIXED_OFFSET_TIMEZONES } from '@uwrl/qc-utils'
 import { useDisplayZone } from '@/composables/useDisplayZone'
 import {

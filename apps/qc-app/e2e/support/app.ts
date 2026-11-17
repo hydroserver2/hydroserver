@@ -165,9 +165,13 @@ export async function waitForEditorReady(page: Page): Promise<void> {
   )
 }
 
+/** A view button in the nav rail, by its label. */
+export const railItem = (page: Page, label: 'Select' | 'Edit') =>
+  page.getByTestId('nav-rail').getByRole('button', { name: label, exact: true })
+
 /** Show the Select view from the nav rail. */
 export async function goToSelect(page: Page): Promise<void> {
-  await page.getByTestId('nav-rail-item-select').click()
+  await railItem(page, 'Select').click()
   await expect(page.getByTestId('datastreams-table')).toBeVisible({
     timeout: 30_000,
   })

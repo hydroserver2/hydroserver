@@ -15,6 +15,7 @@ import {
   goToSelect,
   gotoHome,
   openOp,
+  railItem,
   setupEditView,
   startSessionFromRow,
   waitForEditorReady,
@@ -35,7 +36,7 @@ const editPanel = (page: Page) => page.getByTestId('edit-target-panel')
 const sidePanel = (page: Page) => page.getByTestId('select-side-panel')
 
 async function goToEditor(page: Page) {
-  await page.getByTestId('nav-rail-item-edit').click()
+  await railItem(page, 'Edit').click()
   await waitForEditorReady(page)
 }
 
@@ -197,9 +198,9 @@ test.describe('Select while editing', () => {
       timeout: 30_000,
     })
     await expect(editPanel(page)).toBeVisible({ timeout: 30_000 })
-    await expect(page.getByTestId('nav-rail-item-edit')).toHaveAttribute(
+    await expect(railItem(page, 'Edit')).not.toHaveAttribute(
       'aria-disabled',
-      'false'
+      'true'
     )
   })
 
