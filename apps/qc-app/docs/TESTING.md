@@ -164,6 +164,14 @@ undefined (reading 'value')` from inside a `setTimeout` (the
    `enableAutoUnmount(afterEach)`, or wrappers from earlier tests keep
    handling the events later tests dispatch.
 
+### Icons
+
+Icons are `@mdi/js` paths bound with `:icon`, never `mdi-*` strings; the
+Vuetify instance uses the `mdi-svg` iconset, so a string renders nothing.
+`src/__tests__/designSystemConventions.spec.ts` scans the source and fails
+on any leftover `mdi-*` string. Specs and e2e tests locate an icon by its
+path (`path[d="${mdiCheck}"]`), not by a `.mdi-*` class.
+
 ### Coverage thresholds
 
 Configured in [`vite.config.ts`](../vite.config.ts) (`test.coverage.thresholds`). The

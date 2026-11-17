@@ -2,6 +2,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { ref } from 'vue'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { createTestPinia } from '@/utils/test/pinia'
+import { mdiEqual, mdiPencil } from '@mdi/js'
 import { createTestVuetify } from '@/utils/test/vuetify'
 
 const editLock = ref<'readOnly' | 'preview' | null>(null)
@@ -35,7 +36,7 @@ vi.mock('../operations', () => ({
       id: 'changeValues',
       title: 'Change values',
       description: '',
-      icon: 'mdi-pencil',
+      icon: mdiPencil,
       group: 'edit',
       requiresSelection: true,
       component: { template: '<div data-testid="op-body" />' },
@@ -44,7 +45,7 @@ vi.mock('../operations', () => ({
       id: 'persistence',
       title: 'Persistence',
       description: '',
-      icon: 'mdi-equal',
+      icon: mdiEqual,
       group: 'filter',
       component: { template: '<div data-testid="op-body" />' },
     },
@@ -71,6 +72,12 @@ describe('OperationPanel edit lock', () => {
     const w = mountPanel()
     await flushPromises()
     expect(w.find('[data-testid="op-body"]').exists()).toBe(true)
+  })
+
+  it('renders the operation icon as an svg path', async () => {
+    const w = mountPanel()
+    await flushPromises()
+    expect(w.find('.operation-panel__header svg path').attributes('d')).toBe(mdiPencil)
   })
 
   it('blocks the operation on a committed session', async () => {

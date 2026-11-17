@@ -24,7 +24,7 @@ vi.mock('@/components/EditData/operations', () => {
     id,
     title: id,
     description: '',
-    icon: 'mdi-x',
+    icon: 'M0 0h24v24H0z',
     group,
     requiresSelection: group === 'edit',
   })

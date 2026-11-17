@@ -3,7 +3,6 @@ import {
   Snackbar,
   Snack,
   SnackColor,
-  SnackIcon,
   SnackTitle,
   Position,
   DEFAULT_SNACK_DURATION,
@@ -31,7 +30,6 @@ describe('Snackbar', () => {
     const snack = snacks[0]
     expect(snack.message).toBe(message)
     expect(snack.color).toBe(SnackColor.Success)
-    expect(snack.icon).toBe(SnackIcon.Success)
     expect(snack.title).toBe(SnackTitle.Success)
     expect(snack.timeout).toBe(DEFAULT_SNACK_DURATION)
     expect(snack.position).toBe(Position.Bottom)
@@ -46,7 +44,6 @@ describe('Snackbar', () => {
     const snack = snacks[0]
     expect(snack.message).toBe(message)
     expect(snack.color).toBe(SnackColor.Warning)
-    expect(snack.icon).toBe(SnackIcon.Warning)
     expect(snack.title).toBe(SnackTitle.Warning)
   })
 
@@ -65,7 +62,6 @@ describe('Snackbar', () => {
     const errorSnack = snacks[1]
     expect(errorSnack.message).toBe(errorMessage)
     expect(errorSnack.color).toBe(SnackColor.Error)
-    expect(errorSnack.icon).toBe(SnackIcon.Error)
     expect(errorSnack.title).toBe(SnackTitle.Error)
   })
 })

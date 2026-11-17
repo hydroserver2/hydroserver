@@ -7,7 +7,7 @@
     :location="snack.position"
   >
     <div class="d-flex align-center ga-4 text-white">
-      <v-icon color="white" size="45">{{ snack.icon }}</v-icon>
+      <v-icon color="white" size="45" :icon="icon" />
       <div>
         <h6 class="text-title-large">{{ snack.title }}</h6>
         <div>{{ snack.message }}</div>
@@ -17,10 +17,24 @@
 </template>
 
 <script lang="ts" setup>
-import { onBeforeUnmount, ref } from 'vue'
-import { Snackbar, Snack } from '@uwrl/qc-utils'
+import { computed, onBeforeUnmount, ref } from 'vue'
+import {
+  mdiAlert,
+  mdiAlertCircle,
+  mdiCheckboxMarkedCircle,
+  mdiInformation,
+} from '@mdi/js'
+import { Snackbar, Snack, SnackColor } from '@uwrl/qc-utils'
+
+const ICONS: Record<SnackColor, string> = {
+  [SnackColor.Success]: mdiCheckboxMarkedCircle,
+  [SnackColor.Warning]: mdiAlert,
+  [SnackColor.Error]: mdiAlertCircle,
+  [SnackColor.Info]: mdiInformation,
+}
 
 const snack = ref<Snack>(new Snack())
+const icon = computed(() => ICONS[snack.value.color])
 
 const showSnack = (newSnack: Snack) => (snack.value = { ...newSnack })
 let subscription = Snackbar.snack$.subscribe(showSnack)

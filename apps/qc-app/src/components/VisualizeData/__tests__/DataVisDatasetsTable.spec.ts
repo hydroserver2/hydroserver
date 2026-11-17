@@ -10,6 +10,11 @@ import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest'
 import { createTestVuetify } from '@/utils/test/vuetify'
 import PlotSourceDialog from '../PlotSourceDialog.vue'
 import DatastreamInformationCard from '../DatastreamInformationCard.vue'
+import {
+  mdiCheckboxBlankOutline,
+  mdiCheckboxIntermediate,
+  mdiCheckboxMarked,
+} from '@mdi/js'
 ;(globalThis as any).ResizeObserver ||= class {
   observe() {}
   unobserve() {}
@@ -237,7 +242,7 @@ describe('DataVisDatasetsTable plot checkbox', () => {
   it('shows a checked box when the raw datastream is plotted', async () => {
     plottedDatastreams.value = [raw]
     const wrapper = await mountTable()
-    expect(checkbox(wrapper, 'src').html()).toContain('mdi-checkbox-marked')
+    expect(checkbox(wrapper, 'src').html()).toContain(mdiCheckboxMarked)
   })
 
   // The row must not claim the raw line is plotted when only a QC version is.
@@ -245,15 +250,13 @@ describe('DataVisDatasetsTable plot checkbox', () => {
     plottedDatastreams.value = [{ id: 'mgd', name: 'Raw (QC)' }]
     const wrapper = await mountTable()
     const html = checkbox(wrapper, 'src').html()
-    expect(html).toContain('mdi-checkbox-intermediate')
+    expect(html).toContain(mdiCheckboxIntermediate)
     expect(checkbox(wrapper, 'src').attributes('aria-pressed')).toBe('true')
   })
 
   it('shows an empty box when nothing from the group is plotted', async () => {
     const wrapper = await mountTable()
-    expect(checkbox(wrapper, 'src').html()).toContain(
-      'mdi-checkbox-blank-outline'
-    )
+    expect(checkbox(wrapper, 'src').html()).toContain(mdiCheckboxBlankOutline)
   })
 })
 

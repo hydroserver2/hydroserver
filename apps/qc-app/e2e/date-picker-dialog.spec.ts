@@ -8,6 +8,7 @@
 import { expect, test } from '@playwright/test'
 import { installMocks } from './support/mocks'
 import { openOp, setupEditView, waitForSelection } from './support/app'
+import { mdiCalendarBlank } from '@mdi/js'
 
 test.describe('date picker dialog', () => {
   test('opens at the full width of the date picker', async ({ page }) => {
@@ -16,7 +17,7 @@ test.describe('date picker dialog', () => {
     await openOp(page, 'datetimeRange')
     await waitForSelection(page, 1)
 
-    await page.locator('.mdi-calendar-blank').first().click()
+    await page.locator(`path[d="${mdiCalendarBlank}"]`).first().click()
 
     const card = page.locator('.date-picker-card')
     await expect(card).toBeVisible()
