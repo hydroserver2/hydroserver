@@ -334,6 +334,20 @@ describe('useDataVisStore edit target', () => {
     expect(store.seriesDatastreams.map((d) => d.id)).toEqual(['mgd', 'ctx:src', 'other'])
   })
 
+  it('lists the series rows without the source context', async () => {
+    const { store, other } = await managedPair()
+    await store.plotDatastream(other as any)
+    await store.setEditTarget('mgd')
+    expect(store.listedDatastreams.map((d) => d.id)).toEqual(['mgd', 'other'])
+  })
+
+  it('lists the edit target when nothing else is plotted', async () => {
+    const { store } = await managedPair()
+    await store.setEditTarget('mgd')
+    expect(store.plottedDatastreams).toEqual([])
+    expect(store.listedDatastreams.map((d) => d.id)).toEqual(['mgd'])
+  })
+
   it('keeps the grey context beside a source the user plotted', async () => {
     const { store, source, other } = await managedPair()
     await store.plotDatastream(other as any)

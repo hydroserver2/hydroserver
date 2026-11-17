@@ -1,5 +1,5 @@
 <template>
-  <div class="plot-tools d-flex align-center" role="toolbar" aria-label="Plot tools">
+  <div class="plot-tools d-flex align-center" role="group" aria-label="Plot tools">
     <div
       class="plot-tools__group d-flex align-center"
       data-testid="plot-tools-navigation"

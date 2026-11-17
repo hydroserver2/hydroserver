@@ -176,6 +176,9 @@ test.describe('Select while editing', () => {
     await expect(
       sidePanel(page).getByTestId(`plotted-item-${MANAGED_DATASTREAM_ID}`)
     ).toBeVisible()
+    await expect(page.getByTestId('plotted-count')).toHaveText(
+      String(await sidePanel(page).locator('.plotted-item').count())
+    )
     await expect(
       sidePanel(page).getByTestId(`plotted-item-${DATASTREAM_ID}`)
     ).toHaveCount(0)

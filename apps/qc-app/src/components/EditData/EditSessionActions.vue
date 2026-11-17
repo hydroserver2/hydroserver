@@ -1,8 +1,5 @@
 <template>
-  <!-- Save, Discard and Commit stay while a session is in progress, disabled
-       when a committed one is on screen. New session would resume the
-       in-progress session and drop its unsaved edits, so it waits until none
-       is open. -->
+  <!-- New session waits until none is open: it would resume and drop unsaved edits. -->
   <template v-if="inProgress">
     <v-btn-dialog-action
       data-testid="exit-save-btn"

@@ -101,11 +101,13 @@ test.describe('editor plot layout', () => {
       const body = page.getByTestId('plotted-body')
       const count = page.getByTestId('plotted-count')
       await expect(body).toBeVisible()
-      const shown = await count.textContent()
+      const rows = await body.locator('.plotted-item').count()
+      expect(rows).toBeGreaterThan(0)
+      await expect(count).toHaveText(String(rows))
 
       await openOp(page, 'valueThreshold')
       await expect(body).toBeHidden()
-      await expect(count).toHaveText(shown!)
+      await expect(count).toHaveText(String(rows))
 
       await page.getByTestId('plotted-toggle').click()
       await expect(body).toBeVisible()

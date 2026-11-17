@@ -290,6 +290,14 @@ export const useDataVisStore = defineStore('dataVisualization', () => {
     ]
   })
 
+  /** The rows of the Plotted Datastreams list: the series minus the source
+   *  context, which is switched from the Context menu instead. */
+  const listedDatastreams = computed<Datastream[]>(() =>
+    seriesDatastreams.value.filter(
+      (ds) => ds.id !== sourceContextDatastream.value?.id
+    )
+  )
+
   // Qualifiers
   const qualifierSet = ref<Set<string>>(new Set())
   const selectedQualifier = ref('')
@@ -1054,6 +1062,7 @@ export const useDataVisStore = defineStore('dataVisualization', () => {
     editSourceDatastream,
     sourceContextDatastream,
     seriesDatastreams,
+    listedDatastreams,
     qualifierSet,
     selectedQualifier,
     selectedData,
