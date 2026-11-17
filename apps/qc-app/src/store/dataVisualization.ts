@@ -713,6 +713,13 @@ export const useDataVisStore = defineStore('dataVisualization', () => {
     )
   })
 
+  /** Catalog size before any filter, managed (QC) datastreams excluded. */
+  const catalogDatastreamCount = computed(
+    () =>
+      datastreams.value?.filter((d) => !managedDatastreamIds.value.has(d.id))
+        .length ?? 0
+  )
+
   interface SetDateRangeParams {
     begin?: Date
     end?: Date
@@ -990,6 +997,7 @@ export const useDataVisStore = defineStore('dataVisualization', () => {
     selectedObservedPropertyNames,
     selectedProcessingLevelNames,
     filteredDatastreams,
+    catalogDatastreamCount,
     plottedDatastreams,
     beginDate,
     endDate,
