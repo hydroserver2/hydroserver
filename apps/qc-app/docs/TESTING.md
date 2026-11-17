@@ -99,8 +99,9 @@ Live in `src/utils/test/`:
 - `pinia.ts`: `createTestPinia()` creates a fresh Pinia and calls
   `setActivePinia()`. No `pinia-plugin-persistedstate` is wired so
   unit tests don't read or write `localStorage`.
-- `vuetify.ts`: `createTestVuetify()` returns a default Vuetify
-  instance for `mount()` plugin lists.
+- `vuetify.ts`: `createTestVuetify()` returns the shared design-system
+  Vuetify instance (same theme, defaults and aliases as the app) for
+  `mount()` plugin lists.
 - `setup.ts`: the canvas stub described above.
 
 Use them in component specs:

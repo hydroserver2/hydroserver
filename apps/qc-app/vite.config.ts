@@ -13,6 +13,12 @@ export default defineConfig(({ command, mode }) => {
   const useLocalQcUtils = command === 'serve' || env.VITE_QC_UTILS_LOCAL === '1'
   const clientRoot = resolve(__dirname, '../../packages/hydroserver-ts/src')
   const useLocalClient = env.VITE_HYDROSERVER_CLIENT_LOCAL !== '0'
+  const designSystemRoot = resolve(__dirname, '../../packages/design-system')
+  const designSystemVuetifySettings = resolve(
+    __dirname,
+    'node_modules/@hydroserver/design-system/vue/settings.scss'
+  )
+  const workspaceNodeModules = resolve(__dirname, '../../node_modules')
 
   return {
     base: mode === 'django' ? '/static/qc/' : '/qc/',
@@ -20,7 +26,9 @@ export default defineConfig(({ command, mode }) => {
       vue(),
       vuetify({
         autoImport: true,
-        styles: { configFile: 'src/styles/settings.scss' },
+        // Resolve through this app's linked package so Sass finds the app's
+        // Vuetify installation in clean CI checkouts.
+        styles: { configFile: designSystemVuetifySettings },
       }),
     ],
     css: {
@@ -33,6 +41,7 @@ export default defineConfig(({ command, mode }) => {
     optimizeDeps: {
       exclude: [
         'vuetify',
+        '@hydroserver/design-system',
         ...(useLocalQcUtils ? ['@uwrl/qc-utils'] : []),
         ...(useLocalClient ? ['@hydroserver/client'] : []),
       ],
@@ -68,14 +77,32 @@ export default defineConfig(({ command, mode }) => {
       fs: {
         allow: [
           resolve(__dirname),
+          designSystemRoot,
+          workspaceNodeModules,
           ...(useLocalQcUtils ? [qcUtilsRoot] : []),
           ...(useLocalClient ? [clientRoot] : []),
         ],
       },
     },
     resolve: {
+      preserveSymlinks: true,
+      // Shared source must resolve its runtime and font dependencies from this
+      // app, including in CI where packages/design-system has no node_modules.
+      dedupe: [
+        'vue',
+        'vuetify',
+        '@mdi/js',
+        '@fontsource-variable/archivo',
+        '@fontsource/jetbrains-mono',
+      ],
       extensions: ['.js', '.json', '.vue', '.less', '.scss', '.ts', '.py'],
       alias: {
+        // Watch workspace source instead of caching the installed file: copy.
+        '@hydroserver/design-system': designSystemRoot,
+        'vuetify/styles': resolve(
+          __dirname,
+          'node_modules/vuetify/lib/styles/main.sass'
+        ),
         '@': resolve(__dirname, 'src'),
         ...(useLocalQcUtils
           ? { '@uwrl/qc-utils': resolve(qcUtilsRoot, 'index.ts') }

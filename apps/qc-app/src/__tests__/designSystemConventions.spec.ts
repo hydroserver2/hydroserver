@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
 const SRC = join(__dirname, '..')
@@ -30,5 +30,20 @@ export function scanSource(pattern: RegExp): string[] {
 describe('design system conventions', () => {
   it('uses no mdi-* icon strings', () => {
     expect(scanSource(/['"\s>]mdi-[a-z0-9-]+/)).toEqual([])
+  })
+
+  it('wires the shared Vuetify', () => {
+    const main = readFileSync(join(SRC, 'main.ts'), 'utf8')
+    expect(main).toContain("'@hydroserver/design-system/vue/vuetify'")
+    for (const css of [
+      'fonts',
+      'colors',
+      'layout',
+      'typography',
+      'components',
+    ]) {
+      expect(main).toContain(`'@hydroserver/design-system/${css}.css'`)
+    }
+    expect(existsSync(join(SRC, 'plugins', 'vuetify.ts'))).toBe(false)
   })
 })

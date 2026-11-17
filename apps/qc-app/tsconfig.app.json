@@ -12,6 +12,10 @@
 
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
 
+    // Keep linked packages at their node_modules path so their imports
+    // (vuetify, @mdi/js) resolve from this app, as Vite does.
+    "preserveSymlinks": true,
+
     "verbatimModuleSyntax": false,
 
     // ES2022 lib unlocks Array.prototype.at, Error.cause, hasOwn, etc.

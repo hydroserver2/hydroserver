@@ -20,7 +20,10 @@
     "lint:fix": "eslint . --fix"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
     "@hydroserver/client": "file:../../packages/hydroserver-ts",
+    "@hydroserver/design-system": "file:../../packages/design-system",
     "@mdi/js": "^7.4.47",
     "@uwrl/qc-utils": "file:../../packages/qc-utils",
     "dotenv": "^17.4.2",
