@@ -72,7 +72,7 @@
 
   <v-dialog v-model="openNewQualifier" max-width="450">
     <v-card rounded="lg">
-      <div class="d-flex align-center ga-3 px-4 pt-4 pb-2">
+      <div class="d-flex align-start ga-3 px-4 pt-4 pb-2">
         <v-avatar color="primary" variant="tonal" size="40" class="flex-shrink-0">
           <v-icon :icon="mdiFlagOutline" />
         </v-avatar>

@@ -48,7 +48,7 @@
         size="x-small"
         variant="tonal"
         :color="entry.execution.mode === 'inline' ? 'success' : 'primary'"
-        class="edit-history-step-details__mode"
+        class="edit-history-step-details__mode hs-label text-uppercase"
         :title="
           entry.execution.mode === 'inline'
             ? 'Ran on the main thread (inline)'
@@ -156,9 +156,6 @@ function formatArg(arg: unknown): string {
 }
 
 .edit-history-step-details__mode {
-  font-size: 0.625rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   height: var(--hs-space-16);
   padding-inline: var(--hs-space-6);
 }
