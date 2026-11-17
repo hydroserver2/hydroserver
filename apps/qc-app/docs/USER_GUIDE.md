@@ -122,9 +122,9 @@ plotted *around* the data you are editing.
 
 What changes:
 
-- An **Editing** panel appears in the top card's right pane: the managed
-  datastream's name, the session's time window, whether anything is unsaved,
-  and an **Open editor** button. Editing operations stay in the editor.
+- An **Editing** panel leads the top card's right pane, above the plotted
+  list: the managed datastream's name, the session's time window, whether
+  anything is unsaved, and an **Open editor** button. Editing operations stay in the editor.
 - Picking a datastream with a row's **Edit** button lands here first, in this
   preview, so you can set up its context before editing. **Open editor** takes
   you in.

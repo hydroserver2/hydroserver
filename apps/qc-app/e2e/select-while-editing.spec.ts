@@ -204,6 +204,26 @@ test.describe('Select while editing', () => {
     )
   })
 
+  test('the plot header shows Context, not Time range, and the Editing card leads', async ({
+    page,
+  }) => {
+    await gotoHome(page)
+    await startSessionFromRow(page)
+    await goToSelect(page)
+
+    const rangeBtn = page.getByTestId('time-range-btn')
+    await expect(rangeBtn).toContainText('Context')
+    await expect(rangeBtn).not.toContainText('Time range')
+    await expect(editPanel(page)).toContainText('Editing')
+    await expect(page.getByTestId('open-editor-btn')).toBeVisible()
+
+    // Leaving the session returns the header to the plain Time range.
+    await page.getByTestId(`close-datastream-${DATASTREAM_ID}`).click()
+    await page.getByTestId('leave-keep-btn').click()
+    await expect(editPanel(page)).toHaveCount(0)
+    await expect(rangeBtn).toContainText('Time range')
+  })
+
   test('the edited row offers Close, which ends the session', async ({
     page,
   }) => {

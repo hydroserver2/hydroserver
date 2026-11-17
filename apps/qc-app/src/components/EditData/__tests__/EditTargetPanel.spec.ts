@@ -83,6 +83,26 @@ describe('EditTargetPanel', () => {
     expect(openEditor).toHaveBeenCalledTimes(1)
   })
 
+  it('is one flat block: a label over the name, no header strip', () => {
+    const w = mountPanel()
+    expect(w.find('.edit-target-panel__header').exists()).toBe(false)
+    expect(w.find('.v-divider').exists()).toBe(false)
+    const label = w.find('[data-testid="edit-target-label"]')
+    expect(label.text()).toBe('Editing')
+    expect(label.classes()).toContain('hs-label')
+    expect(w.find('[data-testid="edit-target-name"]').classes()).toContain(
+      'hs-subheading'
+    )
+  })
+
+  it('sets the session window in the data font', () => {
+    const window = mountPanel().find('[data-testid="edit-target-window"]')
+    expect(window.classes()).toContain('hs-font-data')
+    expect(window.text()).toContain(
+      formatDateRange('2025-01-05T00:00:00Z', '2025-02-01T00:00:00Z')
+    )
+  })
+
   it('renders nothing without an edit target', () => {
     qcDatastream.value = null
     expect(mountPanel().find('[data-testid="edit-target-panel"]').exists()).toBe(
