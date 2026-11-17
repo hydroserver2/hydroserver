@@ -133,15 +133,13 @@
                   </v-chip>
                 </template>
               </v-tooltip>
-              <v-btn
+              <v-btn-dialog-action
                 :data-testid="`workspace-pick-${ws.id}`"
-                variant="flat"
-                color="primary"
                 :append-icon="isCurrent(ws) ? mdiArrowRight : undefined"
                 @click.stop="onPick(ws.id)"
               >
                 {{ isCurrent(ws) ? 'Continue' : 'Select' }}
-              </v-btn>
+              </v-btn-dialog-action>
             </div>
           </template>
         </v-list-item>

@@ -6,8 +6,8 @@
     multi-line
     :location="snack.position"
   >
-    <div class="d-flex align-center ga-4 text-white">
-      <v-icon color="white" size="45" :icon="icon" />
+    <div class="d-flex align-center ga-4">
+      <v-icon size="45" :icon="icon" />
       <div>
         <h6 class="hs-heading">{{ snack.title }}</h6>
         <div>{{ snack.message }}</div>

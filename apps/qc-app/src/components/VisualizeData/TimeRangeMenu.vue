@@ -103,6 +103,6 @@ const open = ref(false)
   display: inline-block;
   width: 14px;
   height: 3px;
-  border-radius: 2px;
+  border-radius: var(--hs-radius-sm);
 }
 </style>

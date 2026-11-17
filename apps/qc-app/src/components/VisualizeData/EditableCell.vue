@@ -173,7 +173,7 @@ watch(
   padding: 4px 6px;
   border: 1px solid rgb(var(--v-theme-primary));
   outline: none;
-  background-color: white;
+  background-color: rgb(var(--v-theme-surface));
   font: inherit;
 }
 

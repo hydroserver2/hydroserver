@@ -160,7 +160,6 @@ export default defineConfig(({ command, mode }) => {
           '**/src/components/VisualizeData/SeriesStyleCard.vue',
           '**/src/components/base/**/*.vue',
           '**/src/pages/**/*.vue',
-          '**/src/plugins/**',
           '**/src/router/**',
           '**/src/types/**',
           '**/src/config/**',

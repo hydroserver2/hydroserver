@@ -77,7 +77,7 @@
             size="16"
             :color="
               visibleDict[datastream.id] === false
-                ? 'grey'
+                ? 'default'
                 : labelColorForDatastream(datastream.id)
             "
           />
@@ -103,7 +103,7 @@
             size="16"
             :color="
               hiddenAxisIds.has(datastream.id)
-                ? 'grey'
+                ? 'default'
                 : labelColorForDatastream(datastream.id)
             "
           />
@@ -133,7 +133,7 @@
             :color="
               lockedAxisIds.has(datastream.id)
                 ? labelColorForDatastream(datastream.id)
-                : 'grey'
+                : 'default'
             "
           />
         </button>

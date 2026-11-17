@@ -247,7 +247,7 @@ export function colorForOperation(op: OperationMeta): string {
 /**
  * Resolve a Vuetify color for a history entry's `method`. Same
  * per-item logic as the sidebar; SELECTION + bulk-assign system
- * methods fall back to grey since they have no panel.
+ * methods fall back to the default role since they have no panel.
  */
 export function colorForMethod(method: string): string {
   const opId = methodToOperationId[method]
@@ -256,5 +256,5 @@ export function colorForMethod(method: string): string {
     if (op) return colorForOperation(op)
   }
   if (method === EnumFilterOperations.SELECTION) return colorForGroup.filter
-  return 'grey'
+  return 'default'
 }

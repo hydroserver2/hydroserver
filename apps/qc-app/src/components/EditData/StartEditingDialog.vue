@@ -74,15 +74,13 @@
                       : 'No sessions yet'
                   }}
                 </div>
-                <v-btn
-                  color="primary"
-                  variant="flat"
+                <v-btn-dialog-action
                   class="flex-shrink-0"
                   :data-testid="`edit-managed-${opt.managed.id}`"
                   @click="emit('edit', opt)"
                 >
                   Start new session
-                </v-btn>
+                </v-btn-dialog-action>
               </div>
             </SessionTimelineItem>
             <!-- Only one session can be open at a time; say so rather than
@@ -133,16 +131,14 @@
                   Committed
                 </v-chip>
 
-                <v-btn
+                <v-btn-dialog-action
                   v-if="s.status === 'in_progress'"
-                  color="primary"
-                  variant="flat"
                   class="flex-shrink-0"
                   :data-testid="`continue-session-${s.id}`"
                   @click="emit('edit', opt)"
                 >
                   Continue
-                </v-btn>
+                </v-btn-dialog-action>
                 <!-- A committed session's edits are already on the managed
                      datastream, so only the in-progress one can be deleted. -->
                 <v-btn-icon

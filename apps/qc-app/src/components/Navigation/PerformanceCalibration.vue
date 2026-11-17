@@ -10,12 +10,12 @@
         v-bind="menuProps"
         :icon="mdiSpeedometer"
         label="Performance"
-        tooltip="Performance calibration"
+        :tooltip="open ? undefined : 'Performance calibration'"
         data-testid="calibration-button"
       />
     </template>
 
-    <v-card max-width="440">
+    <v-card max-width="440" data-testid="calibration-menu">
       <v-card-title class="hs-subheading d-flex align-center ga-2">
         <v-icon :icon="mdiSpeedometer" size="20" />
         Performance calibration

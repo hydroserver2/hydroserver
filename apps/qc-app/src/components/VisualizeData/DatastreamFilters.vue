@@ -256,7 +256,7 @@ const panels = computed<number[]>({
   padding: 2px 8px;
   font-size: 0.8125rem;
   font-weight: 600;
-  border-radius: 6px;
+  border-radius: var(--hs-radius-sm);
   transition: background-color 120ms ease;
 }
 

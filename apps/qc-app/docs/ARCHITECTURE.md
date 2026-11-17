@@ -506,6 +506,8 @@ and when the entry is disabled it says how to enable it.
 The rail is the design system's `HsNavRail` inside a permanent Vuetify
 drawer. Time zone, Performance, Workspaces and Log out are
 `HsNavRailButton`s in its footer slot; the first two are `v-menu` activators.
+At or under `HS_NAV_RAIL_NARROW_MAX_WIDTH` (700px) the rail becomes a row
+across the top of the page and the drawer moves to `location="top"`.
 
 ## Leaving a session
 
@@ -571,14 +573,18 @@ The app follows `packages/design-system` (see its `CONVENTIONS.md`).
   menu triggers) stays a plain `v-btn`. There is no `v-btn-primary`.
 - **Color** is a Vuetify theme role (`color="primary"`, `bg-surface-muted`)
   or an `--hs-*` token. No hex or `rgb()`/`rgba()` literals (use `rgba(var(--v-theme-<role>), x)`;
-  Plotly gets `themeRgba` from `utils/plotting/themeColor.ts`) and no palette names such as `teal`
-  or `grey-darken-1`. Selection stays red (`error`).
+  Plotly gets `themeRgba`/`themeHex` from `utils/plotting/themeColor.ts`, which read the shared
+  Vuetify instance and throw on an unknown role) and no palette names such as `teal`, `grey` or
+  `white`. On a colored surface, let Vuetify pick the `on-<role>` color or name it. Selection
+  stays red (`error`).
 - **Plot colors** are not theme roles. `COLORS`, `LABEL_COLORS`,
   `QUALIFIER_COLORS` and the source-context colors in
   `utils/plotting/options.ts` read from `hsDataVizColors`.
 - **Type** uses the `typography.css` recipes: `hs-heading`, `hs-subheading`,
   `hs-title`, `hs-label`, `hs-text-sm` and `hs-text-md`, plus `hs-font-data`
   for IDs, timestamps and values. MD3 `text-*-*` classes are not used.
+- **Radius** comes from `--hs-radius-*` (`sm`, `md`, `lg`, `xl`, `pill`),
+  never a px literal. Spacing uses `--hs-space-*`.
 
 ## See also
 

@@ -2,7 +2,7 @@
   <v-card class="datastream-info-card" rounded="lg">
     <v-toolbar flat color="primary" density="comfortable">
       <v-icon :icon="mdiDatabaseOutline" class="ms-4 me-2" />
-      <v-toolbar-title class="text-white font-weight-medium">
+      <v-toolbar-title class="font-weight-medium">
         Datastream Information
       </v-toolbar-title>
       <v-spacer />
@@ -10,7 +10,7 @@
         :loading="downloading"
         :prepend-icon="mdiDownload"
         variant="tonal"
-        color="white"
+        color="on-primary"
         class="me-2"
         @click="downloadDatastream(datastream.id)"
       >
@@ -447,7 +447,7 @@ const processingLevelItems = computed(() => {
   display: grid;
   grid-template-columns: minmax(180px, 32%) 1fr;
   margin: 0;
-  border-radius: 6px;
+  border-radius: var(--hs-radius-sm);
   overflow: hidden;
   border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
 }

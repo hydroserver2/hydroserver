@@ -734,6 +734,6 @@ const resetSort = () => {
   font-weight: 700;
   color: rgb(var(--v-theme-primary));
   background-color: rgba(var(--v-theme-primary), 0.14);
-  border-radius: 9px;
+  border-radius: var(--hs-radius-sm);
 }
 </style>
