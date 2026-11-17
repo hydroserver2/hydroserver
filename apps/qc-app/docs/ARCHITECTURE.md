@@ -95,12 +95,13 @@ src/
 │                               @hydroserver/design-system; icons are @mdi/js paths bound with :icon.
 ├─ pages/                       Top-level routed views (Home, Workspaces).
 ├─ components/
-│  ├─ Navigation/               NavigationRail, EditDrawer, PerformanceCalibration.
+│  ├─ Navigation/               NavigationRail, PerformanceCalibration.
 │  ├─ VisualizeData/            DataVisualization (Plotly host, empty states), PointsMenu (data points counter and menu), TimeRangeMenu, data table, filter bar, info card.
 │  ├─ FilterPoints/             One panel per filter op (ValueThreshold, GapFinder, Persistence, …).
 │  ├─ EditData/                 One panel per edit op (FillGaps, ChangeValues, Interpolate, …),
 │  │                            EditHistory and its session list, the Start editing chooser,
-│  │                            the session window and leave dialogs, and the operation registry.
+│  │                            the session window and leave dialogs, the operations ribbon
+│  │                            (EditRibbon), and the operation registry.
 │  └─ base/                     Generic Vuetify wrappers (Notifications,
 │                               SessionExpiredNotice).
 ├─ composables/

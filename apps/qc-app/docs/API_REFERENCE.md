@@ -292,7 +292,7 @@ the app has no import.
 
 `src/composables/useEditLock.ts`. The one answer to "can the edit record take
 a new operation right now?", read by every surface that starts an edit: the
-Operations drawer, `OperationPanel`, plot selections (`handleSelected`,
+operations ribbon (`EditRibbon`), `OperationPanel`, plot selections (`handleSelected`,
 `clearSelected`) and the data table's cells and Save button.
 
 | Name       | Kind     | Type                                  | Notes |
@@ -442,8 +442,8 @@ Each check is what the API enforces for that step:
 
 ### `useResizable()`
 
-Generic pointer-drag-resize hook. Used by `EditDrawer`,
-and the plot's table-vs-chart splitter.
+Generic pointer-drag-resize hook. Used by the Edit view's side column and
+splits, and the plot's table-vs-chart splitter.
 
 ### `useBufferedNumber()`
 

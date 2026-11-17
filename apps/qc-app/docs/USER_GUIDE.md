@@ -254,13 +254,13 @@ edges. Nothing covers the plot, so box and lasso select work anywhere. Any
 other plotted datastreams render on their own axes to the right, same as the
 Select view.
 
-The Edit View consists of three columns, each independently resizable / collapsible:
+The Edit View has an operations ribbon across the top and two columns under it:
 
-| Column | Contents |
-|--------|----------|
-| **Left** ("Operations") | The Edit drawer with three sections: Filter Data, Edit Data, Add Data. |
+| Area | Contents |
+|------|----------|
+| **Ribbon** (top) | Tabs for Filter data, Edit data and Add data, with a row of operation buttons for the selected tab. See [Operations ribbon](#operations-ribbon-top). |
 | **Center** | The Plotly chart + a tab-switched data table (upper left) for the edit target. |
-| **Right** ("Aux") | The list of Plotted Datastreams, Edit history, and the currently staged Operation Panel. The **Save** / **Commit** / **Close** actions sit at the bottom of the Edit history panel. |
+| **Right** ("Aux") | Resizable and collapsible. The list of Plotted Datastreams, Edit history, and the currently staged Operation Panel. The **Save** / **Commit** / **Close** actions sit at the bottom of the Edit history panel. |
 
 The chart at the top of the center column has a Plotly toolbar with:
 
@@ -312,10 +312,10 @@ What you can do here:
 - **Edit values inline.** Click a `Value` cell to enter edit mode, type a new number, press Enter (or click outside) to commit. The cell shows a chip indicating the prior value so a typo is easy to spot.
 - **Edit timestamps inline.** Click a `Datetime` cell to open a `datetime-local` picker; the same edit-then-commit flow applies.
 - **Bulk-select for an operation.** The leading checkbox column toggles a row in or out of the selection. Selected rows match the selection on the plot, so you can stage a Delete points / Change values / Interpolate edit from the table just as you would from a box-select on the chart.
-- **Track pending edits.** The toolbar chip `N unsaved` lights up whenever the table has uncommitted edits. **Discard** rolls every pending edit back; **Save changes** flushes them through the same history machinery as a Change-values or Shift-datetimes operation (one history entry per cell type). Pending edits belong to the rows they were typed on, so anything that changes the data first (an Edit drawer operation, undo, redo, or previewing a history step) discards them with a message rather than applying them to whatever point moved into that row. Switching back to the Plot tab discards them too. Save before doing either.
+- **Track pending edits.** The toolbar chip `N unsaved` lights up whenever the table has uncommitted edits. **Discard** rolls every pending edit back; **Save changes** flushes them through the same history machinery as a Change-values or Shift-datetimes operation (one history entry per cell type). Pending edits belong to the rows they were typed on, so anything that changes the data first (an operation from the ribbon, undo, redo, or previewing a history step) discards them with a message rather than applying them to whatever point moved into that row. Switching back to the Plot tab discards them too. Save before doing either.
 - **Jump to a range.** The editor opens with the table scrolled to the first observation of the edit session's window, matching the plot's initial zoom.
 
-The table is the fastest path for a small number of targeted edits. For anything wider (a hundred points, a window of bad values, a drift correction) the plot's box-select gestures + Edit drawer are faster.
+The table is the fastest path for a small number of targeted edits. For anything wider (a hundred points, a window of bad values, a drift correction) the plot's box-select gestures + the operations ribbon are faster.
 
 ### Data points toggle
 
@@ -416,17 +416,19 @@ The `?` (help) menu in the plot toolbar carries a "Plot tips" card listing the h
 
 ![Edit view with two datastreams plotted on independent axes](./images/edit-view-multi.png)
 
-### Edit drawer (left)
+### Operations ribbon (top)
 
-The Edit drawer is a vertical column of operation rows, grouped into three collapsible sections that share the same chevron + tinted-header treatment.
+The ribbon spans the top of the Edit view. Its first row has one tab per operation group, and on the right an **Editing** tag with the datastream's name and site. Its second row has one button per operation in the selected tab: a colored icon and the operation's name. Hover a button to read what the operation does.
 
-| Group | Tint | Purpose |
-|-------|------|---------|
-| **Filter Data** | Blue | Select points without changing values. The result is a selection on the plot. |
-| **Edit Data** | Blue (or amber for "needs selection") | Change values or timestamps on the current selection. Amber rows disable themselves until you make a selection. |
-| **Add Data** | Green | Insert new points (Add Points, Fill Gaps). |
+| Tab | Tint | Purpose |
+|-----|------|---------|
+| **Filter data** | Blue | Select points without changing values. The result is a selection on the plot. |
+| **Edit data** | Amber | Change values or timestamps on the current selection. These buttons are disabled until you make a selection, and their tooltip says so. |
+| **Add data** | Green | Insert new points (Add Points, Fill Gaps), and Qualifying comments where enabled. |
 
-Click a row to open its panel on the right; click the same row again to dismiss it.
+Click a button to open its panel on the right; click the same button again to dismiss it. The open operation's button stays highlighted, and opening an operation from anywhere else switches the ribbon to its tab. If you clear the selection while an Edit data panel is open, its button greys out and the panel asks you to select points again; nothing runs on an empty selection.
+
+The chevron at the right end of the ribbon collapses it to its tabs, which frees room for the plot. Clicking a tab opens it again. The ribbon remembers whether it was collapsed across reloads.
 
 ## The QC operations, panel by panel
 
@@ -510,7 +512,7 @@ Flag runs of identical repeated values (e.g., the sensor got stuck on the same r
 
 ### Edit operations
 
-These change values or timestamps at the current selection. The drawer disables them (amber row) until you make a selection. The panel shows an "empty state" with a hint if you open it with no selection active.
+These change values or timestamps at the current selection. The ribbon disables them until you make a selection. The panel shows an "empty state" with a hint if you open it with no selection active.
 
 #### Drift correction
 
@@ -747,7 +749,7 @@ A committed session can be looked at but not changed. This applies right after
 a commit, and whenever you pick an earlier session in the session list. While a
 committed session is on screen:
 
-- The Operations drawer disables every operation and says why.
+- The operations ribbon disables every operation and says why.
 - Plot selections highlight points but are not recorded in the history.
 - Table cells show their values without offering to edit them.
 - Undo, redo and step undo are unavailable.
@@ -817,7 +819,7 @@ See [PERFORMANCE.md](./PERFORMANCE.md) for the envelope details.
 
 1. Plot the datastream. Zoom in to the bad interval on the chart.
 2. Drag a box select around the interval. You need at least two consecutive points.
-3. Open the Edit drawer → **Drift correction** → set the drift amount (the offset to apply linearly from start to end of the selection) → click **Apply**.
+3. In the ribbon, open **Edit data** → **Drift correction** → set the drift amount (the offset to apply linearly from start to end of the selection) → click **Apply**.
 4. Inspect the result on the chart. Use the undo button in Edit history if it's wrong.
 5. Click **Save** when satisfied.
 
