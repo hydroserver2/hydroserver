@@ -271,9 +271,17 @@ describe('createPlotlyOption', () => {
     isPlotPreview.value = true
     const opts = createPlotlyOption([])
     const cfg = opts.config as any
+    expect(cfg.displayModeBar).toBe(true)
     const flat = cfg.modeBarButtons.flat()
     expect(flat).not.toContain('select2d')
     expect(flat).not.toContain('lasso2d')
+  })
+
+  it('hides the modebar when the plot toolbar carries the tools', () => {
+    isPlotPreview.value = false
+    const cfg = createPlotlyOption([]).config as any
+    expect(cfg.displayModeBar).toBe(false)
+    expect(cfg.modeBarButtons).toBeUndefined()
   })
 
   it('hides non-QC axis when its id is in hiddenAxisIds', () => {

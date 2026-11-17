@@ -75,7 +75,7 @@ async function waitForPlotMeta(page: Page) {
 
 async function clickResetAxes(page: Page) {
   const selector =
-    '.modebar-btn[data-attr="reset-axes"], .modebar-btn[data-title="Reset axes"]'
+    '[data-testid="plot-tool-reset-axes"], .modebar-btn[data-attr="reset-axes"]'
 
   await page.waitForFunction(
     (buttonSelector) => {
@@ -101,7 +101,7 @@ async function clickResetAxes(page: Page) {
     const button = document.querySelector(
       buttonSelector
     ) as HTMLButtonElement | null
-    if (!button) throw new Error('Reset axes modebar button was not found')
+    if (!button) throw new Error('Reset axes button was not found')
     button.click()
   }, selector)
 }
