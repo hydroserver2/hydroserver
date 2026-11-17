@@ -62,10 +62,20 @@ test.describe('time range presets', () => {
     )
   })
 
-  test('the Select view sets the range from the plot toolbar', async ({
+  test('the Select view sets the range from the plot card header', async ({
     page,
   }) => {
     await plotFirstDatastream(page)
+    const header = page.locator('.select-view__card')
+    await expect(header.getByTestId('time-range-btn')).toBeVisible()
+    await expect(header.getByTestId('tooltips-counter')).toBeVisible()
+    await expect(
+      page.locator('.plot-toolbar').getByTestId('time-range-btn')
+    ).toHaveCount(0)
+    await expect(
+      page.locator('.plot-toolbar').getByTestId('tooltips-counter')
+    ).toHaveCount(0)
+
     await page.getByTestId('time-range-btn').click()
     await page
       .getByTestId('time-range-menu')
@@ -90,5 +100,21 @@ test.describe('time range presets', () => {
       `${FIXTURE_OBS_COUNT} pts loaded`
     )
     await expect(page.getByTestId('time-range-btn')).toContainText('All')
+  })
+})
+
+test.describe('empty plot window', () => {
+  test('hints at widening the range when the window has no data', async ({
+    page,
+  }) => {
+    await installMocks(page, {
+      observations: { phenomenonTime: [], result: [] },
+    })
+    await gotoHome(page)
+    await plotFirstDatastream(page)
+    await expect(page.getByText('No observations in this range')).toBeVisible()
+    await expect(
+      page.getByText('Widen the time range or pick another preset')
+    ).toBeVisible()
   })
 })

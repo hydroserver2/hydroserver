@@ -15,7 +15,7 @@
               datastream{{ plottedDatastreams.length === 1 ? '' : 's' }}
               plotted
             </template>
-            <template v-else>No datastream plotted</template>
+            <template v-else>Plot</template>
           </span>
           <span class="hs-text-sm text-medium-emphasis">
             <template v-if="qcDatastream">
@@ -28,6 +28,10 @@
               Select datastreams from the table below to preview their data
             </template>
           </span>
+        </div>
+        <div class="d-flex align-center flex-wrap ga-2 ms-auto">
+          <PointsMenu v-if="plottedDatastreams.length" />
+          <TimeRangeMenu />
         </div>
       </div>
 
@@ -448,6 +452,8 @@
 import { mdiBackupRestore, mdiChartLine, mdiChevronDown, mdiChevronLeft, mdiChevronRight, mdiClose, mdiCloudCheckOutline, mdiContentSaveAlertOutline, mdiContentSaveOutline, mdiPlus } from '@mdi/js'
 import DataVisDatasetsTable from '@/components/VisualizeData/DataVisDatasetsTable.vue'
 import DataVisualization from '@/components/VisualizeData/DataVisualization.vue'
+import PointsMenu from '@/components/VisualizeData/PointsMenu.vue'
+import TimeRangeMenu from '@/components/VisualizeData/TimeRangeMenu.vue'
 import EditHistory from '@/components/EditData/EditHistory.vue'
 import OperationPanel from '@/components/EditData/OperationPanel.vue'
 import EditDrawer from '@/components/Navigation/EditDrawer.vue'
