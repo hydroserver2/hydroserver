@@ -649,7 +649,7 @@ managed datastream while you were editing, or the source is still ingesting
 data and you want the new points. The memory replay can never surface either,
 because it faithfully restores the copy you started with.
 
-Below the body sits the session action bar (see [Submit](#submit-save--commit--close)). It stays put when the panel is collapsed, so the actions are always one click away. While you are editing it carries **Save**, **Discard**, and **Commit** on one row. When you view a committed session, or once you commit, those are replaced by **New session**, which opens the session window step for a new one without a trip back to the Select view. The session you are editing has a **Close session** button at the top right of its card; the viewed committed session's card shows **Return to current**. When no session is open, **Close** sits beside **New session**.
+Below the body sits the session action bar (see [Submit](#submit-save--commit--close)). It stays put when the panel is collapsed, so the actions are always one click away. While you are editing it carries **Save**, **Discard**, and **Commit** on one row. While you view a committed session they stay but are disabled; use **Return to current** to edit again. Once you commit and no session is open, they are replaced by **New session**, which opens the session window step for a new one without a trip back to the Select view. The session you are editing has a **Close session** button at the top right of its card; the viewed committed session's card shows **Return to current**. When no session is open, **Close** sits beside **New session**.
 
 Clicking the chevron at the very top of the panel collapses the body; the pop-out icon opens the same panel inside a wider modal so you can scan a long history without losing the rest of the sidebar. The modal shows the history only, not the session actions.
 
@@ -725,7 +725,7 @@ When you're satisfied with the edits, hit one of the action buttons at the botto
 - **Save**: writes the session's operations to the backend as a draft and keeps you in the Edit view. Enabled only when there is something unsaved, including undoing an edit you already saved.
 - **Commit**: materializes the session into the managed datastream and locks it into the history.
 - **Discard**: drops every edit made since the last save, returning the session to its last saved state. Edits already saved to the session stay. Disabled when there is nothing unsaved, and it asks for confirmation first.
-- **New session**: replaces Save, Discard and Commit while you view a committed session or once the session is committed. Opens the session window step, starting from the state the last commit left behind.
+- **New session**: replaces Save, Discard and Commit once the session is committed and none is in progress. Opens the session window step, starting from the state the last commit left behind.
 - **Close session** (top right of the session you are editing; **Close** beside **New session** when none is open): leaves the editor, after asking what should happen to the session. See "Leaving a session" below.
 
 What you can do depends on your role in the workspace. Editing and saving

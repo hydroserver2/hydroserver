@@ -73,7 +73,7 @@ test('Save, Discard and Commit share one row', async ({ page }) => {
   expect(new Set(ys).size).toBe(1)
 })
 
-test('a committed session swaps the actions for New session', async ({
+test('viewing a committed session keeps the actions, disabled, with no New session', async ({
   page,
 }) => {
   await installMocks(page, { qcHistories: true })
@@ -82,8 +82,8 @@ test('a committed session swaps the actions for New session', async ({
   await page.getByTestId(`session-header-${COMMITTED_SESSION_ID}`).click()
   const viewed = page.getByTestId(`session-${COMMITTED_SESSION_ID}`)
   await expect(viewed.getByTestId('session-return-current')).toBeVisible()
-  await expect(page.getByTestId('exit-new-session-btn')).toBeVisible()
+  await expect(page.getByTestId('exit-new-session-btn')).toHaveCount(0)
   for (const id of ['exit-save-btn', 'exit-discard-btn', 'exit-commit-btn']) {
-    await expect(page.getByTestId(id)).toHaveCount(0)
+    await expect(page.getByTestId(id)).toBeDisabled()
   }
 })

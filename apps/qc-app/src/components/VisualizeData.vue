@@ -216,64 +216,29 @@
                   </v-btn-cancel>
                 </template>
                 <template #footer>
-                  <!-- Committing ends the session, so the footer swaps Save,
-                       Discard and Commit for the one action left: opening the
-                       next one. -->
-                  <template v-if="inProgressSession && !isReadOnly">
-                    <v-btn-dialog-action
-                      data-testid="exit-save-btn"
-                      :prepend-icon="mdiContentSaveOutline"
-                      :disabled="saveDisabled"
-                      :loading="isSavingDraft"
-                      @click="onSaveDraft"
-                    >
-                      Save
-                    </v-btn-dialog-action>
-                    <v-btn-destructive
-                      data-testid="exit-discard-btn"
-                      :prepend-icon="mdiBackupRestore"
-                      :disabled="!hasUnsavedChanges || isUpdating || isSavingDraft || isCommitting"
-                      :loading="isDiscarding"
-                      title="Drop every edit made since the last save"
-                      @click="showDiscardConfirm = true"
-                    >
-                      Discard
-                    </v-btn-destructive>
-                    <v-btn-page-action
-                      data-testid="exit-commit-btn"
-                      :prepend-icon="mdiCloudCheckOutline"
-                      :disabled="commitDisabled"
-                      :loading="isCommitting"
-                      :title="commitTitle"
-                      @click="openCommit"
-                    >
-                      Commit
-                    </v-btn-page-action>
-                  </template>
-                  <template v-else>
-                    <v-btn-page-action
-                      data-testid="exit-new-session-btn"
-                      :prepend-icon="mdiPlus"
-                      :disabled="!canEditWorkspace"
-                      :title="
-                        canEditWorkspace
-                          ? 'Start a new session'
-                          : `Your role on this workspace (${workspaceRole}) is read-only.`
-                      "
-                      @click="startEditing?.openNewSession()"
-                    >
-                      New session
-                    </v-btn-page-action>
-                    <v-spacer />
-                    <v-btn-cancel
-                      v-if="!inProgressSession"
-                      data-testid="exit-close-btn"
-                      :prepend-icon="mdiClose"
-                      @click="requestClose"
-                    >
-                      Close
-                    </v-btn-cancel>
-                  </template>
+                  <EditSessionActions
+                    :in-progress="!!inProgressSession"
+                    :save-disabled="saveDisabled"
+                    :discard-disabled="
+                      !hasUnsavedChanges || isUpdating || isSavingDraft || isCommitting
+                    "
+                    :commit-disabled="commitDisabled"
+                    :commit-title="commitTitle"
+                    :is-saving="isSavingDraft"
+                    :is-discarding="isDiscarding"
+                    :is-committing="isCommitting"
+                    :can-start-session="canEditWorkspace"
+                    :new-session-title="
+                      canEditWorkspace
+                        ? 'Start a new session'
+                        : `Your role on this workspace (${workspaceRole}) is read-only.`
+                    "
+                    @save="onSaveDraft"
+                    @discard="showDiscardConfirm = true"
+                    @commit="openCommit"
+                    @new-session="startEditing?.openNewSession()"
+                    @close="requestClose"
+                  />
                 </template>
               </EditHistory>
             </div>
@@ -439,12 +404,13 @@
 </template>
 
 <script setup lang="ts">
-import { mdiBackupRestore, mdiChartLine, mdiChevronDown, mdiChevronLeft, mdiChevronRight, mdiClose, mdiCloudCheckOutline, mdiContentSaveAlertOutline, mdiContentSaveOutline, mdiPlus } from '@mdi/js'
+import { mdiBackupRestore, mdiChartLine, mdiChevronDown, mdiChevronLeft, mdiChevronRight, mdiClose, mdiCloudCheckOutline, mdiContentSaveAlertOutline } from '@mdi/js'
 import DataVisDatasetsTable from '@/components/VisualizeData/DataVisDatasetsTable.vue'
 import DataVisualization from '@/components/VisualizeData/DataVisualization.vue'
 import PointsMenu from '@/components/VisualizeData/PointsMenu.vue'
 import TimeRangeMenu from '@/components/VisualizeData/TimeRangeMenu.vue'
 import EditHistory from '@/components/EditData/EditHistory.vue'
+import EditSessionActions from '@/components/EditData/EditSessionActions.vue'
 import OperationPanel from '@/components/EditData/OperationPanel.vue'
 import EditRibbon from '@/components/EditData/EditRibbon.vue'
 import StartEditingFlow from '@/components/EditData/StartEditingFlow.vue'
