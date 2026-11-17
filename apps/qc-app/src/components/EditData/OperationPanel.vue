@@ -13,20 +13,17 @@
         <v-icon :icon="op.icon" color="white" size="14" />
       </v-avatar>
       <div class="d-flex flex-column flex-grow-1" style="min-width: 0">
-        <span class="text-body-medium font-weight-bold text-truncate">
+        <span class="font-weight-bold text-truncate">
           {{ op.title }}
         </span>
-        <span class="text-body-small text-medium-emphasis text-truncate">
+        <span class="hs-text-sm text-medium-emphasis text-truncate">
           {{ op.description }}
         </span>
       </div>
       <v-tooltip location="start" text="Close">
         <template #activator="{ props: tp }">
-          <v-btn
+          <v-btn-icon
             v-bind="tp"
-            size="x-small"
-            variant="text"
-            density="comfortable"
             :icon="mdiClose"
             @click="close"
           />
@@ -42,7 +39,7 @@
       data-testid="operation-read-only-blocked"
     >
       <v-icon :icon="mdiLockOutline" size="28" color="primary" class="mb-2" />
-      <div class="text-body-small text-medium-emphasis">
+      <div class="hs-text-sm text-medium-emphasis">
         This session is committed and read-only. Return to the current
         session, or start a new one, to keep editing.
       </div>
@@ -54,7 +51,7 @@
       data-testid="operation-preview-blocked"
     >
       <v-icon :icon="mdiEyeOutline" size="28" color="primary" class="mb-2" />
-      <div class="text-body-small text-medium-emphasis">
+      <div class="hs-text-sm text-medium-emphasis">
         An earlier history step is being previewed. Go back to the latest
         step in the edit history to continue editing.
       </div>
@@ -70,7 +67,7 @@
         color="warning"
         class="mb-2"
       />
-      <div class="text-body-small text-medium-emphasis">
+      <div class="hs-text-sm text-medium-emphasis">
         Select points on the plot to continue.
       </div>
     </div>
@@ -91,12 +88,9 @@
             text="Disable date range mask"
           >
             <template #activator="{ props: tp }">
-              <v-btn
+              <v-btn-icon
                 v-bind="tp"
                 data-testid="filter-range-disable-btn"
-                size="x-small"
-                variant="text"
-                density="comfortable"
                 :icon="mdiClose"
                 aria-label="Disable date range mask"
                 @click="filterRangeActive = false"
@@ -106,13 +100,12 @@
         </div>
         <FilterRangePanel v-if="filterRangeActive" />
         <div v-else class="d-flex flex-column align-start ga-1 px-3 pb-3">
-          <p class="text-body-small text-medium-emphasis mb-2">
+          <p class="hs-text-sm text-medium-emphasis mb-2">
             Run this operation against the full datastream, or apply a
             date range mask to restrict it to a datetime window.
           </p>
           <v-btn
             data-testid="filter-range-enable-btn"
-            size="small"
             variant="outlined"
             color="primary"
             :prepend-icon="mdiArrowExpandHorizontal"
@@ -137,7 +130,7 @@
             data-testid="filter-within-switch"
             :label="`Search only the ${(within ? baseCount : selectedCount).toLocaleString()} selected points`"
           />
-          <p class="text-body-small text-medium-emphasis mb-0">
+          <p class="hs-text-sm text-medium-emphasis mb-0">
             {{
               within
                 ? 'The filter keeps only matches among these points. Select other points on the plot to search those instead.'

@@ -1,9 +1,9 @@
 ﻿<template>
   <v-card>
-    <v-card-title class="text-body-large">Find persistent values</v-card-title>
+    <v-card-title class="hs-text-md">Find persistent values</v-card-title>
 
     <v-card-text>
-      <div class="text-body-small text-medium-emphasis mb-2">
+      <div class="hs-text-sm text-medium-emphasis mb-2">
         Flag runs of identical values that repeat at least
       </div>
       <v-text-field
@@ -20,14 +20,12 @@
 
     <v-card-actions>
       <v-spacer />
-      <v-btn
-        color="primary"
-        variant="flat"
+      <v-btn-dialog-action
         :disabled="isUpdating"
         @click="onPersistence"
       >
         Apply filter
-      </v-btn>
+      </v-btn-dialog-action>
     </v-card-actions>
   </v-card>
 </template>

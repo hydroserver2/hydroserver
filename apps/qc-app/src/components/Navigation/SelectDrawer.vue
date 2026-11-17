@@ -7,10 +7,7 @@
   >
     <template v-if="drawerCollapsed">
       <div class="select-drawer__bar d-flex justify-center align-center py-1">
-        <v-btn
-          size="x-small"
-          variant="text"
-          density="comfortable"
+        <v-btn-icon
           :icon="mdiChevronRight"
           title="Expand filters"
           @click="drawerCollapsed = false"
@@ -21,12 +18,9 @@
     <template v-else>
       <div class="select-drawer__header px-3 py-1 d-flex align-center ga-1">
         <v-icon :icon="mdiTune" color="primary" size="16" />
-        <span class="text-body-small font-weight-medium">Filters</span>
+        <span class="hs-text-sm font-weight-medium">Filters</span>
         <v-spacer />
-        <v-btn
-          size="x-small"
-          variant="text"
-          density="comfortable"
+        <v-btn-icon
           :icon="mdiChevronLeft"
           title="Collapse filters"
           @click="drawerCollapsed = true"
@@ -48,7 +42,7 @@
           :icon="filtersCollapsed ? mdiChevronRight : mdiChevronDown"
         />
         <v-icon :icon="mdiFilterVariant" color="primary" size="16" />
-        <span class="text-body-small font-weight-medium">Datastream filters</span>
+        <span class="hs-text-sm font-weight-medium">Datastream filters</span>
       </div>
       <div
         v-show="!filtersCollapsed"

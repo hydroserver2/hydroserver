@@ -2,12 +2,11 @@
   <div class="qc-session-list">
     <div class="qc-session-list__header px-1 py-1 d-flex align-center ga-2">
       <v-icon :icon="mdiSourceBranch" color="primary" size="16" />
-      <span class="text-body-small font-weight-medium">Sessions</span>
+      <span class="hs-text-sm font-weight-medium">Sessions</span>
       <v-spacer />
       <v-btn
         v-if="isReadOnly && currentSessionId"
         data-testid="session-return-current"
-        size="x-small"
         variant="tonal"
         color="primary"
         @click="returnToCurrent"
@@ -18,7 +17,7 @@
 
     <div
       v-if="!sessions.length"
-      class="pa-3 text-center text-body-small text-medium-emphasis"
+      class="pa-3 text-center hs-text-sm text-medium-emphasis"
     >
       No sessions yet.
     </div>
@@ -47,12 +46,12 @@
           @click="onSelect(session)"
         >
           <div class="flex-grow-1" style="min-width: 0">
-            <div class="text-body-small font-weight-medium text-truncate">
+            <div class="hs-text-sm font-weight-medium text-truncate">
               {{ sessionLabel(session) }}
             </div>
             <div
               v-if="session.description"
-              class="text-body-small text-medium-emphasis text-truncate"
+              class="hs-text-sm hs-font-data text-medium-emphasis text-truncate"
             >
               {{ sessionPeriod(session) }}
             </div>
@@ -66,7 +65,7 @@
           >
             Editing
           </v-chip>
-          <v-chip v-else size="x-small" color="grey" variant="tonal" label>
+          <v-chip v-else size="x-small" color="default" variant="tonal" label>
             View
           </v-chip>
         </button>
@@ -76,7 +75,7 @@
         </div>
         <div
           v-else-if="operationCount(session)"
-          class="text-body-small text-medium-emphasis mt-1 cursor-pointer"
+          class="hs-text-sm text-medium-emphasis mt-1 cursor-pointer"
           :data-testid="`session-preview-${session.id}`"
           @click="onSelect(session)"
         >
@@ -84,7 +83,7 @@
         </div>
         <div
           v-else
-          class="text-body-small text-medium-emphasis font-italic mt-1"
+          class="hs-text-sm text-medium-emphasis font-italic mt-1"
           :data-testid="`session-preview-${session.id}`"
         >
           No operations.

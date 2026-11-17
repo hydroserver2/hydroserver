@@ -25,12 +25,12 @@
     </template>
 
     <v-card width="380" data-testid="time-zone-menu">
-      <v-card-title class="text-title-medium d-flex align-center ga-2">
+      <v-card-title class="hs-subheading d-flex align-center ga-2">
         <v-icon :icon="mdiEarth" size="20" />
         Time zone
       </v-card-title>
       <v-card-text class="pt-1">
-        <p class="text-body-small text-medium-emphasis mb-3">
+        <p class="hs-text-sm text-medium-emphasis mb-3">
           Every date the app shows or takes is in this zone: the plot, the
           table and the date pickers. Observations are stored in UTC either
           way.

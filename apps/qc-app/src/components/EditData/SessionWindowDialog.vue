@@ -1,10 +1,10 @@
 <template>
   <v-card rounded="lg">
     <div class="px-4 pt-4 pb-2">
-      <div class="text-title-medium font-weight-bold">
+      <div class="hs-subheading">
         New session on "{{ managedName }}"
       </div>
-      <div class="text-body-small text-medium-emphasis mt-1">
+      <div class="hs-text-sm text-medium-emphasis mt-1">
         The window starts where the committed history ends and runs to the end
         of the source record. Adjust it to the period you want to edit: it can
         overlap committed sessions but cannot leave a gap before or after them.
@@ -14,7 +14,7 @@
     <v-divider />
 
     <div class="pa-4 d-flex flex-column ga-3">
-      <div class="text-body-small">
+      <div class="hs-text-sm">
         <div>
           <span class="text-medium-emphasis">Source data:</span>
           {{ formatDateRange(source.phenomenonBeginTime, source.phenomenonEndTime) }}
@@ -52,7 +52,7 @@
         </div>
 
         <div>
-          <div class="text-body-small text-medium-emphasis mb-1">From</div>
+          <div class="hs-text-sm text-medium-emphasis mb-1">From</div>
           <DatePickerField
             v-model="begin"
             data-testid="session-window-from"
@@ -60,7 +60,7 @@
           />
         </div>
         <div>
-          <div class="text-body-small text-medium-emphasis mb-1">To</div>
+          <div class="hs-text-sm text-medium-emphasis mb-1">To</div>
           <DatePickerField
             v-model="end"
             data-testid="session-window-to"
@@ -76,10 +76,9 @@
         density="compact"
         data-testid="session-window-error"
       >
-        <span class="text-body-small">{{ issue.message }}</span>
+        <span class="hs-text-sm">{{ issue.message }}</span>
         <div v-if="issue.fix" class="mt-2">
           <v-btn
-            size="small"
             variant="tonal"
             data-testid="session-window-fix"
             @click="applyFix(issue.fix)"
@@ -94,24 +93,21 @@
 
     <v-card-actions class="px-4 py-2">
       <v-spacer />
-      <v-btn
-        variant="text"
+      <v-btn-cancel
         data-testid="session-window-cancel"
         :disabled="loading"
         @click="emit('cancel')"
       >
         Cancel
-      </v-btn>
-      <v-btn
-        color="primary"
-        variant="flat"
+      </v-btn-cancel>
+      <v-btn-dialog-action
         data-testid="session-window-start"
         :disabled="!!issue"
         :loading="loading"
         @click="onStart"
       >
         Start session
-      </v-btn>
+      </v-btn-dialog-action>
     </v-card-actions>
   </v-card>
 </template>

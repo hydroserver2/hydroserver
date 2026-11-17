@@ -2,7 +2,7 @@
   <div class="ds-filters">
     <div
       v-if="appliedCount"
-      class="d-flex align-center justify-space-between text-body-small text-medium-emphasis mb-1"
+      class="d-flex align-center justify-space-between hs-text-sm text-medium-emphasis mb-1"
     >
       <span>
         {{ appliedCount }} filter{{ appliedCount === 1 ? '' : 's' }} applied

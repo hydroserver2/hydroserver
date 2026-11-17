@@ -1,10 +1,10 @@
 ﻿<template>
   <v-card>
-    <v-card-title class="text-body-large">Filter by values</v-card-title>
+    <v-card-title class="hs-text-md">Filter by values</v-card-title>
 
     <template v-if="appliedFilters.length">
       <v-card-text class="pt-2 pb-0">
-        <div class="text-body-small text-medium-emphasis mb-2 d-flex align-center">
+        <div class="hs-text-sm text-medium-emphasis mb-2 d-flex align-center">
           <span class="flex-grow-1">
             Applied ({{ appliedFilters.length }})
           </span>
@@ -49,7 +49,7 @@
     </template>
 
     <v-card-text>
-      <div class="text-body-small text-medium-emphasis mb-2">
+      <div class="hs-text-sm text-medium-emphasis mb-2">
         Select points where the value is
       </div>
       <v-select
@@ -84,15 +84,13 @@
       >
         Add filter
       </v-btn>
-      <v-btn
-        color="primary"
-        variant="flat"
+      <v-btn-dialog-action
         data-testid="value-threshold-apply"
         :disabled="isUpdating || !appliedFilters.length"
         @click="reapply"
       >
         Apply
-      </v-btn>
+      </v-btn-dialog-action>
     </v-card-actions>
   </v-card>
 </template>

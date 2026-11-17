@@ -3,7 +3,7 @@
     <div class="flex-grow-1 overflow-y-auto" style="min-height: 0">
       <div
         v-if="isReadOnly"
-        class="edit-drawer__locked d-flex align-start ga-2 px-3 py-2 text-body-small text-medium-emphasis"
+        class="edit-drawer__locked d-flex align-start ga-2 px-3 py-2 hs-text-sm text-medium-emphasis"
         data-testid="edit-drawer-read-only"
       >
         <v-icon :icon="mdiLockOutline" size="16" class="mt-1" />
@@ -25,7 +25,7 @@
           :icon="filterCollapsed ? mdiChevronRight : mdiChevronDown"
         />
         <v-icon :icon="mdiFilterVariant" color="primary" size="16" />
-        <span class="text-body-small font-weight-medium">Filter Data</span>
+        <span class="hs-text-sm font-weight-medium">Filter Data</span>
       </div>
       <v-list v-show="!filterCollapsed" class="py-2" density="compact" nav>
         <v-list-item
@@ -43,10 +43,10 @@
               <v-icon size="18" color="white" :icon="item.icon" />
             </v-avatar>
           </template>
-          <v-list-item-title class="text-body-medium font-weight-medium">
+          <v-list-item-title class="font-weight-medium">
             {{ item.title }}
           </v-list-item-title>
-          <v-list-item-subtitle class="text-body-small">
+          <v-list-item-subtitle class="hs-text-sm">
             {{ item.description }}
           </v-list-item-subtitle>
         </v-list-item>
@@ -67,7 +67,7 @@
           :icon="editCollapsed ? mdiChevronRight : mdiChevronDown"
         />
         <v-icon :icon="mdiPencil" color="primary" size="16" />
-        <span class="text-body-small font-weight-medium">Edit Data</span>
+        <span class="hs-text-sm font-weight-medium">Edit Data</span>
       </div>
       <v-list v-show="!editCollapsed" class="py-2" density="compact" nav>
         <v-list-item
@@ -85,10 +85,10 @@
               <v-icon size="18" color="white" :icon="item.icon" />
             </v-avatar>
           </template>
-          <v-list-item-title class="text-body-medium font-weight-medium">
+          <v-list-item-title class="font-weight-medium">
             {{ item.title }}
           </v-list-item-title>
-          <v-list-item-subtitle class="text-body-small">
+          <v-list-item-subtitle class="hs-text-sm">
             {{ item.description }}
           </v-list-item-subtitle>
         </v-list-item>
@@ -109,7 +109,7 @@
           :icon="addCollapsed ? mdiChevronRight : mdiChevronDown"
         />
         <v-icon :icon="mdiPlusCircleOutline" color="primary" size="16" />
-        <span class="text-body-small font-weight-medium">Add Data</span>
+        <span class="hs-text-sm font-weight-medium">Add Data</span>
       </div>
       <v-list v-show="!addCollapsed" class="py-2" density="compact" nav>
         <v-list-item
@@ -127,10 +127,10 @@
               <v-icon size="18" color="white" :icon="item.icon" />
             </v-avatar>
           </template>
-          <v-list-item-title class="text-body-medium font-weight-medium">
+          <v-list-item-title class="font-weight-medium">
             {{ item.title }}
           </v-list-item-title>
-          <v-list-item-subtitle class="text-body-small">
+          <v-list-item-subtitle class="hs-text-sm">
             {{ item.description }}
           </v-list-item-subtitle>
         </v-list-item>

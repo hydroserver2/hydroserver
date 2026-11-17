@@ -12,7 +12,7 @@
     </v-card-subtitle>
 
     <v-card-text>
-      <div class="text-body-small text-medium-emphasis mb-2">Method</div>
+      <div class="hs-text-sm text-medium-emphasis mb-2">Method</div>
       <v-radio-group
         hide-details
         color="primary"
@@ -28,14 +28,12 @@
 
     <v-card-actions>
       <v-spacer />
-      <v-btn
-        color="primary"
-        variant="flat"
+      <v-btn-dialog-action
         :disabled="isUpdating || !selectedData?.length"
         @click="onInterpolate"
       >
         Interpolate
-      </v-btn>
+      </v-btn-dialog-action>
     </v-card-actions>
   </v-card>
 </template>

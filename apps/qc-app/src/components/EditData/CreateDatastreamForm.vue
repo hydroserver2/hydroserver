@@ -1,9 +1,9 @@
 <template>
   <div class="qc-create-datastream-form pa-4">
-    <div class="text-title-medium font-weight-bold mb-1">
+    <div class="hs-subheading mb-1">
       Set up QC editing for "{{ source.name }}"
     </div>
-    <div class="text-body-small text-medium-emphasis mb-3">
+    <div class="hs-text-sm text-medium-emphasis mb-3">
       Creates an empty managed datastream from this source and links a QC
       history to it.
     </div>
@@ -37,7 +37,7 @@
     >
       <span
         v-if="!processingLevels.length"
-        class="text-body-small text-medium-emphasis"
+        class="hs-text-sm text-medium-emphasis"
       >
         No processing levels in this workspace yet.
       </span>
@@ -56,7 +56,7 @@
 
     <v-expand-transition>
       <div v-if="showAddLevel" class="qc-add-level rounded border pa-3 mb-3">
-        <div class="text-body-small font-weight-medium mb-2">
+        <div class="hs-text-sm font-weight-medium mb-2">
           New processing level
         </div>
         <v-text-field
@@ -86,26 +86,21 @@
           class="mb-3"
         />
         <div class="d-flex justify-end ga-2">
-          <v-btn
+          <v-btn-cancel
             data-testid="new-level-cancel"
-            size="small"
-            variant="text"
             :disabled="addingLevel"
             @click="cancelAddLevel"
           >
             Cancel
-          </v-btn>
-          <v-btn
+          </v-btn-cancel>
+          <v-btn-dialog-action
             data-testid="new-level-save"
-            size="small"
-            color="primary"
-            variant="flat"
             :disabled="!newLevel.name.trim() || !newLevel.description.trim()"
             :loading="addingLevel"
             @click="onAddLevel"
           >
             Add
-          </v-btn>
+          </v-btn-dialog-action>
         </div>
       </div>
     </v-expand-transition>
@@ -157,24 +152,21 @@
     />
 
     <div class="d-flex justify-end ga-2">
-      <v-btn
+      <v-btn-cancel
         data-testid="create-cancel"
-        variant="text"
         :disabled="loading"
         @click="emit('cancel')"
       >
         Cancel
-      </v-btn>
-      <v-btn
+      </v-btn-cancel>
+      <v-btn-dialog-action
         data-testid="create-confirm"
-        color="primary"
-        variant="flat"
         :disabled="!isValid"
         :loading="loading"
         @click="onConfirm"
       >
         Create datastream
-      </v-btn>
+      </v-btn-dialog-action>
     </div>
   </div>
 </template>

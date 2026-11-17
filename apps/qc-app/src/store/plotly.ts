@@ -203,27 +203,6 @@ export const usePlotlyStore = defineStore('Plotly', () => {
   const mainPlotEpoch = ref(0)
 
   /**
-   * This function searches through the Pinia store's GraphSeries[] to determine which colors,
-   * are currently in use. It then selects and returns
-   * the first color that is not already being used in any of the graph series.
-   *
-   * @returns {string} - Hex code of the first available color that is not in use. Returns black as a default if all are in use.
-   */
-  // function assignColor(): string {
-  //   const usedColors = new Set(
-  //     graphSeriesArray.value.map((s) => s.seriesOption.itemStyle?.color)
-  //   )
-
-  //   for (const color of LineColors) {
-  //     if (!usedColors.has(color)) {
-  //       return color
-  //     }
-  //   }
-
-  //   return '#000000'
-  // }
-
-  /**
    * Zoom history, separate from `editHistory` (which tracks QC data
    * edits). Each entry captures the plot's visible ranges at a point in
    * time so the user can step back/forward through viewport changes.
