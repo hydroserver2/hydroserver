@@ -500,7 +500,12 @@ the editor's URL writer waits: a route replace then would cancel the
 navigation being answered for.
 
 The nav rail's "Edit" entry is enabled only while an edit target is set: it
-returns to the open editor and never picks one itself.
+returns to the open editor and never picks one itself. Its tooltip says so,
+and when the entry is disabled it says how to enable it.
+
+The rail is the design system's `HsNavRail` inside a permanent Vuetify
+drawer. Time zone, Performance, Workspaces and Log out are
+`HsNavRailButton`s in its footer slot; the first two are `v-menu` activators.
 
 ## Leaving a session
 

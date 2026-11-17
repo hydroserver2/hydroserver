@@ -47,18 +47,12 @@ describe('design system conventions', () => {
     expect(existsSync(join(SRC, 'plugins', 'vuetify.ts'))).toBe(false)
   })
 
-  it('hardcodes no hex colors outside the nav rail', () => {
-    const hits = scanSource(/(?<![\w&/])#[0-9a-fA-F]{3,8}\b/).filter(
-      (hit) => !hit.includes('NavigationRail.vue'),
-    )
-    expect(hits).toEqual([])
+  it('hardcodes no hex colors', () => {
+    expect(scanSource(/(?<![\w&/])#[0-9a-fA-F]{3,8}\b/)).toEqual([])
   })
 
-  it('hardcodes no rgb() or rgba() colors outside the nav rail', () => {
-    const hits = scanSource(/\brgba?\(\s*\d/).filter(
-      (hit) => !hit.includes('NavigationRail.vue'),
-    )
-    expect(hits).toEqual([])
+  it('hardcodes no rgb() or rgba() colors', () => {
+    expect(scanSource(/\brgba?\(\s*\d/)).toEqual([])
   })
 
   it('uses no MD3 type classes', () => {

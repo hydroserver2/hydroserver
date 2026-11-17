@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <v-menu
     v-model="open"
     :close-on-content-click="false"
@@ -6,29 +6,13 @@
     offset="8"
   >
     <template #activator="{ props: menuProps }">
-      <v-tooltip location="right" :open-delay="400">
-        <template #activator="{ props: tipProps }">
-          <button
-            v-if="props.railButton"
-            v-bind="{ ...menuProps, ...tipProps }"
-            type="button"
-            class="rail-btn rail-btn-secondary"
-            data-testid="calibration-button"
-          >
-            <span class="rail-pill rail-pill-secondary">
-              <v-icon :icon="mdiSpeedometer" size="22" />
-            </span>
-            <span class="rail-label">Performance</span>
-          </button>
-          <v-list-item
-            v-else
-            v-bind="{ ...menuProps, ...tipProps }"
-            :prepend-icon="mdiSpeedometer"
-            data-testid="calibration-button"
-          />
-        </template>
-        <span>Performance calibration</span>
-      </v-tooltip>
+      <HsNavRailButton
+        v-bind="menuProps"
+        :icon="mdiSpeedometer"
+        label="Performance"
+        tooltip="Performance calibration"
+        data-testid="calibration-button"
+      />
     </template>
 
     <v-card max-width="440">
@@ -202,6 +186,7 @@
 
 <script setup lang="ts">
 import { mdiRefresh, mdiSpeedometer } from '@mdi/js'
+import { HsNavRailButton } from '@hydroserver/design-system/vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
   ensureCalibration,
@@ -212,10 +197,6 @@ import {
   type BenchmarkDetail,
   type DeviceProfile,
 } from '@uwrl/qc-utils'
-
-const props = withDefaults(defineProps<{ railButton?: boolean }>(), {
-  railButton: false,
-})
 
 const isDev = import.meta.env.DEV
 const open = ref(false)
@@ -293,53 +274,6 @@ function fmtSamples(arr: number[] | undefined): string {
   font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-}
-
-.rail-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 4px;
-  width: 100%;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  font-family: inherit;
-}
-
-.rail-btn:hover .rail-pill {
-  background: rgba(var(--v-theme-on-surface), 0.05);
-}
-
-.rail-pill {
-  width: 58px;
-  height: 32px;
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  transition: background 0.15s;
-}
-
-.rail-btn-secondary {
-  color: var(--hs-text-secondary);
-}
-
-.rail-btn-secondary:hover .rail-pill-secondary {
-  background: rgba(var(--v-theme-primary), 0.08);
-}
-
-.rail-pill-secondary {
-  background: transparent;
-}
-
-.rail-label {
-  font-size: 10.5px;
-  color: var(--hs-text-secondary);
-  line-height: 1.2;
-  text-align: center;
 }
 
 .calibration-table td.numeric,

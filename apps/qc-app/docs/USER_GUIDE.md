@@ -55,7 +55,7 @@ The edits themselves run in your web browser. HydroServer stores the operations 
 
 All dates and times in the app, in the pickers, the plot axis, the table and
 tooltips, are in one time zone: your browser's, unless you pick another with
-the **globe** button in the navigation rail. The button's menu offers the
+the **Time zone** button in the navigation rail. The button's menu offers the
 same choices as a data connection's timestamps: **UTC**, a **fixed UTC
 offset**, or an **IANA time zone** (which follows daylight saving), plus a
 button to go back to your browser's zone. The choice is remembered on this
@@ -73,14 +73,14 @@ The two main views in the QC App are **Select** (browse + preview) and **Edit** 
 
 ### Navigation rail
 
-A thin, always-visible column of icons.
+A thin, always-visible column of icons. On a narrow screen (under 700 px) it becomes a row across the top, with the bottom buttons at its right end.
 
 | Icon | Action |
 |------|--------|
 | HydroServer logo | Top left. Go home. Resets the current view. Asks what should happen to an open edit session first. |
 | Cursor (Select) | Top left. Show the datastream Select drawer + plot. While you are editing, this keeps the session open behind it. |
 | Pencil (Edit) | Top left. Return to the Edit view. **Disabled** until you're editing: pick a datastream to edit with its row's Edit button first. |
-| Globe (time zone) | Bottom left. Labelled with the zone in use (for example `MDT`). Pick the time zone dates are shown in. |
+| Globe (time zone) | Bottom left. Labelled "Time zone" with the zone in use underneath (for example `MDT`). Pick the time zone dates are shown in. |
 | Stopwatch (Performance) | Bottom left. Open the Performance Calibration dialog. See "Performance" below. |
 | Briefcase (Workspaces) | Bottom left. Switch workspace, or Continue in the current one. |
 | Logout | Bottom left. Sign out. |
