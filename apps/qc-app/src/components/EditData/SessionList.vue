@@ -15,12 +15,7 @@
       </v-btn>
     </div>
 
-    <div
-      v-if="!sessions.length"
-      class="pa-3 text-center hs-text-sm text-medium-emphasis"
-    >
-      No sessions yet.
-    </div>
+    <HsEmptyState v-if="!sessions.length" compact title="No sessions yet." />
 
     <v-timeline
       v-else
@@ -102,6 +97,7 @@ import { mdiSourceBranch } from '@mdi/js'
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useQcSessionStore } from '@/store/qcSession'
+import { HsEmptyState } from '@hydroserver/design-system/vue'
 import SessionTimelineItem from '@/components/EditData/SessionTimelineItem.vue'
 import { formatDateRange } from '@/utils/time'
 import { sessionOperations } from '@/utils/qcHistory'

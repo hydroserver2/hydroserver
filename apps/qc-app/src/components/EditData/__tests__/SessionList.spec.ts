@@ -7,6 +7,7 @@ import { useHydroServer } from '@/store/hydroserver'
 import { makeQcFake } from '@/services/qualityControl/__tests__/qcServiceFake'
 import { useQcSessionStore } from '@/store/qcSession'
 import { unwrap } from '@/services/qualityControl/unwrap'
+import { HsEmptyState } from '@hydroserver/design-system/vue'
 import SessionList from '@/components/EditData/SessionList.vue'
 import { mdiCheck, mdiPencil } from '@mdi/js'
 ;(globalThis as any).ResizeObserver ||= class {
@@ -61,7 +62,10 @@ async function seedAndLoad() {
 
 describe('SessionList', () => {
   it('renders an empty state when there are no sessions', () => {
-    expect(mountList().text()).toContain('No sessions yet')
+    const empty = mountList().findComponent(HsEmptyState)
+    expect(empty.exists()).toBe(true)
+    expect(empty.props('title')).toBe('No sessions yet.')
+    expect(empty.props('compact')).toBe(true)
   })
 
   it('renders committed and in-progress sessions, marking the editable one', async () => {

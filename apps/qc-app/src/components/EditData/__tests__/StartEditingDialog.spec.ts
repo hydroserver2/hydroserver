@@ -1,3 +1,4 @@
+import { HsEmptyState } from '@hydroserver/design-system/vue'
 import { mount, flushPromises } from '@vue/test-utils'
 import { describe, it, expect, afterEach } from 'vitest'
 import { createTestVuetify } from '@/utils/test/vuetify'
@@ -236,7 +237,10 @@ describe('StartEditingDialog', () => {
 
   it('shows an empty hint with only the create option when there are no managed datastreams', () => {
     const w = mountDialog({ options: [] })
-    expect(w.text()).toContain('No QC datastreams')
+    const empty = w.findComponent(HsEmptyState)
+    expect(empty.props('title')).toBe('No QC datastreams for this source yet.')
+    expect(empty.props('compact')).toBe(true)
+    expect(w.text()).toContain('Create one to start editing.')
     const create = w.find('[data-testid="chooser-create-managed"]')
     expect(create.classes()).toContain('v-btn--variant-tonal')
   })

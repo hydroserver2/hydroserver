@@ -1,7 +1,7 @@
 <template>
   <v-app>
     <v-main>
-      <FullScreenLoader v-if="isLoading" />
+      <HsFullScreenLoader v-if="isLoading" loading-text="Loading Page..." />
       <router-view v-else />
     </v-main>
 
@@ -15,7 +15,7 @@
 <script setup lang="ts">
 import Notifications from '@/components/base/Notifications.vue'
 import LeaveSessionDialog from '@/components/EditData/LeaveSessionDialog.vue'
-import FullScreenLoader from '@/components/base/FullScreenLoader.vue'
+import { HsFullScreenLoader } from '@hydroserver/design-system/vue'
 import SessionExpiredNotice from '@/components/base/SessionExpiredNotice.vue'
 
 import { setupRouteGuards } from '@/router/router'
