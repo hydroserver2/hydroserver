@@ -21,6 +21,12 @@ describe('hsDataVizColors', () => {
     expect(hsDataVizColors.contextLabel).toBe('#616161')
   })
 
+  it('accepts arbitrary strings in lookups', () => {
+    const c: string = '#3f3f3f'
+    expect(hsDataVizColors.series.indexOf(c)).toBe(0)
+    expect(hsDataVizColors.qualifier.includes(c)).toBe(false)
+  })
+
   it('keeps data-viz roles out of the Vuetify theme', () => {
     expect(Object.keys(vuetifyColors).some((k) => k.startsWith('data-'))).toBe(
       false

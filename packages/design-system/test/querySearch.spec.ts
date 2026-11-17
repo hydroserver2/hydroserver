@@ -25,10 +25,32 @@ describe('parseQualifiedQuery', () => {
     })
   })
 
-  it('round-trips values with spaces, quotes and colons', () => {
+  it('round-trips values with spaces and colons', () => {
     const filters = { site: ['Logan River: Upper', 'A'] }
     const raw = serializeQualifiedQuery(keys, filters, 'x')
     expect(parseQualifiedQuery(raw, keys)).toEqual({ filters, text: 'x' })
+  })
+
+  it('round-trips values with double quotes and backslashes', () => {
+    const filters = {
+      site: ['6" pipe', '"x', 'back\\slash', 'Logan River: Upper'],
+    }
+    const raw = serializeQualifiedQuery(keys, filters, 'x')
+    expect(parseQualifiedQuery(raw, keys)).toEqual({ filters, text: 'x' })
+  })
+
+  it('round-trips several keys', () => {
+    const multi = ['site', 'unit'] as const
+    const filters = { site: ['A', 'B'], unit: ['cfs'] }
+    const raw = serializeQualifiedQuery(multi, filters, 'x')
+    expect(parseQualifiedQuery(raw, multi)).toEqual({ filters, text: 'x' })
+  })
+
+  it('parses a hand-typed quoted value without escapes', () => {
+    expect(parseQualifiedQuery('site:"Logan River" flow', keys)).toEqual({
+      filters: { site: ['Logan River'] },
+      text: 'flow',
+    })
   })
 
   it('treats unknown keys as text', () => {
@@ -44,6 +66,13 @@ describe('parseQualifiedQuery', () => {
 })
 
 describe('quoteQualifierValue', () => {
+  it('escapes quotes and backslashes inside quoted values', () => {
+    expect(quoteQualifierValue('6" pipe')).toBe('"6\\" pipe"')
+    expect(quoteQualifierValue('"x')).toBe('"\\"x"')
+    expect(quoteQualifierValue('back\\slash')).toBe('back\\slash')
+    expect(quoteQualifierValue('a b\\c')).toBe('"a b\\\\c"')
+  })
+
   it('quotes values with whitespace or a colon only', () => {
     expect(quoteQualifierValue('plain')).toBe('plain')
     expect(quoteQualifierValue('a b')).toBe('"a b"')

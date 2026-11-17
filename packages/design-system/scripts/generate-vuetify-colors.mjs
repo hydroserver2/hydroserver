@@ -64,7 +64,15 @@ const dataVizList = (group) => [
 ]
 const dataVizOutput = [
   ...header,
-  'export const hsDataVizColors = {',
+  'export type HsDataVizColors = {',
+  '  series: readonly string[]',
+  '  label: readonly string[]',
+  '  qualifier: readonly string[]',
+  '  context: string',
+  '  contextLabel: string',
+  '}',
+  '',
+  'export const hsDataVizColors: HsDataVizColors = {',
   ...dataVizList('series'),
   ...dataVizList('label'),
   ...dataVizList('qualifier'),

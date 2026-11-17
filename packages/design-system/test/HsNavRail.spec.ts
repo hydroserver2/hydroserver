@@ -87,4 +87,20 @@ describe('HsNavRailButton', () => {
     await disabled.get('button').trigger('click')
     expect(disabled.emitted('click')).toBeUndefined()
   })
+
+  it('renders a badge count and omits a zero badge', () => {
+    const wrapper = mount(HsNavRail, {
+      ...mountOpts,
+      props: {
+        items: [
+          { id: 'a', label: 'A', icon: 'M0 0', badge: 3 },
+          { id: 'b', label: 'B', icon: 'M0 0', badge: 0 },
+        ],
+        modelValue: 'a',
+      },
+    })
+    const badges = wrapper.findAll('.hs-nav-rail__badge')
+    expect(badges).toHaveLength(1)
+    expect(badges[0].text()).toBe('3')
+  })
 })
