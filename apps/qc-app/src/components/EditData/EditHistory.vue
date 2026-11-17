@@ -14,8 +14,16 @@
         size="16"
         :icon="isCollapsed ? mdiChevronRight : mdiChevronDown"
       />
-      <v-icon :icon="mdiHistory" color="primary" size="16" />
-      <span class="hs-text-sm font-weight-medium">Edit history</span>
+      <template v-if="collapsible">
+        <v-icon :icon="mdiHistory" color="primary" size="16" />
+        <span class="hs-text-sm font-weight-medium">Edit history</span>
+      </template>
+      <template v-else>
+        <v-avatar color="primary" variant="tonal" size="40" class="flex-shrink-0">
+          <v-icon :icon="mdiHistory" size="22" />
+        </v-avatar>
+        <span class="hs-heading">Edit history</span>
+      </template>
       <v-chip
         v-if="editCount"
         size="x-small"
@@ -760,6 +768,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 .edit-history__header {
   background-color: rgba(var(--v-theme-primary), 0.04);
   min-height: var(--hs-space-32);
+}
+
+.edit-history__header:not(.edit-history__header--collapsible) {
+  padding-block: var(--hs-space-12);
 }
 
 .edit-history__header--collapsible {

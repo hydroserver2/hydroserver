@@ -274,7 +274,7 @@
          header doesn't show an "open in window" button that would
          ask to open the modal we're already in. -->
     <v-dialog v-model="historyModalOpen" max-width="720">
-      <v-card rounded="lg" class="d-flex flex-column" style="max-height: 80vh">
+      <v-card rounded="lg" class="edit-view__history-dialog d-flex flex-column">
         <EditHistory
           :collapsible="false"
           :pop-out-enabled="false"
@@ -962,6 +962,10 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.edit-view__history-dialog {
+  max-height: 80vh;
+}
+
 .select-view {
   min-height: 0;
   overflow: hidden;
