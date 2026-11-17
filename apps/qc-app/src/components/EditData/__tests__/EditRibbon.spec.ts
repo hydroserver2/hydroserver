@@ -1,7 +1,7 @@
 import { mount, flushPromises } from '@vue/test-utils'
 import { defineComponent, h, ref } from 'vue'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { VTooltip } from 'vuetify/components'
+import { VTabs, VTooltip } from 'vuetify/components'
 import type { Pinia } from 'pinia'
 import { createTestPinia } from '@/utils/test/pinia'
 import { createTestVuetify } from '@/utils/test/vuetify'
@@ -211,6 +211,40 @@ describe('EditRibbon', () => {
       }
     }
     expect(selectedOperation.value).toBeNull()
+  })
+
+  it('tags a committed session as viewing', async () => {
+    const w = mountRibbon()
+    await flushPromises()
+    const tag = () =>
+      w.find('[data-testid="ribbon-edit-target"] .v-chip').text()
+    expect(tag()).toBe('Editing')
+    editLock.value = 'readOnly'
+    await flushPromises()
+    expect(tag()).toBe('Viewing')
+  })
+
+  it('keeps the lock message when collapsed on a committed session', async () => {
+    editLock.value = 'readOnly'
+    const w = mountRibbon()
+    await flushPromises()
+    await w.find('[data-testid="ribbon-collapse-btn"]').trigger('click')
+    await flushPromises()
+    expect(w.find('[data-testid="ribbon-operations"]').exists()).toBe(false)
+    expect(w.find('[data-testid="edit-ribbon-read-only"]').exists()).toBe(true)
+  })
+
+  it('expands when the tab changes without a click', async () => {
+    const w = mountRibbon()
+    await flushPromises()
+    await w.find('[data-testid="ribbon-collapse-btn"]').trigger('click')
+    await flushPromises()
+    w.findComponent(VTabs).vm.$emit('update:modelValue', 'edit')
+    await flushPromises()
+    expect(
+      w.find('[data-testid="ribbon-tab-edit"]').attributes('aria-selected')
+    ).toBe('true')
+    expect(w.find('[data-testid="ribbon-operations"]').exists()).toBe(true)
   })
 
   it('collapses to its tabs and stays collapsed after a remount', async () => {

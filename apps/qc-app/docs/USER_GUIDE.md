@@ -430,6 +430,8 @@ Click a button to open its panel on the right; click the same button again to di
 
 The chevron at the right end of the ribbon collapses it to its tabs, which frees room for the plot. Clicking a tab opens it again. The ribbon remembers whether it was collapsed across reloads.
 
+While you view a committed session, the tag reads **Viewing** instead of **Editing**, every operation button is disabled, and a lock message under the ribbon says why. The lock message stays visible when the ribbon is collapsed.
+
 ## The QC operations, panel by panel
 
 Every panel opens in the right column with the same header layout: an icon-colored avatar, the title and one-line description, and an `×` button to close. All panels list the **current selection size** at the top (when relevant). All commit buttons live in the panel footer.
