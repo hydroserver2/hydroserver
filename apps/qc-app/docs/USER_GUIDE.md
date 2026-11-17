@@ -260,7 +260,7 @@ The Edit View has an operations ribbon across the top and two columns under it:
 |------|----------|
 | **Ribbon** (top) | Tabs for Filter data, Edit data and Add data, with a row of operation buttons for the selected tab. See [Operations ribbon](#operations-ribbon-top). |
 | **Center** | The Plotly chart + a tab-switched data table (upper left) for the edit target. |
-| **Right** ("Aux") | Resizable and collapsible. The list of Plotted Datastreams, Edit history, and the currently staged Operation Panel. The **Save** / **Commit** / **Close** actions sit at the bottom of the Edit history panel. |
+| **Right** ("Aux") | Resizable and collapsible. The list of Plotted Datastreams, Edit history, and the currently staged Operation Panel. The column's collapse button sits in the Plotted Datastreams header, next to a count of the datastreams plotted. While an operation is open the list folds to that header so the form has room, and unfolds when the form closes; click the header to open it meanwhile. Drag the handle between Edit history and the form to rebalance them; the split is remembered. The **Save** / **Commit** / **Close** actions sit at the bottom of the Edit history panel. |
 
 The plot toolbar above the chart is one row. From the left it holds the **Plot** / **Table** toggle, the selected-points chip, then the plot tools, **Points**, the share link, the `?` help menu and **Context**. The plot tools come in two groups split by a divider. Navigation:
 

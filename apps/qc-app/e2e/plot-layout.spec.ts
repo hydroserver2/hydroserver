@@ -7,7 +7,7 @@
 
 import { expect, test, type Page } from '@playwright/test'
 import { installMocks } from './support/mocks'
-import { setupEditView } from './support/app'
+import { openOp, setupEditView } from './support/app'
 
 /** Largest gap in px between Plotly's laid-out size and the plot div. */
 function layoutMismatch(page: Page): Promise<number> {
@@ -73,5 +73,79 @@ test.describe('editor plot layout', () => {
     const [n, s] = await Promise.all([nav.boundingBox(), sel.boundingBox()])
     expect(s!.x).toBeGreaterThanOrEqual(n!.x + n!.width)
     await expect(page.locator('.modebar-btn')).toHaveCount(0)
+  })
+
+  test.describe('right column', () => {
+    test.beforeEach(async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await installMocks(page, { qcHistories: true })
+      await setupEditView(page)
+    })
+
+    test('keeps the collapse button in the Plotted datastreams header', async ({
+      page,
+    }) => {
+      const header = page.getByTestId('plotted-header')
+      await expect(header.getByTestId('aux-collapse-btn')).toBeVisible()
+      await expect(page.locator('.edit-view__sidebar-bar')).toHaveCount(0)
+
+      await header.getByTestId('aux-collapse-btn').click()
+      await expect(page.getByTestId('plotted-header')).toHaveCount(0)
+      await page.getByTestId('aux-expand-btn').click()
+      await expect(page.getByTestId('plotted-header')).toBeVisible()
+    })
+
+    test('folds Plotted datastreams while an operation is open', async ({
+      page,
+    }) => {
+      const body = page.getByTestId('plotted-body')
+      const count = page.getByTestId('plotted-count')
+      await expect(body).toBeVisible()
+      const shown = await count.textContent()
+
+      await openOp(page, 'valueThreshold')
+      await expect(body).toBeHidden()
+      await expect(count).toHaveText(shown!)
+
+      await page.getByTestId('plotted-toggle').click()
+      await expect(body).toBeVisible()
+
+      await page.getByTestId('operation-close-btn').click()
+      await expect(page.getByTestId('operation-panel-valueThreshold')).toHaveCount(0)
+      await expect(body).toBeVisible()
+    })
+
+    test('unfolds again once the form closes', async ({ page }) => {
+      const body = page.getByTestId('plotted-body')
+      await openOp(page, 'valueThreshold')
+      await expect(body).toBeHidden()
+      await page.getByTestId('operation-close-btn').click()
+      await expect(body).toBeVisible()
+    })
+
+    test('drags the history and form split and keeps it', async ({ page }) => {
+      await openOp(page, 'valueThreshold')
+      const history = page.locator('.edit-view__history')
+      const handle = page.getByTestId('history-form-split')
+      const before = (await history.boundingBox())!.height
+      const h = (await handle.boundingBox())!
+      await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2)
+      await page.mouse.down()
+      await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2 + 80, {
+        steps: 5,
+      })
+      await page.mouse.up()
+      await expect
+        .poll(async () => (await history.boundingBox())!.height)
+        .toBeGreaterThan(before + 40)
+
+      const stored = await page.evaluate(() => {
+        const raw = localStorage.getItem('qc:uiLayout:v1')
+        return raw
+          ? JSON.parse(raw).sizes['qc:editorLayout:historyFormSplit']
+          : null
+      })
+      expect(stored).toBeGreaterThan(40)
+    })
   })
 })
