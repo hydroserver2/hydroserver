@@ -17,7 +17,7 @@
       <v-text-field
         class="mx-3 flex-grow-1"
         clearable
-        v-model="search"
+        v-model="datastreamQuery"
         :prepend-inner-icon="mdiMagnify"
         placeholder="Search datastreams…"
         hide-details
@@ -105,7 +105,7 @@
         :headers="visibleHeaders"
         :items="tableItems"
         :sort-by="sortBy"
-        :search="search"
+        :search="parsedDatastreamQuery.text"
         style="height: 0"
         class="flex-grow-1"
         fixed-header
@@ -264,9 +264,9 @@
         </template>
 
         <template #no-data>
-          <div v-if="search" class="datasets-table__empty d-flex flex-column align-center justify-center text-center">
+          <div v-if="parsedDatastreamQuery.text" class="datasets-table__empty d-flex flex-column align-center justify-center text-center">
             <v-icon :icon="mdiMagnifyClose" size="32" class="mb-2" />
-            <div class="mb-1">No matches for "{{ search }}"</div>
+            <div class="mb-1">No matches for "{{ parsedDatastreamQuery.text }}"</div>
             <div class="hs-text-sm text-medium-emphasis">
               Try a shorter search term or clear it to see all datastreams.
             </div>
@@ -341,6 +341,8 @@ const workspaceRole = computed(() => roleName())
 
 const {
   filteredDatastreams,
+  datastreamQuery,
+  parsedDatastreamQuery,
   plottedDatastreams,
   historiesBySource,
   qcDatastream,
@@ -534,7 +536,6 @@ const getRowProps = ({ item }: { item: Datastream }) => ({
   },
 })
 
-const search = ref()
 const headers = reactive([
   { title: 'Plot', key: 'plot', visible: true, width: 96, sortable: false },
   { title: 'Edit', key: 'edit', visible: true, width: 96, sortable: false },

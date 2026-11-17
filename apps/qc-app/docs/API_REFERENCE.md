@@ -495,9 +495,12 @@ there; catalogs, filters, and in-flight maps refetch cleanly on boot.
 | `replaceDatastream`                 | action   | `(ds: Datastream & DatastreamExtended) => void`   | Swap a fresh copy into the catalog and plotted set (used after a commit moves a managed datastream's phenomenon times). |
 | `observedProperties`                | state    | `ObservedProperty[]`                              | Taxonomy for the filter chips. |
 | `processingLevels`                  | state    | `ProcessingLevel[]`                               | Taxonomy for the filter chips. |
-| `selectedMonitoringSites`           | state    | `MonitoringSite[]`                                         | Site filter selection (sidebar). |
-| `selectedObservedPropertyNames`     | state    | `string[]`                                        | Observed-property filter selection. |
-| `selectedProcessingLevelNames`      | state    | `string[]`                                        | Processing-level filter selection. |
+| `datastreamQuery`                   | state    | `string`                                          | The typed query: single source of truth for the table search text and the `site:`, `observed-property:` and `processing-level:` filters. Kept as typed; rewritten only when a filter changes. |
+| `parsedDatastreamQuery`             | computed | `{ filters: Record<QcQueryKey, string[]>; text: string }` | `datastreamQuery` parsed. `text` is the free-text search. |
+| `toggleDatastreamFilter`            | action   | `(key: QcQueryKey, value: string) => void`        | Add or remove one filter value in `datastreamQuery`. Site values are site codes. |
+| `selectedMonitoringSites`           | computed | `MonitoringSite[]` (writable)                     | Catalog sites matching the `site:` codes in the query. Writing rewrites the query. |
+| `selectedObservedPropertyNames`     | computed | `string[]` (writable)                             | The `observed-property:` values. Writing rewrites the query. |
+| `selectedProcessingLevelNames`      | computed | `string[]` (writable)                             | The `processing-level:` values. Writing rewrites the query. |
 | `filteredDatastreams`               | computed | `(Datastream & DatastreamExtended)[]`             | `datastreams` narrowed by the three filter selections, with managed (QC) datastreams excluded. |
 | `plottedDatastreams`                | state    | `Datastream[]`                                    | Up to 4 streams the user chose to plot. Editing never adds to or removes from it (snapshots are the exception, dropped on leave); the 4-stream cap doesn't count the edit target or its source, so the plot holds at most 6 series while editing. |
 | `qcDatastreamId`                    | state    | `string \| null`                                  | The edit target's id. Set only by the edit flow (`setEditTarget` / `clearEditTarget`); null in the Select view. |

@@ -29,6 +29,12 @@ import {
   MonitoringSite,
   type QualityControlHistory,
 } from '@hydroserver/client'
+import {
+  parseDatastreamQuery,
+  setQueryFilter,
+  toggleQueryFilter,
+  type QcQueryKey,
+} from '@/utils/datastreamQuery'
 import { historyManagedId, historySourceId } from '@/utils/qcHistory'
 
 export const useDataVisStore = defineStore('dataVisualization', () => {
@@ -141,9 +147,41 @@ export const useDataVisStore = defineStore('dataVisualization', () => {
   const processingLevels = ref<ProcessingLevel[]>([])
 
   // Filters
-  const selectedMonitoringSites = ref<MonitoringSite[]>([])
-  const selectedObservedPropertyNames = ref<string[]>([])
-  const selectedProcessingLevelNames = ref<string[]>([])
+  /** Single source of truth for the search text and the typed filters. */
+  const datastreamQuery = ref('')
+  const parsedDatastreamQuery = computed(() => parseDatastreamQuery(datastreamQuery.value))
+
+  function toggleDatastreamFilter(key: QcQueryKey, value: string) {
+    datastreamQuery.value = toggleQueryFilter(datastreamQuery.value, key, value)
+  }
+
+  const selectedSiteCodes = computed(() => parsedDatastreamQuery.value.filters.site)
+
+  const selectedMonitoringSites = computed<MonitoringSite[]>({
+    get: () =>
+      selectedSiteCodes.value
+        .map((code) => monitoringSites.value.find((site) => site.code === code))
+        .filter((site): site is MonitoringSite => !!site),
+    set: (sites) => {
+      datastreamQuery.value = setQueryFilter(
+        datastreamQuery.value,
+        'site',
+        sites.map((site) => site.code)
+      )
+    },
+  })
+  const selectedObservedPropertyNames = computed<string[]>({
+    get: () => parsedDatastreamQuery.value.filters['observed-property'],
+    set: (names) => {
+      datastreamQuery.value = setQueryFilter(datastreamQuery.value, 'observed-property', names)
+    },
+  })
+  const selectedProcessingLevelNames = computed<string[]>({
+    get: () => parsedDatastreamQuery.value.filters['processing-level'],
+    set: (names) => {
+      datastreamQuery.value = setQueryFilter(datastreamQuery.value, 'processing-level', names)
+    },
+  })
 
   // Datasets
   const plottedDatastreams = ref<Datastream[]>([])
@@ -278,11 +316,9 @@ export const useDataVisStore = defineStore('dataVisualization', () => {
   }
 
   function resetState() {
-    selectedMonitoringSites.value = []
+    datastreamQuery.value = ''
     plottedDatastreams.value = []
     qcDatastreamId.value = null
-    selectedObservedPropertyNames.value = []
-    selectedProcessingLevelNames.value = []
     // Working copies belong to the workspace being left.
     useWorkingCopiesStore().clear()
     // selectedDateBtnId is a user preference, not workspace state.
@@ -655,11 +691,9 @@ export const useDataVisStore = defineStore('dataVisualization', () => {
   }
 
   function matchesSelectedMonitoringSite(datastream: Datastream & DatastreamExtended) {
-    if (selectedMonitoringSites.value.length === 0) return true
-    const monitoringSiteId = datastream.monitoringSite?.id
-    return (
-      !!monitoringSiteId && selectedMonitoringSites.value.some((monitoringSite) => monitoringSite.id === monitoringSiteId)
-    )
+    if (selectedSiteCodes.value.length === 0) return true
+    const code = datastream.monitoringSite?.code
+    return !!code && selectedSiteCodes.value.includes(code)
   }
 
   const filteredDatastreams = computed(() => {
@@ -951,6 +985,9 @@ export const useDataVisStore = defineStore('dataVisualization', () => {
     replaceDatastream,
     processingLevels,
     observedProperties,
+    datastreamQuery,
+    parsedDatastreamQuery,
+    toggleDatastreamFilter,
     selectedMonitoringSites,
     selectedObservedPropertyNames,
     selectedProcessingLevelNames,
