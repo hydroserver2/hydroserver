@@ -1103,6 +1103,34 @@ describe('useDataVisStore.datastreamQuery', () => {
     expect(store.parsedDatastreamQuery.text).toBe('flow')
   })
 
+  it('writing an unchanged selection leaves the typed string untouched', async () => {
+    const { useDataVisStore } = await import('@/store/dataVisualization')
+    const store = useDataVisStore()
+    store.monitoringSites = [{ id: 's1', code: 'A' }] as any
+    store.datastreamQuery = 'flow site:A '
+    store.selectedMonitoringSites = [...store.selectedMonitoringSites]
+    store.selectedObservedPropertyNames = []
+    store.selectedProcessingLevelNames = []
+    expect(store.datastreamQuery).toBe('flow site:A ')
+  })
+
+  it('keeps a typed value that matches no option', async () => {
+    const { useDataVisStore } = await import('@/store/dataVisualization')
+    const store = useDataVisStore()
+    store.datastreams = [makeDs({ id: 'a' })] as any
+    store.datastreamQuery = 'processing-level:Raw site:ST'
+    expect(store.datastreamQuery).toBe('processing-level:Raw site:ST')
+    expect(store.selectedProcessingLevelNames).toEqual(['Raw'])
+  })
+
+  it('does not repeat a site typed twice', async () => {
+    const { useDataVisStore } = await import('@/store/dataVisualization')
+    const store = useDataVisStore()
+    store.monitoringSites = [{ id: 's1', code: 'A' }] as any
+    store.datastreamQuery = 'site:A site:A'
+    expect(store.selectedMonitoringSites).toHaveLength(1)
+  })
+
   it('writing the selected arrays rewrites the query', async () => {
     const { useDataVisStore } = await import('@/store/dataVisualization')
     const store = useDataVisStore()

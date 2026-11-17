@@ -109,7 +109,7 @@
 
 <script setup lang="ts">
 import { mdiChartBellCurveCumulative, mdiCloseCircleOutline, mdiLayersTripleOutline, mdiMapMarkerOutline } from '@mdi/js'
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useDataVisStore } from '@/store/dataVisualization'
 import { storeToRefs } from 'pinia'
 import FilterPanel from '@/components/VisualizeData/FilterPanel.vue'
@@ -183,30 +183,6 @@ const sortedObservedPropertyNames = computed(() => {
 
   const names = filteredProperties.map((pl) => pl.name)
   return [...new Set(names)].sort()
-})
-
-watch(sortedMonitoringSites, (newVal, oldVal) => {
-  if (newVal.length < oldVal.length) {
-    selectedMonitoringSites.value = selectedMonitoringSites.value.filter((selectedMonitoringSite) =>
-      newVal.some((monitoringSite) => monitoringSite.id === selectedMonitoringSite.id)
-    )
-  }
-})
-
-watch(sortedObservedPropertyNames, (newVal, oldVal) => {
-  if (newVal.length < oldVal.length) {
-    selectedObservedPropertyNames.value =
-      selectedObservedPropertyNames.value.filter((name) =>
-        newVal.includes(name)
-      )
-  }
-})
-
-watch(sortedProcessingLevelNames, (newVal, oldVal) => {
-  if (newVal.length < oldVal.length) {
-    selectedProcessingLevelNames.value =
-      selectedProcessingLevelNames.value.filter((name) => newVal.includes(name))
-  }
 })
 
 const appliedCount = computed(
