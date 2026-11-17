@@ -1,11 +1,18 @@
 <template>
   <div class="qc-create-datastream-form pa-4">
-    <div class="hs-subheading mb-1">
-      Set up QC editing for "{{ source.name }}"
-    </div>
-    <div class="hs-text-sm text-medium-emphasis mb-3">
-      Creates an empty managed datastream from this source and links a QC
-      history to it.
+    <div class="d-flex align-start ga-3 mb-3">
+      <v-avatar color="primary" variant="tonal" size="40" class="flex-shrink-0">
+        <v-icon :icon="mdiDatabasePlusOutline" />
+      </v-avatar>
+      <div>
+        <div class="hs-subheading mb-1">
+          Set up QC editing for "{{ source.name }}"
+        </div>
+        <div class="hs-text-sm text-medium-emphasis">
+          Creates an empty managed datastream from this source and links a QC
+          history to it.
+        </div>
+      </div>
     </div>
 
     <v-alert
@@ -56,7 +63,7 @@
 
     <v-expand-transition>
       <div v-if="showAddLevel" class="qc-add-level rounded border pa-3 mb-3">
-        <div class="hs-text-sm font-weight-medium mb-2">
+        <div class="hs-label mb-2">
           New processing level
         </div>
         <v-text-field
@@ -172,7 +179,7 @@
 </template>
 
 <script setup lang="ts">
-import { mdiPlus } from '@mdi/js'
+import { mdiDatabasePlusOutline, mdiPlus } from '@mdi/js'
 import { computed, ref } from 'vue'
 import type { Datastream } from '@hydroserver/client'
 import type { CreateManagedDatastreamSpec } from '@/composables/useCreateManagedDatastream'

@@ -1,12 +1,17 @@
 <template>
   <v-card rounded="lg" data-testid="plot-source-dialog">
-    <div class="px-4 pt-4 pb-2">
-      <div class="hs-subheading">
-        Plot "{{ source.name }}"
-      </div>
-      <div class="hs-text-sm text-medium-emphasis mt-1">
-        This datastream has quality-controlled versions. Pick which series to
-        plot.
+    <div class="d-flex align-start ga-3 px-4 pt-4 pb-2">
+      <v-avatar color="primary" variant="tonal" size="40" class="flex-shrink-0">
+        <v-icon :icon="mdiChartLine" />
+      </v-avatar>
+      <div>
+        <div class="hs-subheading">
+          Plot "{{ source.name }}"
+        </div>
+        <div class="hs-text-sm text-medium-emphasis mt-1">
+          This datastream has quality-controlled versions. Pick which series to
+          plot.
+        </div>
       </div>
     </div>
 
@@ -22,6 +27,7 @@
           v-for="row in rows"
           :key="row.id"
           variant="outlined"
+          :color="checked.includes(row.id) ? 'primary' : undefined"
           class="mb-2"
           :class="{ 'plot-source__row--disabled': isDisabled(row.id) }"
         >
@@ -43,7 +49,7 @@
                   size="18"
                 />
                 <div class="d-flex flex-column" style="min-width: 0">
-                  <span class="font-weight-medium d-flex align-center ga-1">
+                  <span class="hs-title d-flex align-center ga-1">
                     {{ row.name }}
                     <v-chip
                       v-if="isEditing(row.id)"
