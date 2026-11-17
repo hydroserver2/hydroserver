@@ -84,8 +84,8 @@ already has an answer. Check here first, then the organized token files,
   Put actions, such as a menu or dialog trigger, in the `#footer` slot as
   `HsNavRailButton`, which forwards attrs so it can be a Vuetify activator.
   A host that positions the rail itself (such as a Vuetify drawer) must switch
-  to a top row below `HS_NAV_RAIL_NARROW_MAX_WIDTH`, sized to
-  `HS_NAV_RAIL_NARROW_HEIGHT`, rather than copying those numbers.
+  to a top row below `HS_NAV_RAIL_NARROW_MAX_WIDTH` rather than copying 700,
+  and size that drawer to its own rail content.
 - Pair `HsQuerySearchInput` with `parseQualifiedQuery` and
   `serializeQualifiedQuery` rather than writing a per-app query parser.
 - Extend a shared component/recipe when the need is close but not
