@@ -12,7 +12,12 @@
 
 import { expect, test, type Page } from '@playwright/test'
 import { installMocks } from './support/mocks'
-import { gotoHome, setupEditView, startSessionFromRow } from './support/app'
+import {
+  gotoHome,
+  ribbonTab,
+  setupEditView,
+  startSessionFromRow,
+} from './support/app'
 import {
   DATASTREAM_ID,
   DATASTREAM_ID_B,
@@ -166,7 +171,7 @@ async function openEditLink(page: Page, extraQuery = '') {
   await expect(page.getByTestId('exit-save-btn')).toBeVisible({
     timeout: 30_000,
   })
-  await expect(page.getByText('Filter Data')).toBeVisible()
+  await expect(ribbonTab(page, 'filter')).toBeVisible()
 }
 
 test.describe('share URL', () => {

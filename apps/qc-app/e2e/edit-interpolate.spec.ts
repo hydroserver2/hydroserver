@@ -17,7 +17,10 @@ test.describe('edit: interpolate', () => {
 
   test('dispatches INTERPOLATE and logs history', async ({ page }) => {
     await openOp(page, 'interpolate')
-    await page.getByRole('button', { name: /^interpolate$/i }).click()
+    await page
+      .getByTestId('operation-panel-interpolate')
+      .getByRole('button', { name: /^interpolate$/i })
+      .click()
     await expectHistoryContains(page, 'Interpolate')
   })
 })

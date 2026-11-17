@@ -31,7 +31,7 @@ export interface OperationMeta {
   icon: string
   group: OperationGroup
   /** When true, the operation acts on a user point selection and is
-   *  disabled in the drawer until the user has selected points. */
+   *  disabled in the ribbon until the user has selected points. */
   requiresSelection: boolean
   component: Component
 }
@@ -205,7 +205,7 @@ const methodToOperationId: Partial<Record<string, string>> = {
 /**
  * Resolve a Material Design icon for a history entry's `method`.
  * Reuses the operation-panel icons where possible so history reads
- * with the same visual vocabulary as the edit drawer; falls back to
+ * with the same visual vocabulary as the operations ribbon; falls back to
  * dedicated icons for system methods (SELECTION from a click/lasso,
  * bulk assign) which have no user-facing panel.
  */
@@ -225,7 +225,7 @@ export function iconForMethod(method: string): string {
   return mdiCircleSmall
 }
 
-/** Vuetify color tokens per operation group. Used by the edit drawer
+/** Vuetify color tokens per operation group. Used by the ribbon
  *  avatars and the history row icons so a method reads the same color
  *  in both places. */
 export const colorForGroup: Record<OperationGroup, string> = {
@@ -235,8 +235,8 @@ export const colorForGroup: Record<OperationGroup, string> = {
 }
 
 /**
- * Resolve a Vuetify color for an operation, matching the EditDrawer
- * sidebar avatar logic exactly: edit ops that need a selection get
+ * Resolve a Vuetify color for an operation, matching the ribbon
+ * avatar logic exactly: edit ops that need a selection get
  * `warning`, everything else uses its group color.
  */
 export function colorForOperation(op: OperationMeta): string {
@@ -246,7 +246,7 @@ export function colorForOperation(op: OperationMeta): string {
 
 /**
  * Resolve a Vuetify color for a history entry's `method`. Same
- * per-item logic as the sidebar; SELECTION + bulk-assign system
+ * per-item logic as the ribbon; SELECTION + bulk-assign system
  * methods fall back to the default role since they have no panel.
  */
 export function colorForMethod(method: string): string {

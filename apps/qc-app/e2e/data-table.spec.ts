@@ -37,7 +37,7 @@ test('an editable cell shows the edit affordance on hover', async ({ page }) => 
   await expect(cell).not.toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)')
 })
 
-test('an operation run from the drawer drops staged table edits', async ({
+test('an operation run from the ribbon drops staged table edits', async ({
   page,
 }) => {
   await installMocks(page, { qcHistories: true })

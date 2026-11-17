@@ -62,6 +62,7 @@
     <div
       v-else-if="op.requiresSelection && !selectedData?.length"
       class="px-3 py-4 d-flex flex-column align-center text-center"
+      data-testid="operation-needs-selection"
     >
       <v-icon
         :icon="mdiSelectionEllipseArrowInside"
