@@ -20,9 +20,15 @@ import { createTestVuetify } from '@/utils/test/vuetify'
 const loadingStates = ref(new Map<string, boolean>())
 const seriesDatastreams = ref<any[]>([])
 const plotlyOptions = ref<any>({ traces: [] })
+const currentView = ref<'Edit' | 'Select'>('Select')
 
 vi.mock('@/store/dataVisualization', () => ({
   useDataVisStore: () => reactive({ loadingStates, seriesDatastreams }),
+}))
+
+vi.mock('@/store/userInterface', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/store/userInterface')>()),
+  useUIStore: () => reactive({ currentView }),
 }))
 
 vi.mock('@/store/plotly', () => ({
@@ -68,6 +74,7 @@ describe('DataVisualization.vue', () => {
     lifecycle.mounts = 0
     lifecycle.unmounts = 0
     loadingStates.value = new Map()
+    currentView.value = 'Select'
     seriesDatastreams.value = [{ id: 'ds-a' }]
     plotlyOptions.value = { traces: [{ id: 'ds-a' }] }
   })
@@ -130,21 +137,61 @@ describe('DataVisualization.vue', () => {
     ).toContain('Fetching data for 2 datastreams')
   })
 
-  it('shows the no-observations state when the load returns no traces', async () => {
-    plotlyOptions.value = { traces: [] }
+  it('hints at widening the range over the plot when the window is empty', () => {
+    plotlyOptions.value = { traces: [{ id: 'ds-a', x: [] }] }
     const wrapper = mountIt()
     expect(wrapper.text()).toContain('No observations in this range')
-    expect(wrapper.findComponent({ name: 'PlotStub' }).exists()).toBe(false)
-    expect(wrapper.findComponent({ name: 'TimeRangeMenu' }).exists()).toBe(true)
+    expect(wrapper.text()).toContain(
+      'Widen the time range or pick another preset'
+    )
+    // The plot stays mounted so its toolbar and zoom survive.
+    expect(wrapper.findComponent({ name: 'PlotStub' }).exists()).toBe(true)
   })
 
-  it('shows the getting-started steps when nothing is plotted', () => {
+  it('does not hint when a plotted series has points', () => {
+    plotlyOptions.value = { traces: [{ id: 'ds-a', x: [1, 2] }] }
+    expect(mountIt().text()).not.toContain('No observations in this range')
+  })
+
+  it('does not hint while the data is loading', async () => {
+    plotlyOptions.value = { traces: [{ id: 'ds-a', x: [] }] }
+    const wrapper = mountIt()
+    await setLoading(true)
+    expect(wrapper.text()).not.toContain('No observations in this range')
+  })
+
+  it('shows the onboarding steps under "No datastream plotted" when nothing is plotted', () => {
     seriesDatastreams.value = []
     plotlyOptions.value = { traces: [] }
     const wrapper = mountIt()
-    expect(wrapper.text()).toContain('Find a datastream')
+    expect(wrapper.find('h2').text()).toBe('No datastream plotted')
+    const text = wrapper.text()
+    for (const step of [
+      'Find a datastream',
+      'Plot datastreams',
+      'Set the time range',
+      'Edit one',
+    ]) {
+      expect(text).toContain(step)
+    }
+    expect(wrapper.findAll('.data-vis-state__step')).toHaveLength(4)
     expect(wrapper.findComponent({ name: 'PlotStub' }).exists()).toBe(false)
-    // A window can be set before anything is plotted.
-    expect(wrapper.findComponent({ name: 'TimeRangeMenu' }).exists()).toBe(true)
+  })
+
+  it('leaves the range control to the Select view card header', () => {
+    seriesDatastreams.value = []
+    plotlyOptions.value = { traces: [] }
+    expect(mountIt().findComponent({ name: 'TimeRangeMenu' }).exists()).toBe(
+      false
+    )
+  })
+
+  it('keeps the range control in the editor when nothing is drawn yet', () => {
+    currentView.value = 'Edit'
+    seriesDatastreams.value = []
+    plotlyOptions.value = { traces: [] }
+    expect(mountIt().findComponent({ name: 'TimeRangeMenu' }).exists()).toBe(
+      true
+    )
   })
 })

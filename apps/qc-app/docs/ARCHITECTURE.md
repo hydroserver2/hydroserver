@@ -96,7 +96,7 @@ src/
 ├─ pages/                       Top-level routed views (Home, Workspaces).
 ├─ components/
 │  ├─ Navigation/               NavigationRail, EditDrawer, PerformanceCalibration.
-│  ├─ VisualizeData/            DataVisualization (Plotly host), data table, filter bar, info card.
+│  ├─ VisualizeData/            DataVisualization (Plotly host, empty states), PointsMenu (data points counter and menu), TimeRangeMenu, data table, filter bar, info card.
 │  ├─ FilterPoints/             One panel per filter op (ValueThreshold, GapFinder, Persistence, …).
 │  ├─ EditData/                 One panel per edit op (FillGaps, ChangeValues, Interpolate, …),
 │  │                            EditHistory and its session list, the Start editing chooser,
@@ -249,6 +249,9 @@ Consequences of that split:
   The overview strip is the one piece kept to the Edit view.
   The flag only flips together with a rebuild (`setEditTarget` /
   `clearEditTarget`), so no extra redraw is needed for it.
+- `PointsMenu` (the data points counter and menu) and `TimeRangeMenu` render in
+  the Select view's card header (`VisualizeData.vue`) and, in the Edit view,
+  in the `Plot` toolbar. The plot toolbar never holds them in the Select view.
 
 ## Plotly integration
 

@@ -1,10 +1,10 @@
 <template>
   <!-- Stays mounted while loading so a refresh keeps the plot and its zoom. -->
-  <Plot v-if="isUpdating || isDataAvailable" class="fill-height">
+  <Plot v-if="isUpdating || isPlotted" class="fill-height">
     <template #body-overlay>
       <div
         v-if="isUpdating"
-        class="data-vis-loading position-absolute d-flex flex-column align-center justify-center pa-6 text-center"
+        class="data-vis-overlay position-absolute d-flex flex-column align-center justify-center pa-6 text-center"
         data-testid="data-loading-indicator"
       >
         <v-progress-circular
@@ -28,43 +28,36 @@
           Opening the edit session…
         </div>
       </div>
+      <HsEmptyState
+        v-else-if="isWindowEmpty"
+        class="data-vis-overlay data-vis-empty position-absolute"
+        :icon="mdiCalendarRemoveOutline"
+        title="No observations in this range"
+      >
+        The selected datastream{{ seriesDatastreams.length === 1 ? '' : 's' }}
+        returned no data for the current time window. Widen the time range or
+        pick another preset.
+      </HsEmptyState>
     </template>
   </Plot>
 
-  <!-- Nothing drawn yet: keep the range control where the plot toolbar puts
-       it, so a window can be set before any data is pulled. -->
+  <!-- Nothing plotted. The Select view's card header carries the range
+       control; the editor keeps it in this toolbar. -->
   <div v-else class="fill-height d-flex flex-column">
-    <div class="data-vis-toolbar d-flex align-center px-3 py-1">
-      <v-spacer />
-      <TimeRangeMenu />
-    </div>
-    <v-divider />
-
-    <div
-      v-if="seriesDatastreams.length"
-      class="data-vis-state flex-grow-1 d-flex flex-column align-center justify-center pa-6 text-center"
-    >
-      <v-icon
-        :icon="mdiCalendarRemoveOutline"
-        size="56"
-        color="warning"
-        class="mb-3"
-      />
-      <div class="hs-subheading mb-1">
-        No observations in this range
+    <template v-if="isEditView">
+      <div class="data-vis-toolbar d-flex align-center px-3 py-1">
+        <v-spacer />
+        <TimeRangeMenu />
       </div>
-      <div class="text-medium-emphasis" style="max-width: 360px">
-        The selected datastream{{ seriesDatastreams.length === 1 ? '' : 's' }}
-        returned no data for the current time window. Try a different range
-        from the <b>Time range</b> menu above.
-      </div>
-    </div>
+      <v-divider />
+    </template>
 
-    <div
-      v-else
-      class="data-vis-state flex-grow-1 d-flex flex-column justify-center align-center pa-6"
+    <HsEmptyState
+      class="data-vis-empty"
+      :icon="mdiChartLine"
+      title="No datastream plotted"
     >
-      <div class="data-vis-state__steps">
+      <div class="data-vis-state__steps text-left">
         <div class="data-vis-state__step">
           <div class="data-vis-state__step-num d-inline-flex align-center justify-center rounded-pill">1</div>
           <v-icon
@@ -132,16 +125,18 @@
           </div>
         </div>
       </div>
-    </div>
+    </HsEmptyState>
   </div>
 </template>
 
 <script setup lang="ts">
-import { mdiCalendarRange, mdiCalendarRemoveOutline, mdiCheckboxMarkedOutline, mdiFilterVariant, mdiPencil } from '@mdi/js'
+import { mdiCalendarRange, mdiCalendarRemoveOutline, mdiChartLine, mdiCheckboxMarkedOutline, mdiFilterVariant, mdiPencil } from '@mdi/js'
 import { useDataVisStore } from '@/store/dataVisualization'
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { usePlotlyStore } from '@/store/plotly'
+import { DrawerType, useUIStore } from '@/store/userInterface'
+import { HsEmptyState } from '@hydroserver/design-system/vue'
 import { useQcSessionStore } from '@/store/qcSession'
 import Plot from '@/components/VisualizeData/Plot.vue'
 import TimeRangeMenu from '@/components/VisualizeData/TimeRangeMenu.vue'
@@ -151,6 +146,8 @@ const { plotlyOptions } = storeToRefs(usePlotlyStore())
 const { loadingStates, seriesDatastreams, qcDatastreamId } = storeToRefs(
   useDataVisStore()
 )
+const { currentView } = storeToRefs(useUIStore())
+const isEditView = computed(() => currentView.value === DrawerType.Edit)
 const { openingDatastreamId } = storeToRefs(useQcSessionStore())
 
 // Only what is fetching: the edit target never is.
@@ -167,17 +164,31 @@ const isUpdating = computed(
   () => loadingCount.value > 0 || isOpeningSession.value
 )
 
-// The editor draws its target and source even with nothing else plotted.
-const isDataAvailable = computed(() => {
-  return plotlyOptions.value.traces?.length && seriesDatastreams.value?.length
+const isPlotted = computed(() => seriesDatastreams.value.length > 0)
+
+// Every plotted series came back empty for the current window.
+const isWindowEmpty = computed(() => {
+  const traces = plotlyOptions.value.traces ?? []
+  return (
+    traces.length > 0 &&
+    traces.every((t) => !(t as { x?: ArrayLike<unknown> }).x?.length)
+  )
 })
 </script>
 
 <style scoped>
-.data-vis-loading {
+.data-vis-overlay {
   inset: 0;
   z-index: 1;
   background-color: rgba(var(--v-theme-surface), 0.75);
+}
+
+.data-vis-empty {
+  text-align: center;
+}
+
+.data-vis-empty :deep(.hs-empty-state__icon) {
+  margin-inline: auto;
 }
 
 .data-vis-toolbar {
@@ -185,15 +196,12 @@ const isDataAvailable = computed(() => {
   min-height: 40px;
 }
 
-.data-vis-state {
-  background-color: rgba(var(--v-theme-primary), 0.02);
-}
-
 .data-vis-state__steps {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--hs-space-12);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--hs-space-16) var(--hs-space-12);
   width: 100%;
+  margin-top: var(--hs-space-8);
 }
 
 .data-vis-state__step {
