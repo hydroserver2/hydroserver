@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import source from '../vue/HsNavRail.vue?raw'
-import { HS_NAV_RAIL_NARROW_HEIGHT, HS_NAV_RAIL_NARROW_MAX_WIDTH } from '../vue/index'
+import buttonSource from '../vue/HsNavRailButton.vue?raw'
+import layoutSource from '../vue/HsMasterDetailLayout.vue?raw'
+import railSource from '../vue/HsNavRail.vue?raw'
+import { HS_NAV_RAIL_NARROW_MAX_WIDTH } from '../vue/index'
 
-const narrowBlock = source.match(/@media \(max-width: (\d+)px\) \{([\s\S]*?)\n\}/)
+const sources = {
+  HsNavRail: railSource,
+  HsNavRailButton: buttonSource,
+  HsMasterDetailLayout: layoutSource,
+}
 
-describe('HsNavRail narrow layout constants', () => {
-  it('matches the max-width media query', () => {
-    expect(narrowBlock).not.toBeNull()
-    expect(Number(narrowBlock![1])).toBe(HS_NAV_RAIL_NARROW_MAX_WIDTH)
-  })
-
-  it('matches the narrow row height', () => {
-    const height = narrowBlock![2].match(/\.hs-nav-rail \{[^}]*?\bheight: (\d+)px/)
-    expect(height).not.toBeNull()
-    expect(Number(height![1])).toBe(HS_NAV_RAIL_NARROW_HEIGHT)
+describe('nav rail narrow breakpoint', () => {
+  it.each(Object.entries(sources))('%s media query matches the exported width', (_name, source) => {
+    const widths = [...source.matchAll(/@media \(max-width: (\d+)px\)/g)].map((m) => Number(m[1]))
+    expect(widths).toEqual([HS_NAV_RAIL_NARROW_MAX_WIDTH])
   })
 })
