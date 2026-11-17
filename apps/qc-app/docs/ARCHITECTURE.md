@@ -96,7 +96,7 @@ src/
 ├─ pages/                       Top-level routed views (Home, Workspaces).
 ├─ components/
 │  ├─ Navigation/               NavigationRail, PerformanceCalibration.
-│  ├─ VisualizeData/            DataVisualization (Plotly host, empty states), PointsMenu (data points counter and menu), TimeRangeMenu, data table, filter bar, info card.
+│  ├─ VisualizeData/            DataVisualization (Plotly host, empty states), PointsMenu (data points counter and menu), PlotTools (plot tools in the toolbar), TimeRangeMenu, data table, filter bar, info card.
 │  ├─ FilterPoints/             One panel per filter op (ValueThreshold, GapFinder, Persistence, …).
 │  ├─ EditData/                 One panel per edit op (FillGaps, ChangeValues, Interpolate, …),
 │  │                            EditHistory and its session list, the Start editing chooser,
@@ -253,6 +253,11 @@ Consequences of that split:
 - `PointsMenu` (the data points counter and menu) and `TimeRangeMenu` render in
   the Select view's card header (`VisualizeData.vue`) and, in the Edit view,
   in the `Plot` toolbar. The plot toolbar never holds them in the Select view.
+- `PlotTools` (navigation tools, a divider, then box and lasso) fills the `Plot`
+  toolbar wherever it shows. It drives the plot through `setDragMode`,
+  `zoomAxesBy`, `resetAxes`, the fit helpers and the zoom history, and tracks
+  the drag tool from `plotly_relayout`. Plotly's own modebar is on only in the
+  Select preview, which has no toolbar (`createPlotlyOption`).
 
 ## Plotly integration
 

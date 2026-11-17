@@ -262,18 +262,23 @@ The Edit View has an operations ribbon across the top and two columns under it:
 | **Center** | The Plotly chart + a tab-switched data table (upper left) for the edit target. |
 | **Right** ("Aux") | Resizable and collapsible. The list of Plotted Datastreams, Edit history, and the currently staged Operation Panel. The **Save** / **Commit** / **Close** actions sit at the bottom of the Edit history panel. |
 
-The chart at the top of the center column has a Plotly toolbar with:
+The plot toolbar above the chart is one row. From the left it holds the **Plot** / **Table** toggle, the selected-points chip, then the plot tools, **Points**, the share link, the `?` help menu and **Context**. The plot tools come in two groups split by a divider. Navigation:
 
 - **Undo zoom / Redo zoom**: step backward and forward through the current session's zoom-and-pan history.
-- **Zoom** (drag a horizontal box on the x-axis), plus **Zoom in** and **Zoom out** buttons that step the X scale around its center.
+- **Zoom** (drag a box on the plot), plus **Zoom in** and **Zoom out** buttons that halve or double every axis around its center.
 - **Pan** (hold + drag).
-- **Box select / Lasso select**: the primary way to select points for an edit.
 - **Reset axes**: Reset zoom back to the full plotted window.
 - **Fit X to visible / Fit Y to visible**: rescales the corresponding axis to the data currently inside the viewport.
 
+Selection tools, after the divider:
+
+- **Box select / Lasso select**: the primary way to select points for an edit.
+
+The active tool (Zoom, Pan, Box select or Lasso select) is highlighted. The Select view's plot preview, which has no toolbar, keeps a small Plotly toolbar over the chart with the navigation tools only.
+
 See the [Pan and zoom across axes](#pan-and-zoom-across-axes) section below for the gestures these buttons map to and the per-axis tricks that aren't represented as toolbar icons.
 
-Hover any toolbar icon to see its name. The left side of the toolbar flips between **Plot** and **Table** views (see below); the right side carries a share-link button and the `?` help menu. In the Select view the **Points** counter and the **Time range** button sit in the plot card header instead, on the right of the title; the Edit view keeps them in this toolbar.
+Hover any toolbar icon to see its name. The plot tools hide on the **Table** tab (see below). In the Select view the **Points** counter and the **Time range** button sit in the plot card header instead, on the right of the title; the Edit view keeps them in this toolbar. With points selected, the chip can push **Context** onto a second row at narrower widths.
 
 Between the help menu and the right edge is the **Context** button. It reads
 **Context · 1m** (the active range), and switches to an eye-off icon while
@@ -395,18 +400,18 @@ Once a datastream is on the plot, the **plotted datastreams list** on the right 
 
 ### Pan and zoom across axes
 
-The Plotly toolbar at the top of the chart drives the X-axis gestures (Zoom, Pan, Reset). For Y axes, the gestures are slightly different and worth knowing about when you're juggling several datastreams:
+The plot tools in the toolbar drive the X-axis gestures (Zoom, Pan, Reset). For Y axes, the gestures are slightly different and worth knowing about when you're juggling several datastreams:
 
 - **X-axis zoom**: drag a horizontal box on the time grid (Zoom tool), or scroll over the plot. Every axis stays time-synchronized.
 - **X-axis pan**: enable Pan in the toolbar, then drag the plot body. In the Edit view, the overview strip at the bottom is also draggable. It acts as a thumbnail of the loaded range.
 - **Per-axis zoom**: hover near the ends of any axis and drag. Only that axis rescales. Sibling axes keep their current view. This is how you "compare units": drop the temperature axis to a tight window without touching streamflow.
 - **Per-axis pan**: hover the middle of an axis and drag.
 - **Match the primary scale**: double-click the axis of a datastream with the same observed property and unit as the primary axis. It takes the primary axis's range, so the two series line up.
-- **Reset**: the home icon on the Plotly toolbar returns to the default zoom (does not change the begin/end dates in the
+- **Reset**: the home icon in the toolbar returns to the default zoom (does not change the begin/end dates in the
   sidebar).
 - **Fit Y/X to visible**: the collapse icons in the toolbar rescale the X or Y axis to the currently visible points. Handy
   after a deep zoom when one trace ends up off-axis.
-- **Undo zoom / Redo zoom**: the curved-arrow icons at the far left of the modebar step backward and forward through the
+- **Undo zoom / Redo zoom**: the curved-arrow icons at the left of the plot tools step backward and forward through the
   zoom-and-pan history of the current session. Each settled gesture (wheel scroll, box-zoom, pan drag, preset chip, or a
   hydrated URL zoom) becomes a new entry. These are independent from the Edit-history Undo / Redo (`Ctrl+Z` / `Ctrl+Y`), which operates on filter and edit operations. Zooming the chart never adds anything to the edit history, and undoing an edit never moves the camera.
 

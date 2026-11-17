@@ -47,18 +47,12 @@ const yRange = (page: Page) =>
     return gd.layout.yaxis.range as [number, number]
   })
 
-const clickFit = (page: Page, title: string) =>
-  page.evaluate(
-    (t) =>
-      (
-        document.querySelector(`.modebar-btn[data-title="${t}"]`) as HTMLElement
-      ).click(),
-    title
-  )
+const clickFit = (page: Page, tool: 'fit-x' | 'fit-y') =>
+  page.getByTestId(`plot-tool-${tool}`).click()
 
 const fitY = async (page: Page) => {
   const before = await yRange(page)
-  await clickFit(page, 'Fit Y to visible')
+  await clickFit(page, 'fit-y')
   await expect.poll(() => yRange(page)).not.toEqual(before)
 }
 
@@ -129,11 +123,11 @@ test('fitting X twice keeps the range', async ({ page }) => {
     })
   })
   const before = await xRange()
-  await clickFit(page, 'Fit X to visible')
+  await clickFit(page, 'fit-x')
   await expect.poll(xRange).not.toEqual(before)
   const fitted = await xRange()
 
-  await clickFit(page, 'Fit X to visible')
+  await clickFit(page, 'fit-x')
   await page.waitForTimeout(500)
   expect(await xRange()).toEqual(fitted)
 })

@@ -307,14 +307,18 @@ test.describe('edit selection', () => {
     browserName,
   }) => {
     // The CI runner has no GPU, so Firefox gets no WebGL and Plotly covers the
-    // plot with a notice that blocks the modebar. Chromium covers this in CI.
+    // plot with a notice that blocks the toolbar tools. Chromium covers this in CI.
     // TODO: remove this skip when Firefox on CI gets WebGL.
     test.skip(
       browserName === 'firefox' && !!process.env.CI,
       'Firefox on CI has no WebGL'
     )
     await setupEditView(page)
-    await page.locator('.modebar-btn[data-title="Box Select"]').first().click()
+    await page.getByTestId('plot-tool-box-select').click()
+    await expect(page.getByTestId('plot-tool-box-select')).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
     const box = (await page
       .locator('[data-testid="main-plot"] .nsewdrag')
       .first()

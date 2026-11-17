@@ -104,6 +104,7 @@ function mountIt(preview = true, slots: Record<string, string> = {}) {
         DataTable: true,
         TimeRangeMenu: true,
         PointsMenu: true,
+        PlotTools: true,
       },
     },
   })
@@ -331,6 +332,50 @@ describe('Plot.vue delayed mount', () => {
       const toolbar = wrapper.find('.plot-toolbar')
       expect(toolbar.findComponent({ name: 'PointsMenu' }).exists()).toBe(true)
       expect(toolbar.findComponent({ name: 'TimeRangeMenu' }).exists()).toBe(true)
+      wrapper.unmount()
+    })
+  })
+
+  describe('toolbar order', () => {
+    afterEach(() => {
+      currentView.value = 'Select'
+    })
+
+    const before = (a: Element, b: Element) =>
+      !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+
+    it('runs tabs, tools, Points, share, tips, then Context in the Edit view', () => {
+      currentView.value = 'Edit'
+      const wrapper = mountIt(false)
+      const toolbar = wrapper.find('.plot-toolbar')
+      const el = (name: string) => toolbar.findComponent({ name }).element
+      const chain = [
+        toolbar.find('.plot-toolbar__tabs').element,
+        el('PlotTools'),
+        el('PointsMenu'),
+        toolbar.find('[aria-label="Copy shareable link"]').element,
+        toolbar.find('[aria-label="Plot controls"]').element,
+        el('TimeRangeMenu'),
+      ]
+      for (let i = 1; i < chain.length; i++) {
+        expect(before(chain[i - 1]!, chain[i]!)).toBe(true)
+      }
+      wrapper.unmount()
+    })
+
+    it('keeps the tools in the Select view while editing', () => {
+      const wrapper = mountIt(false)
+      expect(
+        wrapper.find('.plot-toolbar').findComponent({ name: 'PlotTools' }).exists()
+      ).toBe(true)
+      wrapper.unmount()
+    })
+
+    it('drops the tools on the Table tab', () => {
+      plotly.activeTab.value = 'table'
+      const wrapper = mountIt(false)
+      expect(wrapper.findComponent({ name: 'PlotTools' }).exists()).toBe(false)
+      plotly.activeTab.value = 'plot'
       wrapper.unmount()
     })
   })
