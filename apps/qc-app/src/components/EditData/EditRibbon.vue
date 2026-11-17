@@ -34,7 +34,7 @@
           label
           class="hs-label flex-shrink-0"
         >
-          Editing
+          {{ isReadOnly ? 'Viewing' : 'Editing' }}
         </v-chip>
         <span class="hs-title text-truncate" :title="qcDatastream.name">
           {{ qcDatastream.name }}
@@ -98,18 +98,20 @@
           </template>
         </v-tooltip>
       </div>
+    </div>
 
-      <div
-        v-if="isReadOnly"
-        class="edit-ribbon__locked d-flex align-center justify-end hs-text-sm text-medium-emphasis"
-        data-testid="edit-ribbon-read-only"
-      >
-        <v-icon :icon="mdiLockOutline" size="16" />
-        <span>
-          Viewing a committed session. Operations are unavailable until you
-          return to the current session or start a new one.
-        </span>
-      </div>
+    <!-- Outside the collapsible row so a collapsed ribbon still says why. -->
+    <div
+      v-if="isReadOnly"
+      class="edit-ribbon__locked d-flex align-center justify-end bg-background hs-text-sm text-medium-emphasis"
+      :class="{ 'border-t': collapsed }"
+      data-testid="edit-ribbon-read-only"
+    >
+      <v-icon :icon="mdiLockOutline" size="16" />
+      <span>
+        Viewing a committed session. Operations are unavailable until you
+        return to the current session or start a new one.
+      </span>
     </div>
   </header>
 </template>
@@ -159,6 +161,7 @@ watch(
 
 function pickGroup(value: unknown) {
   activeGroup.value = value as OperationGroup
+  collapsed.value = false
 }
 
 const needsSelection = (op: OperationMeta) =>
@@ -203,6 +206,6 @@ function selectOperation(op: OperationMeta) {
 
 .edit-ribbon__locked {
   gap: var(--hs-space-6);
-  padding: var(--hs-space-4) var(--hs-space-8) 0;
+  padding: var(--hs-space-4) var(--hs-space-8);
 }
 </style>
