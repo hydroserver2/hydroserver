@@ -3,16 +3,6 @@
     <div class="qc-session-list__header px-1 py-1 d-flex align-center ga-2">
       <v-icon :icon="mdiSourceBranch" color="primary" size="16" />
       <span class="hs-text-sm font-weight-medium">Sessions</span>
-      <v-spacer />
-      <v-btn
-        v-if="isReadOnly && currentSessionId"
-        data-testid="session-return-current"
-        variant="tonal"
-        color="primary"
-        @click="returnToCurrent"
-      >
-        Return to current
-      </v-btn>
     </div>
 
     <HsEmptyState v-if="!sessions.length" compact title="No sessions yet." />
@@ -34,13 +24,13 @@
         :data-testid="`session-${session.id}`"
       >
         <!-- Only the header selects; clicks inside the nested panel must not. -->
-        <button
-          type="button"
-          class="qc-session-list__header-btn d-flex align-center ga-2 w-100 cursor-pointer"
-          :data-testid="`session-header-${session.id}`"
-          @click="onSelect(session)"
-        >
-          <div class="flex-grow-1" style="min-width: 0">
+        <div class="d-flex align-start ga-2">
+          <button
+            type="button"
+            class="qc-session-list__header-btn flex-grow-1 cursor-pointer"
+            :data-testid="`session-header-${session.id}`"
+            @click="onSelect(session)"
+          >
             <div class="hs-text-sm font-weight-medium text-truncate">
               {{ sessionLabel(session) }}
             </div>
@@ -50,20 +40,32 @@
             >
               {{ sessionPeriod(session) }}
             </div>
+          </button>
+          <div class="d-flex flex-column align-end ga-1 flex-shrink-0">
+            <v-chip
+              v-if="session.id === currentSessionId"
+              size="x-small"
+              color="warning"
+              variant="tonal"
+              label
+            >
+              Editing
+            </v-chip>
+            <v-btn-cancel
+              v-else-if="session.id === viewedSessionId && isReadOnly && currentSessionId"
+              size="small"
+              :prepend-icon="mdiKeyboardReturn"
+              data-testid="session-return-current"
+              @click="returnToCurrent"
+            >
+              Return to current
+            </v-btn-cancel>
+            <v-chip v-else size="x-small" color="default" variant="tonal" label>
+              View
+            </v-chip>
+            <slot v-if="session.id === currentSessionId" name="current-action" />
           </div>
-          <v-chip
-            v-if="session.id === currentSessionId"
-            size="x-small"
-            color="warning"
-            variant="tonal"
-            label
-          >
-            Editing
-          </v-chip>
-          <v-chip v-else size="x-small" color="default" variant="tonal" label>
-            View
-          </v-chip>
-        </button>
+        </div>
 
         <div v-if="session.id === viewedSessionId" class="mt-2">
           <slot name="operations" />
@@ -93,7 +95,7 @@
 </template>
 
 <script setup lang="ts">
-import { mdiSourceBranch } from '@mdi/js'
+import { mdiKeyboardReturn, mdiSourceBranch } from '@mdi/js'
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useQcSessionStore } from '@/store/qcSession'
@@ -128,6 +130,12 @@ function sessionLabel(session: QualityControlSession): string {
   return session.description || sessionPeriod(session)
 }
 
+defineSlots<{
+  operations?: () => any
+  /** Shown in the current session's card, e.g. the Close session button. */
+  'current-action'?: () => any
+}>()
+
 const emit = defineEmits<{ (e: 'view', sessionId: string): void }>()
 
 function onSelect(session: QualityControlSession): void {
@@ -141,10 +149,11 @@ function returnToCurrent(): void {
 
 <style scoped>
 .qc-session-list__header {
-  min-height: 28px;
+  min-height: var(--hs-space-32);
 }
 
 .qc-session-list__header-btn {
+  min-width: 0;
   padding: 0;
   border: 0;
   background: none;

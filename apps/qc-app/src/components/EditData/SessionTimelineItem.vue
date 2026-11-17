@@ -46,9 +46,9 @@ const MARKERS = {
    glyph flush to its edge. Flatten it to a tonal marker with room for the
    icon, nudged onto the title's row. */
 .qc-timeline__item :deep(.v-timeline-divider__dot) {
-  width: 20px;
-  height: 20px;
-  margin-block-start: 4px;
+  width: var(--hs-space-20);
+  height: var(--hs-space-20);
+  margin-block-start: var(--hs-space-4);
   background: rgb(var(--v-theme-surface));
   box-shadow: none;
 }
@@ -77,9 +77,10 @@ const MARKERS = {
    float loose against the timeline rail. The card padding replaces Vuetify's
    body inset, so the gap to the rail comes back as a margin. */
 .qc-timeline__item :deep(.v-timeline-item__body) {
-  margin-inline-start: 10px;
+  min-width: 0;
+  margin-inline-start: var(--hs-space-10);
   border-radius: var(--hs-radius-sm);
-  padding: 6px 8px;
+  padding: var(--hs-space-6) var(--hs-space-8);
   border: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
   background-color: rgba(var(--v-theme-on-surface), 0.02);
   transition:

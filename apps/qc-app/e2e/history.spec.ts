@@ -81,3 +81,42 @@ test.describe('edit history toolbar', () => {
     await expect(rows).toHaveCount(initial - 1)
   })
 })
+
+test.describe('edit history at 1440px', () => {
+  test('fits its actions and cards inside the column', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await installMocks(page, { qcHistories: true })
+    await setupEditView(page)
+    await selectAllPoints(page)
+    await openOp(page, 'changeValues')
+    const value = page.getByLabel('Value')
+    await value.fill('1')
+    await value.press('Enter')
+    await expectHistoryContains(page, 'Change Values')
+
+    const column = page.locator('.edit-view__history')
+    const col = (await column.boundingBox())!
+    const right = col.x + col.width
+
+    const ids = ['exit-save-btn', 'exit-discard-btn', 'exit-commit-btn']
+    const boxes = await Promise.all(
+      ids.map(async (id) => (await page.getByTestId(id).boundingBox())!)
+    )
+    expect(new Set(boxes.map((b) => Math.round(b.y))).size).toBe(1)
+    for (const b of boxes) expect(b.x + b.width).toBeLessThanOrEqual(right)
+
+    const cards = column.locator(
+      '[data-testid^="history-item-"], .v-timeline-item__body'
+    )
+    const n = await cards.count()
+    expect(n).toBeGreaterThan(1)
+    for (let i = 0; i < n; i++) {
+      const b = (await cards.nth(i).boundingBox())!
+      expect(b.x + b.width).toBeLessThanOrEqual(right + 1)
+    }
+    const overflow = await column.evaluate(
+      (el) => el.scrollWidth - el.clientWidth
+    )
+    expect(overflow).toBeLessThanOrEqual(0)
+  })
+})

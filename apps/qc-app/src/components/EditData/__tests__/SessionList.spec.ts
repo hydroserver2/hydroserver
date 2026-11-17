@@ -37,7 +37,10 @@ beforeEach(() => {
 const mountList = () =>
   mount(SessionList, {
     global: { plugins: [pinia, createTestVuetify()] },
-    slots: { operations: '<div data-testid="ops-panel">ops</div>' },
+    slots: {
+      operations: '<div data-testid="ops-panel">ops</div>',
+      'current-action': '<button data-testid="close-session">Close session</button>',
+    },
   })
 
 /** Seed a committed + an in-progress session and load them into the store. */
@@ -164,6 +167,30 @@ describe('SessionList', () => {
     expect(control.exists()).toBe(true)
     await control.trigger('click')
     expect(wrapper.emitted('view')!.at(-1)).toEqual([inProgressId])
+  })
+
+  it('renders the current-action slot in the current session card only', async () => {
+    const { committedId, inProgressId } = await seedAndLoad()
+    const wrapper = mountList()
+    await flushPromises()
+    const current = wrapper.find(`[data-testid="session-${inProgressId}"]`)
+    expect(current.find('[data-testid="close-session"]').exists()).toBe(true)
+    const committed = wrapper.find(`[data-testid="session-${committedId}"]`)
+    expect(committed.find('[data-testid="close-session"]').exists()).toBe(false)
+    expect(wrapper.findAll('[data-testid="close-session"]')).toHaveLength(1)
+  })
+
+  it('puts "Return to current" in the viewed committed session card', async () => {
+    const { store, committedId, inProgressId } = await seedAndLoad()
+    const wrapper = mountList()
+    await flushPromises()
+    store.viewSession(committedId)
+    await flushPromises()
+    const viewed = wrapper.find(`[data-testid="session-${committedId}"]`)
+    expect(viewed.find('[data-testid="session-return-current"]').exists()).toBe(true)
+    const current = wrapper.find(`[data-testid="session-${inProgressId}"]`)
+    expect(current.find('[data-testid="session-return-current"]').exists()).toBe(false)
+    expect(current.find('[data-testid="close-session"]').exists()).toBe(true)
   })
 
   // The operations panel nests under the session it belongs to, so the list

@@ -204,10 +204,22 @@
                 @pop-out="historyModalOpen = true"
                 @view-session="onViewSession"
               >
+                <template v-if="inProgressSession" #current-action>
+                  <v-btn-cancel
+                    data-testid="exit-close-btn"
+                    size="small"
+                    :prepend-icon="mdiClose"
+                    :disabled="isSavingDraft || isCommitting"
+                    @click="requestClose"
+                  >
+                    Close session
+                  </v-btn-cancel>
+                </template>
                 <template #footer>
-                  <!-- Committing ends the session, so the footer swaps Save and
-                       Commit for the one action left: opening the next one. -->
-                  <template v-if="inProgressSession">
+                  <!-- Committing ends the session, so the footer swaps Save,
+                       Discard and Commit for the one action left: opening the
+                       next one. -->
+                  <template v-if="inProgressSession && !isReadOnly">
                     <v-btn-dialog-action
                       data-testid="exit-save-btn"
                       :prepend-icon="mdiContentSaveOutline"
@@ -238,30 +250,30 @@
                       Commit
                     </v-btn-page-action>
                   </template>
-                  <v-btn-page-action
-                    v-else
-                    data-testid="exit-new-session-btn"
-                    :prepend-icon="mdiPlus"
-                    :disabled="!canEditWorkspace"
-                    :title="
-                      canEditWorkspace
-                        ? 'Start a new session'
-                        : `Your role on this workspace (${workspaceRole}) is read-only.`
-                    "
-                    @click="startEditing?.openNewSession()"
-                  >
-                    New session
-                  </v-btn-page-action>
-                  <v-spacer />
-                  <v-btn
-                    data-testid="exit-close-btn"
-                    variant="tonal"
-                    :prepend-icon="mdiClose"
-                    :disabled="isSavingDraft || isCommitting"
-                    @click="requestClose"
-                  >
-                    Close
-                  </v-btn>
+                  <template v-else>
+                    <v-btn-page-action
+                      data-testid="exit-new-session-btn"
+                      :prepend-icon="mdiPlus"
+                      :disabled="!canEditWorkspace"
+                      :title="
+                        canEditWorkspace
+                          ? 'Start a new session'
+                          : `Your role on this workspace (${workspaceRole}) is read-only.`
+                      "
+                      @click="startEditing?.openNewSession()"
+                    >
+                      New session
+                    </v-btn-page-action>
+                    <v-spacer />
+                    <v-btn-cancel
+                      v-if="!inProgressSession"
+                      data-testid="exit-close-btn"
+                      :prepend-icon="mdiClose"
+                      @click="requestClose"
+                    >
+                      Close
+                    </v-btn-cancel>
+                  </template>
                 </template>
               </EditHistory>
             </div>

@@ -95,6 +95,9 @@
       style="min-height: 0"
     >
       <SessionList @view="emit('view-session', $event)">
+        <template v-if="$slots['current-action']" #current-action>
+          <slot name="current-action" />
+        </template>
         <template #operations>
           <div class="rounded border bg-surface overflow-hidden">
             <!-- Row clicks are a mouse shortcut. The step button is the real control,
@@ -303,7 +306,7 @@
                     @click.stop="onRowReload(index)"
                   >
                     <span class="d-flex align-center ga-1 w-100">
-                      <span class="edit-history__method text-truncate font-weight-medium">
+                      <span class="edit-history__method hs-text-sm text-truncate font-weight-medium">
                         {{ formatMethod(entry.method) }}
                       </span>
 
@@ -323,7 +326,7 @@
 
                     <span
                       v-if="stepExtent(entry)"
-                      class="edit-history__extent hs-font-data text-medium-emphasis text-truncate w-100"
+                      class="edit-history__extent hs-text-2xs hs-font-data text-medium-emphasis text-truncate w-100"
                       :data-testid="`history-extent-${index}`"
                     >
                       {{ stepExtent(entry) }}
@@ -449,15 +452,10 @@
          collapsed. -->
     <div
       v-if="$slots.footer"
-      class="edit-history__footer flex-shrink-0 px-2 pb-2"
+      class="edit-history__footer d-flex align-center ga-2 flex-shrink-0 px-2 pb-2"
       :class="isCollapsed ? 'pt-2' : 'pt-0'"
     >
-      <!-- Same container treatment as the session rows above. -->
-      <div
-        class="rounded border bg-surface d-flex align-center flex-wrap ga-2 px-2 py-2"
-      >
-        <slot name="footer" />
-      </div>
+      <slot name="footer" />
     </div>
   </div>
 </template>
@@ -498,6 +496,8 @@ const props = withDefaults(
 defineSlots<{
   /** Session actions pinned below the history, shown collapsed or not. */
   footer?: () => any
+  /** Shown in the current session's card. */
+  'current-action'?: () => any
 }>()
 
 const emit = defineEmits<{
@@ -751,7 +751,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 <style scoped>
 .edit-history__header {
   background-color: rgba(var(--v-theme-primary), 0.04);
-  min-height: 32px;
+  min-height: var(--hs-space-32);
 }
 
 .edit-history__header--collapsible {
@@ -764,7 +764,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 }
 
 .edit-history__row {
-  min-height: 32px;
+  min-height: var(--hs-space-32);
   transition: background-color 120ms ease;
 }
 
@@ -821,8 +821,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 }
 
 .edit-history__expand {
-  width: 20px;
-  height: 20px;
+  width: var(--hs-space-20);
+  height: var(--hs-space-20);
   padding: 0;
   background: transparent;
   border: none;
@@ -839,12 +839,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 }
 
 .edit-history__method {
-  font-size: 0.8125rem;
   min-width: 0;
 }
 
 .edit-history__extent {
-  font-size: 0.6875rem;
   line-height: 1.2;
 }
 </style>
