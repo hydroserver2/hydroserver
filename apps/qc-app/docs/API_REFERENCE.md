@@ -442,7 +442,7 @@ Each check is what the API enforces for that step:
 
 ### `useResizable()`
 
-Generic pointer-drag-resize hook. Used by `SelectDrawer`, `EditDrawer`,
+Generic pointer-drag-resize hook. Used by `EditDrawer`,
 and the plot's table-vs-chart splitter.
 
 ### `useBufferedNumber()`
@@ -477,7 +477,7 @@ and the data stores expose those same refs.
 
 Catalog data (sites, datastreams, taxonomy), sidebar filters, plotted
 set + edit target, time-range window. The orchestrator for everything in
-the Select drawer and the rebuild pipeline that owns `rebuildPlot()`.
+the datastreams filter bar and the rebuild pipeline that owns `rebuildPlot()`.
 
 Not persisted. `selectedDateBtnId`, `contextPresetId` and
 `showSourceContext` are `qcPreferences` refs, so they survive a reload
@@ -679,8 +679,7 @@ defaults are reseeded from the datastream on each mount.
 
 | Name                              | Kind   | Type / signature                                  | Notes |
 |-----------------------------------|--------|---------------------------------------------------|-------|
-| `selectedDrawer`                  | state  | `DrawerType`                                      | `Edit`, `Select`, or `None`: which left drawer is active. |
-| `isDrawerOpen`                    | state  | `boolean`                                         | Drawer open/collapsed. |
+| `selectedDrawer`                  | state  | `DrawerType`                                      | `Edit`, `Select`, or `None`: which view's rail item is active. |
 | `currentView`                     | state  | `'Edit' \| 'Select'`                              | Current main view (drives the nav rail's active state). |
 | `isPlotPreview`                   | computed | `boolean`                                       | True only in the Select view with nothing being edited; an open edit target keeps the full plot chrome in both views. |
 | `selectedOperation`               | state  | `string \| null`                                  | Open operation panel id; `null` when nothing is open. |

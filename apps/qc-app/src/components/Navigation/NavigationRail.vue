@@ -49,8 +49,6 @@
       </template>
     </HsNavRail>
   </v-navigation-drawer>
-
-  <SelectDrawer v-if="isDrawerOpen && selectedDrawer === DrawerType.Select" />
 </template>
 
 <script setup lang="ts">
@@ -63,7 +61,6 @@ import {
   HsNavRailButton,
 } from '@hydroserver/design-system/vue'
 import HydroServerIcon from '@/assets/icon-color-thick.svg'
-import SelectDrawer from '@/components/Navigation/SelectDrawer.vue'
 import PerformanceCalibration from '@/components/Navigation/PerformanceCalibration.vue'
 import TimeZoneMenu from '@/components/Navigation/TimeZoneMenu.vue'
 import { useUIStore, DrawerType } from '@/store/userInterface'
@@ -81,7 +78,7 @@ const { width: viewportWidth } = useDisplay()
 const narrow = computed(() => viewportWidth.value <= HS_NAV_RAIL_NARROW_MAX_WIDTH)
 
 const { onRailItemClicked } = useUIStore()
-const { selectedDrawer, isDrawerOpen, currentView } = storeToRefs(useUIStore())
+const { currentView } = storeToRefs(useUIStore())
 const { resetState } = useDataVisStore()
 const { qcDatastream } = storeToRefs(useDataVisStore())
 const { hs } = storeToRefs(useHydroServer())

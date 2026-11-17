@@ -5,7 +5,7 @@
  */
 
 import { mount, flushPromises } from '@vue/test-utils'
-import { computed, ref, type Component } from 'vue'
+import { computed, reactive, ref, type Component } from 'vue'
 import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest'
 import { createTestVuetify } from '@/utils/test/vuetify'
 import PlotSourceDialog from '../PlotSourceDialog.vue'
@@ -34,7 +34,10 @@ const qcDatastream = ref<any>(null)
 const editSourceDatastream = ref<any>(null)
 const srcHistories = () =>
   new Map<string, any[]>([
-    ['src', [{ id: 'h-1', managedDatastreamId: 'mgd', sourceDatastreamId: 'src' }]],
+    [
+      'src',
+      [{ id: 'h-1', managedDatastreamId: 'mgd', sourceDatastreamId: 'src' }],
+    ],
   ])
 const historiesBySource = ref(srcHistories())
 
@@ -44,22 +47,36 @@ const plotSourceSelection = vi.fn().mockResolvedValue(undefined)
 const sourceGroupIds = (id: string) => (id === 'src' ? ['src', 'mgd'] : [id])
 
 const datastreamQuery = ref('')
-const parsedDatastreamQuery = computed(() => ({ filters: {}, text: datastreamQuery.value.trim() }))
+const parsedDatastreamQuery = computed(() => ({
+  filters: { site: [], 'observed-property': [], 'processing-level': [] },
+  text: datastreamQuery.value.trim(),
+}))
+const toggleDatastreamFilter = vi.fn()
 
+// reactive() unwraps refs the way a Pinia store does
 vi.mock('@/store/dataVisualization', () => ({
-  useDataVisStore: () => ({
-    filteredDatastreams,
-    datastreamQuery,
-    parsedDatastreamQuery,
-    plottedDatastreams,
-    historiesBySource,
-    qcDatastream,
-    editSourceDatastream,
-    toggleDatastream,
-    clearPlottedDatastreams,
-    sourceGroupIds,
-    plotSourceSelection,
-  }),
+  useDataVisStore: () =>
+    reactive({
+      datastreams: ref([]),
+      monitoringSites: ref([]),
+      observedProperties: ref([]),
+      processingLevels: ref([]),
+      toggleDatastreamFilter,
+      matchesSelectedMonitoringSite: () => true,
+      matchesSelectedObservedProperty: () => true,
+      matchesSelectedProcessingLevel: () => true,
+      filteredDatastreams,
+      datastreamQuery,
+      parsedDatastreamQuery,
+      plottedDatastreams,
+      historiesBySource,
+      qcDatastream,
+      editSourceDatastream,
+      toggleDatastream,
+      clearPlottedDatastreams,
+      sourceGroupIds,
+      plotSourceSelection,
+    }),
 }))
 
 vi.mock('@/store/plotly', () => ({
@@ -165,14 +182,21 @@ describe('DataVisDatasetsTable plot checkbox', () => {
   })
 
   it('ignores a chooser load that finishes after another source was opened', async () => {
-    const other = { id: 'src2', name: 'Other', valueCount: 3, thing: { id: 't-1' } }
+    const other = {
+      id: 'src2',
+      name: 'Other',
+      valueCount: 3,
+      thing: { id: 't-1' },
+    }
     filteredDatastreams.value = [raw, lonely, other]
     historiesBySource.value.set('src2', [
       { id: 'h-2', managedDatastreamId: 'mgd2', sourceDatastreamId: 'src2' },
     ])
     let finishFirst!: (options: unknown[]) => void
     loadForSource
-      .mockImplementationOnce(() => new Promise((resolve) => (finishFirst = resolve)))
+      .mockImplementationOnce(
+        () => new Promise((resolve) => (finishFirst = resolve))
+      )
       .mockImplementationOnce(() => new Promise(() => {}))
     const wrapper = await mountTable()
 
@@ -232,11 +256,17 @@ describe('DataVisDatasetsTable plot checkbox', () => {
 
     await checkbox(wrapper, 'solo').trigger('click')
     await flushPromises()
-    expect(toggleDatastream).toHaveBeenCalledWith(expect.objectContaining({ id: 'solo' }))
+    expect(toggleDatastream).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'solo' })
+    )
   })
 
   it('leaves comparison lines out of the chooser slots', async () => {
-    plottedDatastreams.value = [{ id: 'a' }, { id: 'snap:s-1:0' }, { id: 'snap:s-1:1' }]
+    plottedDatastreams.value = [
+      { id: 'a' },
+      { id: 'snap:s-1:0' },
+      { id: 'snap:s-1:1' },
+    ]
     const wrapper = await mountTable()
     await checkbox(wrapper, 'src').trigger('click')
     await flushPromises()
@@ -334,7 +364,9 @@ describe('DataVisDatasetsTable editing indicator', () => {
     const chips = wrapper.findAll('[data-testid="editing-chip"]')
     expect(chips).toHaveLength(1)
     expect(chips[0].attributes('title')).toBe('Editing Raw (QC)')
-    expect(rowOf(wrapper, 'src').classList).toContain('datasets-table__row--editing')
+    expect(rowOf(wrapper, 'src').classList).toContain(
+      'datasets-table__row--editing'
+    )
     expect(rowOf(wrapper, 'solo').classList).not.toContain(
       'datasets-table__row--editing'
     )
@@ -345,8 +377,12 @@ describe('DataVisDatasetsTable editing indicator', () => {
     editSourceDatastream.value = raw
     const wrapper = await mountTable()
 
-    expect(wrapper.find('[data-testid="edit-datastream-src"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="edit-datastream-solo"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="edit-datastream-src"]').exists()).toBe(
+      false
+    )
+    expect(wrapper.find('[data-testid="edit-datastream-solo"]').exists()).toBe(
+      true
+    )
     await wrapper.find('[data-testid="close-datastream-src"]').trigger('click')
     expect(closeEditor).toHaveBeenCalledTimes(1)
   })
@@ -354,5 +390,36 @@ describe('DataVisDatasetsTable editing indicator', () => {
   it('marks nothing when not editing', async () => {
     const wrapper = await mountTable()
     expect(wrapper.findAll('[data-testid="editing-chip"]')).toHaveLength(0)
+  })
+})
+
+describe('DataVisDatasetsTable filter bar', () => {
+  const rowIds = (wrapper: any) =>
+    wrapper
+      .findAll('[data-testid^="plot-checkbox-"]')
+      .map((b: any) =>
+        b.attributes('data-testid').replace('plot-checkbox-', '')
+      )
+
+  it('shows every row until Plotted only is turned on', async () => {
+    plottedDatastreams.value = [raw]
+    const wrapper = await mountTable()
+    expect(rowIds(wrapper)).toEqual(['src', 'solo'])
+
+    await wrapper.get('[data-testid="plotted-only-toggle"]').trigger('click')
+    await flushPromises()
+    expect(rowIds(wrapper)).toEqual(['src'])
+
+    await wrapper.get('[data-testid="plotted-only-toggle"]').trigger('click')
+    await flushPromises()
+    expect(rowIds(wrapper)).toEqual(['src', 'solo'])
+  })
+
+  it('writes what is typed in the search straight into the query', async () => {
+    datastreamQuery.value = ''
+    const wrapper = await mountTable()
+    const input = wrapper.get('.hs-query-search__input')
+    await input.setValue('site:STRM-E2E flow')
+    expect(datastreamQuery.value).toBe('site:STRM-E2E flow')
   })
 })

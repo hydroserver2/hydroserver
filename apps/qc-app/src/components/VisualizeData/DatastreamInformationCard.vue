@@ -236,7 +236,6 @@ const {
   selectedMonitoringSites,
   selectedObservedPropertyNames,
   selectedProcessingLevelNames,
-  monitoringSites,
 } = storeToRefs(useDataVisStore())
 const { plotDatastream, setPlottedDatastreams } = useDataVisStore()
 const downloading = ref(false)
@@ -246,9 +245,7 @@ const expandedPanels = ref<string[]>(['general'])
 function filterBySite() {
   const monitoringSite = props.datastream.monitoringSite
   if (!monitoringSite) return
-  // Reuse the catalog reference so DatastreamFilters' v-checkbox equality works.
-  const resolved = monitoringSites.value.find((t) => t.id === monitoringSite.id) ?? monitoringSite
-  selectedMonitoringSites.value = [resolved]
+  selectedMonitoringSites.value = [monitoringSite]
   emit('close')
 }
 

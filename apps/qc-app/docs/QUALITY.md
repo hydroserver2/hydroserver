@@ -96,13 +96,7 @@ Commits also do not carry the codes already on observations:
 `['phenomenonTime', 'result']`, so a replace clears `resultQualifierCodes` on
 the managed observations in the session window.
 
-### 2. A large SFC not yet unit-tested
-
-`FilterPanel.vue` is the highest-complexity SFC without unit tests. It is
-exercised by E2E specs but lacks the per-branch coverage the rest of the
-project has.
-
-### 3. Documentation gaps
+### 2. Documentation gaps
 
 Listed in [ONBOARDING.md "Documentation gaps a new team will hit"](./ONBOARDING.md#documentation-gaps-a-new-team-will-hit).
 Highlights:

@@ -95,8 +95,8 @@ src/
 │                               @hydroserver/design-system; icons are @mdi/js paths bound with :icon.
 ├─ pages/                       Top-level routed views (Home, Workspaces).
 ├─ components/
-│  ├─ Navigation/               NavigationRail, SelectDrawer, EditDrawer, PerformanceCalibration.
-│  ├─ VisualizeData/            DataVisualization (Plotly host), data table, info card, filters.
+│  ├─ Navigation/               NavigationRail, EditDrawer, PerformanceCalibration.
+│  ├─ VisualizeData/            DataVisualization (Plotly host), data table, filter bar, info card.
 │  ├─ FilterPoints/             One panel per filter op (ValueThreshold, GapFinder, Persistence, …).
 │  ├─ EditData/                 One panel per edit op (FillGaps, ChangeValues, Interpolate, …),
 │  │                            EditHistory and its session list, the Start editing chooser,
