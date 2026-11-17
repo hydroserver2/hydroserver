@@ -1,84 +1,82 @@
 <template>
   <v-card class="datastream-info-card" rounded="lg">
-    <v-toolbar flat color="primary" density="comfortable">
-      <v-icon :icon="mdiDatabaseOutline" class="ms-4 me-2" />
-      <v-toolbar-title class="font-weight-medium">
-        Datastream Information
-      </v-toolbar-title>
-      <v-spacer />
+    <div class="d-flex align-start ga-3 pa-4 bg-surface-subtle">
+      <v-avatar color="primary" variant="tonal" size="40" class="flex-shrink-0">
+        <v-icon :icon="mdiDatabaseOutline" />
+      </v-avatar>
+      <div class="flex-grow-1" style="min-width: 0">
+        <div class="hs-label text-medium-emphasis">Datastream Information</div>
+        <div v-if="datastream.name" class="hs-heading mt-1">
+          {{ datastream.name }}
+        </div>
+        <div
+          v-if="datastream.description"
+          class="hs-text-sm text-medium-emphasis mt-1"
+        >
+          {{ datastream.description }}
+        </div>
+        <div class="d-flex flex-wrap ga-2 mt-3">
+          <v-chip
+            v-if="datastream.monitoringSite"
+            size="small"
+            color="primary"
+            variant="tonal"
+            :prepend-icon="mdiMapMarker"
+            :title="`Filter table by site: ${datastream.monitoringSite.name}`"
+            @click="filterBySite"
+          >
+            {{ datastream.monitoringSite.code || datastream.monitoringSite.name || '–' }}
+          </v-chip>
+          <v-chip
+            v-if="datastream.observedProperty"
+            size="small"
+            color="default"
+            variant="tonal"
+            :prepend-icon="mdiWater"
+            :title="`Filter table by observed property: ${datastream.observedProperty.name}`"
+            @click="filterByObservedProperty"
+          >
+            {{ datastream.observedProperty.name || '–' }}
+          </v-chip>
+          <v-chip
+            v-if="datastream.processingLevel"
+            size="small"
+            color="default"
+            variant="tonal"
+            :prepend-icon="mdiLayers"
+            :title="`Filter table by processing level: ${datastream.processingLevel.name}`"
+            @click="filterByProcessingLevel"
+          >
+            {{ datastream.processingLevel.code || '–' }}
+          </v-chip>
+          <v-chip
+            size="small"
+            color="default"
+            variant="tonal"
+            :prepend-icon="mdiCounter"
+          >
+            {{ datastream.valueCount?.toLocaleString() ?? 0 }} observations
+          </v-chip>
+          <v-chip
+            size="small"
+            :color="datastream.isPrivate ? 'warning' : 'success'"
+            variant="tonal"
+            :prepend-icon="datastream.isPrivate ? mdiLock : mdiLockOpenVariant"
+          >
+            {{ datastream.isPrivate ? 'Private' : 'Public' }}
+          </v-chip>
+        </div>
+      </div>
       <v-btn
         :loading="downloading"
         :prepend-icon="mdiDownload"
-        variant="tonal"
-        color="on-primary"
-        class="me-2"
+        variant="outlined"
+        color="default"
+        class="flex-shrink-0"
         @click="downloadDatastream(datastream.id)"
       >
         Download CSV
       </v-btn>
-    </v-toolbar>
-
-    <div v-if="datastream.name || datastream.description" class="pa-4 bg-surface-subtle">
-      <div v-if="datastream.name" class="hs-heading">
-        {{ datastream.name }}
-      </div>
-      <div
-        v-if="datastream.description"
-        class="text-medium-emphasis mt-1"
-      >
-        {{ datastream.description }}
-      </div>
-      <div class="d-flex flex-wrap ga-2 mt-3">
-        <v-chip
-          v-if="datastream.monitoringSite"
-          size="small"
-          color="primary"
-          variant="tonal"
-          :prepend-icon="mdiMapMarker"
-          :title="`Filter table by site: ${datastream.monitoringSite.name}`"
-          @click="filterBySite"
-        >
-          {{ datastream.monitoringSite.code || datastream.monitoringSite.name || '–' }}
-        </v-chip>
-        <v-chip
-          v-if="datastream.observedProperty"
-          size="small"
-          color="default"
-          variant="tonal"
-          :prepend-icon="mdiWater"
-          :title="`Filter table by observed property: ${datastream.observedProperty.name}`"
-          @click="filterByObservedProperty"
-        >
-          {{ datastream.observedProperty.name || '–' }}
-        </v-chip>
-        <v-chip
-          v-if="datastream.processingLevel"
-          size="small"
-          color="default"
-          variant="tonal"
-          :prepend-icon="mdiLayers"
-          :title="`Filter table by processing level: ${datastream.processingLevel.name}`"
-          @click="filterByProcessingLevel"
-        >
-          {{ datastream.processingLevel.code || '–' }}
-        </v-chip>
-        <v-chip
-          size="small"
-          color="default"
-          variant="tonal"
-          :prepend-icon="mdiCounter"
-        >
-          {{ datastream.valueCount?.toLocaleString() ?? 0 }} observations
-        </v-chip>
-        <v-chip
-          size="small"
-          :color="datastream.isPrivate ? 'warning' : 'success'"
-          variant="tonal"
-          :prepend-icon="datastream.isPrivate ? mdiLock : mdiLockOpenVariant"
-        >
-          {{ datastream.isPrivate ? 'Private' : 'Public' }}
-        </v-chip>
-      </div>
     </div>
 
     <v-divider />
@@ -189,23 +187,24 @@
 
     <v-divider />
 
-    <v-card-actions class="pa-3 bg-surface-subtle">
+    <v-card-actions class="pa-3 ga-2 bg-surface-subtle">
       <v-spacer />
       <v-btn-cancel @click="$emit('close')">Cancel</v-btn-cancel>
       <v-btn
         variant="tonal"
+        color="primary"
         :prepend-icon="mdiPlus"
         @click="addToPlot(datastream)"
       >
         Add to Current Plot
       </v-btn>
-      <v-btn-dialog-action
+      <v-btn-page-action
         type="submit"
         :prepend-icon="mdiChartLine"
         @click="clearAndPlot(datastream)"
       >
         Clear and Plot
-      </v-btn-dialog-action>
+      </v-btn-page-action>
     </v-card-actions>
   </v-card>
 </template>
@@ -423,14 +422,14 @@ const processingLevelItems = computed(() => {
 }
 
 .datastream-info-panels :deep(.v-expansion-panel-text__wrapper) {
-  padding: 0.75rem 1.5rem 1rem;
+  padding: var(--hs-space-12) var(--hs-space-24) var(--hs-space-16);
   background-color: rgb(var(--v-theme-surface));
 }
 
 .tag-chip {
   max-width: 100%;
   height: auto;
-  min-height: 1.6rem;
+  min-height: var(--hs-space-24);
 }
 
 .tag-chip :deep(.v-chip__content) {
@@ -451,12 +450,12 @@ const processingLevelItems = computed(() => {
 
 .metadata-list__key {
   font-family: inherit;
-  font-size: 0.72rem !important;
-  font-weight: 700 !important;
+  font-size: var(--hs-font-sm) !important;
+  font-weight: var(--hs-font-weight-bold) !important;
   letter-spacing: 0.07em;
   text-transform: uppercase;
   color: rgba(var(--v-theme-on-surface), 0.56) !important;
-  padding: 0.55rem 0.9rem;
+  padding: var(--hs-space-8) var(--hs-space-12);
   background-color: var(--hs-surface-muted);
   border-right: 1px solid rgba(var(--v-theme-on-surface), 0.08);
   border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.06);
@@ -468,15 +467,14 @@ const processingLevelItems = computed(() => {
 .metadata-list__value {
   margin: 0;
   color: rgba(var(--v-theme-on-surface), 0.9) !important;
-  font-size: 0.925rem !important;
-  font-weight: 500 !important;
-  padding: 0.55rem 0.9rem;
+  font-weight: var(--hs-font-weight-medium) !important;
+  padding: var(--hs-space-8) var(--hs-space-12);
   border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.06);
   word-break: break-word;
   background-color: var(--hs-surface);
   display: flex;
   align-items: center;
-  min-height: 2.25rem;
+  min-height: calc(var(--hs-space-32) + var(--hs-space-4));
 }
 
 .metadata-list__key:nth-last-of-type(1),

@@ -1,12 +1,17 @@
 <template>
   <v-card rounded="lg">
-    <div class="px-4 pt-4 pb-2">
-      <div class="hs-subheading">
-        Quality control for "{{ source.name }}"
-      </div>
-      <div class="hs-text-sm text-medium-emphasis mt-1">
-        Continue an in-progress session, start a new one, or set up a new
-        managed datastream.
+    <div class="d-flex align-start ga-3 px-4 pt-4 pb-2">
+      <v-avatar color="primary" variant="tonal" size="40" class="flex-shrink-0">
+        <v-icon :icon="mdiPencilBoxOutline" />
+      </v-avatar>
+      <div>
+        <div class="hs-subheading">
+          Quality control for "{{ source.name }}"
+        </div>
+        <div class="hs-text-sm text-medium-emphasis mt-1">
+          Continue an in-progress session, start a new one, or set up a new
+          managed datastream.
+        </div>
       </div>
     </div>
 
@@ -20,6 +25,7 @@
       <template v-else>
         <HsEmptyState
           v-if="!options.length"
+          class="qc-chooser__empty"
           compact
           title="No QC datastreams for this source yet."
         >
@@ -35,7 +41,7 @@
           <div class="px-3 py-2 d-flex align-center ga-2">
             <v-icon :icon="mdiPencilBoxOutline" color="primary" size="18" />
             <div class="d-flex flex-column" style="min-width: 0">
-              <span class="font-weight-medium">
+              <span class="hs-title">
                 {{ opt.managed.name }}
               </span>
               <span class="hs-text-sm text-medium-emphasis">
@@ -104,7 +110,7 @@
             >
               <div class="d-flex align-center ga-2">
                 <div class="flex-grow-1" style="min-width: 0">
-                  <div class="hs-text-sm font-weight-medium text-truncate">
+                  <div class="hs-title text-truncate">
                     {{ sessionLabel(s) }}
                   </div>
                   <div
@@ -309,3 +315,10 @@ const sessionPeriod = (s: QualityControlSession) =>
 const sessionLabel = (s: QualityControlSession) =>
   s.description || sessionPeriod(s)
 </script>
+
+<style scoped>
+/* The shared compact padding is sized for a panel, not a one-line message. */
+.qc-chooser__body .qc-chooser__empty {
+  padding: var(--hs-space-12) var(--hs-space-20);
+}
+</style>

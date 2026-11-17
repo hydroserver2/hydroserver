@@ -1,13 +1,18 @@
 <template>
   <v-card rounded="lg">
-    <div class="px-4 pt-4 pb-2">
-      <div class="hs-subheading">
-        New session on "{{ managedName }}"
-      </div>
-      <div class="hs-text-sm text-medium-emphasis mt-1">
-        The window starts where the committed history ends and runs to the end
-        of the source record. Adjust it to the period you want to edit: it can
-        overlap committed sessions but cannot leave a gap before or after them.
+    <div class="d-flex align-start ga-3 px-4 pt-4 pb-2">
+      <v-avatar color="primary" variant="tonal" size="40" class="flex-shrink-0">
+        <v-icon :icon="mdiCalendarOutline" />
+      </v-avatar>
+      <div>
+        <div class="hs-subheading">
+          New session on "{{ managedName }}"
+        </div>
+        <div class="hs-text-sm text-medium-emphasis mt-1">
+          The window starts where the committed history ends and runs to the end
+          of the source record. Adjust it to the period you want to edit: it can
+          overlap committed sessions but cannot leave a gap before or after them.
+        </div>
       </div>
     </div>
 
@@ -17,13 +22,15 @@
       <div class="hs-text-sm">
         <div>
           <span class="text-medium-emphasis">Source data:</span>
-          {{ formatDateRange(source.phenomenonBeginTime, source.phenomenonEndTime) }}
+          <span class="hs-font-data">
+            {{ formatDateRange(source.phenomenonBeginTime, source.phenomenonEndTime) }}
+          </span>
         </div>
         <div data-testid="session-window-committed">
           <span class="text-medium-emphasis">Committed history:</span>
-          <template v-if="history">
+          <span v-if="history" class="hs-font-data">
             {{ formatDateRange(history.begin.toISOString(), history.end.toISOString()) }}
-          </template>
+          </span>
           <template v-else>Nothing committed yet</template>
         </div>
       </div>
@@ -113,6 +120,7 @@
 </template>
 
 <script setup lang="ts">
+import { mdiCalendarOutline } from '@mdi/js'
 import { computed, ref } from 'vue'
 import DatePickerField from '@/components/VisualizeData/DatePickerField.vue'
 import { formatDateRange } from '@/utils/time'
@@ -190,6 +198,6 @@ function onStart() {
 .session-window__presets {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--hs-space-4);
 }
 </style>
