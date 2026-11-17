@@ -5,7 +5,7 @@
         <v-icon :icon="mdiDatabase" color="primary" size="18" />
         <span class="hs-heading">Datastreams</span>
         <v-chip size="small" color="primary" variant="tonal" label>
-          {{ plottedSeries.length }} / {{ filteredDatastreams?.length ?? 0 }} plotted
+          {{ plottedSeries.length }} / {{ PLOT_CAP }} plotted
         </v-chip>
       </div>
 
@@ -251,6 +251,13 @@
 
         <template #no-data>
           <HsEmptyState
+            v-if="!catalogDatastreamCount"
+            compact
+            :icon="mdiDatabaseSearchOutline"
+            title="No datastreams to show"
+          />
+          <HsEmptyState
+            v-else
             compact
             :icon="mdiMagnifyClose"
             title="No datastreams match"
@@ -303,7 +310,7 @@
 </template>
 
 <script setup lang="ts">
-import { mdiChartLine, mdiCheckboxBlankOutline, mdiCheckboxIntermediate, mdiCheckboxMarked, mdiClose, mdiCloseCircleOutline, mdiDatabase, mdiDotsVertical, mdiDownload, mdiMagnifyClose, mdiPencil, mdiSortVariantRemove } from '@mdi/js'
+import { mdiChartLine, mdiCheckboxBlankOutline, mdiCheckboxIntermediate, mdiCheckboxMarked, mdiClose, mdiCloseCircleOutline, mdiDatabase, mdiDatabaseSearchOutline, mdiDotsVertical, mdiDownload, mdiMagnifyClose, mdiPencil, mdiSortVariantRemove } from '@mdi/js'
 import { useDataVisStore } from '@/store/dataVisualization'
 import { storeToRefs } from 'pinia'
 import { computed, reactive, ref } from 'vue'
@@ -337,6 +344,7 @@ const workspaceRole = computed(() => roleName())
 
 const {
   filteredDatastreams,
+  catalogDatastreamCount,
   datastreamQuery,
   parsedDatastreamQuery,
   plottedDatastreams,

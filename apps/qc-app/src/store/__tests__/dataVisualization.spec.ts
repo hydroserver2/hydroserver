@@ -96,6 +96,24 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+describe('useDataVisStore.catalogDatastreamCount', () => {
+  it('counts the catalog without managed datastreams or filters', async () => {
+    const { useDataVisStore } = await import('@/store/dataVisualization')
+    const store = useDataVisStore()
+    store.datastreams = [
+      makeDs({ id: 'a' }),
+      makeDs({ id: 'mgd' }),
+      makeDs({ id: 'b', observedProperty: { name: 'Pressure' } }),
+    ] as any
+    store.qcHistories = [
+      { id: 'h1', sourceDatastreamId: 'a', managedDatastreamId: 'mgd' },
+    ] as any
+    store.selectedObservedPropertyNames = ['Pressure']
+    expect(store.catalogDatastreamCount).toBe(2)
+    expect(store.filteredDatastreams).toHaveLength(1)
+  })
+})
+
 describe('useDataVisStore.filteredDatastreams', () => {
   it('returns all datastreams when no filters are applied', async () => {
     const { useDataVisStore } = await import('@/store/dataVisualization')

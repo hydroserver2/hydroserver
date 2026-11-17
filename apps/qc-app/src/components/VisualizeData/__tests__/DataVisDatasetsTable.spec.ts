@@ -46,6 +46,7 @@ const clearPlottedDatastreams = vi.fn().mockResolvedValue(undefined)
 const plotSourceSelection = vi.fn().mockResolvedValue(undefined)
 const sourceGroupIds = (id: string) => (id === 'src' ? ['src', 'mgd'] : [id])
 
+const catalogDatastreamCount = ref(2)
 const datastreamQuery = ref('')
 const parsedDatastreamQuery = computed(() => ({
   filters: { site: [], 'observed-property': [], 'processing-level': [] },
@@ -66,6 +67,7 @@ vi.mock('@/store/dataVisualization', () => ({
       matchesSelectedObservedProperty: () => true,
       matchesSelectedProcessingLevel: () => true,
       filteredDatastreams,
+      catalogDatastreamCount,
       datastreamQuery,
       parsedDatastreamQuery,
       plottedDatastreams,
@@ -124,6 +126,7 @@ beforeEach(() => {
   qcDatastream.value = null
   editSourceDatastream.value = null
   datastreamQuery.value = ''
+  catalogDatastreamCount.value = 2
 })
 
 // Imported after the mocks, which use the variables above. Once, so the
@@ -425,16 +428,17 @@ describe('DataVisDatasetsTable filter bar', () => {
 })
 
 describe('DataVisDatasetsTable header and empty state', () => {
-  it('counts plotted datastreams against the rows the filters match', async () => {
-    filteredDatastreams.value = [
-      raw,
-      lonely,
-      { id: 'c', name: 'C', valueCount: 1, thing: { id: 't-1' } },
-      { id: 'd', name: 'D', valueCount: 1, thing: { id: 't-1' } },
-    ]
+  it('reads plotted datastreams against the plot cap', async () => {
     plottedDatastreams.value = [raw, lonely]
     const wrapper = await mountTable()
     expect(wrapper.text()).toContain('2 / 4 plotted')
+  })
+
+  it('keeps the cap when a filter hides rows', async () => {
+    plottedDatastreams.value = [raw, lonely, { id: 'c' }]
+    filteredDatastreams.value = [raw]
+    const wrapper = await mountTable()
+    expect(wrapper.text()).toContain('3 / 4 plotted')
   })
 
   it('badges a row with the count of its quality-controlled versions', async () => {
@@ -461,6 +465,16 @@ describe('DataVisDatasetsTable header and empty state', () => {
     datastreamQuery.value = ''
     const wrapper = await mountTable()
     expect(wrapper.text()).toContain('No datastreams match')
+    expect(wrapper.find('[data-testid="clear-search"]').exists()).toBe(false)
+  })
+
+  it('keeps the empty catalog message when the workspace has no datastreams', async () => {
+    filteredDatastreams.value = []
+    catalogDatastreamCount.value = 0
+    const wrapper = await mountTable()
+    expect(wrapper.text()).toContain('No datastreams to show')
+    expect(wrapper.text()).not.toContain('No datastreams match')
+    expect(wrapper.text()).not.toContain('filter')
     expect(wrapper.find('[data-testid="clear-search"]').exists()).toBe(false)
   })
 })
