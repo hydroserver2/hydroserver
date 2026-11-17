@@ -50,6 +50,7 @@ vi.mock('../operations', () => ({
       component: { template: '<div data-testid="op-body" />' },
     },
   },
+  colorForOperation: () => 'primary',
 }))
 
 import OperationPanel from '@/components/EditData/OperationPanel.vue'
