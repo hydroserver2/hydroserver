@@ -18,12 +18,13 @@
       </div>
 
       <template v-else>
-        <div
+        <HsEmptyState
           v-if="!options.length"
-          class="hs-text-sm text-medium-emphasis mb-3"
+          compact
+          title="No QC datastreams for this source yet."
         >
-          No QC datastreams for this source yet. Create one to start editing.
-        </div>
+          Create one to start editing.
+        </HsEmptyState>
 
         <v-card
           v-for="opt in options"
@@ -258,6 +259,7 @@ import type { Datastream, QualityControlSession } from '@hydroserver/client'
 import type { ManagedDatastreamOption } from '@/composables/useManagedDatastreams'
 import { formatDateRange } from '@/utils/time'
 import { datastreamSummary } from '@/utils/datastreamSummary'
+import { HsEmptyState } from '@hydroserver/design-system/vue'
 import SessionTimelineItem from '@/components/EditData/SessionTimelineItem.vue'
 
 defineProps<{
