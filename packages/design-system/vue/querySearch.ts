@@ -2,6 +2,23 @@ import type { HsQueryQualifier } from './types'
 
 export type QueryQualifier = Pick<HsQueryQualifier, 'key' | 'values'>
 
+// Reads a value after its opening quote, up to the first unescaped quote.
+function readQuotedValue(remainder: string) {
+  let value = ''
+  let i = 1
+  while (i < remainder.length && remainder[i] !== '"') {
+    const next = remainder[i + 1]
+    if (remainder[i] === '\\' && (next === '"' || next === '\\')) {
+      value += next
+      i += 2
+    } else {
+      value += remainder[i]
+      i++
+    }
+  }
+  return { value, length: Math.min(i + 1, remainder.length) }
+}
+
 // Match known names before falling back to a single word, so spaces do not
 // require quotes and text following a complete name stays a separate search.
 export function queryQualifierTokens(
@@ -42,15 +59,15 @@ export function queryQualifierTokens(
                 .startsWith(value.toLocaleLowerCase()) &&
               (!remainder[value.length] || /\s/.test(remainder[value.length]!))
           )
-    const value = quoted
-      ? remainder.slice(1).split('"')[0]!
+    const quotedValue = quoted ? readQuotedValue(remainder) : undefined
+    const value = quotedValue
+      ? quotedValue.value
       : remainder.slice(
           0,
           knownValue?.length ?? remainder.match(/^\S*/)?.[0].length ?? 0
         )
-    const closingQuote = quoted && remainder[value.length + 1] === '"'
     const end =
-      pattern.lastIndex + value.length + Number(quoted) + Number(closingQuote)
+      pattern.lastIndex + (quotedValue ? quotedValue.length : value.length)
     tokens.push({ start, end, key, value, quoted })
     pattern.lastIndex = end
   }
@@ -58,7 +75,9 @@ export function queryQualifierTokens(
 }
 
 export const quoteQualifierValue = (value: string) =>
-  /[\s:]/.test(value) ? `"${value}"` : value
+  /[\s:"]/.test(value)
+    ? `"${value.replace(/[\\"]/g, '\\$&')}"`
+    : value
 
 export function parseQualifiedQuery<K extends string>(
   raw: string,
