@@ -40,7 +40,7 @@
         >
           <template v-slot:prepend>
             <v-avatar size="32" :color="colorForOperation(item)" variant="flat">
-              <v-icon size="18" color="white" :icon="item.icon" />
+              <v-icon size="18" :icon="item.icon" />
             </v-avatar>
           </template>
           <v-list-item-title class="font-weight-medium">
@@ -82,7 +82,7 @@
         >
           <template v-slot:prepend>
             <v-avatar size="32" :color="colorForOperation(item)" variant="flat">
-              <v-icon size="18" color="white" :icon="item.icon" />
+              <v-icon size="18" :icon="item.icon" />
             </v-avatar>
           </template>
           <v-list-item-title class="font-weight-medium">
@@ -124,7 +124,7 @@
         >
           <template v-slot:prepend>
             <v-avatar size="32" :color="colorForOperation(item)" variant="flat">
-              <v-icon size="18" color="white" :icon="item.icon" />
+              <v-icon size="18" :icon="item.icon" />
             </v-avatar>
           </template>
           <v-list-item-title class="font-weight-medium">

@@ -58,7 +58,7 @@ with rationale. The high-level groups:
 | Most `components/EditData/*.vue`, all `components/FilterPoints/*.vue`, all `components/Navigation/*.vue` | One operation panel per file, heavily Vuetify-driven; mocking the v-component surface costs more than the marginal coverage. Three SFCs are unit-tested as exemplars. |
 | `components/VisualizeData/*.vue` (most), `pages/**`, `account/**`, `base/**` | Same Vuetify-shell rationale.                                  |
 | `utils/plotting/events.ts`, `interaction.ts`, `operations.ts`, `staging.ts` | DOM-staging / Plotly relayout seams that resist meaningful unit testing. |
-| `plugins/**`, `router/**`, `types/**`, `config/**`, `main.ts`, `*.d.ts` | Setup / declaration files with no logic.                       |
+| `router/**`, `types/**`, `config/**`, `main.ts`, `*.d.ts` | Setup / declaration files with no logic.                       |
 
 ### E2E
 

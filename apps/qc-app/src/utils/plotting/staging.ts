@@ -158,14 +158,12 @@ export async function setGhostFills(xs: number[], ys: number[]) {
     x: toPlotX(xs),
     y: ys,
     marker: {
-      // Bumped from 0.55/0.9 with a thin X-glyph: barely readable
-      // over a dense data line. Fully opaque primary blue + bigger
-      // dot-style glyph with a white outline so each preview point
-      // pops against both the data and the staging band.
+      // Opaque primary dot with a surface-colored outline so each preview
+      // point stands out against both the data and the staging band.
       color: themeRgba('primary'),
       size: 10,
       symbol: 'circle',
-      line: { width: 2, color: 'white' },
+      line: { width: 2, color: themeRgba('surface') },
     },
     hoverinfo: 'skip',
     showlegend: false,

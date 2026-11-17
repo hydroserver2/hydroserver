@@ -218,15 +218,13 @@
                     : `step ${previewIndex + 1} of ${editCount}`
                 }}. Editing and committing wait until you are back on the latest step.
               </span>
-              <v-btn
+              <v-btn-dialog-action
                 data-testid="history-back-to-latest-btn"
-                variant="flat"
-                color="primary"
                 :disabled="isUpdating"
                 @click.stop="onBackToLatest"
               >
                 Back to latest
-              </v-btn>
+              </v-btn-dialog-action>
             </div>
 
             <!-- Or the outgoing session's operations linger as if they were these. -->

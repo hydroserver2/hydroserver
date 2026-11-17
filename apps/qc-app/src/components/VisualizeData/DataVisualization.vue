@@ -66,7 +66,7 @@
     >
       <div class="data-vis-state__steps">
         <div class="data-vis-state__step">
-          <div class="data-vis-state__step-num d-inline-flex align-center justify-center rounded-pill text-white">1</div>
+          <div class="data-vis-state__step-num d-inline-flex align-center justify-center rounded-pill">1</div>
           <v-icon
             :icon="mdiFilterVariant"
             size="24"
@@ -83,7 +83,7 @@
         </div>
 
         <div class="data-vis-state__step">
-          <div class="data-vis-state__step-num d-inline-flex align-center justify-center rounded-pill text-white">2</div>
+          <div class="data-vis-state__step-num d-inline-flex align-center justify-center rounded-pill">2</div>
           <v-icon
             :icon="mdiCheckboxMarkedOutline"
             size="24"
@@ -99,7 +99,7 @@
         </div>
 
         <div class="data-vis-state__step">
-          <div class="data-vis-state__step-num d-inline-flex align-center justify-center rounded-pill text-white">3</div>
+          <div class="data-vis-state__step-num d-inline-flex align-center justify-center rounded-pill">3</div>
           <v-icon
             :icon="mdiCalendarRange"
             size="24"
@@ -116,7 +116,7 @@
         </div>
 
         <div class="data-vis-state__step">
-          <div class="data-vis-state__step-num d-inline-flex align-center justify-center rounded-pill text-white">4</div>
+          <div class="data-vis-state__step-num d-inline-flex align-center justify-center rounded-pill">4</div>
           <v-icon
             :icon="mdiPencil"
             size="24"
@@ -205,7 +205,7 @@ const isDataAvailable = computed(() => {
   padding: 12px 14px;
   background-color: rgb(var(--v-theme-surface));
   border: 1px solid rgba(var(--v-theme-primary), 0.15);
-  border-radius: 8px;
+  border-radius: var(--hs-radius-md);
 }
 
 .data-vis-state__step-icon {
@@ -230,6 +230,7 @@ const isDataAvailable = computed(() => {
   height: 20px;
   padding: 0 6px;
   background-color: rgb(var(--v-theme-primary));
+  color: rgb(var(--v-theme-on-primary));
   font-size: 0.7rem;
   font-weight: 700;
   line-height: 1;

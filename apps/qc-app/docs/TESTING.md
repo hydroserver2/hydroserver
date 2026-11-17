@@ -165,13 +165,27 @@ undefined (reading 'value')` from inside a `setTimeout` (the
    `enableAutoUnmount(afterEach)`, or wrappers from earlier tests keep
    handling the events later tests dispatch.
 
-### Icons
+### Design system conventions guard
 
-Icons are `@mdi/js` paths bound with `:icon`, never `mdi-*` strings; the
-Vuetify instance uses the `mdi-svg` iconset, so a string renders nothing.
-`src/__tests__/designSystemConventions.spec.ts` scans the source and fails
-on any leftover `mdi-*` string. Specs and e2e tests locate an icon by its
-path (`path[d="${mdiCheck}"]`), not by a `.mdi-*` class.
+`src/__tests__/designSystemConventions.spec.ts` scans every
+`src/**/*.{vue,ts,scss,css}` file (tests excluded) and fails on:
+
+- `mdi-*` icon strings. Icons are `@mdi/js` paths bound with `:icon`; the
+  Vuetify instance uses the `mdi-svg` iconset, so a string renders nothing.
+  Specs and e2e tests locate an icon by its path
+  (`path[d="${mdiCheck}"]`), not by a `.mdi-*` class.
+- Hex colors and `rgb()`/`rgba()` with numeric channels.
+- MD3 type classes (`text-body-medium` and the like).
+- `v-btn-primary`.
+- Palette color names: a quoted name such as `'grey'` or `"white"` in any
+  context, and `bg-*`/`text-*` palette classes.
+- CSS named colors after a property colon (`background-color: white;`)
+  and in inline SVG `stroke`/`fill`.
+- `border-radius` px literals. Use `--hs-radius-*`.
+
+It also checks the wiring: `main.ts` installs the shared Vuetify and the
+design system stylesheets, there is no local `plugins/vuetify.ts`, and
+`App.vue` uses the shared `HsFullScreenLoader`.
 
 ### Coverage thresholds
 
@@ -202,7 +216,7 @@ read the inline comments before adding to it. The current shape:
   mostly `Plotly.restyle` / `Plotly.relayout` calls + drag-gesture
   wiring that resists meaningful unit testing.
 - **Barrels and setup** (`main.ts`, `plotly.ts` re-export barrel,
-  `router/`, `plugins/`, `types/`, `config/`, `*.d.ts`).
+  `router/`, `types/`, `config/`, `*.d.ts`).
 
 When you add a new file that should be tested but isn't yet,
 **do not add it to the exclude list to keep coverage green**;

@@ -117,7 +117,7 @@ test.describe('navigation', () => {
     await expect(button.locator('.hs-nav-rail__sublabel')).not.toBeEmpty()
   })
 
-  test('the Time zone menu opens beside its button and coexists with the tooltip', async ({
+  test('the Time zone menu opens beside its button and hides the tooltip', async ({
     page,
   }) => {
     await gotoHome(page)
@@ -128,20 +128,19 @@ test.describe('navigation', () => {
     await button.click()
     const menu = page.getByTestId('time-zone-menu')
     await expect(menu).toBeVisible()
-    await expect(hint).toBeVisible()
+    await expect(hint).toBeHidden()
     const [b, m] = await Promise.all([button.boundingBox(), menu.boundingBox()])
     expect(m!.x).toBeGreaterThanOrEqual(b!.x + b!.width)
     expect(m!.y).toBeLessThan(b!.y + b!.height)
     expect(m!.y + m!.height).toBeGreaterThan(b!.y)
   })
 
-  test('the Performance button opens its dialog beside it', async ({ page }) => {
+  test('the Performance button opens its menu beside it', async ({ page }) => {
     await gotoHome(page)
     const button = page.getByTestId('calibration-button')
     await button.click()
-    const card = page.getByText('Performance calibration').last()
-    await expect(card).toBeVisible()
-    const menu = page.locator('.v-overlay--active .v-card')
+    const menu = page.getByTestId('calibration-menu')
+    await expect(menu).toBeVisible()
     const [b, m] = await Promise.all([button.boundingBox(), menu.boundingBox()])
     expect(m!.x).toBeGreaterThanOrEqual(b!.x + b!.width)
   })

@@ -356,13 +356,13 @@
         <v-card-actions class="d-flex align-center ga-2 px-4 py-3">
           <v-btn-cancel @click="showCommitConfirm = false">Cancel</v-btn-cancel>
           <v-spacer />
-          <v-btn-dialog-action
+          <v-btn-page-action
             :prepend-icon="mdiCloudCheckOutline"
             :loading="isCommitting"
             @click="onCommit"
           >
             Commit
-          </v-btn-dialog-action>
+          </v-btn-page-action>
         </v-card-actions>
       </v-card>
     </v-dialog>

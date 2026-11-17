@@ -11,7 +11,7 @@
         :icon="mdiEarth"
         label="Time zone"
         :sublabel="abbreviation"
-        :tooltip="`Time zone: ${description}`"
+        :tooltip="open ? undefined : `Time zone: ${description}`"
         data-testid="nav-rail-time-zone"
       />
     </template>

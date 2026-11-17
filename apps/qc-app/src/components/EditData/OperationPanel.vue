@@ -10,7 +10,7 @@
         variant="flat"
         size="24"
       >
-        <v-icon :icon="op.icon" color="white" size="14" />
+        <v-icon :icon="op.icon" size="14" />
       </v-avatar>
       <div class="d-flex flex-column flex-grow-1" style="min-width: 0">
         <span class="font-weight-bold text-truncate">

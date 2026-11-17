@@ -10,11 +10,11 @@ function sourceFiles(dir: string): string[] {
     if (statSync(path).isDirectory()) {
       return name === '__tests__' ? [] : sourceFiles(path)
     }
-    return /\.(vue|ts)$/.test(name) ? [path] : []
+    return /\.(vue|ts|scss|css)$/.test(name) ? [path] : []
   })
 }
 
-// Returns file:line for every line in src/**/*.{vue,ts} (excluding tests) matching pattern.
+// Returns file:line for every line in src/**/*.{vue,ts,scss,css} (excluding tests) matching pattern.
 export function scanSource(pattern: RegExp): string[] {
   const hits: string[] = []
   for (const file of sourceFiles(SRC)) {
@@ -26,6 +26,12 @@ export function scanSource(pattern: RegExp): string[] {
   }
   return hits
 }
+
+const PALETTE =
+  '(red|pink|purple|deep-purple|indigo|blue|light-blue|cyan|teal|green|light-green|lime|yellow|amber|orange|deep-orange|brown|blue-grey|grey|white|black)'
+
+const CSS_NAMED_COLORS =
+  '(white|black|red|green|blue|grey|gray|yellow|orange|purple|pink|brown|cyan|teal|lime|indigo|silver|navy|maroon|olive|aqua|fuchsia|magenta)'
 
 describe('design system conventions', () => {
   it('uses no mdi-* icon strings', () => {
@@ -47,6 +53,15 @@ describe('design system conventions', () => {
     expect(existsSync(join(SRC, 'plugins', 'vuetify.ts'))).toBe(false)
   })
 
+  it('uses the shared loader and keeps no local copy', () => {
+    const app = readFileSync(join(SRC, 'App.vue'), 'utf8')
+    expect(app).toContain('HsFullScreenLoader')
+    expect(app).toContain('loading-text="Loading Page..."')
+    expect(
+      existsSync(join(SRC, 'components', 'base', 'FullScreenLoader.vue')),
+    ).toBe(false)
+  })
+
   it('hardcodes no hex colors', () => {
     expect(scanSource(/(?<![\w&/])#[0-9a-fA-F]{3,8}\b/)).toEqual([])
   })
@@ -66,10 +81,27 @@ describe('design system conventions', () => {
   })
 
   it('uses no literal palette colors', () => {
-    const palette = '(red|teal|orange|green|blue|deep-purple|blue-grey|grey)'
-    expect(scanSource(new RegExp(`color="${palette}[a-z0-9-]*"`))).toEqual([])
     expect(
-      scanSource(new RegExp(String.raw`\b(bg|text)-${palette}[a-z0-9-]*`)),
+      scanSource(new RegExp(`['"]${PALETTE}(-(lighten|darken|accent)-[1-5])?['"]`)),
+    ).toEqual([])
+    expect(
+      scanSource(new RegExp(String.raw`\b(bg|text)-${PALETTE}(-[a-z0-9-]+)?\b`)),
+    ).toEqual([])
+  })
+
+  it('uses no CSS named colors', () => {
+    expect(
+      scanSource(
+        new RegExp(String.raw`^\s*[a-z-]+\s*:[^;'"]*\b${CSS_NAMED_COLORS}\b[^'"]*;`),
+      ),
+    ).toEqual([])
+    expect(scanSource(new RegExp(`(stroke|fill)='${CSS_NAMED_COLORS}'`))).toEqual([])
+  })
+
+  it('uses radius tokens, not px literals', () => {
+    // A calc() off a radius token (inner corners inside a border) is allowed.
+    expect(
+      scanSource(/border(-[a-z]+)*-radius\s*:(?![^;]*var\(--hs-radius)[^;]*\d+px/),
     ).toEqual([])
   })
 })

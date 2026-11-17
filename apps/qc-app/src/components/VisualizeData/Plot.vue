@@ -780,7 +780,7 @@ const onTabChange = async () => {
 .plot-toolbar__tabs {
   flex: 0 0 auto;
   background-color: rgba(var(--v-theme-on-surface), 0.06);
-  border-radius: 8px;
+  border-radius: var(--hs-radius-md);
   padding: 2px;
 }
 
@@ -835,8 +835,8 @@ const onTabChange = async () => {
   color: inherit;
   font: inherit;
   font-weight: 500;
-  border-top-right-radius: 7px;
-  border-bottom-right-radius: 7px;
+  border-top-right-radius: calc(var(--hs-radius-md) - 1px);
+  border-bottom-right-radius: calc(var(--hs-radius-md) - 1px);
   transition: background-color 120ms ease;
 }
 
@@ -882,7 +882,7 @@ const onTabChange = async () => {
   white-space: nowrap;
   background-color: rgba(var(--v-theme-surface), 0.92);
   border: 1px solid rgba(var(--v-theme-primary), 0.2);
-  border-radius: 4px;
+  border-radius: var(--hs-radius-sm);
   color: inherit;
   box-shadow: 0 1px 3px rgba(var(--v-theme-on-surface), 0.06);
   /* Re-enable so the native title tooltip fires. */
@@ -922,7 +922,7 @@ const onTabChange = async () => {
   white-space: nowrap;
   background-color: rgba(var(--v-theme-surface), 0.92);
   border: 1px solid rgba(var(--v-theme-primary), 0.2);
-  border-radius: 4px;
+  border-radius: var(--hs-radius-sm);
   color: rgba(var(--v-theme-on-surface), 0.75);
   z-index: 2;
   box-shadow: 0 1px 3px rgba(var(--v-theme-on-surface), 0.06);
@@ -961,14 +961,14 @@ const onTabChange = async () => {
 }
 .plot-toolbar__points-cell--toggle {
   width: 30px;
-  border-top-left-radius: 7px;
-  border-bottom-left-radius: 7px;
+  border-top-left-radius: calc(var(--hs-radius-md) - 1px);
+  border-bottom-left-radius: calc(var(--hs-radius-md) - 1px);
 }
 
 .plot-toolbar__points-cell--counter {
   padding: 0 8px;
-  border-top-left-radius: 7px;
-  border-bottom-left-radius: 7px;
+  border-top-left-radius: calc(var(--hs-radius-md) - 1px);
+  border-bottom-left-radius: calc(var(--hs-radius-md) - 1px);
   cursor: default;
   gap: 3px;
   font-size: 0.7rem;
@@ -989,8 +989,8 @@ const onTabChange = async () => {
 }
 .plot-toolbar__points-cell--caret {
   width: 22px;
-  border-top-right-radius: 7px;
-  border-bottom-right-radius: 7px;
+  border-top-right-radius: calc(var(--hs-radius-md) - 1px);
+  border-bottom-right-radius: calc(var(--hs-radius-md) - 1px);
 }
 .plot-toolbar__points-cell:not(:disabled):hover {
   background-color: rgba(var(--v-theme-on-surface), 0.06);
@@ -1033,7 +1033,7 @@ const onTabChange = async () => {
   font-size: 0.7rem;
   line-height: 1.4;
   border: 1px solid rgba(var(--v-theme-on-surface), 0.18);
-  border-radius: 3px;
+  border-radius: var(--hs-radius-sm);
   background-color: rgba(var(--v-theme-on-surface), 0.04);
 }
 
@@ -1095,18 +1095,17 @@ const onTabChange = async () => {
 
 /* The crosshair keyword renders as no cursor at all under our
    cross-origin-isolated context (Chromium quirk with COOP/COEP).
-   Inline SVG cursor sidesteps the keyword lookup. */
+   An SVG cursor sidesteps the keyword lookup. */
 :deep(.js-plotly-plot .plotly .cursor-crosshair),
 :deep(.js-plotly-plot .plotly .cursor-crosshair *) {
   cursor:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M12 1v22M1 12h22' stroke='white' stroke-width='3' stroke-linecap='round'/><path d='M12 1v22M1 12h22' stroke='black' stroke-width='1' stroke-linecap='round'/></svg>")
-      12 12,
+    url('@/assets/crosshair-cursor.svg') 12 12,
     crosshair !important;
 }
 
 :deep(.js-plotly-plot .modebar-btn:hover) {
   background-color: rgba(var(--v-theme-primary), 0.12) !important;
-  border-radius: 4px;
+  border-radius: var(--hs-radius-sm);
 }
 
 /* Wider gap between modebar groups (Plotly default ~5px). */

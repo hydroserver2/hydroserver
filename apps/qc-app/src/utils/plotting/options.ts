@@ -20,6 +20,7 @@ import { formatDateTime } from '@/utils/time'
 import { fromPlot, plotCoordToDate, plotX, toPlotDate, toPlotX } from './plotTime'
 import { undoZoom, redoZoom } from './zoom'
 import { fitXaxisToVisible, fitYaxisToVisible } from './operations'
+import { themeHex } from './themeColor'
 
 /**
  * Return type of `createPlotlyOption`. Plan 03-03 will reuse this shape
@@ -249,7 +250,8 @@ export const insertGapBreaks = (
   return { x: newX, y: newY }
 }
 
-// Qualifier-flag marker colors along the bottom of the plot.
+// Qualifier-flag marker colors along the bottom of the plot. No reds: red is
+// reserved for point selection.
 export const QUALIFIER_COLORS = hsDataVizColors.qualifier
 
 const iconRescaleY = {
@@ -579,7 +581,8 @@ export const createPlotlyOption = (
 
     if (isQc) {
       trace.marker = { ...(trace.marker ?? {}), color: COLORS[0] }
-      trace.selected = { marker: { color: 'red', opacity: 1 } }
+      // Red is reserved for selection; no series or flag palette uses it.
+      trace.selected = { marker: { color: themeHex('error'), opacity: 1 } }
 
       // Data is pre-windowed in the record, so plot indices already align
       // with it; no offset needed.

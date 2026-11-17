@@ -15,6 +15,7 @@
       <template #header>
         <button
           class="home-icon-btn"
+          :class="{ 'home-icon-btn--narrow': narrow }"
           aria-label="Home"
           data-testid="nav-rail-home"
           @click="goHome"
@@ -56,7 +57,11 @@
 import { mdiBriefcaseOutline, mdiCursorDefaultClickOutline, mdiLogout, mdiPencil } from '@mdi/js'
 import { computed } from 'vue'
 import { useDisplay } from 'vuetify'
-import { HsNavRail, HsNavRailButton } from '@hydroserver/design-system/vue'
+import {
+  HS_NAV_RAIL_NARROW_MAX_WIDTH,
+  HsNavRail,
+  HsNavRailButton,
+} from '@hydroserver/design-system/vue'
 import HydroServerIcon from '@/assets/icon-color-thick.svg'
 import SelectDrawer from '@/components/Navigation/SelectDrawer.vue'
 import PerformanceCalibration from '@/components/Navigation/PerformanceCalibration.vue'
@@ -70,12 +75,10 @@ import { useHydroServer } from '@/store/hydroserver'
 import { useWorkspaceStore } from '@/store/workspaces'
 import { useEditEntry } from '@/composables/useEditEntry'
 
-// The shared rail turns into a row under this width; the drawer follows it.
-const NARROW_MAX_WIDTH = 700
 const RAIL_WIDTH = 88
 const RAIL_ROW_HEIGHT = 92
 const { width: viewportWidth } = useDisplay()
-const narrow = computed(() => viewportWidth.value <= NARROW_MAX_WIDTH)
+const narrow = computed(() => viewportWidth.value <= HS_NAV_RAIL_NARROW_MAX_WIDTH)
 
 const { onRailItemClicked } = useUIStore()
 const { selectedDrawer, isDrawerOpen, currentView } = storeToRefs(useUIStore())
@@ -160,6 +163,10 @@ async function onSwitchWorkspace() {
   justify-content: center;
   cursor: pointer;
   transition: background 0.15s, transform 0.15s;
+}
+
+.home-icon-btn--narrow {
+  margin: 0;
 }
 
 .home-icon-btn:hover {
