@@ -3,14 +3,9 @@
     <v-toolbar flat density="compact" class="datasets-table__toolbar px-2">
       <div class="d-flex align-center ga-2" style="min-width: 0">
         <v-icon :icon="mdiDatabase" color="primary" size="18" />
-        <span class="font-weight-bold">Datastreams</span>
-        <v-chip
-          size="x-small"
-          :color="plottedSeries.length ? 'primary' : undefined"
-          :variant="plottedSeries.length ? 'tonal' : 'outlined'"
-          label
-        >
-          {{ plottedSeries.length }}/{{ PLOT_CAP }} plotted
+        <span class="hs-heading">Datastreams</span>
+        <v-chip size="small" color="primary" variant="tonal" label>
+          {{ plottedSeries.length }} / {{ filteredDatastreams?.length ?? 0 }} plotted
         </v-chip>
       </div>
 
@@ -160,7 +155,7 @@
                     managedCount(item) === 1 ? '' : 's'
                   } from this source`"
                 >
-                  {{ managedCount(item) }}
+                  {{ managedCount(item) }} QC
                 </span>
               </div>
             </template>
@@ -255,20 +250,27 @@
         </template>
 
         <template #no-data>
-          <div v-if="parsedDatastreamQuery.text" class="datasets-table__empty d-flex flex-column align-center justify-center text-center">
-            <v-icon :icon="mdiMagnifyClose" size="32" class="mb-2" />
-            <div class="mb-1">No matches for "{{ parsedDatastreamQuery.text }}"</div>
-            <div class="hs-text-sm text-medium-emphasis">
-              Try a shorter search term or clear it to see all datastreams.
-            </div>
-          </div>
-          <div v-else class="datasets-table__empty d-flex flex-column align-center justify-center text-center">
-            <v-icon :icon="mdiDatabaseSearchOutline" size="32" class="mb-2" />
-            <div class="mb-1">No datastreams to show</div>
-            <div class="hs-text-sm text-medium-emphasis">
-              Adjust the filters above or clear the search.
-            </div>
-          </div>
+          <HsEmptyState
+            compact
+            :icon="mdiMagnifyClose"
+            title="No datastreams match"
+          >
+            {{
+              parsedDatastreamQuery.text
+                ? 'Try a shorter search term or clear it to see all datastreams.'
+                : 'Adjust the filters above or clear the search.'
+            }}
+            <template v-if="datastreamQuery" #actions>
+              <v-btn
+                variant="text"
+                color="primary"
+                data-testid="clear-search"
+                @click="datastreamQuery = ''"
+              >
+                Clear search
+              </v-btn>
+            </template>
+          </HsEmptyState>
         </template>
       </v-data-table-virtual>
     </div>
@@ -301,11 +303,11 @@
 </template>
 
 <script setup lang="ts">
-import { mdiChartLine, mdiCheckboxBlankOutline, mdiCheckboxIntermediate, mdiCheckboxMarked, mdiClose, mdiCloseCircleOutline, mdiDatabase, mdiDatabaseSearchOutline, mdiDotsVertical, mdiDownload, mdiMagnifyClose, mdiPencil, mdiSortVariantRemove } from '@mdi/js'
+import { mdiChartLine, mdiCheckboxBlankOutline, mdiCheckboxIntermediate, mdiCheckboxMarked, mdiClose, mdiCloseCircleOutline, mdiDatabase, mdiDotsVertical, mdiDownload, mdiMagnifyClose, mdiPencil, mdiSortVariantRemove } from '@mdi/js'
 import { useDataVisStore } from '@/store/dataVisualization'
 import { storeToRefs } from 'pinia'
 import { computed, reactive, ref } from 'vue'
-import { HsQuerySearchInput } from '@hydroserver/design-system/vue'
+import { HsEmptyState, HsQuerySearchInput } from '@hydroserver/design-system/vue'
 import DatastreamFilterBar from './DatastreamFilterBar.vue'
 import DatastreamInformationCard from './DatastreamInformationCard.vue'
 import PlotSourceDialog from './PlotSourceDialog.vue'
@@ -718,11 +720,6 @@ const resetSort = () => {
 
 .date-cell {
   white-space: nowrap;
-}
-
-.datasets-table__empty {
-  padding: var(--hs-space-32) var(--hs-space-16);
-  color: rgba(var(--v-theme-on-surface), 0.7);
 }
 
 .plot-check {

@@ -123,6 +123,7 @@ beforeEach(() => {
   plottedDatastreams.value = []
   qcDatastream.value = null
   editSourceDatastream.value = null
+  datastreamQuery.value = ''
 })
 
 // Imported after the mocks, which use the variables above. Once, so the
@@ -235,7 +236,6 @@ describe('DataVisDatasetsTable plot checkbox', () => {
       { id: 'd' },
     ]
     const wrapper = await mountTable()
-    expect(wrapper.text()).toContain('4/4 plotted')
 
     await checkbox(wrapper, 'solo').trigger('click')
     await flushPromises()
@@ -252,7 +252,7 @@ describe('DataVisDatasetsTable plot checkbox', () => {
       { id: 'snap:s-1:1' },
     ]
     const wrapper = await mountTable()
-    expect(wrapper.text()).toContain('3/4 plotted')
+    expect(wrapper.text()).toMatch(/3 \/ \d+ plotted/)
 
     await checkbox(wrapper, 'solo').trigger('click')
     await flushPromises()
@@ -421,5 +421,46 @@ describe('DataVisDatasetsTable filter bar', () => {
     const input = wrapper.get('.hs-query-search__input')
     await input.setValue('site:STRM-E2E flow')
     expect(datastreamQuery.value).toBe('site:STRM-E2E flow')
+  })
+})
+
+describe('DataVisDatasetsTable header and empty state', () => {
+  it('counts plotted datastreams against the rows the filters match', async () => {
+    filteredDatastreams.value = [
+      raw,
+      lonely,
+      { id: 'c', name: 'C', valueCount: 1, thing: { id: 't-1' } },
+      { id: 'd', name: 'D', valueCount: 1, thing: { id: 't-1' } },
+    ]
+    plottedDatastreams.value = [raw, lonely]
+    const wrapper = await mountTable()
+    expect(wrapper.text()).toContain('2 / 4 plotted')
+  })
+
+  it('badges a row with the count of its quality-controlled versions', async () => {
+    const wrapper = await mountTable()
+    const badge = wrapper.get('.managed-count')
+    expect(badge.text()).toBe('1 QC')
+    expect(badge.attributes('title')).toBe(
+      '1 managed (QC) datastream from this source'
+    )
+  })
+
+  it('explains an empty result and lets Clear search empty the query', async () => {
+    filteredDatastreams.value = []
+    datastreamQuery.value = 'conductivity'
+    const wrapper = await mountTable()
+    expect(wrapper.text()).toContain('No datastreams match')
+
+    await wrapper.get('[data-testid="clear-search"]').trigger('click')
+    expect(datastreamQuery.value).toBe('')
+  })
+
+  it('offers no Clear search when only filters empty the table', async () => {
+    filteredDatastreams.value = []
+    datastreamQuery.value = ''
+    const wrapper = await mountTable()
+    expect(wrapper.text()).toContain('No datastreams match')
+    expect(wrapper.find('[data-testid="clear-search"]').exists()).toBe(false)
   })
 })
