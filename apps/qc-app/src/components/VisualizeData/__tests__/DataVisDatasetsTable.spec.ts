@@ -5,7 +5,7 @@
  */
 
 import { mount, flushPromises } from '@vue/test-utils'
-import { ref, type Component } from 'vue'
+import { computed, ref, type Component } from 'vue'
 import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest'
 import { createTestVuetify } from '@/utils/test/vuetify'
 import PlotSourceDialog from '../PlotSourceDialog.vue'
@@ -43,9 +43,14 @@ const clearPlottedDatastreams = vi.fn().mockResolvedValue(undefined)
 const plotSourceSelection = vi.fn().mockResolvedValue(undefined)
 const sourceGroupIds = (id: string) => (id === 'src' ? ['src', 'mgd'] : [id])
 
+const datastreamQuery = ref('')
+const parsedDatastreamQuery = computed(() => ({ filters: {}, text: datastreamQuery.value.trim() }))
+
 vi.mock('@/store/dataVisualization', () => ({
   useDataVisStore: () => ({
     filteredDatastreams,
+    datastreamQuery,
+    parsedDatastreamQuery,
     plottedDatastreams,
     historiesBySource,
     qcDatastream,

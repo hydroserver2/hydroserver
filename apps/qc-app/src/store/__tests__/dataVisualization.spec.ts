@@ -78,7 +78,7 @@ vi.mock('@uwrl/qc-utils', async (importOriginal) => {
 const makeDs = (overrides: Record<string, any> = {}) => ({
   id: 'ds-1',
   name: 'Stream 1',
-  monitoringSite: { id: 'monitoringSite-1' },
+  monitoringSite: { id: 'monitoringSite-1', code: 'monitoringSite-1' },
   observedProperty: { name: 'Temperature' },
   processingLevel: { name: 'Raw' },
   ...overrides,
@@ -102,7 +102,7 @@ describe('useDataVisStore.filteredDatastreams', () => {
     const store = useDataVisStore()
     store.datastreams = [
       makeDs({ id: 'a' }),
-      makeDs({ id: 'b', monitoringSite: { id: 'monitoringSite-2' } }),
+      makeDs({ id: 'b', monitoringSite: { id: 'monitoringSite-2', code: 'monitoringSite-2' } }),
     ] as any
     expect(store.filteredDatastreams).toHaveLength(2)
   })
@@ -111,10 +111,10 @@ describe('useDataVisStore.filteredDatastreams', () => {
     const { useDataVisStore } = await import('@/store/dataVisualization')
     const store = useDataVisStore()
     store.datastreams = [
-      makeDs({ id: 'a', monitoringSite: { id: 'monitoringSite-1' } }),
-      makeDs({ id: 'b', monitoringSite: { id: 'monitoringSite-2' } }),
+      makeDs({ id: 'a', monitoringSite: { id: 'monitoringSite-1', code: 'monitoringSite-1' } }),
+      makeDs({ id: 'b', monitoringSite: { id: 'monitoringSite-2', code: 'monitoringSite-2' } }),
     ] as any
-    store.selectedMonitoringSites = [{ id: 'monitoringSite-1' }] as any
+    store.selectedMonitoringSites = [{ id: 'monitoringSite-1', code: 'monitoringSite-1' }] as any
     const ids = store.filteredDatastreams.map((d) => d.id)
     expect(ids).toEqual(['a'])
   })
@@ -145,7 +145,7 @@ describe('useDataVisStore.filteredDatastreams', () => {
     const { useDataVisStore } = await import('@/store/dataVisualization')
     const store = useDataVisStore()
     store.datastreams = [makeDs({ id: 'a' })] as any
-    store.selectedMonitoringSites = [{ id: 'nope' }] as any
+    store.selectedMonitoringSites = [{ id: 'nope', code: 'nope' }] as any
     expect(store.filteredDatastreams).toEqual([])
   })
 
@@ -155,21 +155,21 @@ describe('useDataVisStore.filteredDatastreams', () => {
     store.datastreams = [
       makeDs({
         id: 'a',
-        monitoringSite: { id: 'monitoringSite-1' },
+        monitoringSite: { id: 'monitoringSite-1', code: 'monitoringSite-1' },
         observedProperty: { name: 'Temperature' },
       }),
       makeDs({
         id: 'b',
-        monitoringSite: { id: 'monitoringSite-1' },
+        monitoringSite: { id: 'monitoringSite-1', code: 'monitoringSite-1' },
         observedProperty: { name: 'Pressure' },
       }),
       makeDs({
         id: 'c',
-        monitoringSite: { id: 'monitoringSite-2' },
+        monitoringSite: { id: 'monitoringSite-2', code: 'monitoringSite-2' },
         observedProperty: { name: 'Temperature' },
       }),
     ] as any
-    store.selectedMonitoringSites = [{ id: 'monitoringSite-1' }] as any
+    store.selectedMonitoringSites = [{ id: 'monitoringSite-1', code: 'monitoringSite-1' }] as any
     store.selectedObservedPropertyNames = ['Temperature']
     expect(store.filteredDatastreams.map((d) => d.id)).toEqual(['a'])
   })
@@ -190,7 +190,7 @@ describe('useDataVisStore.filteredDatastreams', () => {
       makeDs({ id: 'noPl', processingLevel: undefined }),
     ] as any
 
-    store.selectedMonitoringSites = [{ id: 'monitoringSite-1' }] as any
+    store.selectedMonitoringSites = [{ id: 'monitoringSite-1', code: 'monitoringSite-1' }] as any
     expect(store.filteredDatastreams.map((d) => d.id)).toEqual(['noOp', 'noPl'])
 
     store.selectedMonitoringSites = []
@@ -1050,11 +1050,75 @@ describe('useDataVisStore context range around the session window', () => {
   })
 })
 
+describe('useDataVisStore.datastreamQuery', () => {
+  it('toggles a site filter and keeps free text', async () => {
+    const { useDataVisStore } = await import('@/store/dataVisualization')
+    const store = useDataVisStore()
+    store.monitoringSites = [{ id: 's1', code: 'STRM-E2E', name: 'Stream' }] as any
+    store.datastreamQuery = 'flow'
+    store.toggleDatastreamFilter('site', 'STRM-E2E')
+    expect(store.datastreamQuery).toBe('site:STRM-E2E flow')
+    expect(store.selectedMonitoringSites.map((s) => s.id)).toEqual(['s1'])
+    store.toggleDatastreamFilter('site', 'STRM-E2E')
+    expect(store.datastreamQuery).toBe('flow')
+    expect(store.selectedMonitoringSites).toEqual([])
+  })
+
+  it('filters by a typed observed property and searches the rest', async () => {
+    const { useDataVisStore } = await import('@/store/dataVisualization')
+    const store = useDataVisStore()
+    store.datastreams = [
+      makeDs({ id: 'a', observedProperty: { name: 'Water Temperature' } }),
+      makeDs({ id: 'b', observedProperty: { name: 'Pressure' } }),
+    ] as any
+    store.datastreamQuery = 'observed-property:"Water Temperature" flow'
+    expect(store.filteredDatastreams.map((d) => d.id)).toEqual(['a'])
+    expect(store.parsedDatastreamQuery.text).toBe('flow')
+  })
+
+  it('filters by a typed site code that is not in the catalog', async () => {
+    const { useDataVisStore } = await import('@/store/dataVisualization')
+    const store = useDataVisStore()
+    store.datastreams = [makeDs({ id: 'a', monitoringSite: { id: 's1', code: 'A' } })] as any
+    store.datastreamQuery = 'site:NOPE'
+    expect(store.filteredDatastreams).toEqual([])
+  })
+
+  it('keeps a quoted value containing a colon through toggle and text edit', async () => {
+    const { useDataVisStore } = await import('@/store/dataVisualization')
+    const store = useDataVisStore()
+    store.toggleDatastreamFilter('observed-property', 'Level: Stage')
+    store.datastreamQuery += ' flow'
+    store.toggleDatastreamFilter('processing-level', 'Raw')
+    expect(store.selectedObservedPropertyNames).toEqual(['Level: Stage'])
+    expect(store.selectedProcessingLevelNames).toEqual(['Raw'])
+    expect(store.parsedDatastreamQuery.text).toBe('flow')
+  })
+
+  it('leaves trailing spaces in the typed string unchanged', async () => {
+    const { useDataVisStore } = await import('@/store/dataVisualization')
+    const store = useDataVisStore()
+    store.datastreamQuery = 'flow  '
+    expect(store.datastreamQuery).toBe('flow  ')
+    expect(store.parsedDatastreamQuery.text).toBe('flow')
+  })
+
+  it('writing the selected arrays rewrites the query', async () => {
+    const { useDataVisStore } = await import('@/store/dataVisualization')
+    const store = useDataVisStore()
+    store.monitoringSites = [{ id: 's1', code: 'A' }] as any
+    store.datastreamQuery = 'flow'
+    store.selectedMonitoringSites = [{ id: 's1', code: 'A' }] as any
+    store.selectedObservedPropertyNames = ['Pressure']
+    expect(store.datastreamQuery).toBe('site:A observed-property:Pressure flow')
+  })
+})
+
 describe('useDataVisStore.resetState', () => {
   it('resets filter arrays, plotted state, and qc id', async () => {
     const { useDataVisStore } = await import('@/store/dataVisualization')
     const store = useDataVisStore()
-    store.selectedMonitoringSites = [{ id: 'x' }] as any
+    store.selectedMonitoringSites = [{ id: 'x', code: 'x' }] as any
     store.selectedObservedPropertyNames = ['Temperature']
     store.selectedProcessingLevelNames = ['Raw']
     store.plottedDatastreams = [makeDs({ id: 'a' })] as any
