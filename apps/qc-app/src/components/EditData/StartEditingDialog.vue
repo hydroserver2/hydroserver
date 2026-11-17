@@ -43,6 +43,7 @@
             </div>
             <v-spacer />
             <v-btn-icon
+              size="small"
               :icon="mdiTrashCanOutline"
               color="error"
               :data-testid="`delete-managed-${opt.managed.id}`"
@@ -144,6 +145,7 @@
                 <!-- A committed session's edits are already on the managed
                      datastream, so only the in-progress one can be deleted. -->
                 <v-btn-icon
+                  size="x-small"
                   v-if="s.status === 'in_progress'"
                   :icon="mdiTrashCanOutline"
                   color="error"

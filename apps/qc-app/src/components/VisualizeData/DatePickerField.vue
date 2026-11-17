@@ -36,6 +36,8 @@
         </span>
         <v-spacer />
         <v-btn-icon
+          size="small"
+          density="comfortable"
           :icon="mdiClose"
           @click="showDateDialog = false"
         />

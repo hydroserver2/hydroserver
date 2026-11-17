@@ -8,6 +8,8 @@
     <template v-if="drawerCollapsed">
       <div class="select-drawer__bar d-flex justify-center align-center py-1">
         <v-btn-icon
+          size="x-small"
+          density="comfortable"
           :icon="mdiChevronRight"
           title="Expand filters"
           @click="drawerCollapsed = false"
@@ -21,6 +23,8 @@
         <span class="hs-text-sm font-weight-medium">Filters</span>
         <v-spacer />
         <v-btn-icon
+          size="x-small"
+          density="comfortable"
           :icon="mdiChevronLeft"
           title="Collapse filters"
           @click="drawerCollapsed = true"

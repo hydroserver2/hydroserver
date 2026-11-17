@@ -423,8 +423,8 @@ async function buildOrUpdate() {
     margin: { l: 0, r: 0, t: 0, b: 0 },
     showlegend: false,
     hovermode: false,
-    paper_bgcolor: 'rgba(0,0,0,0)',
-    plot_bgcolor: 'rgba(0,0,0,0)',
+    paper_bgcolor: 'transparent',
+    plot_bgcolor: 'transparent',
   }
 
   const config = {

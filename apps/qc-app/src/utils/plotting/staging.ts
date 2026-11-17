@@ -26,6 +26,7 @@ import { usePlotlyStore } from '@/store/plotly'
 import { storeToRefs } from 'pinia'
 import { STAGE_SHAPE_NAME, type PlotlyShape } from './shapes'
 import { fromPlot, toPlotDate, toPlotX } from './plotTime'
+import { themeRgba } from './themeColor'
 
 const GHOST_TRACE_NAME = 'qc-ghost-fills'
 
@@ -116,8 +117,8 @@ export async function setStageShape(fromTs: number, toTs: number) {
     yref: 'paper',
     y0: 0,
     y1: 1,
-    fillcolor: 'rgba(25, 118, 210, 0.14)',
-    line: { color: 'rgba(25, 118, 210, 0.9)', width: 2 },
+    fillcolor: themeRgba('primary', 0.14),
+    line: { color: themeRgba('primary', 0.9), width: 2 },
     editable: true,
     layer: 'above',
   } as PlotlyShape
@@ -161,7 +162,7 @@ export async function setGhostFills(xs: number[], ys: number[]) {
       // over a dense data line. Fully opaque primary blue + bigger
       // dot-style glyph with a white outline so each preview point
       // pops against both the data and the staging band.
-      color: 'rgb(25, 118, 210)',
+      color: themeRgba('primary'),
       size: 10,
       symbol: 'circle',
       line: { width: 2, color: 'white' },

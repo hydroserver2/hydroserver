@@ -468,7 +468,7 @@ function reorder(from: number, to: number): boolean {
   align-items: center;
   gap: 6px;
   padding: 6px 8px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.06);
   transition: background-color 120ms ease;
   position: relative;
 }
@@ -540,7 +540,7 @@ function reorder(from: number, to: number): boolean {
 .plotted-item__axis-toggle:hover:not(:disabled),
 .plotted-item__axis-lock:hover,
 .plotted-item__close:hover {
-  background-color: rgba(0, 0, 0, 0.06);
+  background-color: rgba(var(--v-theme-on-surface), 0.06);
 }
 
 .plotted-item__visibility:disabled,

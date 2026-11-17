@@ -54,6 +54,13 @@ describe('design system conventions', () => {
     expect(hits).toEqual([])
   })
 
+  it('hardcodes no rgb() or rgba() colors outside the nav rail', () => {
+    const hits = scanSource(/\brgba?\(\s*\d/).filter(
+      (hit) => !hit.includes('NavigationRail.vue'),
+    )
+    expect(hits).toEqual([])
+  })
+
   it('uses no MD3 type classes', () => {
     expect(
       scanSource(/\btext-(display|headline|title|body|label)-(small|medium|large)\b/),
@@ -68,7 +75,7 @@ describe('design system conventions', () => {
     const palette = '(red|teal|orange|green|blue|deep-purple|blue-grey|grey)'
     expect(scanSource(new RegExp(`color="${palette}[a-z0-9-]*"`))).toEqual([])
     expect(
-      scanSource(new RegExp(`\b(bg|text)-${palette}[a-z0-9-]*`)),
+      scanSource(new RegExp(String.raw`\b(bg|text)-${palette}[a-z0-9-]*`)),
     ).toEqual([])
   })
 })

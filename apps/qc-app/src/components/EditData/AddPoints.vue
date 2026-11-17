@@ -26,6 +26,8 @@
               </v-chip>
               <v-spacer />
               <v-btn-icon
+                size="x-small"
+                density="comfortable"
                 :icon="mdiClose"
                 color="error"
                 title="Remove row"

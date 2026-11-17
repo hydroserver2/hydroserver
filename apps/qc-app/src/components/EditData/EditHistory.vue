@@ -31,6 +31,8 @@
       <v-tooltip location="bottom" text="Undo (Ctrl+Z)">
         <template #activator="{ props: tp }">
           <v-btn-icon
+            size="x-small"
+            density="comfortable"
             v-bind="tp"
             data-testid="history-undo-btn"
             aria-label="Undo"
@@ -44,6 +46,8 @@
       <v-tooltip location="bottom" text="Redo (Ctrl+Y)">
         <template #activator="{ props: tp }">
           <v-btn-icon
+            size="x-small"
+            density="comfortable"
             v-bind="tp"
             data-testid="history-redo-btn"
             aria-label="Redo"
@@ -57,6 +61,8 @@
       <v-tooltip location="bottom" text="Save QC History">
         <template #activator="{ props: tp }">
           <v-btn-icon
+            size="x-small"
+            density="comfortable"
             v-bind="tp"
             data-testid="history-save-btn"
             aria-label="Save QC History"
@@ -70,6 +76,8 @@
       <v-tooltip v-if="popOutEnabled" location="bottom" text="Open in window">
         <template #activator="{ props: tp }">
           <v-btn-icon
+            size="x-small"
+            density="comfortable"
             v-bind="tp"
             aria-label="Open history in a modal window"
             :icon="mdiOpenInNew"
@@ -153,6 +161,8 @@
               >
                 <template #activator="{ props: tp }">
                   <v-btn-icon
+                    size="x-small"
+                    density="comfortable"
                     v-bind="tp"
                     data-testid="history-snapshot-baseline"
                     aria-label="Plot the session's starting state"
@@ -179,6 +189,8 @@
               >
                 <template #activator="{ props: tp }">
                   <v-btn-icon
+                    size="x-small"
+                    density="comfortable"
                     v-bind="tp"
                     data-testid="history-reload-btn"
                     aria-label="Discard edits and reload from server"
@@ -377,6 +389,8 @@
                     >
                       <template #activator="{ props: tp }">
                         <v-btn-icon
+                          size="x-small"
+                          density="comfortable"
                           v-bind="tp"
                           :data-testid="`history-snapshot-${index}`"
                           aria-label="Plot this step as a comparison line"
@@ -401,6 +415,8 @@
                     >
                       <template #activator="{ props: tp }">
                         <v-btn-icon
+                          size="x-small"
+                          density="comfortable"
                           v-bind="tp"
                           :data-testid="`history-undo-${index}`"
                           aria-label="Undo this step"
@@ -816,7 +832,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 }
 
 .edit-history__expand:hover {
-  background-color: rgba(0, 0, 0, 0.05);
+  background-color: rgba(var(--v-theme-on-surface), 0.05);
 }
 
 .edit-history__title {

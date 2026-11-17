@@ -23,6 +23,8 @@
       <v-tooltip location="start" text="Close">
         <template #activator="{ props: tp }">
           <v-btn-icon
+            size="x-small"
+            density="comfortable"
             v-bind="tp"
             :icon="mdiClose"
             @click="close"
@@ -89,6 +91,8 @@
           >
             <template #activator="{ props: tp }">
               <v-btn-icon
+                size="x-small"
+                density="comfortable"
                 v-bind="tp"
                 data-testid="filter-range-disable-btn"
                 :icon="mdiClose"

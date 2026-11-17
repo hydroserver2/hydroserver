@@ -89,6 +89,8 @@
         </span>
         <v-spacer v-if="!drawerCollapsed" />
         <v-btn-icon
+          size="x-small"
+          density="comfortable"
           :icon="drawerCollapsed ? mdiChevronRight : mdiChevronLeft"
           :title="drawerCollapsed ? 'Expand operations' : 'Collapse operations'"
           @click="drawerCollapsed = !drawerCollapsed"
@@ -139,6 +141,8 @@
           class="edit-view__sidebar-bar d-flex justify-center align-center py-1"
         >
           <v-btn-icon
+            size="x-small"
+            density="comfortable"
             :icon="mdiChevronLeft"
             title="Expand panel"
             @click="auxCollapsed = false"
@@ -151,6 +155,8 @@
           class="edit-view__sidebar-bar d-flex align-center px-1 py-1 border-b"
         >
           <v-btn-icon
+            size="x-small"
+            density="comfortable"
             :icon="mdiChevronRight"
             title="Collapse panel"
             @click="auxCollapsed = true"
@@ -351,7 +357,6 @@
           <v-btn-cancel @click="showCommitConfirm = false">Cancel</v-btn-cancel>
           <v-spacer />
           <v-btn-dialog-action
-            color="success"
             :prepend-icon="mdiCloudCheckOutline"
             :loading="isCommitting"
             @click="onCommit"
