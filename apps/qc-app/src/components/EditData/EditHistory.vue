@@ -214,12 +214,15 @@
             >
               <v-icon :icon="mdiEyeOutline" size="16" color="primary" />
               <span class="hs-text-sm flex-grow-1">
-                Previewing
-                {{
-                  previewIndex < 0
-                    ? 'the starting state'
-                    : `step ${previewIndex + 1} of ${editCount}`
-                }}. Editing and committing wait until you are back on the latest step.
+                <strong>
+                  Previewing
+                  {{
+                    previewIndex < 0
+                      ? 'the starting state'
+                      : `step ${previewIndex + 1} of ${editCount}`
+                  }}.</strong
+                >
+                Editing and committing wait until you are back on the latest step.
               </span>
               <v-btn-dialog-action
                 data-testid="history-back-to-latest-btn"
