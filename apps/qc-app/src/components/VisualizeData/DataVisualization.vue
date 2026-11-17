@@ -30,7 +30,7 @@
       </div>
       <HsEmptyState
         v-else-if="isWindowEmpty"
-        class="data-vis-overlay data-vis-empty position-absolute"
+        class="data-vis-overlay data-vis-empty data-vis-hint position-absolute"
         :icon="mdiCalendarRemoveOutline"
         title="No observations in this range"
       >
@@ -139,6 +139,7 @@ import { DrawerType, useUIStore } from '@/store/userInterface'
 import { HsEmptyState } from '@hydroserver/design-system/vue'
 import { useQcSessionStore } from '@/store/qcSession'
 import Plot from '@/components/VisualizeData/Plot.vue'
+import type { AppPlotlyTrace } from '@/utils/plotting/options'
 import TimeRangeMenu from '@/components/VisualizeData/TimeRangeMenu.vue'
 
 const { plotlyOptions } = storeToRefs(usePlotlyStore())
@@ -168,11 +169,8 @@ const isPlotted = computed(() => seriesDatastreams.value.length > 0)
 
 // Every plotted series came back empty for the current window.
 const isWindowEmpty = computed(() => {
-  const traces = plotlyOptions.value.traces ?? []
-  return (
-    traces.length > 0 &&
-    traces.every((t) => !(t as { x?: ArrayLike<unknown> }).x?.length)
-  )
+  const traces: AppPlotlyTrace[] = plotlyOptions.value.traces ?? []
+  return traces.length > 0 && traces.every((t) => !t.x?.length)
 })
 </script>
 
@@ -185,6 +183,11 @@ const isWindowEmpty = computed(() => {
 
 .data-vis-empty {
   text-align: center;
+}
+
+/* A hint, not a blocker: the plot under it still pans and zooms. */
+.data-vis-hint {
+  pointer-events: none;
 }
 
 .data-vis-empty :deep(.hs-empty-state__icon) {

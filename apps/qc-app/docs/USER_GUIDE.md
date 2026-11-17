@@ -51,7 +51,7 @@ The edits themselves run in your web browser. HydroServer stores the operations 
 
    ![Workspaces picker](./images/workspaces.png)
 
-4. On **Home**, the left filter drawer is open. Filter the datastream list by site / observed property / processing level there, and click a row to plot it. The time range is set from the **Time range** button in the plot card header.
+4. On **Home**, filter the datastream list with the filter bar above the table (site / observed property / processing level) or the search box, and click a row to plot it. The time range is set from the **Time range** button in the plot card header.
 
 All dates and times in the app, in the pickers, the plot axis, the table and
 tooltips, are in one time zone: your browser's, unless you pick another with
@@ -97,13 +97,13 @@ The select view is the default landing surface after picking a workspace.
 
 The filters sit in a **filter bar** between the datastreams table's title row and its column headers: **Site**, **Observed property** and **Processing level**, then a **Plotted only** toggle. Each filter opens a dropdown with its own search box. Sites read `CODE · Name`. A count badge on a filter shows how many values it holds. A dropdown lists only what the other two filters still leave, and the values you picked are pinned at the top under "Selected" so you can always remove them. The table updates live.
 
-The search box above the bar is the same filter state in text form: ticking a value writes `site:CODE`, `observed-property:Name` or `processing-level:Name` into it, and typing one ticks it. Type a qualifier name (or `site:`) to get suggestions; a value with spaces is quoted. Anything else you type searches the table. The box is never rewritten except when you tick or untick a value, and a value that matches nothing is kept as typed: the filter just shows no rows until you change it. The clear button empties the search and every filter.
+The search box above the bar is the same filter state in text form: ticking a value writes `site:CODE`, `observed-property:Name` or `processing-level:Name` into it, and typing one ticks it. Type a qualifier name (or `site:`) to get suggestions. A value with spaces is quoted when you tick it, but a known name typed without quotes, such as `observed-property:Water Temperature flow`, still reads as that name followed by the search `flow`. Values match whatever their case: `site:strm-e2e` ticks `STRM-E2E` and stays as you typed it. Anything else you type searches the table. The box is never rewritten except when you tick or untick a value, and a value that matches nothing is kept as typed: the filter just shows no rows until you change it. The clear button empties the search and every filter.
 
 **Plotted only** narrows the table to the datastreams on the plot, so you can see what you have selected among many.
 
 The main area to the right of the window is split top/bottom:
 
-- **Top card** carries the preview plot and a header showing how many datastreams are plotted ("N datastreams plotted" or "No datastream plotted"). The right pane of the card lists currently plotted datastreams, and, while you are editing, an **Editing** panel above it.
+- **Top card** carries the preview plot and a header showing how many datastreams are plotted ("N datastreams plotted", or "Plot" when nothing is plotted). History comparison lines are not counted. The right pane of the card lists currently plotted datastreams, and, while you are editing, an **Editing** panel above it.
 
   The plot card header's **Time range** button (reading **Time range · 1m**, the active preset) opens the loaded time window for the plotted datastreams. The two date pickers (`From` / `To`) show the window. The preset chips below them, **1w**, **1m**, **6m**, **1y**, **YTD**, **All**, count back from the last observation of the plotted datastreams (the newest one when several are plotted), so a preset always lands on data, even for datastreams whose observations are years old. That last observation is the one known when the workspace loaded, so data that arrives later only shows up after a reload. **1m** is the default, and the last preset you pick is remembered. Adding or removing a datastream re-anchors the preset. A `Custom` chip appears when you change a date in `From` or `To`; a custom window stays fixed while you add or remove datastreams. The button is there before anything is plotted too, so you can set the window before pulling data: dates you pick are kept as a `Custom` window when the data loads, and a preset applies as soon as there is data to count back from. It also stays when the window holds no observations, so you can widen it. While you are editing, the same button becomes the **Context** menu, with presets that count out from the edit session's window. The two remember their own preset, so neither changes the other.
 
@@ -124,7 +124,8 @@ What changes:
 
 - An **Editing** panel leads the top card's right pane, above the plotted
   list: the managed datastream's name, the session's time window, whether
-  anything is unsaved, and an **Open editor** button. Editing operations stay in the editor.
+  anything is unsaved, and an **Open editor** button. Editing operations
+  stay in the editor.
 - Picking a datastream with a row's **Edit** button lands here first, in this
   preview, so you can set up its context before editing. **Open editor** takes
   you in.
@@ -351,8 +352,8 @@ The URL encodes everything needed to reproduce what the sender is looking at - q
 
 Reloading the page reopens exactly this view: the editor reopens under an "Opening the edit session…" overlay, and the address bar keeps the link unchanged until the view, tab and zoom are restored, so reloading again mid-load lands in the same place.
 
-Defaults are elided to keep URLs short. Table filters (sites / observed properties / processing levels) are kept in the
-URL only on the Select view, because they drive the datastreams table rather than the plot.
+Defaults are elided to keep URLs short. The datastream search (`s`) travels exactly as typed, filters and free text
+together, and only from the Select view, because it drives the datastreams table rather than the plot.
 
 ### Plotted datastreams list
 
@@ -372,7 +373,7 @@ While editing, the edit target's row shows the session's working data over the s
 
 ### Plotting multiple datastreams
 
-You can check up to **4 datastreams at a time**. The fifth plot slot is kept for the datastream you edit, so there is always room for it. The plotted count is surfaced in the Datastreams table title row as a chip ("`N / 4 plotted`"). Once you hit the cap, the unchecked rows disable their plot toggles and a tooltip explains why. Unplot a row from either the table or the list to free up a slot. While editing, the edit target and its raw source context are shown in addition to the 4 plotted datastreams. They don't count against the cap; a source you plot yourself does. History comparison lines (see [Comparing against a point in history](#comparing-against-a-point-in-history)) don't count either, and aren't included in **Download selected**.
+You can check up to **4 datastreams at a time**. The fifth plot slot is kept for the datastream you edit, so there is always room for it. The plotted count is surfaced in the Datastreams table title row as a chip ("`N / 4 plotted`"). It does not count the datastream you are editing, which has its own reserved slot. Once you hit the cap, the unchecked rows disable their plot toggles and a tooltip explains why. Unplot a row from either the table or the list to free up a slot. While editing, the edit target and its raw source context are shown in addition to the 4 plotted datastreams. They don't count against the cap; a source you plot yourself does. History comparison lines (see [Comparing against a point in history](#comparing-against-a-point-in-history)) don't count either, and aren't included in **Download selected**.
 
 A share link that lists more than 4 plots the first 4 and names the rest.
 

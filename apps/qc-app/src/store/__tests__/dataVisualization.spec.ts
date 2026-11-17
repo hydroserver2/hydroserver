@@ -1164,6 +1164,75 @@ describe('useDataVisStore.datastreamQuery', () => {
     expect(store.selectedMonitoringSites).toHaveLength(1)
   })
 
+  it('reads an unquoted catalog property with spaces and searches the rest', async () => {
+    const { useDataVisStore } = await import('@/store/dataVisualization')
+    const store = useDataVisStore()
+    store.datastreams = [
+      makeDs({ id: 'a', observedProperty: { name: 'Water Temperature' } }),
+      makeDs({ id: 'b', observedProperty: { name: 'Water' } }),
+    ] as any
+    store.datastreamQuery = 'observed-property:Water Temperature flow'
+    expect(store.selectedObservedPropertyNames).toEqual(['Water Temperature'])
+    expect(store.filteredDatastreams.map((d) => d.id)).toEqual(['a'])
+    expect(store.parsedDatastreamQuery.text).toBe('flow')
+  })
+
+  it('offers search values from the catalog only, not managed datastreams', async () => {
+    const { useDataVisStore } = await import('@/store/dataVisualization')
+    const store = useDataVisStore()
+    store.datastreams = [
+      makeDs({ id: 'a', processingLevel: { name: 'Raw' } }),
+      makeDs({ id: 'mgd', processingLevel: { name: 'Quality Controlled' } }),
+    ] as any
+    store.qcHistories = [
+      { id: 'h1', sourceDatastreamId: 'a', managedDatastreamId: 'mgd' },
+    ] as any
+    expect(store.catalogDatastreams.map((d) => d.id)).toEqual(['a'])
+    const levels = store.searchQualifiers.find((q) => q.key === 'processing-level')
+    expect(levels?.values).toEqual(['Raw'])
+  })
+
+  it('matches a lowercase typed site and leaves the query as typed', async () => {
+    const { useDataVisStore } = await import('@/store/dataVisualization')
+    const store = useDataVisStore()
+    const site = { id: 's1', code: 'STRM-E2E' }
+    store.monitoringSites = [site] as any
+    store.datastreams = [
+      makeDs({ id: 'a', monitoringSite: site }),
+      makeDs({ id: 'b', monitoringSite: { id: 's2', code: 'OTHER' } }),
+    ] as any
+    store.datastreamQuery = 'site:strm-e2e'
+    expect(store.filteredDatastreams.map((d) => d.id)).toEqual(['a'])
+    expect(store.selectedMonitoringSites).toEqual([site])
+    expect(store.datastreamQuery).toBe('site:strm-e2e')
+  })
+
+  it('matches typed property and level names whatever their case', async () => {
+    const { useDataVisStore } = await import('@/store/dataVisualization')
+    const store = useDataVisStore()
+    store.datastreams = [makeDs({ id: 'a' })] as any
+    store.datastreamQuery = 'observed-property:temperature processing-level:RAW'
+    expect(store.filteredDatastreams.map((d) => d.id)).toEqual(['a'])
+  })
+
+  it('toggling a site removes its lowercase typed value', async () => {
+    const { useDataVisStore } = await import('@/store/dataVisualization')
+    const store = useDataVisStore()
+    store.monitoringSites = [{ id: 's1', code: 'STRM-E2E' }] as any
+    store.datastreamQuery = 'site:strm-e2e flow'
+    store.toggleDatastreamFilter('site', 'STRM-E2E')
+    expect(store.datastreamQuery).toBe('flow')
+  })
+
+  it('writing the same sites in another case leaves the typed string untouched', async () => {
+    const { useDataVisStore } = await import('@/store/dataVisualization')
+    const store = useDataVisStore()
+    store.monitoringSites = [{ id: 's1', code: 'STRM-E2E' }] as any
+    store.datastreamQuery = 'site:strm-e2e '
+    store.selectedMonitoringSites = [...store.selectedMonitoringSites]
+    expect(store.datastreamQuery).toBe('site:strm-e2e ')
+  })
+
   it('writing the selected arrays rewrites the query', async () => {
     const { useDataVisStore } = await import('@/store/dataVisualization')
     const store = useDataVisStore()

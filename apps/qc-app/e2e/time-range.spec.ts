@@ -116,5 +116,14 @@ test.describe('empty plot window', () => {
     await expect(
       page.getByText('Widen the time range or pick another preset')
     ).toBeVisible()
+
+    // The hint lets pointer events through, so the plot can still be dragged.
+    const reachesPlot = await page.evaluate(() => {
+      const hint = document.querySelector('.data-vis-hint')!
+      const r = hint.getBoundingClientRect()
+      const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+      return !!hit && !hint.contains(hit)
+    })
+    expect(reachesPlot).toBe(true)
   })
 })

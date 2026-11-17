@@ -22,6 +22,25 @@ test.describe('datastreams filter bar', () => {
     await expect(page.getByTestId(`plot-checkbox-${DATASTREAM_ID}`)).toBeVisible()
   })
 
+  test('a lowercase typed site ticks its option and stays as typed', async ({
+    page,
+  }) => {
+    await search(page).fill('site:strm-e2e')
+    await expect(page.getByTestId('filter-site-count')).toHaveText('1')
+    await expect(page.getByTestId(`plot-checkbox-${DATASTREAM_ID}`)).toBeVisible()
+
+    await page.getByTestId('filter-site').click()
+    const option = page
+      .locator('.hs-table-filter-menu__option')
+      .filter({ hasText: 'STRM-E2E · Test Stream Site' })
+    await expect(option).toHaveCount(1)
+    await expect(option.locator('input[type="checkbox"]')).toBeChecked()
+    await expect(search(page)).toHaveValue('site:strm-e2e')
+
+    await option.locator('input[type="checkbox"]').click()
+    await expect(search(page)).toHaveValue('')
+  })
+
   test('ticking a site writes it into the search', async ({ page }) => {
     await page.getByTestId('filter-site').click()
     await page

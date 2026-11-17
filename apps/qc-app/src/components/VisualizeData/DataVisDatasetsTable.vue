@@ -332,7 +332,6 @@ import { useClearPlot } from '@/composables/useClearPlot'
 import { isSnapshotId } from '@/utils/snapshotId'
 import { PLOT_CAP } from '@/utils/plotCap'
 import { formatDateTime } from '@/utils/time'
-import { QC_QUERY_KEYS, type QcQueryKey } from '@/utils/datastreamQuery'
 
 const emit = defineEmits<{
   (e: 'edit', datastream: Datastream & DatastreamExtended): void
@@ -347,13 +346,11 @@ const {
   catalogDatastreamCount,
   datastreamQuery,
   parsedDatastreamQuery,
+  searchQualifiers,
   plottedDatastreams,
   historiesBySource,
   qcDatastream,
   editSourceDatastream,
-  monitoringSites,
-  observedProperties,
-  processingLevels,
 } = storeToRefs(useDataVisStore())
 // History comparison lines are plotted too, but take no slot.
 const plottedSeries = computed(() =>
@@ -369,27 +366,6 @@ const { closeEditor } = useEditEntry()
 
 const plottedOnly = ref(false)
 
-const uniqueSorted = (values: string[]) =>
-  [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b))
-
-const QUALIFIER_LABELS: Record<QcQueryKey, string> = {
-  site: 'Sites',
-  'observed-property': 'Observed properties',
-  'processing-level': 'Processing levels',
-}
-
-const searchQualifiers = computed(() => {
-  const values: Record<QcQueryKey, string[]> = {
-    site: monitoringSites.value.map((s) => s.code),
-    'observed-property': observedProperties.value.map((o) => o.name),
-    'processing-level': processingLevels.value.map((p) => p.name),
-  }
-  return QC_QUERY_KEYS.map((key) => ({
-    key,
-    label: QUALIFIER_LABELS[key],
-    values: uniqueSorted(values[key]),
-  }))
-})
 const openInfoCard = ref(false)
 const downloading = ref(false)
 // The catalog endpoint returns enriched datastream records with the
@@ -423,17 +399,12 @@ const onRowClick = (event: Event, item: any) => {
   } else selectedDatastream.value = null
 }
 
-const displayDatastreams = computed(() => {
-  // filteredDatastreams can be momentarily undefined during
-  // workspace-switch / store-reset; .map on undefined would throw.
-  const rows = filteredDatastreams.value ?? []
-  if (plottedOnly.value) {
-    return rows.filter((ds) =>
-      plottedDatastreams.value.some((sds) => sds.id === ds.id)
-    )
-  }
-  return rows
-})
+// A source row counts as plotted when any series from its group is.
+const displayDatastreams = computed(() =>
+  plottedOnly.value
+    ? filteredDatastreams.value.filter(isChecked)
+    : filteredDatastreams.value
+)
 
 const tableItems = computed(() => {
   // Optional-chain related fields: during catalog refresh the store
@@ -637,10 +608,6 @@ const resetSort = () => {
   min-width: 0;
 }
 
-.datasets-table__search :deep(.hs-query-search) {
-  max-width: none;
-}
-
 .datasets-table__body {
   min-height: 0;
 }
@@ -763,7 +730,7 @@ const resetSort = () => {
   height: 18px;
   min-width: 18px;
   padding: 0 var(--hs-space-4);
-  font-size: 0.65rem;
+  font-size: var(--hs-font-2xs);
   font-weight: 700;
   color: rgb(var(--v-theme-primary));
   background-color: rgba(var(--v-theme-primary), 0.14);

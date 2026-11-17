@@ -335,6 +335,13 @@ describe('Plot.vue delayed mount', () => {
     })
   })
 
+  it('renders no toolbar row in the Select preview', () => {
+    const wrapper = mountIt(true)
+    expect(wrapper.find('.plot-toolbar').exists()).toBe(false)
+    expect(wrapper.find('.plot-header').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
   it('renders the body overlay under the toolbar, not over it', () => {
     const wrapper = mountIt(false, {
       'body-overlay': '<div data-testid="overlay-probe" />',
