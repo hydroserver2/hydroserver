@@ -231,7 +231,7 @@ export function iconForMethod(method: string): string {
 export const colorForGroup: Record<OperationGroup, string> = {
   filter: 'primary',
   edit: 'primary',
-  add: 'success',
+  add: 'secondary',
 }
 
 /**
