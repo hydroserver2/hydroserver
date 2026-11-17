@@ -65,6 +65,7 @@ const emit = defineEmits<{
   .hs-nav-rail {
     flex-direction: row;
     width: 100%;
+    height: 92px;
     padding: var(--hs-space-4) var(--hs-space-8);
     overflow-x: auto;
     border-right: 0;
