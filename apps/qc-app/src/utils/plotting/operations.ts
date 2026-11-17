@@ -236,9 +236,8 @@ export const zoomAxesBy = async (factor: number): Promise<void> => {
  * points already within the live x-range, keep those whose y also falls
  * inside the trace's live y-range, and shrink the x-axis to span their
  * min/max x.
- * @param _eventData unused; preserved for the modebar click signature.
  */
-export const fitXaxisToVisible = async (_eventData?: unknown) => {
+export const fitXaxisToVisible = async () => {
   const { plotlyRef, isUpdating } = storeToRefs(usePlotlyStore())
   const { qcDatastream } = storeToRefs(useDataVisStore())
 
@@ -319,9 +318,8 @@ export const fitXaxisToVisible = async (_eventData?: unknown) => {
  * Only the primary `yaxis` (where QC always lives, per
  * `createPlotlyOption`) is rescaled; every non-QC overlay keeps the
  * range the user set on it.
- * @param _eventData unused; preserved for the modebar click signature.
  */
-export const fitYaxisToVisible = async (_eventData?: unknown) => {
+export const fitYaxisToVisible = async () => {
   const { plotlyRef, isUpdating } = storeToRefs(usePlotlyStore())
   const { qcDatastream } = storeToRefs(useDataVisStore())
 

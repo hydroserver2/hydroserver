@@ -2,7 +2,6 @@
   <div
     class="editable-cell hs-font-data d-flex align-center w-100 ga-1"
     :class="{
-      'editable-cell--edited': edited,
       'justify-end': align === 'end',
     }"
   >
@@ -151,7 +150,6 @@ watch(
   border-color: rgba(var(--v-theme-primary), 0.45);
   background-color: rgba(var(--v-theme-primary), 0.06);
 }
-
 
 .editable-cell__edit {
   gap: var(--hs-space-2);

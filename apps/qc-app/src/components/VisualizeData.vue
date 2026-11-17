@@ -127,14 +127,6 @@
               data-testid="plotted-header"
               class="edit-view__section-header d-flex align-center ga-1 px-1 py-1"
             >
-              <v-btn-icon
-                data-testid="aux-collapse-btn"
-                size="x-small"
-                density="comfortable"
-                :icon="mdiChevronRight"
-                title="Collapse panel"
-                @click="auxCollapsed = true"
-              />
               <div
                 data-testid="plotted-toggle"
                 class="edit-view__section-toggle d-flex align-center flex-grow-1 ga-2 px-2"
@@ -159,9 +151,17 @@
                   variant="tonal"
                   label
                 >
-                  {{ plottedSeries.length }}
+                  {{ listedDatastreams.length }}
                 </v-chip>
               </div>
+              <v-btn-icon
+                data-testid="aux-collapse-btn"
+                size="x-small"
+                density="comfortable"
+                :icon="mdiDockRight"
+                title="Collapse panel"
+                @click="auxCollapsed = true"
+              />
             </div>
             <div
               v-show="!plottedFolded"
@@ -404,7 +404,7 @@
 </template>
 
 <script setup lang="ts">
-import { mdiBackupRestore, mdiChartLine, mdiChevronDown, mdiChevronLeft, mdiChevronRight, mdiClose, mdiCloudCheckOutline, mdiContentSaveAlertOutline } from '@mdi/js'
+import { mdiBackupRestore, mdiChartLine, mdiChevronDown, mdiChevronLeft, mdiChevronRight, mdiClose, mdiCloudCheckOutline, mdiContentSaveAlertOutline, mdiDockRight } from '@mdi/js'
 import DataVisDatasetsTable from '@/components/VisualizeData/DataVisDatasetsTable.vue'
 import DataVisualization from '@/components/VisualizeData/DataVisualization.vue'
 import PointsMenu from '@/components/VisualizeData/PointsMenu.vue'
@@ -455,6 +455,7 @@ const { toggleSnapshot } = useHistorySnapshots()
 const {
   plottedDatastreams,
   seriesDatastreams,
+  listedDatastreams,
   qcDatastream,
   qcDatastreamId,
   isEditorReady,

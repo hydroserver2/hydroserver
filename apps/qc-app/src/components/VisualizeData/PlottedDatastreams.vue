@@ -267,6 +267,7 @@ const {
 const {
   plottedDatastreams,
   seriesDatastreams,
+  listedDatastreams,
   qcDatastream,
   sourceContextDatastream,
   loadingStates,
@@ -284,11 +285,6 @@ const isCommittedCopy = (ds: Datastream) =>
 const isPinned = (ds: Datastream) => isEdit(ds) || isSource(ds)
 const isPrimary = (ds: Datastream, index: number) =>
   isPinned(ds) || (!qcDatastream.value && index === 0)
-
-// The source is context, switched on and off from the Context menu.
-const listedDatastreams = computed(() =>
-  seriesDatastreams.value.filter((ds) => !isSource(ds))
-)
 
 const contextCount = computed(
   () => seriesDatastreams.value.filter((ds) => !isPinned(ds)).length
