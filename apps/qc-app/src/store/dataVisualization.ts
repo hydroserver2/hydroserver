@@ -157,30 +157,28 @@ export const useDataVisStore = defineStore('dataVisualization', () => {
 
   const selectedSiteCodes = computed(() => parsedDatastreamQuery.value.filters.site)
 
+  // Skips the write when nothing changes so the typed string is not reformatted.
+  function writeFilter(key: QcQueryKey, values: string[]) {
+    const current = parsedDatastreamQuery.value.filters[key]
+    const unique = new Set(current)
+    if (values.length === unique.size && values.every((v) => unique.has(v))) return
+    datastreamQuery.value = setQueryFilter(datastreamQuery.value, key, values)
+  }
+
   const selectedMonitoringSites = computed<MonitoringSite[]>({
-    get: () =>
-      selectedSiteCodes.value
-        .map((code) => monitoringSites.value.find((site) => site.code === code))
-        .filter((site): site is MonitoringSite => !!site),
-    set: (sites) => {
-      datastreamQuery.value = setQueryFilter(
-        datastreamQuery.value,
-        'site',
-        sites.map((site) => site.code)
-      )
+    get: () => {
+      const codes = new Set(selectedSiteCodes.value)
+      return monitoringSites.value.filter((site) => codes.has(site.code))
     },
+    set: (sites) => writeFilter('site', sites.map((site) => site.code)),
   })
   const selectedObservedPropertyNames = computed<string[]>({
     get: () => parsedDatastreamQuery.value.filters['observed-property'],
-    set: (names) => {
-      datastreamQuery.value = setQueryFilter(datastreamQuery.value, 'observed-property', names)
-    },
+    set: (names) => writeFilter('observed-property', names),
   })
   const selectedProcessingLevelNames = computed<string[]>({
     get: () => parsedDatastreamQuery.value.filters['processing-level'],
-    set: (names) => {
-      datastreamQuery.value = setQueryFilter(datastreamQuery.value, 'processing-level', names)
-    },
+    set: (names) => writeFilter('processing-level', names),
   })
 
   // Datasets

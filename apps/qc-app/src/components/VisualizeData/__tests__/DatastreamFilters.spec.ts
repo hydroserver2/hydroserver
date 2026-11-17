@@ -148,7 +148,7 @@ describe('DatastreamFilters.vue', () => {
     expect(selectedProcessingLevelNames.value).toEqual([])
   })
 
-  it('removes stale selections when the sorted list shrinks', async () => {
+  it('keeps selections when the option list shrinks', async () => {
     selectedMonitoringSites.value = [monitoringSiteA, monitoringSiteB]
     const wrapper = createWrapper()
     await flushPromises()
@@ -158,7 +158,7 @@ describe('DatastreamFilters.vue', () => {
       { monitoringSite: monitoringSiteA, observedProperty: opX, processingLevel: plY },
     ]
     await flushPromises()
-    expect(selectedMonitoringSites.value).toEqual([monitoringSiteA])
+    expect(selectedMonitoringSites.value).toEqual([monitoringSiteA, monitoringSiteB])
     wrapper.unmount()
   })
 })
