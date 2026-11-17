@@ -111,6 +111,7 @@
             class="edit-view__sidebar-bar d-flex justify-center align-center py-1"
           >
             <v-btn-icon
+              data-testid="aux-expand-btn"
               size="x-small"
               density="comfortable"
               :icon="mdiChevronLeft"
@@ -121,41 +122,50 @@
         </template>
 
         <template v-else>
-          <div
-            class="edit-view__sidebar-bar d-flex align-center px-1 py-1 border-b"
-          >
-            <v-btn-icon
-              size="x-small"
-              density="comfortable"
-              :icon="mdiChevronRight"
-              title="Collapse panel"
-              @click="auxCollapsed = true"
-            />
-            <v-spacer />
-          </div>
-
           <section class="bg-surface">
             <div
-              class="edit-view__section-header d-flex align-center ga-2 px-3 py-1"
-              role="button"
-              tabindex="0"
-              @click="plottedCollapsed = !plottedCollapsed"
-              @keydown.enter.prevent="plottedCollapsed = !plottedCollapsed"
-              @keydown.space.prevent="plottedCollapsed = !plottedCollapsed"
+              data-testid="plotted-header"
+              class="edit-view__section-header d-flex align-center ga-1 px-1 py-1"
             >
-              <v-icon
-                size="16"
-                :icon="
-                  plottedCollapsed ? mdiChevronRight : mdiChevronDown
-                "
+              <v-btn-icon
+                data-testid="aux-collapse-btn"
+                size="x-small"
+                density="comfortable"
+                :icon="mdiChevronRight"
+                title="Collapse panel"
+                @click="auxCollapsed = true"
               />
-              <v-icon :icon="mdiChartLine" color="primary" size="16" />
-              <span class="hs-text-sm font-weight-medium">
-                Plotted Datastreams
-              </span>
+              <div
+                data-testid="plotted-toggle"
+                class="edit-view__section-toggle d-flex align-center flex-grow-1 ga-2 px-2"
+                role="button"
+                tabindex="0"
+                :aria-expanded="!plottedFolded"
+                @click="togglePlotted"
+                @keydown.enter.prevent="togglePlotted"
+                @keydown.space.prevent="togglePlotted"
+              >
+                <v-icon
+                  size="16"
+                  :icon="plottedFolded ? mdiChevronRight : mdiChevronDown"
+                />
+                <v-icon :icon="mdiChartLine" color="primary" size="16" />
+                <span class="hs-text-sm font-weight-medium">
+                  Plotted Datastreams
+                </span>
+                <v-chip
+                  data-testid="plotted-count"
+                  size="x-small"
+                  variant="tonal"
+                  label
+                >
+                  {{ plottedSeries.length }}
+                </v-chip>
+              </div>
             </div>
             <div
-              v-show="!plottedCollapsed"
+              v-show="!plottedFolded"
+              data-testid="plotted-body"
               class="edit-view__plotted-body pa-2 overflow-y-auto"
               :style="{ height: plottedHeight + 'px' }"
             >
@@ -169,7 +179,7 @@
                Hidden while Plotted is collapsed because there's no
                body height to adjust. -->
           <div
-            v-if="!plottedCollapsed"
+            v-if="!plottedFolded"
             class="edit-view__grip edit-view__grip--horizontal"
             :class="{ 'edit-view__grip--active': plottedDragging }"
             title="Drag to resize"
@@ -262,6 +272,7 @@
                  remaining space. -->
             <div
               v-if="selectedOperation && !historyCollapsed"
+              data-testid="history-form-split"
               class="edit-view__grip edit-view__grip--horizontal"
               :class="{ 'edit-view__grip--active': auxSplitDragging }"
               title="Drag to resize"
@@ -655,7 +666,7 @@ const {
   min: 20,
   max: 80,
   direction: 'vertical',
-  storageKey: 'qc:editorLayout:historyPercent',
+  storageKey: 'qc:editorLayout:historyFormSplit',
   getContainerPx: () => auxBodyEl.value?.clientHeight ?? 0,
 })
 const auxCollapsed = usePersistedFlag('qc:editorLayout:auxCollapsed', false)
@@ -674,6 +685,19 @@ const {
   direction: 'vertical',
   storageKey: 'qc:editorLayout:plottedHeight',
 })
+// An open operation folds the list. Expanding it by hand lasts until the
+// form closes, and never touches the remembered choice.
+const plottedPeek = ref(false)
+watch(selectedOperation, () => {
+  plottedPeek.value = false
+})
+const plottedFolded = computed(() =>
+  selectedOperation.value ? !plottedPeek.value : plottedCollapsed.value
+)
+function togglePlotted() {
+  if (selectedOperation.value) plottedPeek.value = !plottedPeek.value
+  else plottedCollapsed.value = !plottedCollapsed.value
+}
 const historyCollapsed = usePersistedFlag(
   'qc:editorLayout:historyCollapsed',
   false
@@ -1099,18 +1123,19 @@ onUnmounted(() => {
   background: rgba(var(--v-theme-primary), 0.55);
 }
 
-/* Clickable section header (Plotted Datastreams, etc.). Subtle
-   hover so the affordance reads without competing with the
-   surrounding chrome. */
+/* Section header: the toggle area is clickable, the collapse button sits
+   beside it. */
 .edit-view__section-header {
-  cursor: pointer;
   background-color: rgba(var(--v-theme-primary), 0.04);
   min-height: 28px;
 }
-.edit-view__section-header:hover {
-  background-color: rgba(var(--v-theme-primary), 0.08);
+.edit-view__section-toggle {
+  cursor: pointer;
+  align-self: stretch;
+  border-radius: var(--hs-radius-sm);
 }
-.edit-view__section-header:focus {
+.edit-view__section-toggle:hover,
+.edit-view__section-toggle:focus {
   outline: none;
   background-color: rgba(var(--v-theme-primary), 0.08);
 }
