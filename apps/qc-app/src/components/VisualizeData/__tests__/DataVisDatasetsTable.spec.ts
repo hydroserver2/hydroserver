@@ -15,6 +15,7 @@ import {
   mdiCheckboxIntermediate,
   mdiCheckboxMarked,
 } from '@mdi/js'
+import { parseDatastreamQuery } from '@/utils/datastreamQuery'
 ;(globalThis as any).ResizeObserver ||= class {
   observe() {}
   unobserve() {}
@@ -48,10 +49,9 @@ const sourceGroupIds = (id: string) => (id === 'src' ? ['src', 'mgd'] : [id])
 
 const catalogDatastreamCount = ref(2)
 const datastreamQuery = ref('')
-const parsedDatastreamQuery = computed(() => ({
-  filters: { site: [], 'observed-property': [], 'processing-level': [] },
-  text: datastreamQuery.value.trim(),
-}))
+const parsedDatastreamQuery = computed(() =>
+  parseDatastreamQuery(datastreamQuery.value, [])
+)
 const toggleDatastreamFilter = vi.fn()
 
 // reactive() unwraps refs the way a Pinia store does
@@ -59,6 +59,8 @@ vi.mock('@/store/dataVisualization', () => ({
   useDataVisStore: () =>
     reactive({
       datastreams: ref([]),
+      catalogDatastreams: ref([]),
+      searchQualifiers: ref([]),
       monitoringSites: ref([]),
       observedProperties: ref([]),
       processingLevels: ref([]),
@@ -418,6 +420,14 @@ describe('DataVisDatasetsTable filter bar', () => {
     expect(rowIds(wrapper)).toEqual(['src', 'solo'])
   })
 
+  it('Plotted only keeps a source whose managed version is plotted', async () => {
+    plottedDatastreams.value = [{ id: 'mgd' }]
+    const wrapper = await mountTable()
+    await wrapper.get('[data-testid="plotted-only-toggle"]').trigger('click')
+    await flushPromises()
+    expect(rowIds(wrapper)).toEqual(['src'])
+  })
+
   it('writes what is typed in the search straight into the query', async () => {
     datastreamQuery.value = ''
     const wrapper = await mountTable()
@@ -460,12 +470,22 @@ describe('DataVisDatasetsTable header and empty state', () => {
     expect(datastreamQuery.value).toBe('')
   })
 
-  it('offers no Clear search when only filters empty the table', async () => {
+  it('offers no Clear search when the query is empty', async () => {
     filteredDatastreams.value = []
     datastreamQuery.value = ''
     const wrapper = await mountTable()
     expect(wrapper.text()).toContain('No datastreams match')
     expect(wrapper.find('[data-testid="clear-search"]').exists()).toBe(false)
+  })
+
+  it('points at the filters and offers Clear search when a typed filter empties the table', async () => {
+    filteredDatastreams.value = []
+    datastreamQuery.value = 'site:NOPE'
+    const wrapper = await mountTable()
+    expect(wrapper.text()).toContain('Adjust the filters')
+
+    await wrapper.get('[data-testid="clear-search"]').trigger('click')
+    expect(datastreamQuery.value).toBe('')
   })
 
   it('keeps the empty catalog message when the workspace has no datastreams', async () => {

@@ -44,24 +44,36 @@ const catalog = [
   },
 ]
 
-const datastreams = ref<any[]>(catalog)
+// A managed (QC) copy of d1; the table hides it, so the menus must too.
+const managed = {
+  id: 'd1-qc',
+  monitoringSite: siteA,
+  observedProperty: temp,
+  processingLevel: { id: 'pl-qc', name: 'Quality Controlled' },
+}
+
+const datastreams = ref<any[]>([...catalog, managed])
+const catalogDatastreams = ref<any[]>(catalog)
 const monitoringSites = ref<any[]>([siteA, siteB])
 const observedProperties = ref<any[]>([temp, flow])
-const processingLevels = ref<any[]>([raw])
+const processingLevels = ref<any[]>([raw, managed.processingLevel])
 const datastreamQuery = ref('')
 const parsedDatastreamQuery = computed(() =>
-  parseDatastreamQuery(datastreamQuery.value)
+  parseDatastreamQuery(datastreamQuery.value, [])
 )
 const toggleDatastreamFilter = vi.fn((key: any, value: string) => {
-  datastreamQuery.value = toggleQueryFilter(datastreamQuery.value, key, value)
+  datastreamQuery.value = toggleQueryFilter(datastreamQuery.value, key, value, [])
 })
 
 const filters = () => parsedDatastreamQuery.value.filters
+const has = (values: string[], value: string) =>
+  values.some((v) => v.toLocaleLowerCase() === value.toLocaleLowerCase())
 vi.mock('@/store/dataVisualization', () => ({
   // reactive() unwraps refs the way a Pinia store does
   useDataVisStore: () =>
     reactive({
       datastreams,
+      catalogDatastreams,
       monitoringSites,
       observedProperties,
       processingLevels,
@@ -69,13 +81,13 @@ vi.mock('@/store/dataVisualization', () => ({
       toggleDatastreamFilter,
       matchesSelectedMonitoringSite: (ds: any) =>
         !filters().site.length ||
-        filters().site.includes(ds.monitoringSite.code),
+        has(filters().site, ds.monitoringSite.code),
       matchesSelectedObservedProperty: (ds: any) =>
         !filters()['observed-property'].length ||
-        filters()['observed-property'].includes(ds.observedProperty.name),
+        has(filters()['observed-property'], ds.observedProperty.name),
       matchesSelectedProcessingLevel: (ds: any) =>
         !filters()['processing-level'].length ||
-        filters()['processing-level'].includes(ds.processingLevel.name),
+        has(filters()['processing-level'], ds.processingLevel.name),
     }),
 }))
 
@@ -106,7 +118,8 @@ const options = () =>
 
 beforeEach(() => {
   datastreamQuery.value = ''
-  datastreams.value = catalog
+  datastreams.value = [...catalog, managed]
+  catalogDatastreams.value = catalog
   toggleDatastreamFilter.mockClear()
 })
 
@@ -190,6 +203,43 @@ describe('DatastreamFilterBar', () => {
     await flushPromises()
     expect(filters().site).toEqual(['ZZ', 'ALPHA'])
     expect(wrapper.get('[data-testid="filter-site-count"]').text()).toBe('2')
+  })
+
+  it('offers no value found only on managed datastreams', async () => {
+    const wrapper = await mountBar()
+    await openMenu(wrapper, 'processing-level')
+    expect(options()).toEqual(['Raw'])
+  })
+
+  it('shows a lowercase typed site as its selected option', async () => {
+    datastreamQuery.value = 'site:alpha'
+    const wrapper = await mountBar()
+    await openMenu(wrapper, 'site')
+    expect(options()).toEqual(['ALPHA · Alpha Creek', 'BETA · Beta River'])
+    expect(menuText()).toContain('Selected sites')
+  })
+
+  it('counts a site typed in two cases once', async () => {
+    datastreamQuery.value = 'site:alpha site:ALPHA'
+    const wrapper = await mountBar()
+    expect(wrapper.get('[data-testid="filter-site-count"]').text()).toBe('1')
+  })
+
+  it('names what each menu searches', async () => {
+    const wrapper = await mountBar()
+    await openMenu(wrapper, 'site')
+    expect(
+      document.body.querySelector('.hs-table-filter-menu input')?.getAttribute('placeholder')
+    ).toBe('Search sites')
+  })
+
+  it('looks neutral while Plotted only is off', async () => {
+    const wrapper = await mountBar({ plottedOnly: false })
+    const toggle = wrapper.get('[data-testid="plotted-only-toggle"]')
+    expect(toggle.classes()).toContain('text-default')
+    expect(toggle.classes()).not.toContain('text-primary')
+    await wrapper.setProps({ plottedOnly: true })
+    expect(toggle.classes()).toContain('text-primary')
   })
 
   it('toggles Plotted only through v-model:plottedOnly', async () => {

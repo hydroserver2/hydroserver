@@ -1,150 +1,152 @@
 ﻿<template>
   <div class="plot-root d-flex flex-column">
-    <div class="plot-header">
-      <div class="plot-toolbar d-flex align-center flex-wrap ga-1 px-3 py-1">
-        <v-btn-toggle
-          v-if="!isPlotPreview"
-          v-model="tab"
-          density="compact"
-          color="primary"
-          variant="flat"
-          mandatory
-          rounded="lg"
-          class="plot-toolbar__tabs"
-          @update:model-value="onTabChange"
-        >
-          <v-btn value="plot" size="small" :prepend-icon="mdiChartLine">
-            Plot
-          </v-btn>
-          <v-btn value="table" size="small" :prepend-icon="mdiTable">
-            Table
-          </v-btn>
-        </v-btn-toggle>
+    <!-- The Select preview's card header holds its controls instead. -->
+    <template v-if="!isPlotPreview">
+      <div class="plot-header">
+        <div class="plot-toolbar d-flex align-center flex-wrap ga-1 px-3 py-1">
+          <v-btn-toggle
+            v-model="tab"
+            density="compact"
+            color="primary"
+            variant="flat"
+            mandatory
+            rounded="lg"
+            class="plot-toolbar__tabs"
+            @update:model-value="onTabChange"
+          >
+            <v-btn value="plot" size="small" :prepend-icon="mdiChartLine">
+              Plot
+            </v-btn>
+            <v-btn value="table" size="small" :prepend-icon="mdiTable">
+              Table
+            </v-btn>
+          </v-btn-toggle>
 
-        <v-progress-circular
-          v-if="isUpdating"
-          color="primary"
-          size="16"
-          width="2"
-          indeterminate
-          class="ml-1"
-        />
+          <v-progress-circular
+            v-if="isUpdating"
+            color="primary"
+            size="16"
+            width="2"
+            indeterminate
+            class="ml-1"
+          />
 
-        <div
-          v-if="(selectedData?.length || hasSelectionShape) && !isPlotPreview"
-          class="plot-toolbar__selection d-inline-flex align-stretch rounded-lg ml-1"
-        >
           <div
-            class="plot-toolbar__selection-count d-inline-flex align-center ga-1"
-            aria-live="polite"
+            v-if="selectedData?.length || hasSelectionShape"
+            class="plot-toolbar__selection d-inline-flex align-stretch rounded-lg ml-1"
           >
-            <v-icon :icon="mdiSelectionDrag" size="16" />
-            <b>{{ selectedCount.toLocaleString() }}</b>
-            <span>point{{ selectedCount === 1 ? '' : 's' }} selected</span>
+            <div
+              class="plot-toolbar__selection-count d-inline-flex align-center ga-1"
+              aria-live="polite"
+            >
+              <v-icon :icon="mdiSelectionDrag" size="16" />
+              <b>{{ selectedCount.toLocaleString() }}</b>
+              <span>point{{ selectedCount === 1 ? '' : 's' }} selected</span>
+            </div>
+            <span class="plot-toolbar__selection-divider" aria-hidden="true" />
+            <button
+              type="button"
+              data-testid="clear-selection-btn"
+              class="plot-toolbar__selection-clear d-inline-flex align-center ga-1 cursor-pointer"
+              title="Clear selection"
+              @click="clearSelected()"
+            >
+              <v-icon :icon="mdiClose" size="14" />
+              Clear
+            </button>
           </div>
-          <span class="plot-toolbar__selection-divider" aria-hidden="true" />
-          <button
-            type="button"
-            data-testid="clear-selection-btn"
-            class="plot-toolbar__selection-clear d-inline-flex align-center ga-1 cursor-pointer"
-            title="Clear selection"
-            @click="clearSelected()"
+
+          <v-spacer />
+
+          <v-btn-icon
+            size="small"
+            v-if="tab === 'plot'"
+            :icon="mdiShareVariantOutline"
+            title="Copy shareable link"
+            aria-label="Copy shareable link"
+            @click="copyShareableLink"
+          />
+
+          <v-menu
+            v-model="showHelp"
+            v-if="tab === 'plot'"
+            :close-on-content-click="false"
+            location="bottom end"
+            offset="6"
           >
-            <v-icon :icon="mdiClose" size="14" />
-            Clear
-          </button>
-        </div>
+            <template v-slot:activator="{ props: menuProps }">
+              <v-btn-icon
+                size="small"
+                v-bind="menuProps"
+                :icon="mdiHelpCircleOutline"
+                title="Plot controls"
+                aria-label="Plot controls"
+              />
+            </template>
 
-        <v-spacer />
+            <v-card max-width="360" class="plot-help">
+              <v-card-title class="hs-subheading d-flex align-center ga-2">
+                Plot tips
+              </v-card-title>
+              <v-divider />
+              <v-list density="compact" class="py-1" lines="two">
+                <v-list-subheader
+                  class="text-uppercase hs-label"
+                >
+                  Gestures
+                </v-list-subheader>
+                <v-list-item
+                  v-for="(g, i) in gestures"
+                  :key="`g-${i}`"
+                  class="px-4"
+                >
+                  <template v-slot:prepend>
+                    <v-icon :icon="g.icon" size="18" class="mr-2" />
+                  </template>
+                  <v-list-item-title class="font-weight-medium">
+                    {{ g.title }}
+                  </v-list-item-title>
+                  <v-list-item-subtitle class="hs-text-sm">
+                    {{ g.desc }}
+                  </v-list-item-subtitle>
+                </v-list-item>
 
-        <v-btn-icon
-          size="small"
-          v-if="tab === 'plot' && !isPlotPreview"
-          :icon="mdiShareVariantOutline"
-          title="Copy shareable link"
-          aria-label="Copy shareable link"
-          @click="copyShareableLink"
-        />
+                <v-divider class="my-1" />
 
-        <v-menu
-          v-model="showHelp"
-          v-if="tab === 'plot' && !isPlotPreview"
-          :close-on-content-click="false"
-          location="bottom end"
-          offset="6"
-        >
-          <template v-slot:activator="{ props: menuProps }">
-            <v-btn-icon
-              size="small"
-              v-bind="menuProps"
-              :icon="mdiHelpCircleOutline"
-              title="Plot controls"
-              aria-label="Plot controls"
-            />
+                <v-list-subheader
+                  class="text-uppercase hs-label"
+                >
+                  Keyboard
+                </v-list-subheader>
+                <v-list-item
+                  v-for="(k, i) in keyboardShortcuts"
+                  :key="`k-${i}`"
+                  class="px-4"
+                >
+                  <template v-slot:prepend>
+                    <v-icon :icon="k.icon" size="18" class="mr-2" />
+                  </template>
+                  <v-list-item-title class="font-weight-medium">
+                    {{ k.title }}
+                  </v-list-item-title>
+                  <v-list-item-subtitle class="hs-text-sm">
+                    <kbd class="plot-help__kbd">{{ k.keys }}</kbd>
+                    {{ k.desc }}
+                  </v-list-item-subtitle>
+                </v-list-item>
+              </v-list>
+            </v-card>
+          </v-menu>
+
+          <template v-if="isEditView">
+            <PointsMenu />
+            <TimeRangeMenu />
           </template>
-
-          <v-card max-width="360" class="plot-help">
-            <v-card-title class="hs-subheading d-flex align-center ga-2">
-              Plot tips
-            </v-card-title>
-            <v-divider />
-            <v-list density="compact" class="py-1" lines="two">
-              <v-list-subheader
-                class="text-uppercase hs-label"
-              >
-                Gestures
-              </v-list-subheader>
-              <v-list-item
-                v-for="(g, i) in gestures"
-                :key="`g-${i}`"
-                class="px-4"
-              >
-                <template v-slot:prepend>
-                  <v-icon :icon="g.icon" size="18" class="mr-2" />
-                </template>
-                <v-list-item-title class="font-weight-medium">
-                  {{ g.title }}
-                </v-list-item-title>
-                <v-list-item-subtitle class="hs-text-sm">
-                  {{ g.desc }}
-                </v-list-item-subtitle>
-              </v-list-item>
-
-              <v-divider class="my-1" />
-
-              <v-list-subheader
-                class="text-uppercase hs-label"
-              >
-                Keyboard
-              </v-list-subheader>
-              <v-list-item
-                v-for="(k, i) in keyboardShortcuts"
-                :key="`k-${i}`"
-                class="px-4"
-              >
-                <template v-slot:prepend>
-                  <v-icon :icon="k.icon" size="18" class="mr-2" />
-                </template>
-                <v-list-item-title class="font-weight-medium">
-                  {{ k.title }}
-                </v-list-item-title>
-                <v-list-item-subtitle class="hs-text-sm">
-                  <kbd class="plot-help__kbd">{{ k.keys }}</kbd>
-                  {{ k.desc }}
-                </v-list-item-subtitle>
-              </v-list-item>
-            </v-list>
-          </v-card>
-        </v-menu>
-
-        <template v-if="isEditView">
-          <PointsMenu />
-          <TimeRangeMenu />
-        </template>
+        </div>
       </div>
-    </div>
 
-    <v-divider></v-divider>
+      <v-divider></v-divider>
+    </template>
 
     <div class="plot-body position-relative d-flex flex-row flex-grow-1">
       <v-tabs-window v-model="tab" class="plot-body__content flex-grow-1">

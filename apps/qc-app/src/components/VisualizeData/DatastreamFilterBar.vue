@@ -10,6 +10,8 @@
       :section-label="filter.sectionLabel"
       :options="filter.options"
       :selected="filter.selected"
+      :search-placeholder="`Search ${filter.sectionLabel.toLowerCase()}`"
+      case-insensitive
       :empty-text="`No ${filter.sectionLabel.toLowerCase()} found`"
       @toggle="toggleDatastreamFilter(filter.key, $event)"
     >
@@ -20,21 +22,21 @@
           size="small"
           class="datastream-filter-bar__button"
           :class="{
-            'datastream-filter-bar__button--active': filter.selected.length > 0,
+            'datastream-filter-bar__button--active': filter.count > 0,
           }"
           :append-icon="mdiChevronDown"
           :data-testid="`filter-${filter.key}`"
           :aria-label="`Filter by ${filter.title}${
-            filter.selected.length ? ` (${filter.selected.length} selected)` : ''
+            filter.count ? ` (${filter.count} selected)` : ''
           }`"
         >
           {{ filter.label }}
           <span
-            v-if="filter.selected.length"
+            v-if="filter.count"
             class="datastream-filter-bar__count"
             :data-testid="`filter-${filter.key}-count`"
           >
-            {{ filter.selected.length }}
+            {{ filter.count }}
           </span>
         </v-btn>
       </template>
@@ -46,7 +48,7 @@
       size="small"
       rounded="pill"
       :variant="plottedOnly ? 'tonal' : 'outlined'"
-      :color="plottedOnly ? 'primary' : undefined"
+      :color="plottedOnly ? 'primary' : 'default'"
       :prepend-icon="mdiChartLine"
       :aria-pressed="plottedOnly"
       data-testid="plotted-only-toggle"
@@ -77,12 +79,17 @@ const {
   toggleDatastreamFilter,
 } = store
 const {
-  datastreams,
+  catalogDatastreams,
   monitoringSites,
   observedProperties,
   processingLevels,
   parsedDatastreamQuery,
 } = storeToRefs(store)
+
+type CatalogDatastream = (typeof catalogDatastreams.value)[number]
+
+const distinctCount = (values: string[]) =>
+  new Set(values.map((v) => v.toLocaleLowerCase())).size
 
 type FilterDefinition = {
   key: QcQueryKey
@@ -91,12 +98,14 @@ type FilterDefinition = {
   sectionLabel: string
   options: HsTableFilterOption[]
   selected: string[]
+  /** Distinct selected values, ignoring case. */
+  count: number
 }
 
 // Each dropdown lists what the other two filters still leave.
 const siteOptions = computed<HsTableFilterOption[]>(() => {
   const codes = new Set<string>()
-  for (const ds of datastreams.value ?? []) {
+  for (const ds of catalogDatastreams.value) {
     const code = ds.monitoringSite?.code
     if (
       code &&
@@ -113,11 +122,11 @@ const siteOptions = computed<HsTableFilterOption[]>(() => {
 
 function nameOptions(
   catalog: readonly { id: string; name: string }[],
-  idOf: (ds: NonNullable<typeof datastreams.value>[number]) => string | undefined,
-  matchesOthers: (ds: NonNullable<typeof datastreams.value>[number]) => boolean
+  idOf: (ds: CatalogDatastream) => string | undefined,
+  matchesOthers: (ds: CatalogDatastream) => boolean
 ): HsTableFilterOption[] {
   const ids = new Set<string>()
-  for (const ds of datastreams.value ?? []) {
+  for (const ds of catalogDatastreams.value) {
     const id = idOf(ds)
     if (id && matchesOthers(ds)) ids.add(id)
   }
@@ -153,6 +162,7 @@ const filterDefinitions = computed<FilterDefinition[]>(() => {
       sectionLabel: 'Sites',
       options: siteOptions.value,
       selected: filters.site,
+      count: distinctCount(filters.site),
     },
     {
       key: 'observed-property',
@@ -161,6 +171,7 @@ const filterDefinitions = computed<FilterDefinition[]>(() => {
       sectionLabel: 'Observed properties',
       options: observedPropertyOptions.value,
       selected: filters['observed-property'],
+      count: distinctCount(filters['observed-property']),
     },
     {
       key: 'processing-level',
@@ -169,6 +180,7 @@ const filterDefinitions = computed<FilterDefinition[]>(() => {
       sectionLabel: 'Processing levels',
       options: processingLevelOptions.value,
       selected: filters['processing-level'],
+      count: distinctCount(filters['processing-level']),
     },
   ]
 })
