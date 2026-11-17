@@ -159,7 +159,7 @@ function formatArg(arg: unknown): string {
   font-size: 0.625rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  height: 16px;
-  padding-inline: 6px;
+  height: var(--hs-space-16);
+  padding-inline: var(--hs-space-6);
 }
 </style>

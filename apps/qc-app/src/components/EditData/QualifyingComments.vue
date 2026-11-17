@@ -71,10 +71,15 @@
   </v-card>
 
   <v-dialog v-model="openNewQualifier" max-width="450">
-    <v-card>
-      <v-card-title>New qualifier</v-card-title>
+    <v-card rounded="lg">
+      <div class="d-flex align-center ga-3 px-4 pt-4 pb-2">
+        <v-avatar color="primary" variant="tonal" size="40" class="flex-shrink-0">
+          <v-icon :icon="mdiFlagOutline" />
+        </v-avatar>
+        <div class="hs-subheading">New qualifier</div>
+      </div>
       <v-divider />
-      <v-card-text>
+      <v-card-text class="pa-4 pb-0">
         <v-text-field
           v-model="newName"
           label="Name"
@@ -89,7 +94,8 @@
           variant="outlined"
         />
       </v-card-text>
-      <v-card-actions>
+      <v-divider />
+      <v-card-actions class="px-4 py-2">
         <v-spacer />
         <v-btn-cancel @click="closeNewQualifier">Cancel</v-btn-cancel>
         <v-btn-dialog-action
@@ -102,7 +108,7 @@
 </template>
 
 <script setup lang="ts">
-import { mdiPlus, mdiVectorSelection } from '@mdi/js'
+import { mdiFlagOutline, mdiPlus, mdiVectorSelection } from '@mdi/js'
 import { computed, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useDataVisStore } from '@/store/dataVisualization'

@@ -273,7 +273,7 @@
          header doesn't show an "open in window" button that would
          ask to open the modal we're already in. -->
     <v-dialog v-model="historyModalOpen" max-width="720">
-      <v-card class="d-flex flex-column" style="max-height: 80vh">
+      <v-card rounded="lg" class="d-flex flex-column" style="max-height: 80vh">
         <EditHistory
           :collapsible="false"
           :pop-out-enabled="false"
@@ -307,6 +307,7 @@
             label="Session description (optional)"
             rows="2"
             auto-grow
+            variant="outlined"
             density="compact"
             hide-details="auto"
           />
