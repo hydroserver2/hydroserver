@@ -52,9 +52,9 @@
         </div>
       </div>
 
-      <div class="hs-text-sm text-medium-emphasis mb-1">Drift amount</div>
       <v-text-field
         v-model="driftGapWidth"
+        label="Drift amount"
         type="number"
         step="0.1"
         density="comfortable"

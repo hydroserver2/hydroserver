@@ -23,7 +23,7 @@ vi.mock('@/store/dataVisualization', () => ({
 vi.mock('@/components/VisualizeData/DatePickerField.vue', () => ({
   default: {
     name: 'DatePickerField',
-    props: ['modelValue', 'placeholder'],
+    props: ['modelValue', 'placeholder', 'label'],
     emits: ['update:modelValue'],
     template: '<div class="date-picker-field-stub" />',
   },
@@ -77,5 +77,11 @@ describe('DataVisTimeFilters.vue', () => {
     const w = mountIt()
     expect(w.find('[data-testid="date-preset-YTD"]').classes()).toContain('v-chip--variant-tonal')
     expect(w.find('[data-testid="date-preset-All"]').classes()).toContain('v-chip--variant-outlined')
+  })
+
+  it('names the From and To pickers', () => {
+    const [from, to] = mountIt().findAllComponents({ name: 'DatePickerField' })
+    expect(from!.props('label')).toBe('From')
+    expect(to!.props('label')).toBe('To')
   })
 })

@@ -72,14 +72,8 @@
 
   <v-dialog v-model="openNewQualifier" max-width="450">
     <v-card rounded="lg">
-      <div class="d-flex align-start ga-3 px-4 pt-4 pb-2">
-        <v-avatar color="primary" variant="tonal" size="40" class="flex-shrink-0">
-          <v-icon :icon="mdiFlagOutline" />
-        </v-avatar>
-        <div class="hs-subheading">New qualifier</div>
-      </div>
-      <v-divider />
-      <v-card-text class="pa-4 pb-0">
+      <DialogHeader :icon="mdiFlagOutline" title="New qualifier" />
+      <v-card-text class="px-6 pt-2 pb-0">
         <v-text-field
           v-model="newName"
           label="Name"
@@ -117,6 +111,7 @@ import { useQualifierStore } from '@/store/qualifiers'
 import { useUserStore } from '@/store/user'
 import { useDataSelection } from '@/composables/useDataSelection'
 import { handleNewPlot } from '@/utils/plotting/plotly'
+import DialogHeader from '@/components/base/DialogHeader.vue'
 
 const emit = defineEmits(['close'])
 

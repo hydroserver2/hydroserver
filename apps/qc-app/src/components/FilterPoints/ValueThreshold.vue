@@ -56,6 +56,7 @@
         :items="filterOperators"
         class="mb-3"
         v-model="selectedOperator"
+        label="Comparator"
         data-testid="value-threshold-operator"
         hide-details
         density="comfortable"

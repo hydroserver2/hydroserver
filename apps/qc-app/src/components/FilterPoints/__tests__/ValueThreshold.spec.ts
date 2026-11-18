@@ -4,6 +4,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { EnumFilterOperations } from '@uwrl/qc-utils'
 import { createTestPinia } from '@/utils/test/pinia'
 import { createTestVuetify } from '@/utils/test/vuetify'
+import { accessibleName } from '@/utils/test/accessibleName'
 
 vi.mock('@/store/plotly', () => ({
   usePlotlyStore: () => ({ isUpdating: ref(false) }),
@@ -43,5 +44,13 @@ describe('ValueThreshold', () => {
       { filters: [{ operator: 'Greater than', value: 0 }], match: 'any' },
       undefined
     )
+  })
+
+  it('names the comparator select', () => {
+    const w = mount(ValueThreshold, {
+      global: { plugins: [createTestPinia(), createTestVuetify()] },
+    })
+    const input = w.find('[data-testid="value-threshold-operator"] input')
+    expect(accessibleName(input.element)).toBe('Comparator')
   })
 })

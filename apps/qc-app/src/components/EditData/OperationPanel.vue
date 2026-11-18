@@ -8,7 +8,7 @@
       <v-avatar :color="colorForOperation(op)" variant="flat" size="28">
         <v-icon :icon="op.icon" size="16" />
       </v-avatar>
-      <div class="d-flex flex-column flex-grow-1 min-width-0">
+      <div class="operation-panel__heading d-flex flex-column flex-grow-1">
         <span class="hs-title text-truncate">
           {{ op.title }}
         </span>
@@ -177,6 +177,10 @@ function close() {
   gap: var(--hs-space-8);
   padding: var(--hs-space-8) var(--hs-space-12);
   background: var(--hs-surface-muted);
+}
+
+.operation-panel__heading {
+  min-width: 0;
 }
 
 .operation-panel__body {

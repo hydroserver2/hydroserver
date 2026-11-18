@@ -1,24 +1,15 @@
 <template>
   <v-card rounded="lg">
-    <div class="d-flex align-start ga-3 px-4 pt-4 pb-2">
-      <v-avatar color="primary" variant="tonal" size="40" class="flex-shrink-0">
-        <v-icon :icon="mdiCalendarOutline" />
-      </v-avatar>
-      <div>
-        <div class="hs-subheading">
-          New session on "{{ managedName }}"
-        </div>
-        <div class="hs-text-sm text-medium-emphasis mt-1">
-          The window starts where the committed history ends and runs to the end
-          of the source record. Adjust it to the period you want to edit: it can
-          overlap committed sessions but cannot leave a gap before or after them.
-        </div>
-      </div>
-    </div>
+    <DialogHeader :icon="mdiCalendarOutline">
+      <template #title>New session on "{{ managedName }}"</template>
+      <template #subtitle>
+        The window starts where the committed history ends and runs to the end
+        of the source record. Adjust it to the period you want to edit: it can
+        overlap committed sessions but cannot leave a gap before or after them.
+      </template>
+    </DialogHeader>
 
-    <v-divider />
-
-    <div class="pa-4 d-flex flex-column ga-3">
+    <div class="px-6 pt-2 pb-4 d-flex flex-column ga-3">
       <div class="hs-text-sm">
         <div>
           <span class="text-medium-emphasis">Source data:</span>
@@ -58,22 +49,18 @@
           </span>
         </div>
 
-        <div>
-          <div class="hs-text-sm text-medium-emphasis mb-1">From</div>
-          <DatePickerField
-            v-model="begin"
-            data-testid="session-window-from"
-            placeholder="Start date"
-          />
-        </div>
-        <div>
-          <div class="hs-text-sm text-medium-emphasis mb-1">To</div>
-          <DatePickerField
-            v-model="end"
-            data-testid="session-window-to"
-            placeholder="End date"
-          />
-        </div>
+        <DatePickerField
+          v-model="begin"
+          data-testid="session-window-from"
+          label="From"
+          placeholder="Start date"
+        />
+        <DatePickerField
+          v-model="end"
+          data-testid="session-window-to"
+          label="To"
+          placeholder="End date"
+        />
       </template>
 
       <v-alert
@@ -123,6 +110,7 @@
 import { mdiCalendarOutline } from '@mdi/js'
 import { computed, ref } from 'vue'
 import DatePickerField from '@/components/VisualizeData/DatePickerField.vue'
+import DialogHeader from '@/components/base/DialogHeader.vue'
 import { formatDateRange } from '@/utils/time'
 import type { TimeWindow } from '@/utils/timeRangePresets'
 import {

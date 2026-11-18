@@ -1,17 +1,12 @@
 <template>
   <v-dialog :model-value="!!leavePrompt" max-width="520" persistent>
     <v-card v-if="leavePrompt" rounded="lg" data-testid="leave-session-dialog">
-      <div class="d-flex align-center ga-3 px-6 pt-5 pb-2">
-        <v-avatar :color="copy.color" variant="tonal" size="40">
-          <v-icon :icon="copy.icon" size="22" />
-        </v-avatar>
-        <div class="d-flex flex-column">
-          <div class="hs-heading">{{ copy.title }}</div>
-          <div class="hs-text-sm text-medium-emphasis">
-            {{ copy.subtitle }}
-          </div>
-        </div>
-      </div>
+      <DialogHeader
+        :icon="copy.icon"
+        :color="copy.color"
+        :title="copy.title"
+        :subtitle="copy.subtitle"
+      />
 
       <v-card-text class="pt-2 pb-4 px-6">
         {{ copy.body }}
@@ -95,6 +90,7 @@ import { mdiBackupRestore, mdiClose, mdiContentSaveAlertOutline, mdiContentSaveO
 
 import { computed } from 'vue'
 import { useLeaveSession } from '@/composables/useLeaveSession'
+import DialogHeader from '@/components/base/DialogHeader.vue'
 
 const {
   leavePrompt,

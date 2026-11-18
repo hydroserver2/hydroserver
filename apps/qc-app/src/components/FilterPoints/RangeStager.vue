@@ -1,13 +1,14 @@
 ﻿<template>
   <div>
-    <div class="hs-text-sm text-medium-emphasis mb-2">Date range</div>
     <DatePickerField
+      label="From"
       placeholder="From"
       :modelValue="fromDate"
       @update:modelValue="onFromDateChange"
       class="mb-2"
     />
     <DatePickerField
+      label="To"
       placeholder="To"
       :modelValue="toDate"
       @update:modelValue="onToDateChange"

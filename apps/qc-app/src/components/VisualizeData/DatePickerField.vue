@@ -3,6 +3,7 @@
     <v-text-field
       ref="dateField"
       class="date-picker-field__date"
+      :label="label"
       :model-value="dateInput"
       @blur="handleDateBlur"
       placeholder="MM/DD/YYYY"
@@ -20,6 +21,7 @@
       :prepend-inner-icon="mdiClockOutline"
       :suffix="zone"
       :title="`Time zone: ${zoneDescription}`"
+      :aria-label="label ? `${label} time` : undefined"
       hide-details
       density="compact"
       :size="timeShape().empty.length"
@@ -70,6 +72,8 @@ defineOptions({ inheritAttrs: false })
 const props = defineProps({
   modelValue: { type: Date, required: true },
   placeholder: String,
+  /** Names the date input; the time input is named "<label> time". */
+  label: String,
   /** When true, the time input shows HH:MM:SS instead of HH:MM and the
    *  emitted Date carries the seconds component too. */
   seconds: { type: Boolean, default: false },

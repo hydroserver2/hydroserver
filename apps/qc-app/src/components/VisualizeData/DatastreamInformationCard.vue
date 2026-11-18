@@ -1,83 +1,76 @@
 <template>
   <v-card class="datastream-info-card" rounded="lg">
-    <div class="d-flex align-start ga-3 pa-4 bg-surface-subtle">
-      <v-avatar color="primary" variant="tonal" size="40" class="flex-shrink-0">
-        <v-icon :icon="mdiDatabaseOutline" />
-      </v-avatar>
-      <div class="flex-grow-1" style="min-width: 0">
-        <div class="hs-label text-medium-emphasis">Datastream Information</div>
-        <div v-if="datastream.name" class="hs-heading mt-1">
-          {{ datastream.name }}
-        </div>
-        <div
-          v-if="datastream.description"
-          class="hs-text-sm text-medium-emphasis mt-1"
+    <DialogHeader
+      class="bg-surface-subtle pb-4"
+      :icon="mdiDatabaseOutline"
+      overline="Datastream Information"
+      :title="datastream.name || undefined"
+      :subtitle="datastream.description || undefined"
+    >
+      <div class="d-flex flex-wrap ga-2 mt-3">
+        <v-chip
+          v-if="datastream.monitoringSite"
+          size="small"
+          color="primary"
+          variant="tonal"
+          :prepend-icon="mdiMapMarker"
+          :title="`Filter table by site: ${datastream.monitoringSite.name}`"
+          @click="filterBySite"
         >
-          {{ datastream.description }}
-        </div>
-        <div class="d-flex flex-wrap ga-2 mt-3">
-          <v-chip
-            v-if="datastream.monitoringSite"
-            size="small"
-            color="primary"
-            variant="tonal"
-            :prepend-icon="mdiMapMarker"
-            :title="`Filter table by site: ${datastream.monitoringSite.name}`"
-            @click="filterBySite"
-          >
-            {{ datastream.monitoringSite.code || datastream.monitoringSite.name || '–' }}
-          </v-chip>
-          <v-chip
-            v-if="datastream.observedProperty"
-            size="small"
-            color="default"
-            variant="tonal"
-            :prepend-icon="mdiWater"
-            :title="`Filter table by observed property: ${datastream.observedProperty.name}`"
-            @click="filterByObservedProperty"
-          >
-            {{ datastream.observedProperty.name || '–' }}
-          </v-chip>
-          <v-chip
-            v-if="datastream.processingLevel"
-            size="small"
-            color="default"
-            variant="tonal"
-            :prepend-icon="mdiLayers"
-            :title="`Filter table by processing level: ${datastream.processingLevel.name}`"
-            @click="filterByProcessingLevel"
-          >
-            {{ datastream.processingLevel.code || '–' }}
-          </v-chip>
-          <v-chip
-            size="small"
-            color="default"
-            variant="tonal"
-            :prepend-icon="mdiCounter"
-          >
-            {{ datastream.valueCount?.toLocaleString() ?? 0 }} observations
-          </v-chip>
-          <v-chip
-            size="small"
-            :color="datastream.isPrivate ? 'warning' : 'success'"
-            variant="tonal"
-            :prepend-icon="datastream.isPrivate ? mdiLock : mdiLockOpenVariant"
-          >
-            {{ datastream.isPrivate ? 'Private' : 'Public' }}
-          </v-chip>
-        </div>
+          {{ datastream.monitoringSite.code || datastream.monitoringSite.name || '–' }}
+        </v-chip>
+        <v-chip
+          v-if="datastream.observedProperty"
+          size="small"
+          color="default"
+          variant="tonal"
+          :prepend-icon="mdiWater"
+          :title="`Filter table by observed property: ${datastream.observedProperty.name}`"
+          @click="filterByObservedProperty"
+        >
+          {{ datastream.observedProperty.name || '–' }}
+        </v-chip>
+        <v-chip
+          v-if="datastream.processingLevel"
+          size="small"
+          color="default"
+          variant="tonal"
+          :prepend-icon="mdiLayers"
+          :title="`Filter table by processing level: ${datastream.processingLevel.name}`"
+          @click="filterByProcessingLevel"
+        >
+          {{ datastream.processingLevel.code || '–' }}
+        </v-chip>
+        <v-chip
+          size="small"
+          color="default"
+          variant="tonal"
+          :prepend-icon="mdiCounter"
+        >
+          {{ datastream.valueCount?.toLocaleString() ?? 0 }} observations
+        </v-chip>
+        <v-chip
+          size="small"
+          :color="datastream.isPrivate ? 'warning' : 'success'"
+          variant="tonal"
+          :prepend-icon="datastream.isPrivate ? mdiLock : mdiLockOpenVariant"
+        >
+          {{ datastream.isPrivate ? 'Private' : 'Public' }}
+        </v-chip>
       </div>
-      <v-btn
-        :loading="downloading"
-        :prepend-icon="mdiDownload"
-        variant="outlined"
-        color="default"
-        class="flex-shrink-0"
-        @click="downloadDatastream(datastream.id)"
-      >
-        Download CSV
-      </v-btn>
-    </div>
+      <template #append>
+        <v-btn
+          :loading="downloading"
+          :prepend-icon="mdiDownload"
+          variant="outlined"
+          color="default"
+          class="flex-shrink-0"
+          @click="downloadDatastream(datastream.id)"
+        >
+          Download CSV
+        </v-btn>
+      </template>
+    </DialogHeader>
 
     <v-divider />
 
@@ -221,6 +214,7 @@ import {
   type Tags,
 } from '@hydroserver/client'
 import { formatTimeWithZone } from '@/utils/time'
+import DialogHeader from '@/components/base/DialogHeader.vue'
 import { downloadDatastreamCsv } from '@/utils/csvExport'
 
 const props = defineProps({
