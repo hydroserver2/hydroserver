@@ -593,7 +593,13 @@ The app follows `packages/design-system` (see its `CONVENTIONS.md`).
   `hs-title`, `hs-label`, `hs-text-sm` and `hs-text-md`, plus `hs-font-data`
   for IDs, timestamps and values. MD3 `text-*-*` classes are not used.
 - **Radius** comes from `--hs-radius-*` (`sm`, `md`, `lg`, `xl`, `pill`),
-  never a px literal. Spacing uses `--hs-space-*`.
+  never a px literal. Spacing (`padding`, `margin`, `gap`) uses
+  `--hs-space-*`, never a px or rem literal.
+- **Menus and popovers** put `qc-popover` on their card or list (hairline
+  border, `--hs-radius-lg`, `--hs-shadow-popover`). **Toasts** use
+  `content-class="qc-toast"` on a `surface` snackbar with a
+  `qc-toast__stripe` in the message's role. Both live in
+  `styles/global.scss`.
 
 ## See also
 

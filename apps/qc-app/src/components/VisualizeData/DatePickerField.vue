@@ -29,9 +29,9 @@
   </div>
 
   <v-dialog v-model="showDateDialog" max-width="328">
-    <v-card class="date-picker-card">
-      <div class="d-flex align-center px-4 py-2">
-        <span class="hs-subheading">
+    <v-card class="date-picker-card" rounded="lg">
+      <div class="d-flex align-center pl-5 pr-3 pt-3 pb-1">
+        <span class="hs-heading">
           Select {{ placeholder }}
         </span>
         <v-spacer />
@@ -42,7 +42,6 @@
           @click="showDateDialog = false"
         />
       </div>
-      <v-divider />
       <v-date-picker
         hide-header
         show-adjacent-months
@@ -467,9 +466,9 @@ onBeforeUnmount(() => {
 
 .date-picker-card :deep(.v-date-picker-controls) {
   justify-content: center;
-  gap: 0.25rem;
+  gap: var(--hs-space-4);
   height: 48px;
-  padding: 4px 8px;
+  padding: var(--hs-space-4) var(--hs-space-8);
 }
 
 .date-picker-card :deep(.v-date-picker-controls__month),
@@ -480,7 +479,7 @@ onBeforeUnmount(() => {
 .date-picker-card :deep(.v-date-picker-controls__month-btn),
 .date-picker-card :deep(.v-date-picker-controls__year-btn) {
   font-weight: 600;
-  padding: 0 8px;
+  padding: 0 var(--hs-space-8);
 }
 
 .date-picker-card :deep(.v-picker) {
@@ -488,6 +487,6 @@ onBeforeUnmount(() => {
 }
 
 .date-picker-card :deep(.v-date-picker-month) {
-  padding: 0 8px 8px;
+  padding: 0 var(--hs-space-8) var(--hs-space-8);
 }
 </style>

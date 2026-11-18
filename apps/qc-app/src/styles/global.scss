@@ -14,3 +14,39 @@
   color: rgba(var(--v-theme-on-surface), 0.75);
   background: rgba(var(--v-theme-on-surface), 0.03);
 }
+
+// Toasts (Notifications, SessionExpiredNotice): a surface card with a
+// stripe in the message's role color.
+.v-snackbar__wrapper.qc-toast {
+  min-width: 360px;
+  border: 1px solid rgb(var(--v-theme-border));
+  border-radius: var(--hs-radius-md);
+  box-shadow: var(--hs-shadow-popover);
+  color: rgb(var(--v-theme-on-surface));
+
+  .v-snackbar__prepend {
+    align-self: flex-start;
+    margin-inline-start: var(--hs-space-20);
+    padding-top: var(--hs-space-12);
+  }
+
+  .v-snackbar__content {
+    padding: var(--hs-space-12) var(--hs-space-16) var(--hs-space-12)
+      var(--hs-space-12);
+  }
+}
+
+.qc-toast__stripe {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--hs-space-4);
+}
+
+// Menus and popovers: a surface card with a hairline border and a soft
+// shadow.
+.v-overlay__content > .qc-popover {
+  border: 1px solid rgb(var(--v-theme-border));
+  border-radius: var(--hs-radius-lg);
+  box-shadow: var(--hs-shadow-popover);
+}
