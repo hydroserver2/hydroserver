@@ -2,8 +2,8 @@
  * Documentation screenshot capture.
  *
  * Drives the mocked-backend e2e harness through every notable UI state
- * (workspaces, home/select, plot, edit view, each filter/edit/add
- * panel, edit history, commit dialog) and writes one PNG per state to
+ * (workspaces, select view and its filter bar, plot, edit view and its
+ * ribbon, each filter/edit/add panel, edit history, toast, commit dialog) and writes one PNG per state to
  * `docs/images/`.
  *
  * Skipped by default so a normal `npx playwright test` run doesn't
@@ -28,6 +28,7 @@ import {
   gotoHome,
   setupEditView,
   openOp,
+  ribbonTab,
   plotFirstDatastream,
   plotDatastreamById,
   startSessionFromRow,
@@ -78,6 +79,8 @@ async function waitForPlotLayoutSettled(page: Page) {
 }
 
 async function snapPage(page: Page, name: string) {
+  // Let any toast time out so it doesn't cover the page.
+  await expect(page.locator('.qc-toast')).toHaveCount(0, { timeout: 15_000 })
   await waitForPlotLayoutSettled(page)
   await page.waitForTimeout(250)
   await page.screenshot({ path: path.join(OUT, name), fullPage: false })
@@ -98,7 +101,7 @@ async function snapEl(loc: Locator, name: string) {
  */
 const TALL_VIEWPORT = { width: 1440, height: 1800 }
 
-/** Standard viewport for "overview" shots (login, workspaces, full edit view). */
+/** Standard viewport for "overview" shots (workspaces, full edit view). */
 const STD_VIEWPORT = { width: 1440, height: 900 }
 
 const SHOULD_CAPTURE = process.env.CAPTURE_SCREENSHOTS === '1'
@@ -109,19 +112,10 @@ test.describe('docs screenshots', () => {
     'Opt-in only: set CAPTURE_SCREENSHOTS=1 to regenerate docs/images/ PNGs.'
   )
 
-  test('login page', async ({ page }) => {
-    await page.setViewportSize(STD_VIEWPORT)
-    await installMocks(page, { authenticated: false })
-    await page.goto('/login')
-    const card = page.locator('.login-card')
-    await expect(card).toBeVisible({ timeout: 15_000 })
-    await snapEl(card, 'login.png')
-  })
-
   test('workspaces picker', async ({ page }) => {
     await page.setViewportSize(STD_VIEWPORT)
     await installMocks(page)
-    await page.goto('/workspaces')
+    await page.goto('/')
     const container = page.locator('.v-container').filter({
       hasText: 'Select a workspace',
     })
@@ -134,6 +128,48 @@ test.describe('docs screenshots', () => {
     await installMocks(page)
     await gotoHome(page)
     await snapPage(page, 'home-select.png')
+  })
+
+  test('select view filter bar', async ({ page }) => {
+    await page.setViewportSize(STD_VIEWPORT)
+    await installMocks(page)
+    await gotoHome(page)
+    await page.getByTestId('filter-site').click()
+    await page
+      .locator('.hs-table-filter-menu__option')
+      .filter({ hasText: 'STRM-E2E · Test Stream Site' })
+      .click()
+    await page.keyboard.press('Escape')
+    await expect(page.getByTestId('filter-site-count')).toHaveText('1')
+    await snapEl(page.getByTestId('datastream-filter-bar'), 'filter-bar.png')
+  })
+
+  test('edit ribbon (Edit data tab)', async ({ page }) => {
+    await page.setViewportSize(STD_VIEWPORT)
+    await installMocks(page, { qcHistories: true })
+    await setupEditView(page)
+    await selectAllPoints(page)
+    await ribbonTab(page, 'edit').click()
+    await expect(page.getByTestId('op-changeValues')).toBeEnabled()
+    await snapEl(page.getByTestId('edit-ribbon'), 'edit-ribbon.png')
+  })
+
+  test('notification toast', async ({ page }) => {
+    await page.setViewportSize(STD_VIEWPORT)
+    await installMocks(page, { qcHistories: true })
+    await setupEditView(page)
+    await selectAllPoints(page)
+    await openOp(page, 'changeValues')
+    const opPanel = page.getByTestId('operation-panel-changeValues')
+    await opPanel.getByLabel('Value').fill('1')
+    await opPanel.getByRole('button', { name: /^apply$/i }).click()
+    await expect(
+      page.locator('[data-testid^="history-item-"]').first()
+    ).toBeVisible({ timeout: 10_000 })
+    await page.getByTestId('exit-save-btn').click()
+    const toast = page.locator('.qc-toast')
+    await expect(toast).toContainText('Draft saved.')
+    await snapEl(toast, 'toast.png')
   })
 
   test('home (datastream plotted in context)', async ({ page }) => {
@@ -232,7 +268,7 @@ test.describe('docs screenshots', () => {
     await plotDatastreamById(page, DATASTREAM_ID)
     await plotDatastreamById(page, DATASTREAM_ID_B)
     await page.waitForTimeout(600)
-    const list = page.locator('.select-view__plotted').first()
+    const list = page.locator('.plotted-wrapper').first()
     await snapEl(list, 'plotted-datastreams-list.png')
   })
 
