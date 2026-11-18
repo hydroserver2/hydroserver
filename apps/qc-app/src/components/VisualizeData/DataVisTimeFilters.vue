@@ -11,24 +11,20 @@
     </div>
 
     <div class="d-flex flex-column ga-2">
-      <div>
-        <div class="hs-title mb-1">From</div>
-        <DatePickerField
-          data-testid="date-range-from"
-          :model-value="beginDate"
-          placeholder="Start date"
-          @update:model-value="setDateRange({ begin: $event })"
-        />
-      </div>
-      <div>
-        <div class="hs-title mb-1">To</div>
-        <DatePickerField
-          data-testid="date-range-to"
-          :model-value="endDate"
-          placeholder="End date"
-          @update:model-value="setDateRange({ end: $event })"
-        />
-      </div>
+      <DatePickerField
+        data-testid="date-range-from"
+        :model-value="beginDate"
+        label="From"
+        placeholder="Start date"
+        @update:model-value="setDateRange({ begin: $event })"
+      />
+      <DatePickerField
+        data-testid="date-range-to"
+        :model-value="endDate"
+        label="To"
+        placeholder="End date"
+        @update:model-value="setDateRange({ end: $event })"
+      />
     </div>
 
     <div class="time-filters__presets">

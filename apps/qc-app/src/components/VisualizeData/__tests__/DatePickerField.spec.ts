@@ -8,6 +8,7 @@ import { describe, it, expect } from 'vitest'
 import { createTestVuetify } from '@/utils/test/vuetify'
 import DatePickerField from '../DatePickerField.vue'
 import { timeZoneAbbreviation, timeZoneDescription } from '@/utils/time'
+import { accessibleName } from '@/utils/test/accessibleName'
 ;(globalThis as any).ResizeObserver ||= class {
   observe() {}
   unobserve() {}
@@ -62,6 +63,18 @@ describe('DatePickerField', () => {
     expect(wrapper.find('[title^="Time zone"]').attributes('title')).toBe(
       `Time zone: ${timeZoneDescription(value)}`
     )
+    wrapper.unmount()
+  })
+
+  it('names the date input with the label and the time input after it', () => {
+    const wrapper = mount(DatePickerField, {
+      props: { modelValue: new Date(2021, 5, 30), label: 'From' },
+      global: { plugins: [createTestVuetify()] },
+      attachTo: document.body,
+    })
+    const [date, time] = wrapper.findAll('input')
+    expect(accessibleName(date!.element)).toBe('From')
+    expect(accessibleName(time!.element)).toBe('From time')
     wrapper.unmount()
   })
 })

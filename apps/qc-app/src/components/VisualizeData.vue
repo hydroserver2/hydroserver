@@ -285,17 +285,12 @@
 
     <v-dialog v-model="showCommitConfirm" max-width="520">
       <v-card rounded="lg">
-        <div class="d-flex align-center ga-3 px-6 pt-5 pb-2">
-          <v-avatar color="success" variant="tonal" size="40">
-            <v-icon :icon="mdiCloudCheckOutline" size="22" />
-          </v-avatar>
-          <div class="d-flex flex-column">
-            <div class="hs-heading">Commit session to datastream?</div>
-            <div class="hs-text-sm text-medium-emphasis">
-              Materializes this session into the managed datastream
-            </div>
-          </div>
-        </div>
+        <DialogHeader
+          :icon="mdiCloudCheckOutline"
+          color="success"
+          title="Commit session to datastream?"
+          subtitle="Materializes this session into the managed datastream"
+        />
         <v-card-text class="pt-2 pb-4 px-6">
           If the source data hasn't changed since you started, your edits
           <strong>replace</strong> the managed datastream over this session's
@@ -330,18 +325,16 @@
 
     <v-dialog v-model="showViewConfirm" max-width="520">
       <v-card rounded="lg" data-testid="view-session-confirm">
-        <div class="d-flex align-center ga-3 px-6 pt-5 pb-2">
-          <v-avatar color="warning" variant="tonal" size="40">
-            <v-icon :icon="mdiContentSaveAlertOutline" size="22" />
-          </v-avatar>
-          <div class="d-flex flex-column">
-            <div class="hs-heading">Discard unsaved edits?</div>
-            <div class="hs-text-sm text-medium-emphasis">
-              {{ unsavedEditCount }} edit{{ unsavedEditCount === 1 ? '' : 's' }}
-              since the last save
-            </div>
-          </div>
-        </div>
+        <DialogHeader
+          :icon="mdiContentSaveAlertOutline"
+          color="warning"
+          title="Discard unsaved edits?"
+        >
+          <template #subtitle>
+            {{ unsavedEditCount }} edit{{ unsavedEditCount === 1 ? '' : 's' }}
+            since the last save
+          </template>
+        </DialogHeader>
         <v-card-text class="pt-2 pb-4 px-6">
           Viewing another session drops the edits made since the last save.
           Save first to keep them.
@@ -362,18 +355,16 @@
 
     <v-dialog v-model="showDiscardConfirm" max-width="520">
       <v-card rounded="lg">
-        <div class="d-flex align-center ga-3 px-6 pt-5 pb-2">
-          <v-avatar color="error" variant="tonal" size="40">
-            <v-icon :icon="mdiBackupRestore" size="22" />
-          </v-avatar>
-          <div class="d-flex flex-column">
-            <div class="hs-heading">Discard unsaved edits?</div>
-            <div class="hs-text-sm text-medium-emphasis">
-              {{ unsavedEditCount }} edit{{ unsavedEditCount === 1 ? '' : 's' }}
-              since the last save
-            </div>
-          </div>
-        </div>
+        <DialogHeader
+          :icon="mdiBackupRestore"
+          color="error"
+          title="Discard unsaved edits?"
+        >
+          <template #subtitle>
+            {{ unsavedEditCount }} edit{{ unsavedEditCount === 1 ? '' : 's' }}
+            since the last save
+          </template>
+        </DialogHeader>
         <v-card-text class="pt-2 pb-4 px-6">
           The session returns to its last saved state. Edits already saved to
           the session stay. This cannot be undone.
@@ -417,6 +408,7 @@ import OperationPanel from '@/components/EditData/OperationPanel.vue'
 import EditRibbon from '@/components/EditData/EditRibbon.vue'
 import StartEditingFlow from '@/components/EditData/StartEditingFlow.vue'
 import EditTargetPanel from '@/components/EditData/EditTargetPanel.vue'
+import DialogHeader from '@/components/base/DialogHeader.vue'
 
 import { useDataVisStore } from '@/store/dataVisualization'
 import { storeToRefs } from 'pinia'

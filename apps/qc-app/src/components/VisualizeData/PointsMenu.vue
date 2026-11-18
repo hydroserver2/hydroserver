@@ -101,13 +101,17 @@
         <template v-if="tooltipsMode === 'auto'">
           <v-divider class="my-1" />
           <div class="px-4 pt-2 pb-3">
-            <div class="hs-text-md text-medium-emphasis mb-3">
+            <div
+              :id="thresholdPromptId"
+              class="hs-text-md text-medium-emphasis mb-3"
+            >
               Points stop rendering above this count; only the line
               remains.<br />Raise on fast machines, lower on slow ones.
             </div>
             <div class="d-flex align-center ga-2">
               <v-text-field
                 v-model.number="pendingThreshold"
+                :aria-labelledby="thresholdPromptId"
                 data-testid="threshold-input"
                 type="number"
                 min="100"
@@ -137,7 +141,7 @@
 
 <script setup lang="ts">
 import { mdiChartTimelineVariant, mdiCheckCircle, mdiCircleOutline, mdiMenuDown } from '@mdi/js'
-import { computed, ref } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { storeToRefs } from 'pinia'
 import { usePlotlyStore } from '@/store/plotly'
 import { useUIStore } from '@/store/userInterface'
@@ -153,6 +157,7 @@ const {
   activeTab,
 } = storeToRefs(usePlotlyStore())
 const { isPlotPreview } = storeToRefs(useUIStore())
+const thresholdPromptId = useId()
 
 const tooltipsAutoDisabled = computed(
   () =>

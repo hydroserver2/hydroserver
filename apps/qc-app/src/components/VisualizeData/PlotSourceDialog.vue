@@ -1,23 +1,13 @@
 <template>
   <v-card rounded="lg" data-testid="plot-source-dialog">
-    <div class="d-flex align-start ga-3 px-4 pt-4 pb-2">
-      <v-avatar color="primary" variant="tonal" size="40" class="flex-shrink-0">
-        <v-icon :icon="mdiChartLine" />
-      </v-avatar>
-      <div>
-        <div class="hs-subheading">
-          Plot "{{ source.name }}"
-        </div>
-        <div class="hs-text-sm text-medium-emphasis mt-1">
-          This datastream has quality-controlled versions. Pick which series to
-          plot.
-        </div>
-      </div>
-    </div>
+    <DialogHeader
+      :icon="mdiChartLine"
+      subtitle="This datastream has quality-controlled versions. Pick which series to plot."
+    >
+      <template #title>Plot "{{ source.name }}"</template>
+    </DialogHeader>
 
-    <v-divider />
-
-    <div class="plot-source__body pa-4">
+    <div class="plot-source__body px-6 pt-2 pb-4">
       <div v-if="loading" class="py-6 text-center">
         <v-progress-circular indeterminate color="primary" size="28" />
       </div>
@@ -107,6 +97,7 @@ import type { Datastream, DatastreamExtended } from '@hydroserver/client'
 import type { ManagedDatastreamOption } from '@/composables/useManagedDatastreams'
 import { datastreamSummary } from '@/utils/datastreamSummary'
 import { PLOT_CAP } from '@/utils/plotCap'
+import DialogHeader from '@/components/base/DialogHeader.vue'
 
 const props = defineProps<{
   source: Datastream & Partial<DatastreamExtended>

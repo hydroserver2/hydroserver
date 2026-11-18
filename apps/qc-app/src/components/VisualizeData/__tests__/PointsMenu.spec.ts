@@ -3,6 +3,7 @@ import { reactive, ref } from 'vue'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { createTestPinia } from '@/utils/test/pinia'
 import { createTestVuetify } from '@/utils/test/vuetify'
+import { accessibleName } from '@/utils/test/accessibleName'
 
 const plotly = {
   areTooltipsEnabled: ref(true),
@@ -74,6 +75,21 @@ describe('PointsMenu.vue', () => {
     plotly.activeTab.value = 'table'
     expect(mountIt().find('[data-testid="tooltips-counter"]').exists()).toBe(
       true
+    )
+  })
+
+  it('names the threshold field with the prompt above it', () => {
+    const w = mount(PointsMenu, {
+      global: {
+        plugins: [createTestPinia(), createTestVuetify()],
+        stubs: {
+          VMenu: { template: '<div><slot name="activator" :props="{}" /><slot /></div>' },
+        },
+      },
+    })
+    const input = w.find('[data-testid="threshold-input"] input')
+    expect(accessibleName(input.element)).toMatch(
+      /^Points stop rendering above this count/
     )
   })
 })

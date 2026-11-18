@@ -1,23 +1,13 @@
 <template>
   <v-card rounded="lg">
-    <div class="d-flex align-start ga-3 px-4 pt-4 pb-2">
-      <v-avatar color="primary" variant="tonal" size="40" class="flex-shrink-0">
-        <v-icon :icon="mdiPencilBoxOutline" />
-      </v-avatar>
-      <div>
-        <div class="hs-subheading">
-          Quality control for "{{ source.name }}"
-        </div>
-        <div class="hs-text-sm text-medium-emphasis mt-1">
-          Continue an in-progress session, start a new one, or set up a new
-          managed datastream.
-        </div>
-      </div>
-    </div>
+    <DialogHeader
+      :icon="mdiPencilBoxOutline"
+      subtitle="Continue an in-progress session, start a new one, or set up a new managed datastream."
+    >
+      <template #title>Quality control for "{{ source.name }}"</template>
+    </DialogHeader>
 
-    <v-divider />
-
-    <div class="qc-chooser__body pa-4">
+    <div class="qc-chooser__body px-6 pt-2 pb-4">
       <div v-if="loading" class="py-6 text-center">
         <v-progress-circular indeterminate color="primary" size="28" />
       </div>
@@ -25,7 +15,7 @@
       <template v-else>
         <HsEmptyState
           v-if="!options.length"
-          class="qc-chooser__empty"
+          class="qc-chooser__empty mb-3"
           compact
           title="No QC datastreams for this source yet."
         >
@@ -195,23 +185,16 @@
         pendingDelete.session ? 'delete-session-dialog' : 'delete-managed-dialog'
       "
     >
-      <div class="d-flex align-center ga-3 px-6 pt-5 pb-2">
-        <v-avatar color="error" variant="tonal" size="40">
-          <v-icon :icon="mdiDeleteAlertOutline" size="22" />
-        </v-avatar>
-        <div class="d-flex flex-column">
-          <div class="hs-heading">
-            {{
-              pendingDelete.session
-                ? 'Delete this session?'
-                : 'Delete this managed datastream?'
-            }}
-          </div>
-          <div class="hs-text-sm text-medium-emphasis">
-            This permanently removes quality control work
-          </div>
-        </div>
-      </div>
+      <DialogHeader
+        :icon="mdiDeleteAlertOutline"
+        color="error"
+        :title="
+          pendingDelete.session
+            ? 'Delete this session?'
+            : 'Delete this managed datastream?'
+        "
+        subtitle="This permanently removes quality control work"
+      />
 
       <v-card-text class="pt-2 pb-4 px-6">
         <p v-if="pendingDelete.session" class="mb-3">
@@ -263,6 +246,7 @@ import { formatDateRange } from '@/utils/time'
 import { datastreamSummary } from '@/utils/datastreamSummary'
 import { HsEmptyState } from '@hydroserver/design-system/vue'
 import SessionTimelineItem from '@/components/EditData/SessionTimelineItem.vue'
+import DialogHeader from '@/components/base/DialogHeader.vue'
 
 defineProps<{
   source: Datastream

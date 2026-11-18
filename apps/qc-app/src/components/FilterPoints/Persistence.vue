@@ -3,11 +3,12 @@
     <v-card-title class="hs-text-md">Find persistent values</v-card-title>
 
     <v-card-text>
-      <div class="hs-text-sm text-medium-emphasis mb-2">
+      <div :id="promptId" class="hs-text-sm text-medium-emphasis mb-2">
         Flag runs of identical values that repeat at least
       </div>
       <v-text-field
         v-model.number="times"
+        :aria-labelledby="promptId"
         type="number"
         suffix="times in a row"
         min="2"
@@ -31,7 +32,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, useId } from 'vue'
 import { storeToRefs } from 'pinia'
 import { EnumFilterOperations } from '@uwrl/qc-utils'
 import { useFilterDispatch } from '@/composables/useFilterDispatch'
@@ -42,6 +43,7 @@ const { dispatchFilter, getActiveFilterRange } = useFilterDispatch()
 
 defineEmits(['close'])
 const times = ref(2)
+const promptId = useId()
 
 const onPersistence = async () => {
   await dispatchFilter(

@@ -723,12 +723,12 @@ The file contains the session window and every operation in the history, in orde
 When you're satisfied with the edits, hit one of the action buttons at the bottom of the Edit history panel:
 
 - **Save**: writes the session's operations to the backend as a draft and keeps you in the Edit view, and a notification confirms it. Enabled only when there is something unsaved, including undoing an edit you already saved.
-
-![Notification after saving a draft](./images/toast.png)
 - **Commit**: materializes the session into the managed datastream and locks it into the history.
 - **Discard**: drops every edit made since the last save, returning the session to its last saved state. Edits already saved to the session stay. Disabled when there is nothing unsaved, and it asks for confirmation first.
 - **New session**: replaces Save, Discard and Commit once the session is committed and none is in progress. Opens the session window step, starting from the state the last commit left behind.
 - **Close session** (top right of the session you are editing; **Close** beside **New session** when none is open): leaves the editor, after asking what should happen to the session. See "Leaving a session" below.
+
+![Notification after saving a draft](./images/toast.png)
 
 What you can do depends on your role in the workspace. Editing and saving
 need permission to edit datastreams. Commit also needs permission to create

@@ -600,6 +600,14 @@ The app follows `packages/design-system` (see its `CONVENTIONS.md`).
   `content-class="qc-toast"` on a `surface` snackbar with a
   `qc-toast__stripe` in the message's role. Both live in
   `styles/global.scss`.
+- **Dialog headers** use `components/base/DialogHeader.vue` (tonal icon
+  avatar, `hs-heading` title, muted subtitle, no close X). The body below
+  it lines up with `px-6`.
+- **Form fields** name themselves with the `label` prop; no label element
+  above a field. A sentence prompt above a field is fine; when it is the
+  field's only name, tie it to the field with `aria-labelledby`.
+  `DatePickerField` takes a `label` that names the date input and, with
+  " time" added, the time input.
 
 ## See also
 

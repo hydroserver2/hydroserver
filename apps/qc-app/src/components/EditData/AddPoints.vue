@@ -38,6 +38,7 @@
               <DatePickerField
                 :model-value="point.dt"
                 seconds
+                label="Datetime"
                 placeholder="Datetime"
                 @update:model-value="(d: Date) => (point.dt = d)"
               />

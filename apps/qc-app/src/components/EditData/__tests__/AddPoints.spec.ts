@@ -88,4 +88,10 @@ describe('AddPoints', () => {
     await addButton(w).trigger('click')
     expect(dispatch).not.toHaveBeenCalled()
   })
+
+  it('names the datetime picker of a row', async () => {
+    const w = await mountPanel()
+    const picker = w.findComponent({ name: 'DatePickerField' })
+    expect(picker.props('label')).toBe('Datetime')
+  })
 })

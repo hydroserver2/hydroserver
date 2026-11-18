@@ -67,28 +67,30 @@
       Applied by {{ entry.performedBy }}
     </div>
 
-    <div class="hs-text-sm text-medium-emphasis mt-3 mb-1">Comment</div>
     <v-textarea
       v-if="!readOnly"
       :model-value="entry.comment ?? ''"
       :data-testid="`history-comment-${index}`"
+      label="Comment"
       placeholder="Why was this operation applied?"
       variant="outlined"
       density="compact"
       rows="2"
       auto-grow
       hide-details
-      class="hs-text-sm"
+      class="hs-text-sm mt-3"
       @update:model-value="emit('update:comment', $event)"
     />
-    <div
-      v-else
-      class="hs-text-sm"
-      :class="{ 'text-medium-emphasis font-italic': !entry.comment }"
-      :data-testid="`history-comment-readonly-${index}`"
-    >
-      {{ entry.comment || 'No comment.' }}
-    </div>
+    <template v-else>
+      <div class="hs-text-sm text-medium-emphasis mt-3 mb-1">Comment</div>
+      <div
+        class="hs-text-sm"
+        :class="{ 'text-medium-emphasis font-italic': !entry.comment }"
+        :data-testid="`history-comment-readonly-${index}`"
+      >
+        {{ entry.comment || 'No comment.' }}
+      </div>
+    </template>
   </div>
 </template>
 

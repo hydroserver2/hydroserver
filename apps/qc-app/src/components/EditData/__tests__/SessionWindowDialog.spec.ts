@@ -218,4 +218,10 @@ describe('SessionWindowDialog one-click fix', () => {
     expect(w.find('[data-testid="session-window-error"]').exists()).toBe(true)
     expect(fix(w).exists()).toBe(false)
   })
+
+  it('names the From and To pickers', () => {
+    const [from, to] = pickers(mountDialog())
+    expect(from!.attributes('label')).toBe('From')
+    expect(to!.attributes('label')).toBe('To')
+  })
 })
