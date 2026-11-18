@@ -462,8 +462,8 @@ function reorder(from: number, to: number): boolean {
   display: grid;
   grid-template-columns: 16px 22px 22px 22px 1fr 22px;
   align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
+  gap: var(--hs-space-6);
+  padding: var(--hs-space-6) var(--hs-space-8);
   border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.06);
   transition: background-color 120ms ease;
   position: relative;
@@ -560,6 +560,6 @@ function reorder(from: number, to: number): boolean {
 .plotted-item__subtitle {
   font-size: 0.7rem;
   opacity: 0.65;
-  margin-top: 1px;
+  margin-top: var(--hs-space-2);
 }
 </style>

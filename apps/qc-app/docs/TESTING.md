@@ -179,9 +179,17 @@ undefined (reading 'value')` from inside a `setTimeout` (the
 - `v-btn-primary`.
 - Palette color names: a quoted name such as `'grey'` or `"white"` in any
   context, and `bg-*`/`text-*` palette classes.
-- CSS named colors after a property colon (`background-color: white;`)
-  and in inline SVG `stroke`/`fill`.
-- `border-radius` px literals. Use `--hs-radius-*`.
+- CSS named colors in a declaration, including one-line rules
+  (`.a { color: white; }`), camelCase JS style keys
+  (`backgroundColor: 'navy'`) and inline SVG `stroke`/`fill`.
+- `border-radius` px or rem literals, CSS or `borderRadius`. Use
+  `--hs-radius-*`; the only calc allowed is `calc(var(--hs-radius-*) - 1px)`
+  for an inner corner inside a 1px border.
+- px or rem `padding`, `margin` and `gap` literals, CSS or camelCase JS
+  keys. Use `--hs-space-*`.
+
+Each guard has planted bad and allowed examples in the same spec, so a
+pattern that stops matching fails there.
 
 It also checks the wiring: `main.ts` installs the shared Vuetify and the
 design system stylesheets, there is no local `plugins/vuetify.ts`, and

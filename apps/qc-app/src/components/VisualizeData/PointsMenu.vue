@@ -62,7 +62,8 @@
       </template>
       <v-list
         density="compact"
-        min-width="240"
+        min-width="300"
+        class="qc-popover"
         data-testid="tooltips-mode-menu"
       >
         <v-list-subheader
@@ -75,6 +76,7 @@
           :key="opt.value"
           :data-testid="`tooltips-mode-${opt.value}`"
           :active="tooltipsMode === opt.value"
+          color="primary"
           @click="setTooltipsMode(opt.value)"
         >
           <template #prepend>
@@ -98,8 +100,8 @@
 
         <template v-if="tooltipsMode === 'auto'">
           <v-divider class="my-1" />
-          <div class="px-3 pt-1 pb-3">
-            <div class="hs-text-sm text-medium-emphasis mb-2">
+          <div class="px-4 pt-2 pb-3">
+            <div class="hs-text-md text-medium-emphasis mb-3">
               Points stop rendering above this count; only the line
               remains.<br />Raise on fast machines, lower on slow ones.
             </div>
@@ -242,11 +244,12 @@ const applyThreshold = () => {
 }
 
 .points-menu__cell--counter {
-  padding: 0 8px;
+  padding: 0 var(--hs-space-8);
   border-top-left-radius: calc(var(--hs-radius-md) - 1px);
   border-bottom-left-radius: calc(var(--hs-radius-md) - 1px);
   cursor: default;
-  gap: 3px;
+  gap: var(--hs-space-4);
+  font-family: var(--hs-font-data);
   font-size: 0.7rem;
   line-height: 1;
   white-space: nowrap;

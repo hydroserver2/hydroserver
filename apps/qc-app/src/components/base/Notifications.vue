@@ -2,35 +2,43 @@
   <v-snackbar
     v-model="snack.visible"
     :timeout="snack.timeout"
-    :color="snack.color"
-    multi-line
+    color="surface"
+    content-class="qc-toast"
     :location="snack.position"
   >
-    <div class="d-flex align-center ga-4">
-      <v-icon size="45" :icon="icon" />
-      <div>
-        <h6 class="hs-heading">{{ snack.title }}</h6>
-        <div>{{ snack.message }}</div>
-      </div>
-    </div>
+    <template #prepend>
+      <span
+        class="qc-toast__stripe"
+        :class="`bg-${snack.color}`"
+        data-testid="notification-stripe"
+      />
+      <v-icon
+        :icon="icon"
+        :color="snack.color"
+        size="22"
+        data-testid="notification-icon"
+      />
+    </template>
+    <div class="hs-title">{{ snack.title }}</div>
+    <div class="hs-text-sm text-medium-emphasis">{{ snack.message }}</div>
   </v-snackbar>
 </template>
 
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, ref } from 'vue'
 import {
-  mdiAlert,
-  mdiAlertCircle,
-  mdiCheckboxMarkedCircle,
-  mdiInformation,
+  mdiAlertCircleOutline,
+  mdiAlertOutline,
+  mdiCheckCircleOutline,
+  mdiInformationOutline,
 } from '@mdi/js'
 import { Snackbar, Snack, SnackColor } from '@uwrl/qc-utils'
 
 const ICONS: Record<SnackColor, string> = {
-  [SnackColor.Success]: mdiCheckboxMarkedCircle,
-  [SnackColor.Warning]: mdiAlert,
-  [SnackColor.Error]: mdiAlertCircle,
-  [SnackColor.Info]: mdiInformation,
+  [SnackColor.Success]: mdiCheckCircleOutline,
+  [SnackColor.Warning]: mdiAlertOutline,
+  [SnackColor.Error]: mdiAlertCircleOutline,
+  [SnackColor.Info]: mdiInformationOutline,
 }
 
 const snack = ref<Snack>(new Snack())

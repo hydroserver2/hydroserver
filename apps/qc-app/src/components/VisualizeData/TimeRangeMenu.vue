@@ -36,7 +36,7 @@
         Time range &middot; {{ rangeLabel }}
       </v-btn>
     </template>
-    <v-card width="330" class="pa-3" data-testid="time-range-menu">
+    <v-card width="360" class="qc-popover pa-4" data-testid="time-range-menu">
       <v-switch
         v-if="isEditing"
         data-testid="context-toggle"
@@ -45,7 +45,7 @@
         density="compact"
         hide-details
         inset
-        class="mb-2"
+        class="mb-3"
         @update:model-value="setShowSourceContext(!!$event)"
       >
         <template #label>

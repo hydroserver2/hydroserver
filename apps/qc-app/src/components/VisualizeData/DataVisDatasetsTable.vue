@@ -29,7 +29,7 @@
           />
         </template>
 
-        <v-card min-width="260" class="py-1">
+        <v-card min-width="260" class="qc-popover py-1">
           <v-list density="compact" nav>
             <v-list-item
               :prepend-icon="mdiCloseCircleOutline"
@@ -61,8 +61,8 @@
 
           <v-divider />
 
-          <div class="pa-3">
-            <div class="hs-text-sm text-medium-emphasis mb-1">
+          <div class="px-4 pt-3 pb-2">
+            <div class="hs-label text-uppercase text-medium-emphasis mb-1">
               Visible columns
             </div>
             <v-checkbox
@@ -70,6 +70,7 @@
               :key="h.key"
               density="compact"
               hide-details
+              color="primary"
               :label="h.title"
               :model-value="h.visible"
               @update:model-value="h.visible = !!$event"

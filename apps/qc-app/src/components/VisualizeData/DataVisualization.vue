@@ -9,10 +9,10 @@
       >
         <v-progress-circular
           color="primary"
-          :size="56"
-          :width="4"
+          :size="40"
+          :width="3"
           indeterminate
-          class="mb-4"
+          class="mb-3"
         />
         <template v-if="loadingCount">
           <div class="hs-subheading mb-1">
