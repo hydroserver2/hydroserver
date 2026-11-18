@@ -7,7 +7,7 @@
       <template #title>Quality control for "{{ source.name }}"</template>
     </DialogHeader>
 
-    <div class="qc-chooser__body px-6 pt-2 pb-4">
+    <div class="px-6 pt-2 pb-4">
       <div v-if="loading" class="py-6 text-center">
         <v-progress-circular indeterminate color="primary" size="28" />
       </div>
@@ -15,7 +15,7 @@
       <template v-else>
         <HsEmptyState
           v-if="!options.length"
-          class="qc-chooser__empty mb-3"
+          class="mb-3"
           compact
           title="No QC datastreams for this source yet."
         >
@@ -299,10 +299,3 @@ const sessionPeriod = (s: QualityControlSession) =>
 const sessionLabel = (s: QualityControlSession) =>
   s.description || sessionPeriod(s)
 </script>
-
-<style scoped>
-/* The shared compact padding is sized for a panel, not a one-line message. */
-.qc-chooser__body .qc-chooser__empty {
-  padding: var(--hs-space-12) var(--hs-space-20);
-}
-</style>
