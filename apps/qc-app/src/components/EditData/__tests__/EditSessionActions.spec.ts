@@ -3,7 +3,9 @@ import { describe, it, expect } from 'vitest'
 import { createTestVuetify } from '@/utils/test/vuetify'
 import EditSessionActions from '@/components/EditData/EditSessionActions.vue'
 
-const mountActions = (props: Record<string, unknown>) =>
+type ActionsProps = InstanceType<typeof EditSessionActions>['$props']
+
+const mountActions = (props: ActionsProps) =>
   mount(EditSessionActions, {
     props,
     global: { plugins: [createTestVuetify()] },
