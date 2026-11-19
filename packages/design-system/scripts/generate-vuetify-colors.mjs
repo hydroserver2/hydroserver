@@ -78,7 +78,7 @@ const dataVizOutput = [
   ...dataVizList('qualifier'),
   `  context: ${dataVizSingle('context')},`,
   `  contextLabel: ${dataVizSingle('context-label')},`,
-  '} as const',
+  '}',
   '',
 ].join('\n')
 
