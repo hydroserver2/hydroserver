@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createVuetify } from 'vuetify'
 import * as components from 'vuetify/components'
 import * as directives from 'vuetify/directives'
@@ -58,6 +58,38 @@ describe('HsNavRail', () => {
     expect(wrapper.find('[data-testid="hdr"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="ftr"]').exists()).toBe(true)
   })
+
+  it('renders a badge count and omits a zero badge', () => {
+    const wrapper = mount(HsNavRail, {
+      ...mountOpts,
+      props: {
+        items: [
+          { id: 'a', label: 'A', icon: 'M0 0', badge: 3 },
+          { id: 'b', label: 'B', icon: 'M0 0', badge: 0 },
+        ],
+        modelValue: 'a',
+      },
+    })
+    const badges = wrapper.findAll('.hs-nav-rail__badge')
+    expect(badges).toHaveLength(1)
+    expect(badges[0].text()).toBe('3')
+  })
+
+  it('shows an item tooltip on hover, including on a disabled item', async () => {
+    const wrapper = mount(HsNavRail, {
+      ...mountOpts,
+      props: { items, modelValue: 'select' },
+      attachTo: document.body,
+    })
+    expect(wrapper.findAll('.v-tooltip')).toHaveLength(0)
+    await wrapper.findAll('button')[1].trigger('mouseenter')
+    await vi.waitFor(() =>
+      expect(document.querySelector('.v-tooltip')?.textContent).toContain(
+        'Pick data first'
+      )
+    )
+    wrapper.unmount()
+  })
 })
 
 describe('HsNavRailButton', () => {
@@ -86,21 +118,5 @@ describe('HsNavRailButton', () => {
     })
     await disabled.get('button').trigger('click')
     expect(disabled.emitted('click')).toBeUndefined()
-  })
-
-  it('renders a badge count and omits a zero badge', () => {
-    const wrapper = mount(HsNavRail, {
-      ...mountOpts,
-      props: {
-        items: [
-          { id: 'a', label: 'A', icon: 'M0 0', badge: 3 },
-          { id: 'b', label: 'B', icon: 'M0 0', badge: 0 },
-        ],
-        modelValue: 'a',
-      },
-    })
-    const badges = wrapper.findAll('.hs-nav-rail__badge')
-    expect(badges).toHaveLength(1)
-    expect(badges[0].text()).toBe('3')
   })
 })
