@@ -43,4 +43,4 @@ export const hsDataVizColors: HsDataVizColors = {
   ],
   context: '#cfcfcf',
   contextLabel: '#616161',
-} as const
+}
