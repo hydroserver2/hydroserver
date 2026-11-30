@@ -6,6 +6,7 @@ export type HsDataVizColors = {
   qualifier: readonly string[]
   context: string
   contextLabel: string
+  selection: string
 }
 
 export const hsDataVizColors: HsDataVizColors = {
@@ -43,4 +44,5 @@ export const hsDataVizColors: HsDataVizColors = {
   ],
   context: '#cfcfcf',
   contextLabel: '#616161',
+  selection: '#ff0000',
 }

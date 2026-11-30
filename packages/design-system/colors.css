@@ -70,4 +70,7 @@
   /* Context (source) series behind the edit target. */
   --hs-data-context: #cfcfcf;
   --hs-data-context-label: #616161;
+
+  /* Selected points. Pure red so a selection stands out over any series. */
+  --hs-data-selection: #ff0000;
 }
