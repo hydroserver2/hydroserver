@@ -85,6 +85,11 @@ export type AxisChip = {
   chipIdx: number
 }
 
+// Top margin of the main plot. Its tools live in the toolbar above, so it
+// only leaves room for the top tick label. The axis-title chips sit just
+// inside the plot area, offset from this.
+export const PLOT_TOP_MARGIN = 8
+
 // Plot colors come from the design system. Series slot 0 is the QC datastream.
 export const COLORS = hsDataVizColors.series
 export const LABEL_COLORS = hsDataVizColors.label
@@ -772,7 +777,7 @@ export const createPlotlyOption = (
     title: undefined,
     margin: isPreview
       ? { l: 24, r: 24, t: 28, b: 64, pad: 0 }
-      : { l: 24, r: 24, t: 32, b: 64, pad: 0 },
+      : { l: 24, r: 24, t: PLOT_TOP_MARGIN, b: 64, pad: 0 },
     showlegend: false,
   }
 
