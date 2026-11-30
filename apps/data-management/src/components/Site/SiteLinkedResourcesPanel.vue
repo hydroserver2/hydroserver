@@ -11,8 +11,22 @@
       :count="total"
     >
       <template #actions>
-        <div v-if="canEdit" class="hs-table-actions ms-auto">
-          <v-btn-page-action :disabled="busy || !!error" @click="openEditor()">
+        <div v-if="canEdit || rows.length" class="hs-table-actions ms-auto">
+          <v-btn
+            v-if="rows.length"
+            size="small"
+            variant="text"
+            :aria-expanded="showDetails"
+            :aria-controls="listId"
+            @click="showDetails = !showDetails"
+          >
+            {{ showDetails ? 'View less' : 'View more' }}
+          </v-btn>
+          <v-btn-page-action
+            v-if="canEdit"
+            :disabled="busy || !!error"
+            @click="openEditor()"
+          >
             Add resource
           </v-btn-page-action>
         </div>
@@ -125,12 +139,13 @@
 
     <table
       v-if="rows.length"
+      :id="listId"
       class="linked-resources-list"
       aria-label="Linked resource results"
     >
       <tbody>
         <tr
-          v-for="{ resource, url, isFile, extension } in rows"
+          v-for="{ resource, url, isFile, extension, filename } in rows"
           :key="resource.id"
         >
           <td>
@@ -152,14 +167,14 @@
               >
                 <v-icon
                   :icon="isFile ? mdiFileDocument : mdiWeb"
-                  :size="extension ? 22 : 28"
+                  :size="extension ? 16 : 20"
                 />
                 <span v-if="extension" class="resource-extension hs-text-2xs">
                   {{ extension }}
                 </span>
               </div>
 
-              <div class="resource-details">
+              <div class="resource-name">
                 <div class="hs-title">
                   <a
                     v-if="url && !isFile"
@@ -173,22 +188,6 @@
                   </a>
                   <template v-else>{{ resource.name }}</template>
                 </div>
-                <div class="hs-text-sm text-medium-emphasis">
-                  {{ resource.type }} ·
-                  {{
-                    isFile
-                      ? 'File'
-                      : url
-                        ? `Link to ${url.hostname.replace(/^www\./, '')}`
-                        : 'External link'
-                  }}
-                </div>
-                <p
-                  v-if="resource.type !== 'Photo' && resource.description"
-                  class="resource-description hs-text-sm mt-1 mb-0"
-                >
-                  {{ resource.description }}
-                </p>
               </div>
 
               <div class="d-flex flex-shrink-0 ga-1">
@@ -223,6 +222,37 @@
                     @click="openDeleteDialog(resource)"
                   />
                 </template>
+              </div>
+
+              <div v-if="showDetails" class="resource-details hs-text-sm">
+                <div class="text-medium-emphasis">
+                  {{ resource.type }} ·
+                  {{ isFile ? 'File' : 'External link' }}
+                </div>
+                <p
+                  v-if="resource.type !== 'Photo' && resource.description"
+                  class="resource-description mb-0"
+                >
+                  {{ resource.description }}
+                </p>
+                <button
+                  v-if="isFile && filename"
+                  type="button"
+                  class="resource-link text-primary"
+                  :disabled="downloadingId !== null"
+                  @click="downloadResource(resource)"
+                >
+                  {{ filename }}
+                </button>
+                <a
+                  v-else-if="url && !isFile"
+                  :href="url.href"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="resource-link text-primary"
+                >
+                  {{ url.href }}
+                </a>
               </div>
             </div>
           </td>
@@ -347,7 +377,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, useId, watch } from 'vue'
 import hs, { type LinkedResource } from '@hydroserver/client'
 import {
   HsEmptyState,
@@ -510,6 +540,17 @@ function updateSort(sort: SiteResourceSort) {
   search.value = serializeSiteResourceQuery(filters, text, sort)
 }
 
+function urlFilename(url: URL | null) {
+  const filename = url?.pathname.split('/').pop() ?? ''
+  try {
+    return decodeURIComponent(filename)
+  } catch {
+    return filename
+  }
+}
+
+const listId = useId()
+const showDetails = ref(false)
 const rows = computed(() =>
   resources.value.map((resource) => {
     const url = webUrl(resource.link)
@@ -523,7 +564,8 @@ const rows = computed(() =>
     const extension = isFile
       ? url?.pathname.match(/\.([a-z0-9]{1,4})$/i)?.[1].toUpperCase()
       : undefined
-    return { resource, url, isFile, extension }
+    const filename = isFile ? urlFilename(url) : ''
+    return { resource, url, isFile, extension, filename }
   })
 )
 
@@ -727,8 +769,7 @@ async function downloadResource(resource: LinkedResource) {
     const fileResponse = await fetch(url)
     if (!fileResponse.ok) throw new Error('File download failed.')
 
-    const filename =
-      decodeURIComponent(url.pathname.split('/').pop() || '') || resource.name
+    const filename = urlFilename(url) || resource.name
     downloadBlob(await fileResponse.blob(), filename)
   } catch {
     Snackbar.error(`Unable to download ${resource.name}.`)
@@ -788,19 +829,33 @@ async function uploadDroppedPhotos(event: DragEvent) {
 
 .linked-resource-row {
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--hs-space-12);
-  padding: var(--hs-space-12) 0;
+  gap: 0 var(--hs-space-12);
+  padding: var(--hs-space-6) 0;
 }
 
 .linked-resources-list tr + tr .linked-resource-row {
   border-block-start: 1px solid var(--hs-border);
 }
 
+.resource-name,
 .resource-details {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.resource-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--hs-space-4);
+  grid-column: 2 / -1;
+  padding-block-end: var(--hs-space-6);
+}
+
+.resource-link {
+  text-align: start;
 }
 
 .resource-description {
@@ -838,6 +893,6 @@ async function uploadDroppedPhotos(event: DragEvent) {
 
 .resource-extension {
   font-weight: var(--hs-font-weight-bold);
-  line-height: 1.2;
+  line-height: 1;
 }
 </style>

@@ -737,6 +737,11 @@ test.describe('sites and workspaces', () => {
         'https://example.com/site'
       )
       await expect(externalLink).toHaveAttribute('target', '_blank')
+      await expect(page.getByText('Field notes from the visit')).toHaveCount(0)
+      await page
+        .getByRole('region', { name: 'Linked resources', exact: true })
+        .getByRole('button', { name: 'View more' })
+        .click()
       await expect(page.getByText('Field notes from the visit')).toBeVisible()
 
       await page.getByRole('button', { name: 'Edit Site notes' }).click()
