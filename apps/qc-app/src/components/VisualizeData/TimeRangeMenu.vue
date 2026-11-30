@@ -14,6 +14,7 @@
         :prepend-icon="
           showSourceContext ? mdiCalendarRange : mdiEyeOffOutline
         "
+        density="default"
         data-testid="time-range-btn"
         :data-context-on="showSourceContext"
         :title="
@@ -30,6 +31,7 @@
         variant="tonal"
         color="primary"
         :prepend-icon="mdiCalendarRange"
+        density="default"
         data-testid="time-range-btn"
         :title="`Time range: ${rangeLabel}`"
       >
