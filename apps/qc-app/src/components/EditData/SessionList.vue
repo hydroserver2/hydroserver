@@ -44,9 +44,9 @@
           <div class="d-flex flex-column align-end ga-1 flex-shrink-0">
             <v-chip
               v-if="session.id === currentSessionId"
-              size="x-small"
+              size="small"
               color="warning"
-              variant="tonal"
+              variant="flat"
               label
             >
               Editing
@@ -60,7 +60,7 @@
             >
               Return to current
             </v-btn-cancel>
-            <v-chip v-else size="x-small" color="default" variant="tonal" label>
+            <v-chip v-else size="small" color="default" variant="tonal" label>
               View
             </v-chip>
             <slot v-if="session.id === currentSessionId" name="current-action" />

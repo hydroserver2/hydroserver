@@ -139,7 +139,7 @@
               </button>
               <v-chip
                 v-if="shownStepIndex === SNAPSHOT_BASELINE_INDEX"
-                size="x-small"
+                size="small"
                 color="primary"
                 variant="tonal"
                 label
@@ -172,7 +172,7 @@
               >
                 <template #activator="{ props: tp }">
                   <v-btn-icon
-                    size="x-small"
+                    size="small"
                     density="comfortable"
                     v-bind="tp"
                     data-testid="history-snapshot-baseline"
@@ -200,7 +200,7 @@
               >
                 <template #activator="{ props: tp }">
                   <v-btn-icon
-                    size="x-small"
+                    size="small"
                     density="comfortable"
                     v-bind="tp"
                     data-testid="history-reload-btn"
@@ -267,7 +267,7 @@
                 :data-testid="`history-item-${index}`"
               >
                 <div
-                  class="edit-history__row px-3 py-1 d-flex align-center"
+                  class="edit-history__row px-3 py-1 d-flex align-start"
                   :class="{
                     'edit-history__row--loading': entry.execution?.inFlight,
                     'edit-history__row--open': openIndex === index,
@@ -307,138 +307,143 @@
                     class="mr-2"
                   />
 
-                  <!-- Grows as one unit so the badge sits against the title text. -->
-                  <button
-                    type="button"
-                    class="edit-history__step edit-history__title flex-grow-1 d-flex flex-column align-start"
-                    :data-testid="`history-step-btn-${index}`"
-                    :disabled="!canStepTo || entry.execution?.inFlight"
-                    :title="stepTitle(index)"
-                    @click.stop="onRowReload(index)"
-                  >
-                    <span class="d-flex align-center ga-1 w-100">
-                      <span class="edit-history__method hs-text-sm text-truncate font-weight-medium">
-                        {{ formatMethod(entry.method) }}
+                  <!-- Title over its controls, so the controls line up under the title. -->
+                  <div class="edit-history__body flex-grow-1 d-flex flex-column">
+                    <button
+                      type="button"
+                      class="edit-history__step edit-history__title w-100 d-flex flex-column align-start"
+                      :data-testid="`history-step-btn-${index}`"
+                      :disabled="!canStepTo || entry.execution?.inFlight"
+                      :title="stepTitle(index)"
+                      @click.stop="onRowReload(index)"
+                    >
+                      <span class="d-flex align-center ga-1 w-100">
+                        <span class="edit-history__method hs-text-sm text-truncate font-weight-medium">
+                          {{ formatMethod(entry.method) }}
+                        </span>
+
+                        <v-tooltip v-if="entry.comment" location="start" :text="entry.comment">
+                          <template #activator="{ props: tp }">
+                            <v-icon
+                              v-bind="tp"
+                              :data-testid="`history-comment-badge-${index}`"
+                              :icon="mdiCommentTextOutline"
+                              size="14"
+                              color="primary"
+                              class="flex-shrink-0"
+                            />
+                          </template>
+                        </v-tooltip>
                       </span>
 
-                      <v-tooltip v-if="entry.comment" location="start" :text="entry.comment">
-                        <template #activator="{ props: tp }">
-                          <v-icon
-                            v-bind="tp"
-                            :data-testid="`history-comment-badge-${index}`"
-                            :icon="mdiCommentTextOutline"
-                            size="14"
-                            color="primary"
-                            class="flex-shrink-0"
-                          />
-                        </template>
-                      </v-tooltip>
-                    </span>
+                      <span
+                        v-if="stepExtent(entry)"
+                        class="edit-history__extent hs-text-2xs hs-font-data text-medium-emphasis text-truncate w-100"
+                        :data-testid="`history-extent-${index}`"
+                      >
+                        {{ stepExtent(entry) }}
+                      </span>
+                    </button>
 
-                    <span
-                      v-if="stepExtent(entry)"
-                      class="edit-history__extent hs-text-2xs hs-font-data text-medium-emphasis text-truncate w-100"
-                      :data-testid="`history-extent-${index}`"
-                    >
-                      {{ stepExtent(entry) }}
-                    </span>
-                  </button>
+                    <div class="edit-history__controls d-flex align-center ga-2 w-100">
+                      <v-chip
+                        v-if="shownStepIndex === index"
+                        size="small"
+                        color="primary"
+                        variant="tonal"
+                        label
+                        class="flex-shrink-0"
+                        :data-testid="`history-loaded-${index}`"
+                      >
+                        Showing
+                      </v-chip>
+                      <v-spacer />
 
-                  <v-chip
-                    v-if="shownStepIndex === index"
-                    size="x-small"
-                    color="primary"
-                    variant="tonal"
-                    label
-                    class="mr-1 flex-shrink-0"
-                    :data-testid="`history-loaded-${index}`"
-                  >
-                    Showing
-                  </v-chip>
+                      <div class="d-flex align-center ga-2 flex-shrink-0">
+                        <v-tooltip
+                          v-if="isApplied(index) && entry.execution?.status === 'failed'"
+                          location="start"
+                          text="Operation failed: see console for details"
+                        >
+                          <template #activator="{ props: tp }">
+                            <v-icon
+                              v-bind="tp"
+                              :data-testid="`history-failed-${index}`"
+                              :icon="mdiAlertCircle"
+                              size="14"
+                              color="error"
+                            />
+                          </template>
+                        </v-tooltip>
 
-                  <div class="d-flex align-center ga-2 flex-shrink-0">
-                    <v-tooltip
-                      v-if="isApplied(index) && entry.execution?.status === 'failed'"
-                      location="start"
-                      text="Operation failed: see console for details"
-                    >
-                      <template #activator="{ props: tp }">
-                        <v-icon
-                          v-bind="tp"
-                          :data-testid="`history-failed-${index}`"
-                          :icon="mdiAlertCircle"
+                        <!-- `!= null` so a replay that measures 0ms still reads as
+                             having run. -->
+                        <span
+                          v-if="isApplied(index) && entry.execution?.durationMs != null"
+                          :data-testid="`history-duration-${index}`"
+                          class="hs-text-sm text-medium-emphasis"
+                        >
+                          {{ formatDuration(entry.execution.durationMs) }}
+                        </span>
+
+                        <v-progress-circular
+                          v-if="entry.execution?.inFlight"
                           size="14"
-                          color="error"
+                          width="2"
+                          color="primary"
+                          indeterminate
                         />
-                      </template>
-                    </v-tooltip>
 
-                    <!-- `!= null` so a replay that measures 0ms still reads as
-                         having run. -->
-                    <span
-                      v-if="isApplied(index) && entry.execution?.durationMs != null"
-                      :data-testid="`history-duration-${index}`"
-                      class="hs-text-sm text-medium-emphasis"
-                    >
-                      {{ formatDuration(entry.execution.durationMs) }}
-                    </span>
-
-                    <v-progress-circular
-                      v-if="entry.execution?.inFlight"
-                      size="14"
-                      width="2"
-                      color="primary"
-                      indeterminate
-                    />
-
-                    <v-tooltip
-                      location="start"
-                      :text="
-                        snapshotShown(index)
-                          ? 'Remove this comparison line'
-                          : 'Plot this step as a comparison line'
-                      "
-                    >
-                      <template #activator="{ props: tp }">
-                        <v-btn-icon
-                          size="x-small"
-                          density="comfortable"
-                          v-bind="tp"
-                          :data-testid="`history-snapshot-${index}`"
-                          aria-label="Plot this step as a comparison line"
-                          :icon="
+                        <v-tooltip
+                          location="start"
+                          :text="
                             snapshotShown(index)
-                              ? mdiChartLineVariant
-                              : mdiChartLine
+                              ? 'Remove this comparison line'
+                              : 'Plot this step as a comparison line'
                           "
-                          :color="snapshotShown(index) ? 'primary' : undefined"
-                          :disabled="isBuilding || entry.execution?.inFlight"
-                          @click.stop="onToggleSnapshot(index)"
-                        />
-                      </template>
-                    </v-tooltip>
+                        >
+                          <template #activator="{ props: tp }">
+                            <v-btn-icon
+                              size="small"
+                              density="comfortable"
+                              v-bind="tp"
+                              :data-testid="`history-snapshot-${index}`"
+                              aria-label="Plot this step as a comparison line"
+                              :icon="
+                                snapshotShown(index)
+                                  ? mdiChartLineVariant
+                                  : mdiChartLine
+                              "
+                              :color="snapshotShown(index) ? 'primary' : undefined"
+                              :disabled="isBuilding || entry.execution?.inFlight"
+                              @click.stop="onToggleSnapshot(index)"
+                            />
+                          </template>
+                        </v-tooltip>
 
-                    <!-- Trailing entry only: earlier steps are previewed, not
-                         undone. Never on a committed session. -->
-                    <v-tooltip
-                      v-if="index === editHistory.length - 1 && !isReadOnly"
-                      location="start"
-                      text="Undo this step"
-                    >
-                      <template #activator="{ props: tp }">
-                        <v-btn-icon
-                          size="x-small"
-                          density="comfortable"
-                          v-bind="tp"
-                          :data-testid="`history-undo-${index}`"
-                          aria-label="Undo this step"
-                          :icon="mdiUndoVariant"
-                          color="error"
-                          :disabled="isUpdating"
-                          @click.stop="onUndo"
-                        />
-                      </template>
-                    </v-tooltip>
+                        <!-- Trailing entry only: earlier steps are previewed, not
+                             undone. Never on a committed session. -->
+                        <v-tooltip
+                          v-if="index === editHistory.length - 1 && !isReadOnly"
+                          location="start"
+                          text="Undo this step"
+                        >
+                          <template #activator="{ props: tp }">
+                            <v-btn-icon
+                              size="small"
+                              density="comfortable"
+                              v-bind="tp"
+                              :data-testid="`history-undo-${index}`"
+                              aria-label="Undo this step"
+                              :icon="mdiUndoVariant"
+                              color="error"
+                              :disabled="isUpdating"
+                              @click.stop="onUndo"
+                            />
+                          </template>
+                        </v-tooltip>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -848,6 +853,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   background-color: rgba(var(--v-theme-on-surface), 0.05);
 }
 
+.edit-history__body,
 .edit-history__title {
   min-width: 0;
   line-height: inherit;
