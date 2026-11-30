@@ -18,7 +18,6 @@ import { DENSITY_HIDE_MARKERS, Y_AXIS_KEY_RE } from './internal'
 import { formatDateTime } from '@/utils/time'
 import { fromPlot, plotCoordToDate, plotX, toPlotDate, toPlotX } from './plotTime'
 import { undoZoom, redoZoom } from './zoom'
-import { themeHex } from './themeColor'
 
 /**
  * Return type of `createPlotlyOption`. Plan 03-03 will reuse this shape
@@ -579,7 +578,7 @@ export const createPlotlyOption = (
     if (isQc) {
       trace.marker = { ...(trace.marker ?? {}), color: COLORS[0] }
       // Red is reserved for selection; no series or flag palette uses it.
-      trace.selected = { marker: { color: themeHex('error'), opacity: 1 } }
+      trace.selected = { marker: { color: hsDataVizColors.selection, opacity: 1 } }
 
       // Data is pre-windowed in the record, so plot indices already align
       // with it; no offset needed.

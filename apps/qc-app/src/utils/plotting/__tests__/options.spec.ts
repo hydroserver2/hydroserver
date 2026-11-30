@@ -393,6 +393,13 @@ describe('createPlotlyOption', () => {
     expect(main.marker.opacity).toBe(0)
   })
 
+  it('colors the QC selection with the data-viz selection role', () => {
+    qcDatastream.value = { id: 'qc' }
+    const opts = createPlotlyOption([makeSeries({ id: 'qc' })])
+    const qc = opts.traces.find((t: any) => t.id === 'qc') as any
+    expect(qc.selected.marker.color).toBe(hsDataVizColors.selection)
+  })
+
   it('puts the first series on the primary axis when nothing is being edited', () => {
     const a = makeSeries({ id: 'a' })
     const b = makeSeries({ id: 'b', color: COLORS[2] })
