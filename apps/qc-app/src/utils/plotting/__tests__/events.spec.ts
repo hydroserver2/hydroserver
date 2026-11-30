@@ -152,6 +152,41 @@ describe('handleNewPlot', () => {
     expect(pendingShareZoom.value).toBeNull()
   })
 
+  it('keeps a share zoom for an axis the plot does not have yet', async () => {
+    const { handleNewPlot } = await import('@/utils/plotting/events')
+    const Plotly = (await import('plotly.js-dist')).default
+    const relayout = Plotly.relayout as unknown as ReturnType<typeof vi.fn>
+    relayout.mockClear()
+    pendingShareZoom.value = {
+      xRange: [1, 2],
+      yRanges: { y: [0, 4], y2: [6, 14] },
+      source: 'user',
+    }
+    plotlyOptions.value = { traces: [{ id: 'edit', x: [1, 2] }], layout: {}, config: {} }
+    await handleNewPlot(fakeGraphDiv({ xaxis: {}, yaxis: {} }) as unknown as HTMLElement)
+
+    const first = relayout.mock.calls[0]![1] as Record<string, unknown>
+    expect(first['yaxis.range']).toEqual([0, 4])
+    expect(Object.keys(first).some((k) => k.startsWith('yaxis2'))).toBe(false)
+    expect(pendingShareZoom.value).toEqual({
+      xRange: null,
+      yRanges: { y2: [6, 14] },
+      source: 'user',
+    })
+
+    plotlyOptions.value = {
+      traces: [{ id: 'edit', x: [1, 2] }, { id: 'other', x: [1, 2] }],
+      layout: {},
+      config: {},
+    }
+    await handleNewPlot(
+      fakeGraphDiv({ xaxis: {}, yaxis: {}, yaxis2: {} }) as unknown as HTMLElement
+    )
+    const second = relayout.mock.calls[1]![1] as Record<string, unknown>
+    expect(second).toEqual({ 'yaxis2.range': [6, 14], 'yaxis2.autorange': false })
+    expect(pendingShareZoom.value).toBeNull()
+  })
+
   it('continues a queued draw after an earlier draw fails', async () => {
     const { handleNewPlot } = await import('@/utils/plotting/events')
     plotlyRef.value = fakeGraphDiv({})
