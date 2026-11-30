@@ -457,7 +457,7 @@
          collapsed. -->
     <div
       v-if="$slots.footer"
-      class="edit-history__footer d-flex align-center ga-2 flex-shrink-0 px-2 pb-2"
+      class="edit-history__footer d-flex align-center justify-end ga-2 flex-shrink-0 px-2 pb-2"
       :class="isCollapsed ? 'pt-2' : 'pt-0'"
     >
       <slot name="footer" />
