@@ -9,7 +9,7 @@
         data-testid="site-photo-carousel-view-all"
         @click="emit('view-all')"
       >
-        View all {{ photos.length }}
+        View all {{ photoCount ?? photos.length }}
       </v-btn>
     </div>
 
@@ -52,7 +52,7 @@ import { computed, ref, watch } from 'vue'
 import type { LinkedResource } from '@hydroserver/client'
 import { mdiChevronLeft, mdiChevronRight } from '@mdi/js'
 
-const props = defineProps<{ photos: LinkedResource[] }>()
+const props = defineProps<{ photos: LinkedResource[]; photoCount?: number }>()
 const emit = defineEmits<{
   open: [photo: LinkedResource]
   'view-all': []

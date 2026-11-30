@@ -249,6 +249,12 @@ class MonitoringSiteProperties(BaseGetResponse, MonitoringSiteAttributeFields):
     tags: dict[str, str] = {}
     monitoring_site_linked_resources: list[LinkedResourceGetResponse] = Field(..., alias="linkedResources")
 
+    @staticmethod
+    def resolve_monitoring_site_linked_resources(obj, context):
+        if context and not context.get("include_linked_resources", True):
+            return []
+        return obj.monitoring_site_linked_resources
+
 
 class MonitoringSiteResponse(MonitoringSiteProperties, MonitoringSiteLocationFields, ItemId):
     pass

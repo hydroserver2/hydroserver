@@ -4,17 +4,12 @@
     class="site-datastreams"
     aria-labelledby="site-datastreams-heading"
   >
-    <div class="hs-table-tools site-datastreams__tools">
-      <div class="site-datastreams__tools-primary">
-        <div class="site-datastreams__heading">
-          <h2 id="site-datastreams-heading" class="hs-subheading">
-            Datastreams
-          </h2>
-          <span class="hs-text-sm site-datastreams__count">
-            {{ tableDatastreams.length }} available
-          </span>
-        </div>
-
+    <SiteTableHeader
+      heading-id="site-datastreams-heading"
+      title="Datastreams"
+      :count="tableDatastreams.length"
+    >
+      <template #actions>
         <div class="hs-table-actions">
           <v-btn
             size="small"
@@ -49,115 +44,113 @@
             Add datastream
           </v-btn-page-action>
         </div>
-      </div>
-
-      <HsQuerySearchInput
-        :model-value="search"
-        placeholder="Search datastreams…"
-        aria-label="Search datastreams"
-        :qualifiers="searchQualifiers"
-        @update:model-value="updateSearch"
-        @clear="clearSearch"
-      />
-    </div>
-
-    <div class="site-datastreams__table-card">
-      <div class="site-datastreams__table-controls">
-        <div class="site-datastreams__filter-header-content">
-          <div class="site-datastreams__filters">
-            <HsTableFilterMenu
-              v-for="filter in filterDefinitions"
-              :key="filter.key"
-              v-model:search="filterSearches[filter.key]"
-              :title="`Filter by ${filter.label}`"
-              :label="filter.label"
-              :section-label="filter.sectionLabel"
-              :options="filter.options"
-              :selected="parsedSearch.filters[filter.key]"
-              case-insensitive
-              :empty-text="`No ${filter.label.toLowerCase()} found`"
-              @toggle="toggleFilter(filter.key, $event)"
+      </template>
+      <template #search>
+        <HsQuerySearchInput
+          :model-value="search"
+          placeholder="Search datastreams…"
+          aria-label="Search datastreams"
+          :qualifiers="searchQualifiers"
+          @update:model-value="updateSearch"
+          @clear="clearSearch"
+        />
+      </template>
+      <template #filters>
+        <HsTableFilterMenu
+          v-for="filter in filterDefinitions"
+          :key="filter.key"
+          v-model:search="filterSearches[filter.key]"
+          :title="`Filter by ${filter.label}`"
+          :label="filter.label"
+          :section-label="filter.sectionLabel"
+          :options="filter.options"
+          :selected="parsedSearch.filters[filter.key]"
+          case-insensitive
+          :empty-text="`No ${filter.label.toLowerCase()} found`"
+          @toggle="toggleFilter(filter.key, $event)"
+        >
+          <template #activator="{ props: menuProps }">
+            <v-btn
+              v-bind="menuProps"
+              variant="text"
+              size="small"
+              class="site-table-header__filter-button"
+              :class="{
+                'site-table-header__filter-button--active':
+                  filter.selectedCount > 0,
+              }"
+              :append-icon="mdiChevronDown"
+              :aria-label="`Filter by ${filter.label.toLowerCase()}`"
             >
-              <template #activator="{ props: menuProps }">
-                <v-btn
-                  v-bind="menuProps"
-                  variant="text"
-                  size="small"
-                  class="site-datastreams__filter-button"
+              {{ filter.label }}
+              <span
+                v-if="filter.selectedCount"
+                class="site-table-header__filter-count"
+              >
+                {{ filter.selectedCount }}
+              </span>
+            </v-btn>
+          </template>
+        </HsTableFilterMenu>
+      </template>
+      <template #sort>
+        <v-menu location="bottom end" attach="body">
+          <template #activator="{ props: menuProps }">
+            <v-btn
+              v-bind="menuProps"
+              variant="text"
+              size="small"
+              :prepend-icon="mdiSort"
+              :append-icon="mdiChevronDown"
+              class="site-table-header__sort-button"
+            >
+              {{ sortButtonLabel }}
+            </v-btn>
+          </template>
+          <v-list class="site-datastreams__sort-menu" density="comfortable">
+            <div class="site-datastreams__sort-menu-title">Sort by</div>
+            <v-list-item
+              v-for="option in sortOptions"
+              :key="option.key"
+              @click="setSortKey(option.key)"
+            >
+              <template #prepend>
+                <v-icon
+                  :icon="mdiCheck"
                   :class="{
-                    'site-datastreams__filter-button--active': filter.selectedCount > 0,
+                    'site-datastreams__sort-check--hidden':
+                      activeSort.key !== option.key,
                   }"
-                  :append-icon="mdiChevronDown"
-                  :aria-label="`Filter by ${filter.label.toLowerCase()}`"
-                >
-                  {{ filter.label }}
-                  <span
-                    v-if="filter.selectedCount"
-                    class="site-datastreams__filter-count"
-                  >
-                    {{ filter.selectedCount }}
-                  </span>
-                </v-btn>
+                />
               </template>
-            </HsTableFilterMenu>
-          </div>
-
-          <v-menu location="bottom end" attach="body">
-            <template #activator="{ props: menuProps }">
-              <v-btn
-                v-bind="menuProps"
-                variant="text"
-                size="small"
-                :prepend-icon="mdiSort"
-                :append-icon="mdiChevronDown"
-                class="site-datastreams__sort-button"
-              >
-                {{ sortButtonLabel }}
-              </v-btn>
-            </template>
-            <v-list class="site-datastreams__sort-menu" density="comfortable">
-              <div class="site-datastreams__sort-menu-title">Sort by</div>
-              <v-list-item
-                v-for="option in sortOptions"
-                :key="option.key"
-                @click="setSortKey(option.key)"
-              >
-                <template #prepend>
-                  <v-icon
-                    :icon="mdiCheck"
-                    :class="{
-                      'site-datastreams__sort-check--hidden':
-                        activeSort.key !== option.key,
-                    }"
-                  />
-                </template>
-                <v-list-item-title>{{ option.label }}</v-list-item-title>
-              </v-list-item>
-              <v-divider class="my-1" />
-              <div class="site-datastreams__sort-menu-title">Order</div>
-              <v-list-item
-                v-for="option in sortOrderOptions"
-                :key="option.order"
-                @click="setSortOrder(option.order)"
-              >
-                <template #prepend>
-                  <v-icon :icon="option.icon" />
-                </template>
-                <v-list-item-title>{{ option.label }}</v-list-item-title>
-                <template #append>
-                  <v-icon
-                    :icon="mdiCheck"
-                    :class="{
-                      'site-datastreams__sort-check--hidden':
-                        activeSort.order !== option.order,
-                    }"
-                  />
-                </template>
-              </v-list-item>
-            </v-list>
-          </v-menu>
-        </div>
-      </div>
+              <v-list-item-title>{{ option.label }}</v-list-item-title>
+            </v-list-item>
+            <v-divider class="my-1" />
+            <div class="site-datastreams__sort-menu-title">Order</div>
+            <v-list-item
+              v-for="option in sortOrderOptions"
+              :key="option.order"
+              @click="setSortOrder(option.order)"
+            >
+              <template #prepend>
+                <v-icon :icon="option.icon" />
+              </template>
+              <v-list-item-title>{{ option.label }}</v-list-item-title>
+              <template #append>
+                <v-icon
+                  :icon="mdiCheck"
+                  :class="{
+                    'site-datastreams__sort-check--hidden':
+                      activeSort.order !== option.order,
+                  }"
+                />
+              </template>
+            </v-list-item>
+          </v-list>
+        </v-menu>
+      </template>
+    </SiteTableHeader>
+    <div class="site-datastreams__table-card">
       <table class="site-datastreams__table hs-text-sm">
         <tbody>
           <tr
@@ -648,6 +641,7 @@ import { Datastream, Workspace, type StatusType } from '@hydroserver/client'
 import { useWorkspacePermissions } from '@/composables/useWorkspacePermissions'
 import { useTableLogic } from '@/composables/useTableLogic'
 import { Snackbar } from '@/utils/notifications'
+import SiteTableHeader from '@/components/Site/SiteTableHeader.vue'
 import { HsTableFilterMenu, HsCopyButton } from '@hydroserver/design-system/vue'
 import { downloadDatastreamCsv } from '@/utils/csvExport'
 import { formatTime } from '@/utils/time'
@@ -2389,49 +2383,16 @@ watch(
 .site-datastreams {
   min-width: 0;
 }
-/* No top margin: the site page's tab panel already pads the top, so the
-   buttons line up with the Photos and Rating curves tabs. */
-.site-datastreams__tools {
-  flex-wrap: wrap;
-  align-items: flex-end;
-  margin-top: 0;
-}
-.site-datastreams__tools-primary,
-.site-datastreams__heading,
-.site-datastreams__table-controls,
-.site-datastreams__filter-header-content,
-.site-datastreams__filters,
 .site-datastreams__row-actions,
 .site-datastreams__private-data,
 .site-datastreams__latest {
   display: flex;
   align-items: center;
 }
-.site-datastreams__tools-primary {
-  flex: 1 1 28rem;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--hs-space-12);
-}
-.site-datastreams__heading {
-  gap: var(--hs-space-8);
-  align-items: baseline;
-}
-.site-datastreams__heading h2 {
-  margin: 0;
-}
-.site-datastreams__count,
-.site-datastreams__latest,
-.site-datastreams__details dt,
 .site-datastreams__empty,
-.site-datastreams__private-data {
+.site-datastreams__details dt,
+.site-datastreams__latest {
   color: var(--hs-text-secondary);
-}
-.site-datastreams__tools :deep(.hs-query-search) {
-  flex: 1 0 100%;
-  width: 100%;
-  max-width: none;
-  margin-left: 0;
 }
 /* The rows sit directly on the page's tab card: no extra bordered wrapper or
    tinted backdrop, just the filter bar and one card per datastream. */
@@ -2439,38 +2400,6 @@ watch(
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-}
-.site-datastreams__table-controls {
-  padding: var(--hs-space-6) var(--hs-space-8);
-  background: var(--hs-surface-muted);
-  border-radius: var(--hs-radius-md);
-}
-.site-datastreams__filter-header-content {
-  width: 100%;
-  justify-content: space-between;
-  gap: var(--hs-space-8);
-}
-.site-datastreams__filters {
-  flex-wrap: wrap;
-  gap: var(--hs-space-4);
-}
-.site-datastreams__filter-button,
-.site-datastreams__sort-button {
-  color: var(--hs-text-primary);
-  text-transform: none;
-}
-.site-datastreams__filter-button--active {
-  color: rgb(var(--v-theme-primary)) !important;
-}
-.site-datastreams__filter-count {
-  min-width: var(--hs-space-16);
-  padding-inline: var(--hs-space-4);
-  color: rgb(var(--v-theme-on-primary));
-  font-size: var(--hs-font-2xs);
-  line-height: var(--hs-space-16);
-  text-align: center;
-  background: rgb(var(--v-theme-primary));
-  border-radius: var(--hs-radius-pill);
 }
 .site-datastreams__table tbody {
   display: flex;
@@ -2683,16 +2612,6 @@ watch(
   }
 }
 @media (max-width: 40rem) {
-  .site-datastreams__tools-primary,
-  .site-datastreams__filter-header-content {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  /* .hs-table-tools stacks vertically on phones, where a 28rem basis would
-     become a 28rem-tall gap under the heading. */
-  .site-datastreams__tools-primary {
-    flex-basis: auto;
-  }
   .site-datastreams__sparkline {
     flex-basis: calc(4 * var(--hs-space-32));
   }

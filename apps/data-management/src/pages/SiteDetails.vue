@@ -169,9 +169,10 @@
 
         <aside class="site-details-aside" aria-label="About this site">
           <SitePhotoCarousel
-            :photos="photos ?? []"
+            :photos="photos"
+            :photo-count="photoCount"
             @open="openPhoto"
-            @view-all="activeTab = 'photos'"
+            @view-all="showAllPhotos"
           />
 
           <v-card class="site-details-card" flat>
@@ -262,10 +263,18 @@
                 {{ datastreamCount }}
               </v-chip>
             </v-tab>
-            <v-tab value="photos" data-testid="site-tab-photos">
-              Photos
-              <v-chip size="x-small" variant="tonal" class="ml-2">
-                {{ photos?.length ?? 0 }}
+            <v-tab
+              value="linked-resources"
+              data-testid="site-tab-linked-resources"
+            >
+              Linked resources
+              <v-chip
+                v-if="linkedResourceCount !== null"
+                size="x-small"
+                variant="tonal"
+                class="ml-2"
+              >
+                {{ linkedResourceCount }}
               </v-chip>
             </v-tab>
             <v-tab value="rating-curves" data-testid="site-tab-rating-curves">
@@ -292,15 +301,20 @@
               </div>
             </v-window-item>
             <v-window-item
-              value="photos"
+              value="linked-resources"
               :transition="false"
               :reverse-transition="false"
             >
-              <SitePhotosPanel
-                :monitoring-site-id="monitoringSiteId"
-                :can-edit="canEditMonitoringSite"
-                @open="openPhoto"
-              />
+              <div class="site-details-tabs__panel">
+                <SiteLinkedResourcesPanel
+                  :monitoring-site-id="monitoringSiteId"
+                  :can-edit="canEditMonitoringSite"
+                  :active="activeTab === 'linked-resources'"
+                  :show-photos-request="showPhotosRequest"
+                  @changed="refreshResourceSummary"
+                  @open-photo="openPhoto"
+                />
+              </div>
             </v-window-item>
             <v-window-item
               value="rating-curves"
@@ -370,7 +384,6 @@
 <script setup lang="ts">
 import { onMounted, computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { usePhotosStore } from '@/store/photos'
 import { useMonitoringSiteStore } from '@/store/monitoringSite'
 import { useTagStore } from '@/store/tags'
 import { storeToRefs } from 'pinia'
@@ -387,7 +400,7 @@ import SiteAccessControl from '@/components/Site/SiteAccessControl.vue'
 import DatastreamTable from '@/components/Datastream/DatastreamTable.vue'
 import SiteDeleteModal from '@/components/Site/SiteDeleteModal.vue'
 import SitePhotoCarousel from '@/components/Site/SitePhotoCarousel.vue'
-import SitePhotosPanel from '@/components/Site/SitePhotosPanel.vue'
+import SiteLinkedResourcesPanel from '@/components/Site/SiteLinkedResourcesPanel.vue'
 import SiteTagList from '@/components/Site/SiteTagList.vue'
 import SiteDescription from '@/components/Site/SiteDescription.vue'
 import RatingCurveTable from '@/components/Orchestration/data-products/RatingCurveTable.vue'
@@ -423,16 +436,16 @@ const targetDatastreamId = computed(() => {
   return Array.isArray(param) ? (param[0] ?? '') : `${param ?? ''}`
 })
 
-const siteTabs = ['datastreams', 'photos', 'rating-curves'] as const
+const siteTabs = ['datastreams', 'linked-resources', 'rating-curves'] as const
 type SiteTab = (typeof siteTabs)[number]
 
-// The selected tab lives in the URL (?tab=photos) so views can be linked and
-// the back button works. A ?datastream= deep link always opens Datastreams.
+// Preserve old photo deep links. A datastream deep link always opens Datastreams.
 const activeTab = computed<SiteTab>({
   get() {
     if (targetDatastreamId.value) return 'datastreams'
     const param = route.query.tab
     const value = Array.isArray(param) ? param[0] : param
+    if (value === 'photos') return 'linked-resources'
     return siteTabs.includes(value as SiteTab)
       ? (value as SiteTab)
       : 'datastreams'
@@ -452,7 +465,12 @@ const orchestrationIngestionRoute = computed(() => ({
     site_id: monitoringSiteId,
   },
 }))
-const { photos } = storeToRefs(usePhotosStore())
+const linkedResourceCount = ref<number | null>(null)
+const photos = ref<LinkedResource[]>([])
+const photoCount = ref(0)
+const showPhotosRequest = ref(0)
+let resourceSummaryRequest = 0
+let photoSummaryRequest = 0
 const workspace = ref<Workspace>()
 
 const {
@@ -481,10 +499,11 @@ const ratingCurveCount = ref(0)
 const datastreamCount = ref<number | null>(null)
 const selectedPhotoIndex = ref<number | null>(null)
 const isPhotoViewerOpen = ref(false)
-const hasMultiplePhotos = computed(() => (photos.value?.length ?? 0) > 1)
+const viewerPhotos = ref<LinkedResource[]>([])
+const hasMultiplePhotos = computed(() => viewerPhotos.value.length > 1)
 const selectedPhoto = computed(() => {
   if (selectedPhotoIndex.value === null) return null
-  return photos.value?.[selectedPhotoIndex.value] ?? null
+  return viewerPhotos.value[selectedPhotoIndex.value] ?? null
 })
 
 const locationDetails = computed(() => {
@@ -520,13 +539,47 @@ function switchToAccessControlModal() {
   isAccessControlModalOpen.value = true
 }
 
-async function loadMonitoringSitePhotos() {
-  const res = await hs.monitoringSites.getLinkedResources(monitoringSiteId)
-  if (!res.ok || !Array.isArray(res.data)) return
+async function refreshResourceSummary(photosChanged = true) {
+  const request = ++resourceSummaryRequest
+  const galleryRequest = photosChanged ? ++photoSummaryRequest : null
+  const countRequest = hs.monitoringSites.getLinkedResources(monitoringSiteId, {
+    limit: 0,
+  })
+  const photoRequest = photosChanged
+    ? hs.monitoringSites.getLinkedResources(monitoringSiteId, {
+        type: ['Photo'],
+        limit: 10,
+      })
+    : null
 
-  photos.value = res.data.filter(
-    (linkedResource: LinkedResource) => linkedResource.type === 'Photo'
-  )
+  const [count, gallery] = await Promise.allSettled([
+    countRequest,
+    photoRequest,
+  ])
+  if (
+    request === resourceSummaryRequest &&
+    count.status === 'fulfilled' &&
+    count.value.ok
+  ) {
+    const countMatched = count.value.meta?.numberMatched
+    if (typeof countMatched === 'number')
+      linkedResourceCount.value = countMatched
+  }
+  if (
+    galleryRequest === photoSummaryRequest &&
+    gallery.status === 'fulfilled' &&
+    gallery.value?.ok
+  ) {
+    photos.value = gallery.value.data
+    const photoMatches = gallery.value.meta?.numberMatched
+    photoCount.value =
+      typeof photoMatches === 'number' ? photoMatches : photos.value.length
+  }
+}
+
+function showAllPhotos() {
+  showPhotosRequest.value++
+  activeTab.value = 'linked-resources'
 }
 
 async function loadRatingCurveCount() {
@@ -553,21 +606,21 @@ function onSiteFormClosed() {
 }
 
 function openPhoto(photo: LinkedResource) {
-  const index = photos.value?.findIndex((p) => p.id === photo.id) ?? -1
-  if (index < 0) return
-  selectedPhotoIndex.value = index
+  const index = photos.value.findIndex(({ id }) => id === photo.id)
+  viewerPhotos.value = index < 0 ? [photo, ...photos.value] : photos.value
+  selectedPhotoIndex.value = Math.max(index, 0)
   isPhotoViewerOpen.value = true
 }
 
 function showPrevPhoto() {
-  if (!photos.value?.length || selectedPhotoIndex.value === null) return
-  const total = photos.value.length
+  if (!viewerPhotos.value.length || selectedPhotoIndex.value === null) return
+  const total = viewerPhotos.value.length
   selectedPhotoIndex.value = (selectedPhotoIndex.value - 1 + total) % total
 }
 
 function showNextPhoto() {
-  if (!photos.value?.length || selectedPhotoIndex.value === null) return
-  const total = photos.value.length
+  if (!viewerPhotos.value.length || selectedPhotoIndex.value === null) return
+  const total = viewerPhotos.value.length
   selectedPhotoIndex.value = (selectedPhotoIndex.value + 1) % total
 }
 
@@ -592,19 +645,35 @@ async function onDeleteMonitoringSite() {
 }
 
 onMounted(async () => {
-  photos.value = []
   void loadRatingCurveCount().catch((error) =>
     console.error('Error fetching rating curves from DB', error)
   )
-  void loadMonitoringSitePhotos().catch((error) =>
-    console.error('Error fetching photos from DB', error)
-  )
+  void refreshResourceSummary()
   void loadDatastreamCount().catch((error) =>
     console.error('Error fetching datastream count', error)
   )
 
   const monitoringSiteResponse = await hs.monitoringSites
-    .getItem(monitoringSiteId)
+    .getItem(monitoringSiteId, {
+      properties: [
+        'id',
+        'workspaceId',
+        'name',
+        'description',
+        'type',
+        'code',
+        'tags',
+        'latitude',
+        'longitude',
+        'elevationM',
+        'elevationDatum',
+        'adminArea1',
+        'adminArea2',
+        'country',
+        'isPrivate',
+        'dataDisclaimer',
+      ].join(','),
+    })
     .catch((error: any) => {
       if (parseInt(error.status) === 403) authorized.value = false
       else console.error('Error fetching monitoringSite', error)

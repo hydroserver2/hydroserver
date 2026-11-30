@@ -39,7 +39,7 @@ describe('SitePhotoCarousel', () => {
     expect(wrapper.text()).toContain('2 of 2')
   })
 
-  it('asks the page to show every photo', async () => {
+  it('asks the page to show all photos', async () => {
     const wrapper = mount(SitePhotoCarousel, {
       props: { photos: [photo('a', 'Upstream')] },
       global: { plugins: [vuetify] },

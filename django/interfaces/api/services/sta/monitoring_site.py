@@ -4,7 +4,7 @@ from collections import defaultdict
 from typing import Optional, Literal, get_args
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
-from django.db.models import Count, QuerySet, FloatField, Subquery, OuterRef, IntegerField
+from django.db.models import Count, Q, QuerySet, FloatField, Subquery, OuterRef, IntegerField
 from django.db.models.functions import Cast, Coalesce
 from django.utils import timezone
 
@@ -33,6 +33,7 @@ from interfaces.api.schemas.sta.monitoring_site import (
     MonitoringSiteSortByFields,
     MONITORING_SITE_INCLUDE_RELATIONS,
 )
+from interfaces.api.schemas.sta.linked_resource import MonitoringSiteLinkedResourceSort
 from processing.orchestration.status import ISSUE_STATUSES, annotate_task_status
 from processing.products.models import DataProductTask
 from processing.monitoring.models import MonitoringTask
@@ -56,9 +57,7 @@ class MonitoringSiteAPIService(APIService):
         select_related: Optional[list[str]] = None,
         prefetch_related: Optional[list[str]] = None,
     ):
-        queryset = MonitoringSite.objects.filter(pk=uid).prefetch_related(
-            "monitoring_site_linked_resources"
-        )
+        queryset = MonitoringSite.objects.filter(pk=uid)
         if select_related:
             queryset = queryset.select_related(*select_related)
         if prefetch_related:
@@ -416,9 +415,13 @@ class MonitoringSiteAPIService(APIService):
         principal: User | ServiceAccount | AnonymousPrincipal,
         uid: uuid.UUID,
         include: Optional[list[str]] = None,
+        properties: Optional[list[str]] = None,
     ):
         requested_includes = self.resolve_include_set(include)
         select_paths, prefetch_paths = self._include_query_hints(requested_includes)
+        include_resources = not properties or "linkedResources" in properties
+        if include_resources:
+            prefetch_paths = [*prefetch_paths, "monitoring_site_linked_resources"]
 
         monitoring_site = self.get_monitoring_site_for_action(
             principal=principal,
@@ -429,7 +432,9 @@ class MonitoringSiteAPIService(APIService):
         )
 
         return {
-            "data": MonitoringSiteResponse.model_validate(monitoring_site),
+            "data": MonitoringSiteResponse.model_validate(
+                monitoring_site, context={"include_linked_resources": include_resources}
+            ),
             "included": self.resolve_includes(
                 [monitoring_site], requested_includes, self.INCLUDE_RELATIONS
             ),
@@ -528,10 +533,23 @@ class MonitoringSiteAPIService(APIService):
 
         queryset = monitoring_site.monitoring_site_linked_resources
 
+        filtering = filtering or {}
+        if term := (filtering.get("q") or "").strip():
+            queryset = queryset.filter(Q(name__icontains=term) | Q(description__icontains=term))
         if filtering.get("type"):
             queryset = self.apply_filters(queryset, "type", filtering["type"])
+        sources = set(filtering.get("source") or [])
+        if sources == {"file"}:
+            queryset = queryset.exclude(file="")
+        elif sources == {"link"}:
+            queryset = queryset.filter(file="")
 
-        queryset = self.apply_sorting(queryset, [], [], default_sortby=("name",))
+        queryset = self.apply_sorting(
+            queryset,
+            filtering.get("sortby") or [],
+            list(get_args(MonitoringSiteLinkedResourceSort)),
+            default_sortby=("name",),
+        )
         queryset, meta = self.apply_pagination(queryset, offset, limit)
 
         return {"data": list(queryset), "meta": meta}

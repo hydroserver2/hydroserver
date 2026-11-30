@@ -983,6 +983,50 @@ def test_get_monitoring_site_linked_resources_pages_by_name(client):
     assert [item["name"] for item in second["data"]] == ["C"]
 
 
+def test_get_monitoring_site_linked_resources_filters_before_paging(client):
+    owner = UserFactory()
+    parent = _make_monitoring_site_linked_resources(owner, ["Field A", "Field C"])
+    MonitoringSiteLinkedResource.objects.create(
+        monitoring_site=parent, name="Station B", description="Field notes",
+        type="Report", url="https://example.com/station",
+    )
+    MonitoringSiteLinkedResource.objects.create(
+        monitoring_site=parent, name="Field attachment", type="Report",
+        file="monitoring-sites/field.png",
+    )
+    MonitoringSiteLinkedResource.objects.create(
+        monitoring_site=parent, name="Field photo", type="Photo",
+        url="https://example.com/photo",
+    )
+    client.force_login(owner)
+
+    response = client.get(
+        _linked_resources_url(parent.id),
+        {"q": "FIELD", "type": "Report", "source": "link", "sortby": "-name",
+         "limit": 1, "offset": 1},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["meta"]["numberMatched"] == 3
+    assert [(item["name"], item["source"]) for item in body["data"]] == [
+        ("Field C", "link"),
+    ]
+
+
+def test_get_monitoring_site_without_linked_resources_does_not_query_them(client):
+    owner = UserFactory()
+    parent = _make_monitoring_site_linked_resources(owner, ["Report"])
+    client.force_login(owner)
+
+    with CaptureQueriesContext(connection) as queries:
+        response = client.get(_detail_url(parent.id), {"properties": "id,name"})
+
+    assert response.status_code == 200
+    assert response.json()["data"] == {"id": str(parent.id), "name": parent.name}
+    assert not any('FROM "sta_monitoringsitelinkedresource"' in q["sql"] for q in queries)
+
+
 def test_get_monitoring_site_linked_resources_selects_properties(client):
     owner = UserFactory()
     parent = _make_monitoring_site_linked_resources(owner, ["A"])

@@ -603,33 +603,6 @@ test.describe('sites and workspaces', () => {
     await page.getByRole('button', { name: 'Close' }).click()
     await expect(page.getByTestId('site-privacy-chip')).toHaveText('Public')
 
-    // Photos are managed inline in their own tab (no dialog). The tab is
-    // display-only until Manage photos is clicked.
-    await page.getByTestId('site-tab-photos').click()
-    await expect(page).toHaveURL(/[?&]tab=photos/)
-    await expect(page.getByTestId('site-photos-manage')).toHaveCount(0)
-    await page.getByTestId('manage-site-photos-button').click()
-    await page.getByTestId('site-photo-input').setInputFiles({
-      name: 'site-photo.png',
-      mimeType: 'image/png',
-      buffer: sitePhotoPng,
-    })
-    await expect(page.getByTestId('site-photo-preview-0')).toBeVisible()
-    await page.getByTestId('save-site-photos-button').click()
-
-    await expect(page.getByTestId('site-tab-photos')).toContainText('1')
-    await expect(page.getByTestId('site-photo-0')).toBeVisible()
-    await expect(page.getByTestId('site-photos-manage')).toHaveCount(0)
-    await expect(page.getByTestId('site-photo-carousel-view-all')).toBeVisible()
-
-    await page.getByTestId('manage-site-photos-button').click()
-    await page.getByTestId('delete-existing-photo-0').click()
-    await page.getByTestId('save-site-photos-button').click()
-
-    await expect(page.getByText('No photos added yet.')).toBeVisible()
-    await expect(page.getByTestId('site-photo-carousel-view-all')).toHaveCount(0)
-    await expect(page.getByRole('dialog')).toHaveCount(0)
-
     await page.getByTestId('site-tab-datastreams').click()
     await page.getByTestId('add-datastream-button').click()
     await chooseAutocompleteOption(
@@ -717,6 +690,251 @@ test.describe('sites and workspaces', () => {
       .click()
 
     await expect(page).toHaveURL(/\/browse$/)
+  })
+
+  test('owners manage linked resources and visitors can open links and download photos', async ({
+    page,
+    request,
+    browser,
+  }) => {
+    const typeName = `Documentation ${fixtures.monitoringSites.mutablePublic.id}`
+    const vocabularyUrl = `${apiBaseUrl}/api/ogc/collections/linked-resource-types/items`
+    const adminCredentials = Buffer.from(
+      `${users.admin.email}:${users.admin.password}`
+    ).toString('base64')
+    const headers = { Authorization: `Basic ${adminCredentials}` }
+    const createType = await request.post(vocabularyUrl, {
+      headers,
+      data: { name: typeName },
+    })
+    expect(createType.ok(), await createType.text()).toBeTruthy()
+    const { id: typeId } = await createType.json()
+
+    try {
+      const sitePath = `/sites/${fixtures.monitoringSites.mutablePublic.id}`
+      await authenticateSession(page, users.owner.email, users.owner.password)
+      await page.goto(sitePath)
+      const resourcesTab = page.getByRole('tab', { name: 'Linked resources' })
+      await resourcesTab.click()
+      await expect(page).toHaveURL(/[?&]tab=linked-resources/)
+      await expect(page.getByText('No linked resources yet')).toBeVisible()
+
+      const addResource = page.getByRole('button', { name: 'Add resource' })
+      const dialog = page.getByRole('dialog')
+      await addResource.click()
+      await dialog.getByLabel('Name', { exact: true }).fill('Site notes')
+      await dialog
+        .getByRole('combobox', { name: 'Resource type' })
+        .press('Enter')
+      await chooseOverlayOption(page, typeName)
+      await dialog.getByLabel('Description').fill('Field notes from the visit')
+      await dialog.getByLabel('External URL').fill('https://example.com/site')
+      await dialog.getByRole('button', { name: 'Save' }).click()
+
+      const externalLink = page.getByRole('link', { name: 'Site notes' })
+      await expect(externalLink).toHaveAttribute(
+        'href',
+        'https://example.com/site'
+      )
+      await expect(externalLink).toHaveAttribute('target', '_blank')
+      await expect(page.getByText('Field notes from the visit')).toBeVisible()
+
+      await page.getByRole('button', { name: 'Edit Site notes' }).click()
+      await dialog.getByLabel('Description').clear()
+      await dialog
+        .getByLabel('External URL')
+        .fill('https://example.com/updated')
+      await dialog.getByRole('button', { name: 'Save' }).click()
+      await expect(externalLink).toHaveAttribute(
+        'href',
+        'https://example.com/updated'
+      )
+      await expect(page.getByText('Field notes from the visit')).toHaveCount(0)
+
+      await addResource.click()
+      await dialog.getByLabel('Name', { exact: true }).fill('Site photo')
+      await dialog
+        .getByRole('combobox', { name: 'Resource type' })
+        .press('Enter')
+      await chooseOverlayOption(page, 'Photo')
+      await dialog
+        .getByRole('combobox', { name: 'Source', exact: true })
+        .press('Enter')
+      await chooseOverlayOption(page, 'Upload a file')
+      await dialog.locator('input[type="file"]').setInputFiles({
+        name: 'site-photo.png',
+        mimeType: 'image/png',
+        buffer: sitePhotoPng,
+      })
+      await dialog.getByRole('button', { name: 'Save' }).click()
+
+      await expect(resourcesTab).toContainText('2')
+      await expect(
+        page.getByTestId('site-photo-carousel-view-all')
+      ).toBeVisible()
+      await page.getByRole('button', { name: 'Preview Site photo' }).click()
+      await expect(dialog.getByText('Site photo')).toBeVisible()
+      await dialog.getByRole('button', { name: 'Close' }).click()
+
+      const visitorContext = await browser.newContext()
+      try {
+        const visitor = await visitorContext.newPage()
+        await visitor.goto(`${sitePath}?tab=photos`)
+        await expect(
+          visitor.getByRole('link', { name: 'Site notes' })
+        ).toBeVisible()
+        await expect(
+          visitor.getByRole('button', { name: 'Add resource' })
+        ).toHaveCount(0)
+        await expect(
+          visitor.getByRole('button', { name: 'Edit Site notes' })
+        ).toHaveCount(0)
+        await expect(
+          visitor.getByRole('button', { name: 'Delete Site notes' })
+        ).toHaveCount(0)
+        const download = visitor.waitForEvent('download', { timeout: 10_000 })
+        await visitor
+          .getByRole('button', { name: 'Download Site photo' })
+          .click()
+        expect((await download).suggestedFilename()).toBe('site-photo.png')
+      } finally {
+        await visitorContext.close()
+      }
+
+      for (const name of ['Site photo', 'Site notes']) {
+        await page.getByRole('button', { name: `Delete ${name}` }).click()
+        await dialog
+          .getByRole('button', { name: 'Delete', exact: true })
+          .click()
+        await expect(dialog).toBeHidden()
+      }
+      await expect(page.getByText('No linked resources yet')).toBeVisible()
+    } finally {
+      const response = await request.delete(`${vocabularyUrl}/${typeId}`, {
+        headers,
+      })
+      expect(response.ok(), await response.text()).toBeTruthy()
+    }
+  })
+
+  test('site resource search, filters, sorting, and paging use bounded requests', async ({
+    page,
+    request,
+  }) => {
+    const siteId = fixtures.monitoringSites.mutablePublic.id
+    const collection = `${apiBaseUrl}/api/ogc/collections/monitoring-sites/items/${siteId}/linked-resources`
+    const credentials = Buffer.from(
+      `${users.owner.email}:${users.owner.password}`
+    ).toString('base64')
+    const headers = { Authorization: `Basic ${credentials}` }
+    for (let i = 1; i <= 12; i++) {
+      const name = `Resource ${String(i).padStart(2, '0')}`
+      const response = await request.post(collection, {
+        headers,
+        multipart: {
+          name,
+          type: i === 12 ? 'Photo' : 'Report',
+          description: i === 12 ? 'Field calibration notes' : '',
+          link: 'https://example.com/field',
+        },
+      })
+      expect(response.ok(), await response.text()).toBeTruthy()
+    }
+
+    await page.goto(`/sites/${siteId}`)
+    const viewPhotos = page.getByRole('button', { name: 'View all 1' })
+    await viewPhotos.click()
+    const resources = page.getByRole('region', {
+      name: 'Linked resources',
+      exact: true,
+    })
+    await expect(
+      page.getByRole('heading', { name: 'Linked resources' })
+    ).toBeVisible()
+    await expect(
+      resources.getByText('1 available', { exact: true })
+    ).toBeVisible()
+    const search = resources.getByRole('combobox', {
+      name: 'Search linked resources',
+    })
+    await expect(search).toHaveValue('type:Photo')
+    const results = page.getByRole('table', { name: 'Linked resource results' })
+    await expect(results.getByRole('link')).toHaveText(['Resource 12'])
+    const typeFilter = page.getByRole('button', { name: 'Filter by type' })
+    const photoOption = page.getByRole('checkbox', { name: 'Type: Photo' })
+    await typeFilter.click()
+    await expect(photoOption).toBeChecked()
+    await photoOption.click()
+    await page.keyboard.press('Escape')
+
+    await expect(search).toHaveValue('')
+    await expect(resources.getByText('12 available')).toBeVisible()
+    await expect(results.getByRole('link')).toHaveCount(10)
+    await expect(page.getByRole('link', { name: 'Resource 12' })).toHaveCount(0)
+    await page
+      .getByRole('button', { name: 'Load more' })
+      .scrollIntoViewIfNeeded()
+    await expect(results.getByRole('link')).toHaveCount(12)
+    await expect(resources.getByText('12 available')).toBeVisible()
+    await expect(resources.getByText(/^Showing \d+ of \d+/)).toHaveCount(0)
+
+    await search.fill('CALIBRATION')
+    await expect(
+      resources.getByText('1 available', { exact: true })
+    ).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Resource 12' })).toBeVisible()
+    const clearSearch = resources.getByRole('button', {
+      name: 'Clear search and filters',
+    })
+    await clearSearch.click()
+    await search.fill('type:ph')
+    await expect(
+      page.getByRole('option', { name: 'Photo', exact: true })
+    ).toBeVisible()
+    await search.press('Enter')
+    await expect(search).toHaveValue('type:Photo ')
+    await expect(
+      resources.getByText('1 available', { exact: true })
+    ).toBeVisible()
+
+    await page.getByRole('button', { name: 'Filter by source' }).click()
+    await page.getByRole('checkbox', { name: 'Source: Uploaded file' }).click()
+    await page.keyboard.press('Escape')
+    await expect(search).toHaveValue('type:Photo source:file')
+    await expect(page.getByText('No matching resources')).toBeVisible()
+    await expect(
+      resources.getByText('0 available', { exact: true })
+    ).toBeVisible()
+    await viewPhotos.click()
+    await expect(search).toHaveValue('type:Photo')
+    await expect(
+      resources.getByText('1 available', { exact: true })
+    ).toBeVisible()
+    await expect(results.getByRole('link')).toHaveText(['Resource 12'])
+    await typeFilter.click()
+    await expect(photoOption).toBeChecked()
+    await photoOption.click()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('link', { name: 'Resource 01' })).toBeVisible()
+
+    await page.getByRole('button', { name: 'Resource name' }).click()
+    await page.getByText('Z–A', { exact: true }).click()
+    await expect(search).toHaveValue('sort:name-desc')
+    await expect(
+      page
+        .getByRole('table', { name: 'Linked resource results' })
+        .getByRole('link')
+        .first()
+    ).toHaveText('Resource 12')
+
+    await search.fill('type:photo source:LINK CALIBRATION')
+    await expect(results.getByRole('link')).toHaveText(['Resource 12'])
+    await expect(
+      resources.getByText('1 available', { exact: true })
+    ).toBeVisible()
+    await clearSearch.click()
+    await expect(search).toHaveValue('')
+    await expect(resources.getByText('12 available')).toBeVisible()
   })
 
   test('owner privacy toggles affect anonymous site and datastream metadata access', async ({
