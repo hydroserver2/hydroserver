@@ -218,9 +218,15 @@ const drawPlot = async (
   // for Reset Axes: the custom Reset button in `options.ts`
   // computes the data extent directly from `trace.x` rather than
   // relying on Plotly's internal anchors.
+  //
+  // Series load one at a time, so an axis in the zoom may not exist yet;
+  // relayout on a missing axis throws. Its range waits for a later draw.
   if (pendingShareZoom.value && traces.some((t) => (t as AppPlotlyTrace).x?.length)) {
     const snap = pendingShareZoom.value
+    const plotLayout = (newElement as unknown as { layout?: Record<string, unknown> })
+      .layout ?? {}
     const update: Record<string, [number, number] | [string, string] | boolean> = {}
+    const deferred: Record<string, [number, number]> = {}
     if (snap.xRange) {
       update['xaxis.range'] = [toPlotDate(snap.xRange[0]), toPlotDate(snap.xRange[1])]
       update['xaxis.autorange'] = false
@@ -228,6 +234,10 @@ const drawPlot = async (
     for (const [axisName, range] of Object.entries(snap.yRanges ?? {})) {
       const layoutKey =
         axisName === 'y' ? 'yaxis' : `yaxis${axisName.slice(1)}`
+      if (!plotLayout[layoutKey]) {
+        deferred[axisName] = range
+        continue
+      }
       update[`${layoutKey}.range`] = [...range]
       update[`${layoutKey}.autorange`] = false
     }
@@ -241,7 +251,9 @@ const drawPlot = async (
       const applied = captureCurrentZoomState('user')
       if (applied) usePlotlyStore().pushZoomState(applied)
     }
-    pendingShareZoom.value = null
+    pendingShareZoom.value = Object.keys(deferred).length
+      ? { ...snap, xRange: null, yRanges: deferred }
+      : null
   }
   // Plotly.newPlot reuses the same DOM node, so `plotlyRef.value`'s
   // identity is unchanged and Vue's ref watchers don't refire. It does
