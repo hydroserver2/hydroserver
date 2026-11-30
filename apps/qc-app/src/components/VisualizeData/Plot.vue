@@ -185,6 +185,7 @@
               }"
               :style="{
                 '--chip-line': chip.lineX + 'px',
+                '--chip-top': PLOT_TOP_MARGIN + 'px',
                 '--chip-idx': chip.chipIdx,
                 '--chip-color': chip.color,
               }"
@@ -261,6 +262,7 @@ import {
   handleNewPlot,
   disposePlot,
   zoomXaxisTo,
+  PLOT_TOP_MARGIN,
 } from '@/utils/plotting/plotly'
 import DataTable from '@/components/VisualizeData/DataTable.vue'
 import ContextPlot from '@/components/VisualizeData/ContextPlot.vue'
@@ -677,7 +679,7 @@ const onTabChange = async () => {
 .plot-axis-chip {
   position: absolute;
   left: calc(var(--chip-line) + 18px);
-  top: calc(36px + var(--chip-idx) * 34px);
+  top: calc(var(--chip-top) + var(--hs-space-4) + var(--chip-idx) * 34px);
   color: var(--chip-color);
   transform: translateX(-100%);
   display: flex;
