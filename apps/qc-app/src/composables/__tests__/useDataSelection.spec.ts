@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { ref } from 'vue'
+import { useDataSelection } from '@/composables/useDataSelection'
+import { useDataVisStore } from '@/store/dataVisualization'
+import { setSelectedPoints } from '@/utils/plotting/plotly'
 
 vi.mock('@/utils/plotting/plotly', () => ({
   setSelectedPoints: vi.fn().mockResolvedValue(undefined),
@@ -59,9 +62,6 @@ describe('useDataSelection.setPlotSelection', () => {
   })
 
   it('writes the selection array directly to selectedData', async () => {
-    const { useDataSelection } = await import('@/composables/useDataSelection')
-    const { useDataVisStore } = await import('@/store/dataVisualization')
-    const { setSelectedPoints } = await import('@/utils/plotting/plotly')
 
     const { setPlotSelection } = useDataSelection()
     await setPlotSelection([3, 5, 7])
@@ -75,8 +75,6 @@ describe('useDataSelection.setPlotSelection', () => {
   })
 
   it('clearSelected resets selectedData to an empty array', async () => {
-    const { useDataSelection } = await import('@/composables/useDataSelection')
-    const { useDataVisStore } = await import('@/store/dataVisualization')
 
     const { setPlotSelection, clearSelected } = useDataSelection()
 
@@ -89,7 +87,6 @@ describe('useDataSelection.setPlotSelection', () => {
   })
 
   it('clearSelected arms the suppress-echo sentinel with an empty payload', async () => {
-    const { useDataSelection } = await import('@/composables/useDataSelection')
 
     expect(suppressedEchoSelection.value).toBeNull()
 
@@ -111,8 +108,6 @@ describe('useDataSelection.setPlotSelection', () => {
     } as any
     selectedSeries.value = undefined
 
-    const { useDataSelection } = await import('@/composables/useDataSelection')
-    const { setSelectedPoints } = await import('@/utils/plotting/plotly')
 
     const { setPlotSelection } = useDataSelection()
     await setPlotSelection([9])
@@ -128,9 +123,6 @@ describe('useDataSelection.setPlotSelection', () => {
     plotlyRef.value = { data: [] } as any
     selectedSeries.value = undefined
 
-    const { useDataSelection } = await import('@/composables/useDataSelection')
-    const { useDataVisStore } = await import('@/store/dataVisualization')
-    const { setSelectedPoints } = await import('@/utils/plotting/plotly')
 
     const { setPlotSelection } = useDataSelection()
     await setPlotSelection([1, 2])
@@ -171,9 +163,6 @@ describe('useDataSelection date-range helpers', () => {
   })
 
   it('selectDateRange selects every point in the inclusive window', async () => {
-    const { useDataSelection } = await import('@/composables/useDataSelection')
-    const { useDataVisStore } = await import('@/store/dataVisualization')
-    const { setSelectedPoints } = await import('@/utils/plotting/plotly')
 
     const { selectDateRange } = useDataSelection()
     await selectDateRange(
@@ -190,8 +179,6 @@ describe('useDataSelection date-range helpers', () => {
   })
 
   it('selectDateRange bails out when the range is inverted', async () => {
-    const { useDataSelection } = await import('@/composables/useDataSelection')
-    const { setSelectedPoints } = await import('@/utils/plotting/plotly')
 
     const { selectDateRange } = useDataSelection()
     // `to` earlier than `from`: startIdx > endIdx, should no-op.
@@ -213,8 +200,6 @@ describe('useDataSelection date-range helpers', () => {
       },
     }
 
-    const { useDataSelection } = await import('@/composables/useDataSelection')
-    const { setSelectedPoints } = await import('@/utils/plotting/plotly')
 
     const { selectDateRange } = useDataSelection()
     await selectDateRange(
