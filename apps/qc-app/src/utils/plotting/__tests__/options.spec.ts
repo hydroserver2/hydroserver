@@ -408,6 +408,19 @@ describe('createPlotlyOption', () => {
     expect((opts.traces.find((t: any) => t.id === 'b') as any).yaxis).toBe('y2')
   })
 
+  it('shows a selection only on the QC trace', () => {
+    qcDatastream.value = { id: 'qc' }
+    const opts = createPlotlyOption([
+      makeSeries({ id: 'qc' }),
+      makeSeries({ id: 'other', color: COLORS[1] }),
+    ])
+    const qc = opts.traces.find((t: any) => t.id === 'qc') as any
+    const other = opts.traces.find((t: any) => t.id === 'other') as any
+    expect(qc.selected.marker).toEqual({ color: expect.any(String), opacity: 1 })
+    expect(other.selected).toEqual({ marker: { opacity: 0 } })
+    expect(other.unselected).toEqual({ marker: { opacity: other.marker.opacity } })
+  })
+
   it('draws the source on the edit axis in grey, without its own axis', () => {
     qcDatastream.value = { id: 'qc' }
     sourceContextDatastream.value = { id: 'src' }
@@ -419,7 +432,7 @@ describe('createPlotlyOption', () => {
     const src = opts.traces.find((t: any) => t.id === 'src') as any
     expect(src.yaxis).toBe('y')
     expect(src.marker.color).toBe(SOURCE_CONTEXT_COLOR)
-    expect(src.selected).toBeUndefined()
+    expect(src.selected).toEqual({ marker: { opacity: 0 } })
     expect((opts.traces.find((t: any) => t.id === 'other') as any).yaxis).toBe('y2')
     expect((opts.layout as any).yaxis3).toBeUndefined()
   })
@@ -547,7 +560,7 @@ describe('snapshot series axes', () => {
 
     const trace = opts.traces.find((t: any) => t.id === 'snap:sess-1:0') as any
     expect(trace.marker.color).toBe(COLORS[2])
-    expect(trace.selected).toBeUndefined()
+    expect(trace.selected).toEqual({ marker: { opacity: 0 } })
   })
 
   it('numbers each series axis in turn when a snapshot is present', () => {
