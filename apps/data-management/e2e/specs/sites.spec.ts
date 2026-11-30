@@ -722,12 +722,20 @@ test.describe('sites and workspaces', () => {
       const addResource = page.getByRole('button', { name: 'Add resource' })
       const dialog = page.getByRole('dialog')
       await addResource.click()
+      await expect(dialog).toHaveAccessibleName('Add linked resource')
+      await dialog.getByRole('button', { name: 'Save' }).click()
+      await expect(dialog.getByText('Select a resource type.')).toBeVisible()
       await dialog.getByLabel('Name', { exact: true }).fill('Site notes')
       await dialog
         .getByRole('combobox', { name: 'Resource type' })
         .press('Enter')
       await chooseOverlayOption(page, typeName)
       await dialog.getByLabel('Description').fill('Field notes from the visit')
+      await dialog.getByLabel('External URL').fill('example.com/site')
+      await dialog.getByRole('button', { name: 'Save' }).click()
+      await expect(
+        dialog.getByText('Enter a valid URL starting with http:// or https://.')
+      ).toBeVisible()
       await dialog.getByLabel('External URL').fill('https://example.com/site')
       await dialog.getByRole('button', { name: 'Save' }).click()
 
@@ -740,7 +748,7 @@ test.describe('sites and workspaces', () => {
       await expect(page.getByText('Field notes from the visit')).toHaveCount(0)
       await page
         .getByRole('region', { name: 'Linked resources', exact: true })
-        .getByRole('button', { name: 'View more' })
+        .getByRole('button', { name: 'Display more' })
         .click()
       await expect(page.getByText('Field notes from the visit')).toBeVisible()
 
@@ -749,12 +757,41 @@ test.describe('sites and workspaces', () => {
       await dialog
         .getByLabel('External URL')
         .fill('https://example.com/updated')
-      await dialog.getByRole('button', { name: 'Save' }).click()
+      await dialog.getByRole('button', { name: 'Update' }).click()
       await expect(externalLink).toHaveAttribute(
         'href',
         'https://example.com/updated'
       )
       await expect(page.getByText('Field notes from the visit')).toHaveCount(0)
+
+      const desktopViewport = page.viewportSize()!
+      await page.setViewportSize({ width: 390, height: 450 })
+      await addResource.click()
+      await expect(dialog.getByRole('button', { name: 'Save' })).toBeInViewport(
+        {
+          ratio: 1,
+        }
+      )
+      await dialog.getByLabel('Name', { exact: true }).fill('Site notes')
+      await dialog
+        .getByRole('combobox', { name: 'Resource type' })
+        .press('Enter')
+      await chooseOverlayOption(page, typeName)
+      await dialog
+        .getByLabel('External URL')
+        .fill('https://example.com/duplicate')
+      await dialog.getByRole('button', { name: 'Save' }).click()
+      await expect(
+        dialog.getByText(
+          'A linked resource with this name already exists on the site.'
+        )
+      ).toBeVisible()
+      await expect(dialog.getByLabel('Name', { exact: true })).toHaveValue(
+        'Site notes'
+      )
+      await dialog.getByRole('button', { name: 'Cancel' }).click()
+      await expect(addResource).toBeFocused()
+      await page.setViewportSize(desktopViewport)
 
       await addResource.click()
       await dialog.getByLabel('Name', { exact: true }).fill('Site photo')
@@ -777,6 +814,20 @@ test.describe('sites and workspaces', () => {
       await expect(
         page.getByTestId('site-photo-carousel-view-all')
       ).toBeVisible()
+      await page.getByRole('button', { name: 'Edit Site photo' }).click()
+      await expect(
+        dialog.getByText('Current file: site-photo.png')
+      ).toBeVisible()
+      await expect(
+        dialog.getByRole('combobox', { name: 'Source', exact: true })
+      ).toHaveCount(0)
+      await dialog.locator('input[type="file"]').setInputFiles({
+        name: 'site-photo-replacement.png',
+        mimeType: 'image/png',
+        buffer: sitePhotoPng,
+      })
+      await dialog.getByRole('button', { name: 'Update' }).click()
+      await expect(dialog).toBeHidden()
       await page.getByRole('button', { name: 'Preview Site photo' }).click()
       await expect(dialog.getByText('Site photo')).toBeVisible()
       await dialog.getByRole('button', { name: 'Close' }).click()
@@ -801,7 +852,9 @@ test.describe('sites and workspaces', () => {
         await visitor
           .getByRole('button', { name: 'Download Site photo' })
           .click()
-        expect((await download).suggestedFilename()).toBe('site-photo.png')
+        expect((await download).suggestedFilename()).toBe(
+          'site-photo-replacement.png'
+        )
       } finally {
         await visitorContext.close()
       }
@@ -832,14 +885,14 @@ test.describe('sites and workspaces', () => {
       `${users.owner.email}:${users.owner.password}`
     ).toString('base64')
     const headers = { Authorization: `Basic ${credentials}` }
-    for (let i = 1; i <= 12; i++) {
+    for (let i = 1; i <= 24; i++) {
       const name = `Resource ${String(i).padStart(2, '0')}`
       const response = await request.post(collection, {
         headers,
         multipart: {
           name,
-          type: i === 12 ? 'Photo' : 'Report',
-          description: i === 12 ? 'Field calibration notes' : '',
+          type: i === 24 ? 'Photo' : 'Report',
+          description: i === 24 ? 'Field calibration notes' : '',
           link: 'https://example.com/field',
         },
       })
@@ -864,7 +917,7 @@ test.describe('sites and workspaces', () => {
     })
     await expect(search).toHaveValue('type:Photo')
     const results = page.getByRole('table', { name: 'Linked resource results' })
-    await expect(results.getByRole('link')).toHaveText(['Resource 12'])
+    await expect(results.getByRole('link')).toHaveText(['Resource 24'])
     const typeFilter = page.getByRole('button', { name: 'Filter by type' })
     const photoOption = page.getByRole('checkbox', { name: 'Type: Photo' })
     await typeFilter.click()
@@ -873,21 +926,21 @@ test.describe('sites and workspaces', () => {
     await page.keyboard.press('Escape')
 
     await expect(search).toHaveValue('')
-    await expect(resources.getByText('12 available')).toBeVisible()
-    await expect(results.getByRole('link')).toHaveCount(10)
-    await expect(page.getByRole('link', { name: 'Resource 12' })).toHaveCount(0)
+    await expect(resources.getByText('24 available')).toBeVisible()
+    await expect(results.getByRole('link')).toHaveCount(20)
+    await expect(page.getByRole('link', { name: 'Resource 24' })).toHaveCount(0)
     await page
       .getByRole('button', { name: 'Load more' })
       .scrollIntoViewIfNeeded()
-    await expect(results.getByRole('link')).toHaveCount(12)
-    await expect(resources.getByText('12 available')).toBeVisible()
+    await expect(results.getByRole('link')).toHaveCount(24)
+    await expect(resources.getByText('24 available')).toBeVisible()
     await expect(resources.getByText(/^Showing \d+ of \d+/)).toHaveCount(0)
 
     await search.fill('CALIBRATION')
     await expect(
       resources.getByText('1 available', { exact: true })
     ).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Resource 12' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Resource 24' })).toBeVisible()
     const clearSearch = resources.getByRole('button', {
       name: 'Clear search and filters',
     })
@@ -915,7 +968,7 @@ test.describe('sites and workspaces', () => {
     await expect(
       resources.getByText('1 available', { exact: true })
     ).toBeVisible()
-    await expect(results.getByRole('link')).toHaveText(['Resource 12'])
+    await expect(results.getByRole('link')).toHaveText(['Resource 24'])
     await typeFilter.click()
     await expect(photoOption).toBeChecked()
     await photoOption.click()
@@ -930,16 +983,16 @@ test.describe('sites and workspaces', () => {
         .getByRole('table', { name: 'Linked resource results' })
         .getByRole('link')
         .first()
-    ).toHaveText('Resource 12')
+    ).toHaveText('Resource 24')
 
     await search.fill('type:photo source:LINK CALIBRATION')
-    await expect(results.getByRole('link')).toHaveText(['Resource 12'])
+    await expect(results.getByRole('link')).toHaveText(['Resource 24'])
     await expect(
       resources.getByText('1 available', { exact: true })
     ).toBeVisible()
     await clearSearch.click()
     await expect(search).toHaveValue('')
-    await expect(resources.getByText('12 available')).toBeVisible()
+    await expect(resources.getByText('24 available')).toBeVisible()
   })
 
   test('owner privacy toggles affect anonymous site and datastream metadata access', async ({

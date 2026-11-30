@@ -20,12 +20,13 @@
             :aria-controls="listId"
             @click="showDetails = !showDetails"
           >
-            {{ showDetails ? 'View less' : 'View more' }}
+            {{ showDetails ? 'Display less' : 'Display more' }}
           </v-btn>
           <v-btn-page-action
             v-if="canEdit"
+            ref="addResourceButton"
             :disabled="busy || !!error"
-            @click="openEditor()"
+            @click="openEditor($event)"
           >
             Add resource
           </v-btn-page-action>
@@ -210,7 +211,7 @@
                     :title="`Edit ${resource.name}`"
                     :aria-label="`Edit ${resource.name}`"
                     :disabled="busy"
-                    @click="openEditor(resource, isFile)"
+                    @click="openEditor($event, resource, isFile, filename)"
                   />
                   <v-btn-icon
                     :icon="mdiTrashCanOutline"
@@ -269,88 +270,30 @@
     </table>
   </section>
 
-  <v-dialog v-model="editorOpen" :persistent="saving" max-width="36rem">
-    <v-card
-      :title="editingResource ? 'Edit linked resource' : 'Add linked resource'"
-    >
-      <v-form :disabled="saving" @submit.prevent="saveResource">
-        <v-card-text>
-          <v-alert
-            v-if="typeLoadError"
-            type="error"
-            variant="tonal"
-            class="mb-4"
-          >
-            {{ typeLoadError }}
-            <template #append>
-              <v-btn variant="text" @click="loadTypes">Retry</v-btn>
-            </template>
-          </v-alert>
-          <v-text-field
-            v-model="name"
-            label="Name"
-            class="required-label"
-            maxlength="255"
-          />
-          <v-select
-            v-model="type"
-            label="Resource type"
-            class="required-label"
-            :items="typeOptions"
-            :loading="loadingTypes"
-            :disabled="loadingTypes"
-            :no-data-text="typeLoadError || 'No resource types are configured.'"
-            variant="outlined"
-          />
-          <v-textarea v-model="description" label="Description" rows="2" />
-          <v-select
-            v-if="!editingResource && fileUploadEnabled"
-            v-model="source"
-            label="Source"
-            :items="sourceOptions"
-            variant="outlined"
-          />
-          <v-text-field
-            v-if="source === 'link'"
-            v-model="link"
-            label="External URL"
-            class="required-label"
-            type="url"
-            maxlength="2000"
-            :rules="[
-              (value) =>
-                !value ||
-                !!webUrl(value.trim()) ||
-                'Enter an HTTP or HTTPS URL.',
-            ]"
-          />
-          <v-file-input
-            v-else-if="fileUploadEnabled"
-            v-model="file"
-            :label="editingResource ? 'Replace file (optional)' : 'File'"
-            :class="{ 'required-label': !editingResource }"
-            :accept="type === 'Photo' ? 'image/*' : undefined"
-            variant="outlined"
-          />
-          <v-alert v-if="mutationError" type="error" variant="tonal">
-            {{ mutationError }}
-          </v-alert>
-        </v-card-text>
-        <v-card-actions>
-          <v-spacer />
-          <v-btn-cancel :disabled="saving" @click="editorOpen = false"
-            >Cancel</v-btn-cancel
-          >
-          <v-btn-dialog-action
-            type="submit"
-            :disabled="!canSave"
-            :loading="saving"
-          >
-            Save
-          </v-btn-dialog-action>
-        </v-card-actions>
-      </v-form>
-    </v-card>
+  <v-dialog
+    v-model="editorOpen"
+    :aria-labelledby="editorTitleId"
+    :persistent="saving"
+    max-width="36rem"
+    scrollable
+    @after-leave="restoreEditorFocus"
+  >
+    <SiteLinkedResourceForm
+      :key="editorSession"
+      :title-id="editorTitleId"
+      :resource="editingResource"
+      :is-file="editingFile"
+      :filename="editingFilename"
+      :file-upload-enabled="fileUploadEnabled"
+      :resource-types="resourceTypes"
+      :loading-types="loadingTypes"
+      :type-load-error="typeLoadError"
+      :saving="saving"
+      :save-error="mutationError"
+      @retry-types="loadTypes"
+      @close="editorOpen = false"
+      @save="saveResource"
+    />
   </v-dialog>
 
   <v-dialog v-model="deleteOpen" :persistent="saving" max-width="28rem">
@@ -396,6 +339,7 @@ import {
   mdiTrashCanOutline,
   mdiWeb,
 } from '@mdi/js'
+import SiteLinkedResourceForm from '@/components/Site/SiteLinkedResourceForm.vue'
 import SiteTableHeader from '@/components/Site/SiteTableHeader.vue'
 import LoadMoreRow from '@/components/base/LoadMoreRow.vue'
 import { usePagedList } from '@/composables/usePagedList'
@@ -422,11 +366,6 @@ const emit = defineEmits<{
 }>()
 
 const fileUploadEnabled = settings.extensionsConfiguration.fileUploadEnabled
-const sourceOptions = [
-  { title: 'External link', value: 'link' },
-  { title: 'Upload a file', value: 'file' },
-]
-
 const sortFields = { name: 'Resource name', type: 'Resource type' } as const
 const sortOrders = [
   { label: 'A–Z', value: 'asc', icon: mdiArrowUp },
@@ -499,7 +438,7 @@ const {
       ...page,
     }),
   () => props.active,
-  10
+  20
 )
 
 watch(resources, (items) => {
@@ -572,13 +511,13 @@ const rows = computed(() =>
 const editorOpen = ref(false)
 const deleteOpen = ref(false)
 const editingResource = ref<LinkedResource>()
+const editingFile = ref(false)
+const editingFilename = ref('')
+const editorSession = ref(0)
+const editorTitleId = useId()
+const addResourceButton = ref<{ $el: HTMLElement }>()
+let editorTrigger: HTMLElement | undefined
 const deletingResource = ref<LinkedResource>()
-const name = ref('')
-const description = ref('')
-const type = ref('')
-const source = ref<'link' | 'file'>('link')
-const link = ref('')
-const file = ref<File | null>(null)
 const filterDefinitions = computed(() => {
   const selectedAndKnownTypes = new Map(
     typeNames.value.map((name) => [name.toLocaleLowerCase(), name])
@@ -604,11 +543,6 @@ const filterDefinitions = computed(() => {
     },
   ] as const
 })
-const typeOptions = computed(() =>
-  [
-    ...new Set([...(resourceTypes.value ?? []), editingResource.value?.type]),
-  ].filter((value): value is string => !!value)
-)
 const saving = ref(false)
 const uploadingPhotos = ref(false)
 const downloadingId = ref<string | null>(null)
@@ -616,17 +550,6 @@ const loadingTypes = ref(false)
 const typeLoadError = ref('')
 const mutationError = ref('')
 const busy = computed(() => saving.value || uploadingPhotos.value)
-const canSave = computed(
-  () =>
-    props.canEdit &&
-    !busy.value &&
-    !!name.value.trim() &&
-    !!type.value &&
-    (source.value === 'link'
-      ? !!webUrl(link.value.trim())
-      : !!editingResource.value || !!file.value)
-)
-
 watch(
   () => props.active,
   (active) => {
@@ -652,13 +575,6 @@ async function loadTypes() {
     const response = await hs.linkedResourceTypes.list({ fetch_all: true })
     if (!response.ok) throw new Error(response.message)
     resourceTypes.value = response.data.map(({ name }) => name)
-    if (
-      editorOpen.value &&
-      !editingResource.value &&
-      resourceTypes.value.length === 1
-    ) {
-      type.value = resourceTypes.value[0]
-    }
   } catch {
     typeLoadError.value = 'Unable to load resource types.'
   } finally {
@@ -666,33 +582,37 @@ async function loadTypes() {
   }
 }
 
-function openEditor(resource?: LinkedResource, isFile = false) {
+function openEditor(
+  event: MouseEvent,
+  resource?: LinkedResource,
+  isFile = false,
+  filename = ''
+) {
+  if (busy.value) return
+  editorTrigger =
+    event.currentTarget instanceof HTMLElement ? event.currentTarget : undefined
   editingResource.value = resource
-  name.value = resource?.name ?? ''
-  description.value = resource?.description ?? ''
-  type.value =
-    resource?.type ??
-    (typeOptions.value.length === 1 ? typeOptions.value[0] : '')
-  source.value = isFile ? 'file' : 'link'
-  link.value = isFile ? '' : (resource?.link ?? '')
-  file.value = null
+  editingFile.value = isFile
+  editingFilename.value = filename
   mutationError.value = ''
+  editorSession.value++
   editorOpen.value = true
   if (resourceTypes.value === null && !loadingTypes.value) void loadTypes()
 }
 
-async function saveResource() {
-  if (!canSave.value) return
+function restoreEditorFocus() {
+  if (editorOpen.value) return
+  const trigger = editorTrigger?.isConnected
+    ? editorTrigger
+    : addResourceButton.value?.$el
+  trigger?.focus()
+}
+
+async function saveResource(data: FormData) {
+  if (!props.canEdit || !editorOpen.value || busy.value) return
   saving.value = true
   mutationError.value = ''
-
-  const data = new FormData()
   const resource = editingResource.value
-  data.set('name', name.value.trim())
-  data.set('type', type.value)
-  data.set('description', description.value.trim())
-  if (source.value === 'link') data.set('link', link.value.trim())
-  else if (file.value) data.set('file', file.value)
 
   try {
     const response = resource
@@ -705,10 +625,20 @@ async function saveResource() {
           props.monitoringSiteId,
           data
         )
-    if (!response.ok)
-      throw new Error(response.message || 'Unable to save linked resource.')
+    if (!response.ok) {
+      mutationError.value =
+        response.status === 409
+          ? 'A linked resource with this name already exists on the site.'
+          : response.status === 413
+            ? 'The selected file is too large for this server.'
+            : response.message || 'Unable to save linked resource.'
+      return
+    }
 
     editorOpen.value = false
+    Snackbar.success(
+      resource ? 'Linked resource updated.' : 'Linked resource added.'
+    )
     emit(
       'changed',
       resource?.type === 'Photo' || response.data.type === 'Photo'
