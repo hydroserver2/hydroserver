@@ -39,7 +39,7 @@ export interface PlotlyChartOptions {
 export type AppPlotlyTrace = Partial<PlotData> & {
   id?: string
   showLegend?: boolean
-  selected?: { marker: { color: string; opacity?: number } }
+  selected?: { marker: { color?: string; opacity?: number } }
   unselected?: { marker: { opacity?: number } }
   /**
    * Index into the full `ObservationRecord` arrays where the windowed
@@ -566,6 +566,16 @@ export const createPlotlyOption = (
       marker: { color, opacity: markerOpacity },
     }
 
+    // A box or lasso selects points on every trace, and Plotly draws all
+    // selected points last, over the QC trace, and re-applies the selection
+    // on every redraw. Only the QC trace shows its selection, so other
+    // traces hide their selected points. Their unselected points keep the
+    // density-driven opacity instead of Plotly's selection fade.
+    if (!isQc) {
+      trace.selected = { marker: { opacity: 0 } }
+      trace.unselected = { marker: { opacity: markerOpacity } }
+    }
+
     if (isQc) {
       trace.marker = { ...(trace.marker ?? {}), color: COLORS[0] }
       // Red is reserved for selection; no series or flag palette uses it.
@@ -582,29 +592,18 @@ export const createPlotlyOption = (
 
     } else if (isSource) {
       // Read-only raw-source context: light grey, shares the edit target's
-      // axis, never gets its own axis entry or selection styling.
+      // axis, never gets its own axis entry.
       trace.marker = { ...(trace.marker ?? {}), color: SOURCE_CONTEXT_COLOR }
-      trace.unselected = { marker: { opacity: markerOpacity } }
 
     } else if (isPrimary) {
       // First series in Select view: same primary-axis placement as the
       // QC branch, styled with the series' own colour.
-      trace.unselected = { marker: { opacity: markerOpacity } }
-
       ;(yaxis as Record<string, Partial<LayoutAxis>>)[axisKey] = primaryAxis(
         labelColorFor(color),
         color
       )
 
     } else {
-      // Plotly applies a global selection-fade once any trace has
-      // `selectedpoints` set: every other trace's "unselected" markers
-      // drop to ~0.2 opacity by default. Non-QC traces are read-only
-      // context and shouldn't fade alongside the QC trace's selection,
-      // so pin `unselected.marker.opacity` to the density-driven value
-      // we already chose.
-      trace.unselected = { marker: { opacity: markerOpacity } }
-
       const labelColor = labelColorFor(color)
       const isAxisVisible = !(s.id && hiddenAxes.has(s.id))
       const yAxis: Partial<LayoutAxis> = {
