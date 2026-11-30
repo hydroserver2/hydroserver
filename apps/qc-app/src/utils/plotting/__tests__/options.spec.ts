@@ -408,16 +408,16 @@ describe('createPlotlyOption', () => {
     expect((opts.traces.find((t: any) => t.id === 'b') as any).yaxis).toBe('y2')
   })
 
-  it('shows a selection only on the QC trace', () => {
+  // A selected-point style would put the series' selected points in Plotly's
+  // top layer, over the QC selection. Without one they stay under it.
+  it('leaves other series without a selected-point style', () => {
     qcDatastream.value = { id: 'qc' }
     const opts = createPlotlyOption([
       makeSeries({ id: 'qc' }),
       makeSeries({ id: 'other', color: COLORS[1] }),
     ])
-    const qc = opts.traces.find((t: any) => t.id === 'qc') as any
     const other = opts.traces.find((t: any) => t.id === 'other') as any
-    expect(qc.selected.marker).toEqual({ color: expect.any(String), opacity: 1 })
-    expect(other.selected).toEqual({ marker: { opacity: 0 } })
+    expect(other.selected).toBeUndefined()
     expect(other.unselected).toEqual({ marker: { opacity: other.marker.opacity } })
   })
 
@@ -432,7 +432,7 @@ describe('createPlotlyOption', () => {
     const src = opts.traces.find((t: any) => t.id === 'src') as any
     expect(src.yaxis).toBe('y')
     expect(src.marker.color).toBe(SOURCE_CONTEXT_COLOR)
-    expect(src.selected).toEqual({ marker: { opacity: 0 } })
+    expect(src.selected).toBeUndefined()
     expect((opts.traces.find((t: any) => t.id === 'other') as any).yaxis).toBe('y2')
     expect((opts.layout as any).yaxis3).toBeUndefined()
   })
@@ -560,7 +560,7 @@ describe('snapshot series axes', () => {
 
     const trace = opts.traces.find((t: any) => t.id === 'snap:sess-1:0') as any
     expect(trace.marker.color).toBe(COLORS[2])
-    expect(trace.selected).toEqual({ marker: { opacity: 0 } })
+    expect(trace.selected).toBeUndefined()
   })
 
   it('numbers each series axis in turn when a snapshot is present', () => {
