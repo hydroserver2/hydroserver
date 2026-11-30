@@ -207,7 +207,7 @@ const applyThreshold = () => {
 /* Combobox-style data-points control. Wrapper owns the chrome
    so the two cells read as one control. */
 .points-menu {
-  height: 28px;
+  height: 36px;
   border: 1px solid transparent;
   transition:
     background-color 120ms ease,
