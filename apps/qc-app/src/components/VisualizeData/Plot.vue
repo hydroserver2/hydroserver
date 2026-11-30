@@ -22,6 +22,10 @@
             </v-btn>
           </v-btn-toggle>
 
+          <!-- View settings sit with the view switch; the right side is plot tools. -->
+          <TimeRangeMenu v-if="isEditView" />
+          <PointsMenu v-if="isEditView" />
+
           <v-progress-circular
             v-if="isUpdating"
             color="primary"
@@ -58,8 +62,6 @@
           <v-spacer />
 
           <PlotTools v-if="tab === 'plot'" />
-
-          <PointsMenu v-if="isEditView" />
 
           <v-btn-icon
             size="small"
@@ -144,8 +146,6 @@
               </v-list>
             </v-card>
           </v-menu>
-
-          <TimeRangeMenu v-if="isEditView" />
         </div>
       </div>
 

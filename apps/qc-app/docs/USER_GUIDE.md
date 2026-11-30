@@ -264,23 +264,19 @@ The Edit View has an operations ribbon across the top and two columns under it:
 | **Center** | The Plotly chart + a tab-switched data table (upper left) for the edit target. |
 | **Right** ("Aux") | Resizable and collapsible. The list of Plotted Datastreams, Edit history, and the currently staged Operation Panel. The column's collapse button sits at the right end of the Plotted Datastreams header, after a count of the rows in the list. While an operation is open the list folds to that header so the form has room, and unfolds when the form closes; click the header to open it meanwhile. Drag the handle between Edit history and the form to rebalance them; the split is remembered. The **Save** / **Commit** / **Close** actions sit at the bottom of the Edit history panel. |
 
-The plot toolbar above the chart is one row. From the left it holds the **Plot** / **Table** toggle, the selected-points chip, then the plot tools, **Points**, the share link, the `?` help menu and **Context**. The plot tools come in two groups split by a divider. Navigation:
+The plot toolbar above the chart is one row. On the left it holds the **Plot** / **Table** toggle, then the view settings, **Context** and **Points**, then the selected-points chip. On the right are the plot tools, the share link and the `?` help menu. The plot tools come in five groups split by dividers, as in the old Plotly toolbar:
 
 - **Undo zoom / Redo zoom**: step backward and forward through the current session's zoom-and-pan history.
 - **Zoom** (drag a box on the plot), plus **Zoom in** and **Zoom out** buttons that halve or double every axis around its center.
-- **Pan** (hold + drag).
+- **Pan** (hold + drag), **Box select** and **Lasso select**. Box and lasso are the primary way to select points for an edit.
 - **Reset axes**: Reset zoom back to the full plotted window.
 - **Fit X to visible / Fit Y to visible**: rescales the corresponding axis to the data currently inside the viewport.
-
-Selection tools, after the divider:
-
-- **Box select / Lasso select**: the primary way to select points for an edit.
 
 The active tool (Zoom, Pan, Box select or Lasso select) is highlighted. The Select view's plot preview, which has no toolbar, keeps a small Plotly toolbar over the chart with the navigation tools only.
 
 See the [Pan and zoom across axes](#pan-and-zoom-across-axes) section below for the gestures these buttons map to and the per-axis tricks that aren't represented as toolbar icons.
 
-Hover any toolbar icon to see its name. The plot tools hide on the **Table** tab (see below). In the Select view the **Points** counter and the **Time range** button sit in the plot card header instead, on the right of the title; the Edit view keeps them in this toolbar. With points selected, the chip can push **Context** onto a second row at narrower widths.
+Hover any toolbar icon to see its name. The plot tools hide on the **Table** tab (see below). In the Select view the **Points** counter and the **Time range** button sit in the plot card header instead, on the right of the title; the Edit view keeps them in this toolbar. At narrower widths the plot tools wrap onto a second row.
 
 Between the help menu and the right edge is the **Context** button. It reads
 **Context · 1m** (the active range), and switches to an eye-off icon while
@@ -326,7 +322,7 @@ The table is the fastest path for a small number of targeted edits. For anything
 
 ### Data points toggle
 
-The chart-timeline icon at the top-right of the plot (the plot card header in the Select view, the plot toolbar in the Edit view) controls whether **individual point markers** are drawn on top of the plotted line(s). Lines stay visible either way; only the marker dots are gated. Turning markers off is the fastest way to make a busy plot readable, or to recover responsiveness when scrolling around a dense series.
+The chart-timeline icon in the **Points** control (in the plot card header in the Select view, on the left of the plot toolbar in the Edit view) controls whether **individual point markers** are drawn on top of the plotted line(s). Lines stay visible either way; only the marker dots are gated. Turning markers off is the fastest way to make a busy plot readable, or to recover responsiveness when scrolling around a dense series.
 
 Click the caret (drop down) next to the icon to open the mode menu:
 
