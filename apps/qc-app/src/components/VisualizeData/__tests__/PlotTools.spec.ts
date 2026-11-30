@@ -51,36 +51,26 @@ describe('PlotTools', () => {
     mainPlotEpoch.value = 0
   })
 
-  it('puts box and lasso in their own group after the navigation tools', () => {
+  it('groups the tools like the old modebar, with a divider between groups', () => {
     const w = mountIt()
-    const nav = w.get('[data-testid="plot-tools-navigation"]')
-    const sel = w.get('[data-testid="plot-tools-selection"]')
-    expect(
-      nav.element.compareDocumentPosition(sel.element) &
-        Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy()
-    expect(
-      sel.findAll('button').map((b) => b.attributes('data-testid'))
-    ).toEqual(['plot-tool-box-select', 'plot-tool-lasso-select'])
-    expect(sel.find('[data-testid="plot-tool-pan"]').exists()).toBe(false)
-    expect(nav.find('[data-testid="plot-tool-box-select"]').exists()).toBe(false)
-    w.unmount()
-  })
-
-  it('lists the navigation tools in order', () => {
-    const w = mountIt()
-    const nav = w.get('[data-testid="plot-tools-navigation"]')
-    expect(nav.findAll('button').map((b) => b.attributes('title'))).toEqual([
-      'Undo zoom',
-      'Redo zoom',
-      'Zoom',
-      'Zoom in',
-      'Zoom out',
-      'Pan',
-      'Reset axes',
-      'Fit X to visible',
-      'Fit Y to visible',
+    const groups = w.findAll('.plot-tools__group')
+    expect(groups.map((g) => g.attributes('data-testid'))).toEqual([
+      'plot-tools-history',
+      'plot-tools-zoom',
+      'plot-tools-drag',
+      'plot-tools-reset',
+      'plot-tools-fit',
     ])
+    expect(
+      groups.map((g) => g.findAll('button').map((b) => b.attributes('title')))
+    ).toEqual([
+      ['Undo zoom', 'Redo zoom'],
+      ['Zoom', 'Zoom in', 'Zoom out'],
+      ['Pan', 'Box Select', 'Lasso Select'],
+      ['Reset axes'],
+      ['Fit X to visible', 'Fit Y to visible'],
+    ])
+    expect(w.findAll('.plot-tools__divider')).toHaveLength(groups.length - 1)
     w.unmount()
   })
 

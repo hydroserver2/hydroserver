@@ -59,19 +59,22 @@ test.describe('editor plot layout', () => {
     expect(rows.height).toBeLessThanOrEqual(56)
   })
 
-  test('gives box and lasso their own group after the navigation tools', async ({
+  test('groups the plot tools left to right like the old modebar', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await installMocks(page, { qcHistories: true })
     await setupEditView(page)
-    const nav = page.getByTestId('plot-tools-navigation')
-    const sel = page.getByTestId('plot-tools-selection')
-    await expect(sel.getByRole('button')).toHaveCount(2)
-    await expect(sel.getByTestId('plot-tool-box-select')).toBeVisible()
-    await expect(sel.getByTestId('plot-tool-lasso-select')).toBeVisible()
-    const [n, s] = await Promise.all([nav.boundingBox(), sel.boundingBox()])
-    expect(s!.x).toBeGreaterThanOrEqual(n!.x + n!.width)
+    const ids = ['history', 'zoom', 'drag', 'reset', 'fit']
+    const boxes = await Promise.all(
+      ids.map((id) => page.getByTestId(`plot-tools-${id}`).boundingBox())
+    )
+    for (let i = 1; i < boxes.length; i++) {
+      expect(boxes[i]!.x).toBeGreaterThanOrEqual(boxes[i - 1]!.x + boxes[i - 1]!.width)
+    }
+    const drag = page.getByTestId('plot-tools-drag')
+    await expect(drag.getByRole('button')).toHaveCount(3)
+    await expect(drag.getByTestId('plot-tool-box-select')).toBeVisible()
     await expect(page.locator('.modebar-btn')).toHaveCount(0)
   })
 
