@@ -204,6 +204,12 @@ function selectOperation(op: OperationMeta) {
   margin-inline-end: var(--hs-space-6);
 }
 
+/* Vuetify's disabled button fade leaves these labels unreadable. An
+   unavailable operation stays legible, like the old operations list. */
+.edit-ribbon__op.v-btn--disabled {
+  opacity: var(--v-medium-emphasis-opacity);
+}
+
 .edit-ribbon__locked {
   gap: var(--hs-space-6);
   padding: var(--hs-space-4) var(--hs-space-8);
