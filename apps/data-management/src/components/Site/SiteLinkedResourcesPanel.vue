@@ -129,7 +129,10 @@
       aria-label="Linked resource results"
     >
       <tbody>
-        <tr v-for="{ resource, url, isFile } in rows" :key="resource.id">
+        <tr
+          v-for="{ resource, url, isFile, extension } in rows"
+          :key="resource.id"
+        >
           <td>
             <div class="linked-resource-row">
               <button
@@ -141,11 +144,20 @@
               >
                 <v-img :src="url.href" height="100%" cover />
               </button>
-              <v-icon
+              <div
                 v-else
-                :icon="isFile ? mdiFileOutline : mdiLinkVariant"
-                class="resource-icon"
-              />
+                class="resource-tile"
+                :class="{ 'resource-tile--link': !isFile }"
+                aria-hidden="true"
+              >
+                <v-icon
+                  :icon="isFile ? mdiFileDocument : mdiWeb"
+                  :size="extension ? 22 : 28"
+                />
+                <span v-if="extension" class="resource-extension hs-text-2xs">
+                  {{ extension }}
+                </span>
+              </div>
 
               <div class="resource-details">
                 <div class="hs-title">
@@ -162,10 +174,17 @@
                   <template v-else>{{ resource.name }}</template>
                 </div>
                 <div class="hs-text-sm text-medium-emphasis">
-                  {{ resource.type }} · {{ isFile ? 'File' : 'External link' }}
+                  {{ resource.type }} ·
+                  {{
+                    isFile
+                      ? 'File'
+                      : url
+                        ? `Link to ${url.hostname.replace(/^www\./, '')}`
+                        : 'External link'
+                  }}
                 </div>
                 <p
-                  v-if="resource.description"
+                  v-if="resource.type !== 'Photo' && resource.description"
                   class="resource-description hs-text-sm mt-1 mb-0"
                 >
                   {{ resource.description }}
@@ -340,12 +359,12 @@ import {
   mdiArrowUp,
   mdiChevronDown,
   mdiDownload,
-  mdiFileOutline,
-  mdiLinkVariant,
+  mdiFileDocument,
   mdiOpenInNew,
   mdiPencil,
   mdiSort,
   mdiTrashCanOutline,
+  mdiWeb,
 } from '@mdi/js'
 import SiteTableHeader from '@/components/Site/SiteTableHeader.vue'
 import LoadMoreRow from '@/components/base/LoadMoreRow.vue'
@@ -501,7 +520,10 @@ const rows = computed(() =>
       : !!parentPath &&
         (parentPath.endsWith(`/monitoring-sites/${props.monitoringSiteId}`) ||
           parentPath.endsWith(`/things/${props.monitoringSiteId}`))
-    return { resource, url, isFile }
+    const extension = isFile
+      ? url?.pathname.match(/\.([a-z0-9]{1,4})$/i)?.[1].toUpperCase()
+      : undefined
+    return { resource, url, isFile, extension }
   })
 )
 
@@ -795,7 +817,27 @@ async function uploadDroppedPhotos(event: DragEvent) {
   cursor: zoom-in;
 }
 
-.resource-icon {
-  justify-self: center;
+.resource-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  color: var(--hs-primary);
+  background: color-mix(in srgb, var(--hs-primary) 12%, var(--hs-surface));
+  border: 1px solid color-mix(in srgb, var(--hs-primary) 30%, var(--hs-surface));
+  border-radius: var(--hs-radius-sm);
+}
+
+.resource-tile--link {
+  background: var(--hs-surface);
+  border-color: var(--hs-primary);
+  border-radius: 50%;
+}
+
+.resource-extension {
+  font-weight: var(--hs-font-weight-bold);
+  line-height: 1.2;
 }
 </style>
