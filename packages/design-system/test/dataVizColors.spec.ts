@@ -21,6 +21,12 @@ describe('hsDataVizColors', () => {
     expect(hsDataVizColors.contextLabel).toBe('#616161')
   })
 
+  it('exposes a selection color outside the series palette', () => {
+    expect(hsDataVizColors.selection).toBe('#ff0000')
+    expect(hsDataVizColors.series).not.toContain(hsDataVizColors.selection)
+    expect(hsDataVizColors.qualifier).not.toContain(hsDataVizColors.selection)
+  })
+
   it('accepts arbitrary strings in lookups', () => {
     const c: string = '#3f3f3f'
     expect(hsDataVizColors.series.indexOf(c)).toBe(0)

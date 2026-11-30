@@ -32,9 +32,10 @@ already has an answer. Check here first, then the organized token files,
   raw value in a component, app, or Vuetify adapter. Regenerate
   `vue/vuetify-colors.ts` and `vue/data-viz-colors.ts` after changing it
   (`npm run generate:vuetify-colors`).
-- `--hs-data-*` roles (series, label, qualifier, context) are for plot series
-  only, never UI chrome. They are not Vuetify theme roles; read them from
-  `hsDataVizColors` in `vue/data-viz-colors.ts`.
+- `--hs-data-*` roles (series, label, qualifier, context, selection) are for
+  plots only, never UI chrome. They are not Vuetify theme roles; read them
+  from `hsDataVizColors` in `vue/data-viz-colors.ts`. Selected plot points use
+  `selection`, not the theme `error` color.
 
 ## Spacing & radius
 

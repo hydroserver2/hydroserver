@@ -70,6 +70,7 @@ const dataVizOutput = [
   '  qualifier: readonly string[]',
   '  context: string',
   '  contextLabel: string',
+  '  selection: string',
   '}',
   '',
   'export const hsDataVizColors: HsDataVizColors = {',
@@ -78,6 +79,7 @@ const dataVizOutput = [
   ...dataVizList('qualifier'),
   `  context: ${dataVizSingle('context')},`,
   `  contextLabel: ${dataVizSingle('context-label')},`,
+  `  selection: ${dataVizSingle('selection')},`,
   '}',
   '',
 ].join('\n')
