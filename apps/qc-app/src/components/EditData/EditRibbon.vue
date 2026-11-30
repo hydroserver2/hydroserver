@@ -204,6 +204,12 @@ function selectOperation(op: OperationMeta) {
   margin-inline-end: var(--hs-space-6);
 }
 
+/* The tint shows the operation color; the label keeps the body text color,
+   since light colors like warning are unreadable as text. */
+.edit-ribbon__op.v-btn--variant-tonal :deep(.v-btn__content) {
+  color: rgb(var(--v-theme-on-surface));
+}
+
 /* Vuetify's disabled button fade leaves these labels unreadable. An
    unavailable operation stays legible, like the old operations list. */
 .edit-ribbon__op.v-btn--disabled {
