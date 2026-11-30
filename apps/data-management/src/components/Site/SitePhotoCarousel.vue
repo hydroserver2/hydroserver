@@ -1,5 +1,5 @@
 <template>
-  <v-card v-if="photos.length" class="site-photo-carousel" flat>
+  <v-card v-if="photo" class="site-photo-carousel" flat>
     <div class="site-photo-carousel__header">
       <h2 class="hs-text-md mb-0">Photos</h2>
       <v-btn
@@ -9,7 +9,7 @@
         data-testid="site-photo-carousel-view-all"
         @click="emit('view-all')"
       >
-        View all {{ photoCount ?? photos.length }}
+        View all {{ total }}
       </v-btn>
     </div>
 
@@ -17,65 +17,47 @@
       <button
         type="button"
         class="site-photo-carousel__image-button"
-        :aria-label="`Open photo ${currentIndex + 1} of ${photos.length}`"
-        @click="emit('open', currentPhoto)"
+        :aria-label="`Open photo ${index + 1} of ${total}`"
+        @click="emit('open')"
       >
-        <v-img :src="currentPhoto.link" cover class="h-full w-full" />
+        <v-img :src="photo.link" cover class="h-full w-full" />
       </button>
-      <template v-if="photos.length > 1">
+      <template v-if="total > 1">
         <v-btn-icon
           class="site-photo-carousel__nav site-photo-carousel__nav--prev"
           :icon="mdiChevronLeft"
           aria-label="Previous photo"
-          @click="showPrevious"
+          @click="emit('previous')"
         />
         <v-btn-icon
           class="site-photo-carousel__nav site-photo-carousel__nav--next"
           :icon="mdiChevronRight"
           aria-label="Next photo"
-          @click="showNext"
+          @click="emit('next')"
         />
       </template>
     </div>
 
     <div class="site-photo-carousel__caption hs-text-sm">
-      <span class="site-photo-carousel__name">{{ currentPhoto.name }}</span>
+      <span class="site-photo-carousel__name">{{ photo.name }}</span>
       <span class="text-medium-emphasis flex-shrink-0">
-        {{ currentIndex + 1 }} of {{ photos.length }}
+        {{ index + 1 }} of {{ total }}
       </span>
     </div>
   </v-card>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
 import type { LinkedResource } from '@hydroserver/client'
 import { mdiChevronLeft, mdiChevronRight } from '@mdi/js'
 
-const props = defineProps<{ photos: LinkedResource[]; photoCount?: number }>()
+defineProps<{ photo: LinkedResource | null; index: number; total: number }>()
 const emit = defineEmits<{
-  open: [photo: LinkedResource]
+  open: []
+  previous: []
+  next: []
   'view-all': []
 }>()
-
-const currentIndex = ref(0)
-const currentPhoto = computed(() => props.photos[currentIndex.value])
-
-watch(
-  () => props.photos.length,
-  (length) => {
-    if (currentIndex.value >= length) currentIndex.value = 0
-  }
-)
-
-function showPrevious() {
-  const total = props.photos.length
-  currentIndex.value = (currentIndex.value - 1 + total) % total
-}
-
-function showNext() {
-  currentIndex.value = (currentIndex.value + 1) % props.photos.length
-}
 </script>
 
 <style scoped>

@@ -14,34 +14,29 @@ const photo = (id: string, name: string) => ({
 describe('SitePhotoCarousel', () => {
   it('renders nothing when the site has no photos', () => {
     const wrapper = mount(SitePhotoCarousel, {
-      props: { photos: [] },
+      props: { photo: null, index: 0, total: 0 },
       global: { plugins: [vuetify] },
     })
     expect(wrapper.find('.site-photo-carousel').exists()).toBe(false)
   })
 
-  it('steps through photos and wraps around', async () => {
+  it('shows its place among all photos and asks for the neighbors', async () => {
     const wrapper = mount(SitePhotoCarousel, {
-      props: { photos: [photo('a', 'Upstream'), photo('b', 'Downstream')] },
+      props: { photo: photo('a', 'Upstream'), index: 10, total: 15 },
       global: { plugins: [vuetify] },
     })
     expect(wrapper.text()).toContain('Upstream')
-    expect(wrapper.text()).toContain('1 of 2')
+    expect(wrapper.text()).toContain('11 of 15')
 
     await wrapper.get('[aria-label="Next photo"]').trigger('click')
-    expect(wrapper.text()).toContain('Downstream')
-    expect(wrapper.text()).toContain('2 of 2')
-
-    await wrapper.get('[aria-label="Next photo"]').trigger('click')
-    expect(wrapper.text()).toContain('1 of 2')
-
     await wrapper.get('[aria-label="Previous photo"]').trigger('click')
-    expect(wrapper.text()).toContain('2 of 2')
+    expect(wrapper.emitted('next')).toHaveLength(1)
+    expect(wrapper.emitted('previous')).toHaveLength(1)
   })
 
   it('asks the page to show all photos', async () => {
     const wrapper = mount(SitePhotoCarousel, {
-      props: { photos: [photo('a', 'Upstream')] },
+      props: { photo: photo('a', 'Upstream'), index: 0, total: 1 },
       global: { plugins: [vuetify] },
     })
     expect(wrapper.find('[aria-label="Next photo"]').exists()).toBe(false)

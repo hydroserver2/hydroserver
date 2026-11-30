@@ -169,9 +169,12 @@
 
         <aside class="site-details-aside" aria-label="About this site">
           <SitePhotoCarousel
-            :photos="photos"
-            :photo-count="photoCount"
-            @open="openPhoto"
+            :photo="galleryPhoto"
+            :index="galleryIndex"
+            :total="galleryTotal"
+            @open="openGalleryPhoto"
+            @previous="stepPhotos(gallery, -1)"
+            @next="stepPhotos(gallery, 1)"
             @view-all="showAllPhotos"
           />
 
@@ -279,7 +282,12 @@
             </v-tab>
             <v-tab value="rating-curves" data-testid="site-tab-rating-curves">
               Rating curves
-              <v-chip size="x-small" variant="tonal" class="ml-2">
+              <v-chip
+                v-if="ratingCurveCount !== null"
+                size="x-small"
+                variant="tonal"
+                class="ml-2"
+              >
                 {{ ratingCurveCount }}
               </v-chip>
             </v-tab>
@@ -312,7 +320,7 @@
                   :active="activeTab === 'linked-resources'"
                   :show-photos-request="showPhotosRequest"
                   @changed="refreshResourceSummary"
-                  @open-photo="openPhoto"
+                  @open-photo="openTablePhoto"
                 />
               </div>
             </v-window-item>
@@ -336,17 +344,19 @@
     </div>
 
     <v-dialog v-model="isPhotoViewerOpen" width="60rem">
-      <v-card v-if="selectedPhoto">
+      <v-card v-if="viewerPhoto">
         <div
           class="flex h-[32rem] w-full items-center justify-center bg-slate-900/90 max-[960px]:h-[24rem] max-[600px]:h-[18rem]"
         >
-          <v-img :src="selectedPhoto.link" contain class="h-full w-full" />
+          <v-img :src="viewerPhoto.link" contain class="h-full w-full" />
         </div>
         <v-card-text
-          v-if="selectedPhoto.name"
-          class="hs-text-2xs text-medium-emphasis"
+          class="hs-text-2xs text-medium-emphasis d-flex justify-space-between ga-4"
         >
-          {{ selectedPhoto.name }}
+          <span>{{ viewerPhoto.name }}</span>
+          <span v-if="viewerTotal" class="flex-shrink-0">
+            {{ viewerIndex + 1 }} of {{ viewerTotal }}
+          </span>
         </v-card-text>
         <v-card-actions
           class="flex flex-wrap items-center justify-center gap-2 px-4 pb-3 pt-1"
@@ -354,16 +364,16 @@
           <v-btn
             variant="outlined"
             :prepend-icon="mdiChevronLeft"
-            :disabled="!hasMultiplePhotos"
-            @click="showPrevPhoto"
+            :disabled="viewerTotal < 2"
+            @click="stepPhotos(viewer, -1)"
           >
             Previous
           </v-btn>
           <v-btn
             variant="outlined"
             :append-icon="mdiChevronRight"
-            :disabled="!hasMultiplePhotos"
-            @click="showNextPhoto"
+            :disabled="viewerTotal < 2"
+            @click="stepPhotos(viewer, 1)"
           >
             Next
           </v-btn>
@@ -410,6 +420,7 @@ import {
 } from '@hydroserver/design-system/vue'
 import { Snackbar } from '@/utils/notifications'
 import { useWorkspacePermissions } from '@/composables/useWorkspacePermissions'
+import { usePhotoPager } from '@/composables/usePhotoPager'
 import { useHydroShare } from '@/composables/useHydroShare'
 import { useHydroShareStore } from '@/store/hydroShare'
 import HydroShareArchivalButton from '@/components/HydroShare/HydroShareArchivalButton.vue'
@@ -466,11 +477,27 @@ const orchestrationIngestionRoute = computed(() => ({
   },
 }))
 const linkedResourceCount = ref<number | null>(null)
-const photos = ref<LinkedResource[]>([])
-const photoCount = ref(0)
+
+type LinkedResourceQuery = NonNullable<
+  Parameters<typeof hs.monitoringSites.getLinkedResources>[1]
+>
+const galleryQuery: LinkedResourceQuery = { type: ['Photo'], sortby: ['name'] }
+const fetchPhoto = (
+  query: LinkedResourceQuery,
+  page: { offset: number; limit: number }
+) =>
+  hs.monitoringSites.getLinkedResources(monitoringSiteId, { ...query, ...page })
+const gallery = usePhotoPager(fetchPhoto, galleryQuery)
+const viewer = usePhotoPager(fetchPhoto, galleryQuery)
+const {
+  photo: galleryPhoto,
+  index: galleryIndex,
+  total: galleryTotal,
+} = gallery
+const { photo: viewerPhoto, index: viewerIndex, total: viewerTotal } = viewer
+
 const showPhotosRequest = ref(0)
 let resourceSummaryRequest = 0
-let photoSummaryRequest = 0
 const workspace = ref<Workspace>()
 
 const {
@@ -493,18 +520,11 @@ const canEditMonitoringSite = computed(() =>
 const isRegisterModalOpen = ref(false)
 const isDeleteModalOpen = ref(false)
 const isAccessControlModalOpen = ref(false)
-const ratingCurveCount = ref(0)
 // Fetched on load so the tab chip shows on every tab; DatastreamTable keeps it
 // current as datastreams are added or removed. null hides the chip until known.
 const datastreamCount = ref<number | null>(null)
-const selectedPhotoIndex = ref<number | null>(null)
+const ratingCurveCount = ref<number | null>(null)
 const isPhotoViewerOpen = ref(false)
-const viewerPhotos = ref<LinkedResource[]>([])
-const hasMultiplePhotos = computed(() => viewerPhotos.value.length > 1)
-const selectedPhoto = computed(() => {
-  if (selectedPhotoIndex.value === null) return null
-  return viewerPhotos.value[selectedPhotoIndex.value] ?? null
-})
 
 const locationDetails = computed(() => {
   const location = monitoringSite.value
@@ -540,52 +560,19 @@ function switchToAccessControlModal() {
 }
 
 async function refreshResourceSummary(photosChanged = true) {
+  if (photosChanged) void gallery.refresh()
   const request = ++resourceSummaryRequest
-  const galleryRequest = photosChanged ? ++photoSummaryRequest : null
-  const countRequest = hs.monitoringSites.getLinkedResources(monitoringSiteId, {
-    limit: 0,
-  })
-  const photoRequest = photosChanged
-    ? hs.monitoringSites.getLinkedResources(monitoringSiteId, {
-        type: ['Photo'],
-        limit: 10,
-      })
-    : null
-
-  const [count, gallery] = await Promise.allSettled([
-    countRequest,
-    photoRequest,
-  ])
-  if (
-    request === resourceSummaryRequest &&
-    count.status === 'fulfilled' &&
-    count.value.ok
-  ) {
-    const countMatched = count.value.meta?.numberMatched
-    if (typeof countMatched === 'number')
-      linkedResourceCount.value = countMatched
-  }
-  if (
-    galleryRequest === photoSummaryRequest &&
-    gallery.status === 'fulfilled' &&
-    gallery.value?.ok
-  ) {
-    photos.value = gallery.value.data
-    const photoMatches = gallery.value.meta?.numberMatched
-    photoCount.value =
-      typeof photoMatches === 'number' ? photoMatches : photos.value.length
-  }
+  const res = await hs.monitoringSites
+    .getLinkedResources(monitoringSiteId, { limit: 0 })
+    .catch(() => null)
+  const count = res?.ok ? res.meta?.numberMatched : undefined
+  if (request === resourceSummaryRequest && typeof count === 'number')
+    linkedResourceCount.value = count
 }
 
 function showAllPhotos() {
   showPhotosRequest.value++
   activeTab.value = 'linked-resources'
-}
-
-async function loadRatingCurveCount() {
-  const items =
-    await hs.ratingCurves.listItemsForMonitoringSite(monitoringSiteId)
-  ratingCurveCount.value = items.length
 }
 
 // limit=0 asks only for the total (meta.numberMatched), not the rows.
@@ -601,27 +588,44 @@ async function loadDatastreamCount() {
   }
 }
 
+async function loadRatingCurveCount() {
+  const res = await hs.ratingCurves.listForMonitoringSite(monitoringSiteId, {
+    limit: 0,
+  })
+  const count = res.ok ? res.meta?.numberMatched : undefined
+  if (typeof count === 'number' && ratingCurveCount.value === null) {
+    ratingCurveCount.value = count
+  }
+}
+
 function onSiteFormClosed() {
   isRegisterModalOpen.value = false
 }
 
-function openPhoto(photo: LinkedResource) {
-  const index = photos.value.findIndex(({ id }) => id === photo.id)
-  viewerPhotos.value = index < 0 ? [photo, ...photos.value] : photos.value
-  selectedPhotoIndex.value = Math.max(index, 0)
+async function stepPhotos(pager: typeof gallery, delta: number) {
+  await pager.step(delta)
+  if (pager.error.value) Snackbar.error('Unable to load photo.')
+}
+
+function openGalleryPhoto() {
+  if (!gallery.photo.value) return
+  void viewer.open(
+    galleryQuery,
+    gallery.index.value,
+    gallery.photo.value,
+    gallery.total.value
+  )
   isPhotoViewerOpen.value = true
 }
 
-function showPrevPhoto() {
-  if (!viewerPhotos.value.length || selectedPhotoIndex.value === null) return
-  const total = viewerPhotos.value.length
-  selectedPhotoIndex.value = (selectedPhotoIndex.value - 1 + total) % total
-}
-
-function showNextPhoto() {
-  if (!viewerPhotos.value.length || selectedPhotoIndex.value === null) return
-  const total = viewerPhotos.value.length
-  selectedPhotoIndex.value = (selectedPhotoIndex.value + 1) % total
+function openTablePhoto(
+  photo: LinkedResource,
+  position: number,
+  query: LinkedResourceQuery,
+  count?: number
+) {
+  void viewer.open(query, position, photo, count)
+  isPhotoViewerOpen.value = true
 }
 
 function formatCoordinate(value?: number | string | null) {

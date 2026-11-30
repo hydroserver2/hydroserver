@@ -995,6 +995,66 @@ test.describe('sites and workspaces', () => {
     await expect(resources.getByText('24 available')).toBeVisible()
   })
 
+  test('photos load one at a time and the viewer continues past ten', async ({
+    page,
+    request,
+  }) => {
+    const siteId = fixtures.monitoringSites.mutablePublic.id
+    const collection = `${apiBaseUrl}/api/ogc/collections/monitoring-sites/items/${siteId}/linked-resources`
+    const credentials = Buffer.from(
+      `${users.owner.email}:${users.owner.password}`
+    ).toString('base64')
+    const headers = { Authorization: `Basic ${credentials}` }
+    for (let i = 1; i <= 13; i++) {
+      const response = await request.post(collection, {
+        headers,
+        multipart: {
+          name: i === 13 ? 'A report' : `Photo ${String(i).padStart(2, '0')}`,
+          type: i === 13 ? 'Report' : 'Photo',
+          link: `https://example.com/${i}.png`,
+        },
+      })
+      expect(response.ok(), await response.text()).toBeTruthy()
+    }
+
+    const photoLimits: string[] = []
+    page.on('request', (req) => {
+      const url = new URL(req.url())
+      if (
+        req.method() === 'GET' &&
+        url.pathname.endsWith('/linked-resources') &&
+        url.searchParams.get('type') === 'Photo'
+      )
+        photoLimits.push(url.searchParams.get('limit') ?? '')
+    })
+    await page.goto(`/sites/${siteId}`)
+    const carousel = page.locator('.site-photo-carousel')
+    await expect(carousel).toContainText('Photo 01')
+    await expect(carousel).toContainText('1 of 12')
+    expect(photoLimits).toEqual(['1'])
+    await carousel.getByRole('button', { name: 'Previous photo' }).click()
+    await expect(carousel).toContainText('12 of 12')
+    expect(photoLimits).toEqual(['1', '1'])
+
+    // Opening the current photo needs no request.
+    const dialog = page.getByRole('dialog')
+    await carousel.getByRole('button', { name: 'Open photo 12 of 12' }).click()
+    await expect(dialog).toContainText('Photo 12')
+    expect(photoLimits).toEqual(['1', '1'])
+    await dialog.getByRole('button', { name: 'Close' }).click()
+
+    // From the table, the viewer follows the table's order, skipping non-photos.
+    await page.getByRole('tab', { name: 'Linked resources' }).click()
+    await page.getByRole('button', { name: 'Preview Photo 11' }).click()
+    await expect(dialog).toContainText('11 of 12')
+    expect(photoLimits).toEqual(['1', '1'])
+    await dialog.getByRole('button', { name: 'Next' }).click()
+    await expect(dialog).toContainText('Photo 12')
+    await dialog.getByRole('button', { name: 'Next' }).click()
+    await expect(dialog).toContainText('Photo 01')
+    expect(photoLimits).toEqual(['1', '1', '1', '1'])
+  })
+
   test('owner privacy toggles affect anonymous site and datastream metadata access', async ({
     page,
     browser,

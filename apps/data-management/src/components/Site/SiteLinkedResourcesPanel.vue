@@ -156,7 +156,7 @@
                 type="button"
                 class="resource-thumbnail"
                 :aria-label="`Preview ${resource.name}`"
-                @click="emit('open-photo', resource)"
+                @click="openPhoto(resource)"
               >
                 <v-img :src="url.href" height="100%" cover />
               </button>
@@ -354,6 +354,10 @@ import {
   type SiteResourceSort,
 } from '@/utils/siteResourceSearch'
 
+type LinkedResourceQuery = NonNullable<
+  Parameters<typeof hs.monitoringSites.getLinkedResources>[1]
+>
+
 const props = defineProps<{
   monitoringSiteId: string
   canEdit: boolean
@@ -361,7 +365,12 @@ const props = defineProps<{
   showPhotosRequest: number
 }>()
 const emit = defineEmits<{
-  'open-photo': [photo: LinkedResource]
+  'open-photo': [
+    photo: LinkedResource,
+    position: number,
+    query: LinkedResourceQuery,
+    count: number | undefined,
+  ]
   changed: [photosChanged: boolean]
 }>()
 
@@ -411,6 +420,17 @@ const hasFilters = computed(
     !!selectedFilters.value.source.length
 )
 
+const listQuery = computed(() => ({
+  q: parsedSearch.value.text || undefined,
+  type: [...selectedFilters.value.type],
+  source: selectedFilters.value.source.filter(
+    (source): source is 'file' | 'link' =>
+      source === 'file' || source === 'link'
+  ),
+  sortby: sort.value.endsWith('type')
+    ? [sort.value, 'name' as const]
+    : [sort.value],
+}))
 const {
   items: resources,
   total,
@@ -421,17 +441,7 @@ const {
   reload,
   retry,
 } = usePagedList(
-  () => ({
-    q: parsedSearch.value.text || undefined,
-    type: [...selectedFilters.value.type],
-    source: selectedFilters.value.source.filter(
-      (source): source is 'file' | 'link' =>
-        source === 'file' || source === 'link'
-    ),
-    sortby: sort.value.endsWith('type')
-      ? [sort.value, 'name' as const]
-      : [sort.value],
-  }),
+  () => listQuery.value,
   (query, page) =>
     hs.monitoringSites.getLinkedResources(props.monitoringSiteId, {
       ...query,
@@ -440,6 +450,19 @@ const {
   () => props.active,
   20
 )
+
+// The viewer steps through this table's photos in the table's own order. Rows
+// load from the start, so the photos above this one give its position.
+function openPhoto(photo: LinkedResource) {
+  const photos = resources.value.filter(({ type }) => type === 'Photo')
+  emit(
+    'open-photo',
+    photo,
+    photos.findIndex(({ id }) => id === photo.id),
+    { ...listQuery.value, type: ['Photo'] },
+    hasMore.value ? undefined : photos.length
+  )
+}
 
 watch(resources, (items) => {
   for (const { type } of items) knownResourceTypes.add(type)
