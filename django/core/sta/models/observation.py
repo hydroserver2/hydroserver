@@ -1,5 +1,4 @@
 import io
-import math
 import uuid
 import operator
 import orjson
@@ -30,9 +29,11 @@ def normalize_z_values(datastream: Datastream, values) -> list[Decimal | None]:
 
     normalized = []
     for value in values:
-        if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)) or not math.isfinite(value):
+        if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
             raise ValidationError("Observations on profile coverage datastreams need a numeric z")
         z = Decimal(str(value))
+        if not z.is_finite():
+            raise ValidationError("Observations on profile coverage datastreams need a numeric z")
         if abs(z) < Z_LIMIT:
             z = z.quantize(Z_QUANTUM, rounding=ROUND_HALF_EVEN)
         if abs(z) >= Z_LIMIT:

@@ -226,7 +226,10 @@ class ObservationBulkPostBody(BasePostBody):
                 )
             for idx in number_idxs:
                 if row[idx] is not None:
-                    row[idx] = float(row[idx])
+                    try:
+                        row[idx] = float(row[idx])
+                    except OverflowError:
+                        raise ValueError(f"{self.fields[idx]} is too large")
 
         return self
 

@@ -25,7 +25,10 @@ from core.sta.models import (
     LinkedResourceType,
 )
 from interfaces.actions.management.utils import generate_test_timeseries
+from interfaces.api.services.sta.datastream import DatastreamAPIService, OBSERVATION_STATISTICS_FIELDS
 from hydroserver.admin import VocabularyAdmin
+
+datastream_service = DatastreamAPIService()
 
 
 class MonitoringSiteAdmin(admin.ModelAdmin):
@@ -124,15 +127,16 @@ class DatastreamAdmin(admin.ModelAdmin):
 
     def populate_with_test_observations(self, request, queryset):
         if request.user.is_superuser:
-            with transaction.atomic():
-                try:
+            try:
+                with transaction.atomic():
                     for datastream in queryset:
                         generate_test_timeseries(datastream.id)
-                except CommandError as e:
-                    self.message_user(
-                        request, f"An error occurred: {str(e)}", level="error"
-                    )
-            self.message_user(request, "Observations loaded successfully.")
+            except CommandError as e:
+                self.message_user(
+                    request, f"An error occurred: {str(e)}", level="error"
+                )
+            else:
+                self.message_user(request, "Observations loaded successfully.")
         else:
             self.message_user(
                 request,
@@ -148,12 +152,9 @@ class DatastreamAdmin(admin.ModelAdmin):
                         datastream_id=datastream.id
                     )
                     observations.delete()
-                    datastream.phenomenon_begin_time = None
-                    datastream.phenomenon_end_time = None
-                    datastream.result_begin_time = None
-                    datastream.result_end_time = None
-                    datastream.value_count = 0
-                    datastream.save()
+                    datastream_service.update_observation_statistics(
+                        datastream, OBSERVATION_STATISTICS_FIELDS
+                    )
             self.message_user(request, "Observations deleted successfully.")
         else:
             self.message_user(

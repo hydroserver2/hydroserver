@@ -761,4 +761,4 @@ class DatastreamAPIService(APIService):
         if "z_max" in fields:
             datastream.z_max = aggregate.get("z_max")
 
-        datastream.save()
+        datastream.save(update_fields=list(aggregations))

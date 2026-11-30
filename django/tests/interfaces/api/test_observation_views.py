@@ -7,7 +7,8 @@ from django.test import override_settings
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
-from core.sta.models import Observation
+from core.sta.models import Datastream, Observation
+from interfaces.api.services.sta.datastream import DatastreamAPIService, OBSERVATION_STATISTICS_FIELDS
 from tests.core.iam.factories import (
     CollaboratorFactory,
     PermissionFactory,
@@ -1340,3 +1341,18 @@ def test_get_observations_returns_400_for_invalid_datetime(client):
     response = client.get(_observations_url(datetime="2024-01-01"))
 
     assert response.status_code == 400
+
+
+# --- update_observation_statistics -------------------------------------------------------
+
+
+def test_update_observation_statistics_keeps_concurrent_edits_to_other_fields():
+    datastream = DatastreamFactory(name="Original")
+    ObservationFactory(datastream=datastream)
+    Datastream.objects.filter(pk=datastream.pk).update(name="Renamed")
+
+    DatastreamAPIService().update_observation_statistics(datastream, OBSERVATION_STATISTICS_FIELDS)
+
+    datastream.refresh_from_db()
+    assert datastream.name == "Renamed"
+    assert datastream.value_count == 1

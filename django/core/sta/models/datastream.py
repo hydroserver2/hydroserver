@@ -124,7 +124,7 @@ class Datastream(models.Model):
                 raise ValidationError(
                     "Profile coverage datastreams require a z unit and a z reference"
                 )
-        elif self.z_unit_id or self.z_reference:
+        elif self.z_unit_id is not None or self.z_reference is not None:
             raise ValidationError(
                 "Only profile coverage datastreams can have a z unit or a z reference"
             )

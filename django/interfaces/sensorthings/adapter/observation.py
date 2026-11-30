@@ -30,7 +30,7 @@ class ObservationMixin(SensorThingsUtils):
         if orderby:
             observations = self.apply_order(observations, Observation, orderby)
         else:
-            observations = observations.order_by("datastream_id", "phenomenon_time")
+            observations = observations.order_by("datastream_id", "phenomenon_time", "z", "id")
 
         if needs_result_quality:
             observations = observations.annotate(
