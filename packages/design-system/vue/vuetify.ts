@@ -51,6 +51,8 @@ const vuetify = createVuetify({
     },
     VToolbar: { density: 'default' },
     VDataTable: { density: 'default' },
+    // Compact shrinks the day buttons to the size of their digits.
+    VDatePickerMonth: { VBtn: { density: 'default' } },
     VTextField: textFieldAttrs,
     VAutocomplete: { ...textFieldAttrs, ...menuDefaults },
     VSelect: menuDefaults,
