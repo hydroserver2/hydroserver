@@ -208,6 +208,7 @@
                   <v-btn-cancel
                     data-testid="exit-close-btn"
                     size="small"
+                    density="comfortable"
                     :prepend-icon="mdiClose"
                     :disabled="isSavingDraft || isCommitting"
                     @click="requestClose"
