@@ -344,18 +344,18 @@ describe('Plot.vue delayed mount', () => {
     const before = (a: Element, b: Element) =>
       !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
 
-    it('runs tabs, tools, Points, share, tips, then Context in the Edit view', () => {
+    it('runs tabs, Context, Points, then tools, share and tips in the Edit view', () => {
       currentView.value = 'Edit'
       const wrapper = mountIt(false)
       const toolbar = wrapper.find('.plot-toolbar')
       const el = (name: string) => toolbar.findComponent({ name }).element
       const chain = [
         toolbar.find('.plot-toolbar__tabs').element,
-        el('PlotTools'),
+        el('TimeRangeMenu'),
         el('PointsMenu'),
+        el('PlotTools'),
         toolbar.find('[aria-label="Copy shareable link"]').element,
         toolbar.find('[aria-label="Plot controls"]').element,
-        el('TimeRangeMenu'),
       ]
       for (let i = 1; i < chain.length; i++) {
         expect(before(chain[i - 1]!, chain[i]!)).toBe(true)
