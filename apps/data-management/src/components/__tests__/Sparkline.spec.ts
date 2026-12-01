@@ -42,7 +42,7 @@ describe('Sparkline', () => {
     ['crossing zero', [-5, 5, -3]],
     ['all negative', [-8, -2, -6]],
   ])('shades below the line for values %s', async (_label, values) => {
-    for (const props of [{ compact: true }, { hero: true }]) {
+    for (const props of [{ compact: true }, {}]) {
       const [area] = await areas(values, props)
       expect(area).toMatch(/ L300 100 L0 100 Z$/)
     }

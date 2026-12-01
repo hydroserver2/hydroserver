@@ -108,6 +108,7 @@
       <v-list>
         <v-list-item
           v-if="
+            !hideEditAndDelete &&
             hasPermission(
               PermissionResource.Datastream,
               PermissionAction.Edit,
@@ -121,6 +122,7 @@
         />
         <v-list-item
           v-if="
+            !hideEditAndDelete &&
             hasPermission(
               PermissionResource.Datastream,
               PermissionAction.Delete,
@@ -204,7 +206,12 @@ import VisibilityTooltipCard from '@/components/Datastream/VisibilityTooltipCard
 import { useWorkspacePermissions } from '@/composables/useWorkspacePermissions'
 import { buildQcEditUrl } from '@/utils/qcLinks'
 
-const props = defineProps<{ datastream: Datastream; workspace: Workspace }>()
+const props = defineProps<{
+  datastream: Datastream
+  workspace: Workspace
+  // The details view has its own buttons for these.
+  hideEditAndDelete?: boolean
+}>()
 const emit = defineEmits<{ action: [action: DatastreamAction] }>()
 
 const { hasPermission } = useWorkspacePermissions(toRef(props, 'workspace'))

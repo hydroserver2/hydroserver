@@ -1300,7 +1300,7 @@ test.describe('sites and workspaces', () => {
     expect(download.suggestedFilename()).toMatch(/\.(csv|zip)$/)
   })
 
-  test('datastream details slide in, switch, and stay shareable', async ({
+  test('datastream details replace the list, step, and stay shareable', async ({
     page,
   }) => {
     const { id, name } = fixtures.datastreams.public
@@ -1328,11 +1328,7 @@ test.describe('sites and workspaces', () => {
     await viewDetails.click()
     await expect(page.getByTestId('datastream-details')).toBeInViewport()
     await expectUnmoved()
-    await page
-      .getByTestId(`datastream-rail-${fixtures.datastreams.public.id}`)
-      .click()
-    await expectUnmoved()
-    await page.getByRole('button', { name: 'Close datastream details' }).click()
+    await page.getByRole('button', { name: 'Back to datastreams' }).click()
     await expect(page.getByTestId('datastream-details')).toHaveCount(0)
     await expectUnmoved()
 
@@ -1341,10 +1337,14 @@ test.describe('sites and workspaces', () => {
     await expect(details.getByRole('heading', { name })).toBeFocused()
     await expect(page).toHaveURL(new RegExp(`details=${id}`))
     await expect(page.locator(`[data-datastream-id="${id}"]`)).toBeHidden()
-    await expect(page.getByTestId(`datastream-rail-${id}`)).toHaveAttribute(
-      'aria-current',
-      'true'
-    )
+    await expect(
+      page.getByRole('heading', { name: 'Datastreams', exact: true })
+    ).toBeHidden()
+    await expect(details.locator('.sparkline')).toBeVisible()
+    for (const name of ['Edit', 'Delete'])
+      await expect(
+        details.getByRole('button', { name, exact: true })
+      ).toHaveCount(0)
 
     // Visitors can read everything but change nothing.
     await expect(details.getByText('Time spacing', { exact: true })).toBeVisible()
@@ -1364,12 +1364,6 @@ test.describe('sites and workspaces', () => {
       details.getByRole('button', { name: 'Add resource' })
     ).toHaveCount(0)
     await expect.poll(datastreamListRequests).toBe(1)
-
-    // Filtering the open datastream out keeps it open and says so.
-    const search = page.getByRole('combobox', { name: 'Search datastreams' })
-    await search.fill('no such datastream')
-    await expect(details.getByText(/match the current search/)).toBeVisible()
-    await search.fill('')
 
     await page.reload()
     await expect(details.getByRole('heading', { name })).toBeVisible()
@@ -1487,9 +1481,28 @@ test.describe('sites and workspaces', () => {
     await dialog.getByRole('button', { name: 'Delete', exact: true }).click()
     await expect(tag).toHaveCount(0)
 
-    // Edit and delete stay reachable while the cards are collapsed.
+    // Edit and delete have their own buttons, so the menu leaves them out.
     await details.getByTestId(`datastream-actions-${id}`).click()
-    await expect(page.getByText('Delete datastream')).toBeVisible()
+    await expect(page.getByTestId(`download-datastream-${id}`)).toBeVisible()
+    await expect(page.getByTestId(`edit-datastream-${id}`)).toHaveCount(0)
+    await expect(page.getByTestId(`delete-datastream-${id}`)).toHaveCount(0)
+    await page.keyboard.press('Escape')
+
+    const renamed = `Renamed ${id.slice(0, 8)}`
+    await details.getByRole('button', { name: 'Edit', exact: true }).click()
+    await page.getByLabel('Datastream name').fill(renamed)
+    await page.getByRole('button', { name: 'Update datastream' }).click()
+    await expect(details.getByRole('heading', { name: renamed })).toBeVisible()
+
+    await details.getByRole('button', { name: 'Delete', exact: true }).click()
+    await dialog.getByRole('textbox').fill('Delete')
+    await dialog.getByRole('button', { name: 'Confirm', exact: true }).click()
+    await expect(details).toHaveCount(0)
+    await expect(page).not.toHaveURL(/details=/)
+    await expect(page.locator(`[data-datastream-id="${id}"]`)).toHaveCount(0)
+    await expect(
+      page.getByRole('heading', { name: 'Datastreams', exact: true })
+    ).toBeVisible()
   })
 
   test('cards and details share one paged, searchable datastream list', async ({
@@ -1558,7 +1571,6 @@ test.describe('sites and workspaces', () => {
     await page.goto(`/sites/${fixtures.monitoringSites.public.id}`)
     const cards = page.locator('[data-datastream-id]')
     const body = page.locator('.site-details-body')
-    const names = page.locator('.site-datastreams__rail-item')
     const details = page.getByTestId('datastream-details')
     const heading = (name: string) => details.getByRole('heading', { name })
     const toBottom = () =>
@@ -1577,7 +1589,7 @@ test.describe('sites and workspaces', () => {
     requests.length = 0
     await cards.nth(1).getByText('View full metadata').click()
     await expect(heading('Sensor 02')).toBeVisible()
-    await expect(names).toHaveCount(25)
+    await expect(details.getByText('2 of 60')).toBeVisible()
     await details.getByRole('heading', { name: 'Method' }).waitFor()
     // Every linked record lists all its fields, with a UUID to copy.
     for (const [title, labels] of Object.entries({
@@ -1612,39 +1624,65 @@ test.describe('sites and workspaces', () => {
     )
     expect(pages()).toEqual([])
 
-    // Scrolling the names loads the next page, and the cards have it too.
-    await toBottom()
-    await expect(names).toHaveCount(50)
+    // Stepping follows the list and keeps the tab that is open.
+    const next = details.getByRole('button', { name: 'Next datastream' })
+    const previous = details.getByRole('button', { name: 'Previous datastream' })
+    const backToList = details.getByRole('button', { name: 'Back to datastreams' })
+    await details.getByRole('tab', { name: 'Tags' }).click()
+    await previous.click()
+    await expect(details.getByText('1 of 60')).toBeVisible()
+    await expect(previous).toBeDisabled()
+    await expect(details.getByRole('tab', { name: 'Tags' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+    for (let position = 2; position <= 25; position++) {
+      await next.click()
+      await expect(details.getByText(`${position} of 60`)).toBeVisible()
+    }
+    expect(pages()).toEqual([])
+    // Past the loaded ones, the next page loads, and the cards have it too.
+    await next.click()
+    await expect(heading('Sensor 26')).toBeVisible()
+    await expect(details.getByText('26 of 60')).toBeVisible()
     expect(pages()).toEqual([{ ...page1, offset: '25' }])
-    await names.nth(40).click()
-    await expect(heading('Sensor 41')).toBeInViewport()
-    await expect(names.nth(40)).toBeInViewport()
-    const tops = async () => ({
-      name: (await names.nth(40).boundingBox())!.y,
-      panel: (await details.boundingBox())!.y,
-    })
-    await page.waitForTimeout(400)
-    const start = await tops()
-    await body.evaluate((element) => element.scrollBy(0, 60))
-    await expect.poll(async () => (await tops()).name).toBe(start.name - 60)
-    expect((await tops()).panel).toBe(start.panel - 60)
 
-    // Searching in the details view starts again from the first page.
+    // Going back returns to the same spot, however far the details scrolled.
+    await backToList.click()
+    await expect(details).toHaveCount(0)
+    const scrollTop = () => body.evaluate((element) => element.scrollTop)
+    await cards.nth(15).scrollIntoViewIfNeeded()
+    await cards.nth(12).scrollIntoViewIfNeeded()
+    await page.waitForTimeout(500)
+    const place = await scrollTop()
+    await cards.nth(12).getByText('View full metadata').click()
+    await expect(heading('Sensor 13')).toBeInViewport()
+    expect(await scrollTop()).toBe(place)
+    await details.getByRole('tab', { name: 'Metadata' }).click()
+    await body.evaluate((element) => element.scrollBy(0, 400))
+    await backToList.click()
+    await expect.poll(scrollTop).toBe(place)
+    await expect(cards.nth(12)).toBeInViewport()
+
+    // Searching starts again from the first page, and stepping follows it.
     requests.length = 0
     const search = page.getByRole('combobox', { name: 'Search datastreams' })
     await search.fill('Sensor 1')
-    await expect(names).toHaveCount(10)
+    await expect(cards).toHaveCount(10)
     expect(pages()).toEqual([{ ...page1, q: 'Sensor 1' }])
-    await expect(heading('Sensor 41')).toBeVisible()
     // The filter names come only now, limited to this site.
     expect(to('/units/items')).toHaveLength(1)
     expect(to('/units/items')[0].searchParams.get('monitoringSiteId')).toBe(
       fixtures.monitoringSites.public.id
     )
-
-    // The cards show the same results, then keep paging from where it left off.
-    await page.getByRole('button', { name: 'Close datastream details' }).click()
+    await cards.first().getByText('View full metadata').click()
+    await expect(details.getByText('1 of 10')).toBeVisible()
+    await next.click()
+    await expect(heading('Sensor 11')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(search).toHaveValue('Sensor 1')
     await expect(cards).toHaveCount(10)
+
     await search.fill('')
     await expect(cards.first()).toContainText('Sensor 01')
     requests.length = 0
