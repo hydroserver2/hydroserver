@@ -189,9 +189,6 @@ const buildSparklinePaths = (
     ((value - xMin) / (xMax - xMin)) * SPARKLINE_WIDTH
   const scaleY = (value: number) =>
     SPARKLINE_HEIGHT - ((value - yMin) / (yMax - yMin)) * SPARKLINE_HEIGHT
-  const clamp = (value: number, min: number, max: number) =>
-    Math.min(Math.max(value, min), max)
-  const zeroY = scaleY(clamp(0, yMin, yMax))
 
   const linePaths: string[] = []
   const areaPaths: string[] = []
@@ -219,7 +216,8 @@ const buildSparklinePaths = (
 
     const firstX = scaleX(segment[0].x)
     const lastX = scaleX(segment[segment.length - 1].x)
-    const area = line + ` L${lastX} ${zeroY}` + ` L${firstX} ${zeroY}` + ' Z'
+    // Always shade below the line, wherever zero falls.
+    const area = `${line} L${lastX} ${SPARKLINE_HEIGHT} L${firstX} ${SPARKLINE_HEIGHT} Z`
     areaPaths.push(area)
   })
 
