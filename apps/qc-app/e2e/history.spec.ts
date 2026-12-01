@@ -9,10 +9,11 @@
  * redo the edit and check the row count.
  */
 
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { installMocks } from './support/mocks'
-import { openOp, setupEditView } from './support/app'
+import { openOp, setupEditView, waitForSelection } from './support/app'
 import { expectHistoryContains, selectAllPoints } from './support/ops'
+import { buildObservations } from './support/fixtures'
 
 test.describe('edit history toolbar', () => {
   test.beforeEach(async ({ page }) => {
@@ -118,5 +119,71 @@ test.describe('edit history at 1440px', () => {
       (el) => el.scrollWidth - el.clientWidth
     )
     expect(overflow).toBeLessThanOrEqual(0)
+  })
+})
+
+test.describe('edit history points', () => {
+  // A threshold over the sine wave selects points from separate peaks, like
+  // a lasso around scattered points.
+  const { phenomenonTime, result } = buildObservations()
+  const picked = phenomenonTime.filter((_, i) => result[i]! > 13)
+
+  /** How the app shows a point's time, in the browser's zone. */
+  const pointText = (iso: string) =>
+    new Intl.DateTimeFormat('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: '2-digit',
+      hour: '2-digit',
+      hour12: false,
+      minute: '2-digit',
+      second: '2-digit',
+    }).format(Date.parse(iso))
+
+  const selectedCount = (page: Page) =>
+    page.evaluate(() => window.__vbwTestHooks!.waitForSelectedData(0, 1_000))
+
+  test('an edit lists the points it changed, and the selection step shows them', async ({
+    page,
+  }) => {
+    await installMocks(page, { qcHistories: true })
+    await setupEditView(page)
+    await openOp(page, 'valueThreshold')
+    const threshold = page.getByLabel('Value')
+    await threshold.fill('13')
+    await threshold.press('Enter')
+    await waitForSelection(page, picked.length)
+    expect(await selectedCount(page)).toBe(picked.length)
+
+    await openOp(page, 'changeValues')
+    const value = page.getByLabel('Value')
+    await value.fill('1')
+    await value.press('Enter')
+    await expectHistoryContains(page, 'Change Values')
+
+    const row = page
+      .locator('[data-testid^="history-item-"]')
+      .filter({ hasText: 'Change Values' })
+    const index = (await row.getAttribute('data-testid'))!.split('-').pop()
+    await row
+      .getByRole('button', { name: 'Expand arguments', exact: true })
+      .click()
+    const points = page.getByTestId(`history-points-${index}`)
+    await expect(points).toContainText(`Points (${picked.length})`)
+    await expect(points).toContainText(pointText(picked[0]!))
+
+    await page.getByTestId('clear-selection-btn').click()
+    await expect.poll(() => selectedCount(page)).toBe(0)
+
+    // Stepping back to the selection highlights its points again.
+    const selection = page
+      .locator('[data-testid^="history-item-"]')
+      .filter({ hasText: 'Value Threshold' })
+    const selectionIndex = (await selection.getAttribute('data-testid'))!
+      .split('-')
+      .pop()
+    await page.getByTestId(`history-step-btn-${selectionIndex}`).click()
+    await expect(page.getByTestId('history-preview-banner')).toBeVisible()
+    await expect.poll(() => selectedCount(page)).toBe(picked.length)
   })
 })
