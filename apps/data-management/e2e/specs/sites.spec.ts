@@ -692,6 +692,97 @@ test.describe('sites and workspaces', () => {
     await expect(page).toHaveURL(/\/browse$/)
   })
 
+  test('datastream form metadata lists stay filled while scrolling', async ({
+    page,
+  }) => {
+    // Long enough that the menus only render the rows near the visible ones.
+    const collections = ['methods', 'observed-properties', 'units', 'processing-levels']
+    for (const collection of collections) {
+      await page.route(`**/collections/${collection}/items?*`, async (route) => {
+        const url = new URL(route.request().url())
+        const offset = Number(url.searchParams.get('offset') ?? 0)
+        url.searchParams.set('offset', '0')
+        const response = await route.fetch({ url: url.toString() })
+        const body = await response.json()
+        if (!body.data?.length) return route.fulfill({ response })
+        const data = Array.from({ length: 150 }, (_, index) => ({
+          ...body.data[0],
+          id: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
+          name: `Item ${String(index).padStart(3, '0')}`,
+        }))
+        await route.fulfill({
+          response,
+          json: {
+            ...body,
+            data: data.slice(offset),
+            meta: { ...body.meta, numberMatched: data.length },
+          },
+        })
+      })
+    }
+    await authenticateSession(page, users.owner.email, users.owner.password)
+    await page.goto(`/sites/${fixtures.monitoringSites.public.id}`)
+    await page.getByTestId('add-datastream-button').click()
+
+    for (const label of [
+      'Select method',
+      'Select observed property',
+      'Select unit',
+      'Select processing level',
+    ]) {
+      const field = page.getByRole('combobox', { name: label })
+      await field.click()
+      const list = page.getByRole('listbox')
+      const rows = list.getByRole('option')
+      await expect(rows.first()).toContainText('Item 000')
+      for (const fraction of [0, 0.3, 0.6, 1, 0.5, 0]) {
+        await list.evaluate((element, fraction) => {
+          element.scrollTop = element.scrollHeight * fraction
+        }, fraction)
+        // Rows cover the whole list, allowing for its own 8px padding.
+        await expect
+          .poll(() =>
+            list.evaluate((element) => {
+              const box = element.getBoundingClientRect()
+              const rows = [...element.querySelectorAll('[role="option"]')]
+                .map((row) => row.getBoundingClientRect())
+                .filter(({ bottom, top }) => bottom > box.top && top < box.bottom)
+              return (
+                rows.length > 0 &&
+                rows[0].top - box.top <= 9 &&
+                box.bottom - rows[rows.length - 1].bottom <= 9
+              )
+            })
+          )
+          .toBe(true)
+        // And the scroll bar matches the real height of all the rows.
+        await expect
+          .poll(() =>
+            list.evaluate((element) => {
+              const row = element.querySelector<HTMLElement>('[role="option"]')!
+              return Math.abs(element.scrollHeight - row.offsetHeight * 150)
+            })
+          )
+          .toBeLessThan(40)
+      }
+
+      // Filtering, choosing, and reopening land on the chosen row.
+      await field.fill('Item 120')
+      await rows.filter({ hasText: 'Item 120' }).click()
+      await expect(list).toBeHidden()
+      await field.click()
+      await expect(rows.filter({ hasText: 'Item 120' })).toBeInViewport()
+      await page.keyboard.press('Tab')
+      await expect(list).toBeHidden()
+    }
+    await page.getByRole('combobox', { name: 'Select unit' }).click()
+    const unit = page.getByRole('option').filter({ hasText: 'Item 121' })
+    await unit.hover()
+    await expect(
+      page.locator('.metadata-info-card').filter({ hasText: 'Item 121' })
+    ).toBeVisible()
+  })
+
   test('owners manage linked resources and visitors can open links and download photos', async ({
     page,
     request,
@@ -1283,7 +1374,13 @@ test.describe('sites and workspaces', () => {
     await page.reload()
     await expect(details.getByRole('heading', { name })).toBeVisible()
     const download = page.waitForEvent('download')
-    await details.getByRole('button', { name: 'Download', exact: true }).click()
+    // Visualize and download live only in the panel's actions menu.
+    await expect(
+      details.getByRole('button', { name: 'Download', exact: true })
+    ).toHaveCount(0)
+    await details.getByTestId(`datastream-actions-${id}`).click()
+    await expect(page.getByTestId(`visualize-datastream-${id}`)).toBeVisible()
+    await page.getByTestId(`download-datastream-${id}`).click()
     expect((await download).suggestedFilename()).toBe(`datastream_${id}.csv`)
 
     await details.getByRole('heading', { name }).focus()

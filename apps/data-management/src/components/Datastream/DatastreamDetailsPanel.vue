@@ -81,30 +81,13 @@
           @open-chart="emit('open-chart')"
           @latest-value="latest = $event"
         />
-        <div class="datastream-details__actions">
-          <v-btn
-            class="datastream-details__action"
-            variant="flat"
-            :prepend-icon="mdiChartLine"
-            :to="{
-              name: 'VisualizeData',
-              query: {
-                sites: datastream.monitoringSiteId,
-                datastreams: datastream.id,
-              },
-            }"
-          >
-            Visualize
-          </v-btn>
-          <v-btn
-            class="datastream-details__action"
-            variant="outlined"
-            :prepend-icon="mdiDownload"
-            :loading="downloading"
-            @click="emit('download')"
-          >
-            Download
-          </v-btn>
+        <div
+          v-if="downloading"
+          class="datastream-details__download hs-text-sm"
+          role="status"
+        >
+          <v-progress-circular indeterminate size="16" width="2" color="primary" />
+          Preparing file…
         </div>
       </template>
       <p v-else class="datastream-details__restricted hs-text-sm">
@@ -247,11 +230,9 @@ import {
 } from '@hydroserver/client'
 import { HsCopyButton } from '@hydroserver/design-system/vue'
 import {
-  mdiChartLine,
   mdiChevronLeft,
   mdiChevronRight,
   mdiClose,
-  mdiDownload,
   mdiLock,
 } from '@mdi/js'
 import DatastreamLinkedResources from '@/components/Datastream/DatastreamLinkedResources.vue'
@@ -285,7 +266,6 @@ const emit = defineEmits<{
   close: []
   step: [delta: number]
   retry: []
-  download: []
   'open-chart': []
   updated: [datastream: Datastream]
   'resources-changed': [datastreamId: string, resources: LinkedResource[]]
@@ -539,16 +519,12 @@ defineExpose({ focusTitle })
   line-height: 1.2;
 }
 
-.datastream-details__actions {
+.datastream-details__download {
   display: flex;
-  gap: var(--hs-space-8);
-  margin-top: var(--hs-space-12);
-}
-
-.datastream-details__action {
-  flex: 1;
-  min-width: 0;
-  height: 40px;
+  align-items: center;
+  gap: var(--hs-space-6);
+  margin-top: var(--hs-space-8);
+  color: var(--hs-text-secondary);
 }
 
 .datastream-details__restricted {

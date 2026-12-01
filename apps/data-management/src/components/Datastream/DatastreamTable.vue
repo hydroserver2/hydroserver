@@ -234,7 +234,6 @@
           :downloading="!!downloading[detailsDatastream.id]"
           @close="closeDetails"
           @step="stepDetails"
-          @download="onDownload(detailsDatastream.id)"
           @open-chart="selectedChartDatastream = detailsDatastream"
           @retry="reloadOpen"
           @updated="update($event.id, $event)"

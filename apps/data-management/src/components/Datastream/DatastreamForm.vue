@@ -65,7 +65,6 @@
 
           <v-card-text>
             <v-autocomplete
-              :key="datastream.methodId"
               v-model="datastream.methodId"
               class="required-label"
               label="Select method"
@@ -79,48 +78,48 @@
               rounded="lg"
             >
               <template v-slot:item="{ props, item }">
-                <v-tooltip
-                  bottom
-                  :openDelay="500"
-                  content-class="pa-0 ma-0 bg-transparent"
+                <!-- The tooltip sits inside the row: as its wrapper, it would replace
+                     the ref the menu needs to measure row heights while scrolling. -->
+                <v-list-item
+                  v-bind="props"
+                  :subtitle="
+                    item.workspaceId == null
+                      ? 'System variable'
+                      : 'Workspace variable'
+                  "
+                  :class="
+                    item.workspaceId == null ? 'bg-grey-lighten-5' : ''
+                  "
                 >
-                  <template #activator="{ props: tooltipProps }">
-                    <v-list-item
-                      v-bind="{ ...props, ...tooltipProps }"
-                      :subtitle="
-                        item.workspaceId == null
-                          ? 'System variable'
-                          : 'Workspace variable'
-                      "
-                      :class="
-                        item.workspaceId == null ? 'bg-grey-lighten-5' : ''
-                      "
+                  <v-tooltip
+                    activator="parent"
+                    :open-delay="500"
+                    content-class="pa-0 ma-0 bg-transparent"
+                  >
+                    <InfoCard
+                      :title="item.name"
+                      :subtitle="{
+                        label: 'Method type',
+                        value: item.type,
+                      }"
+                      :items="[
+                        { label: 'Description', value: item.description },
+                        { label: 'Code', value: item.code },
+                        { label: 'Definition', value: item.definition },
+                        {
+                          label: 'Sensor model manufacturer',
+                          value: item.sensorModelManufacturer,
+                        },
+                        { label: 'Sensor model', value: item.sensorModel },
+                        {
+                          label: 'Sensor model definition',
+                          value: item.sensorModelDefinition,
+                        },
+                      ]"
+                      :isWorkspace="!!item.workspaceId"
                     />
-                  </template>
-
-                  <InfoCard
-                    :title="item.name"
-                    :subtitle="{
-                      label: 'Method type',
-                      value: item.type,
-                    }"
-                    :items="[
-                      { label: 'Description', value: item.description },
-                      { label: 'Code', value: item.code },
-                      { label: 'Definition', value: item.definition },
-                      {
-                        label: 'Sensor model manufacturer',
-                        value: item.sensorModelManufacturer,
-                      },
-                      { label: 'Sensor model', value: item.sensorModel },
-                      {
-                        label: 'Sensor model definition',
-                        value: item.sensorModelDefinition,
-                      },
-                    ]"
-                    :isWorkspace="!!item.workspaceId"
-                  />
-                </v-tooltip>
+                  </v-tooltip>
+                </v-list-item>
               </template>
 
               <template
@@ -163,42 +162,40 @@
               class="required-label mt-2"
             >
               <template v-slot:item="{ props, item }">
-                <v-tooltip
-                  bottom
-                  :openDelay="500"
-                  content-class="pa-0 ma-0 bg-transparent"
+                <v-list-item
+                  v-bind="props"
+                  :subtitle="
+                    item.workspaceId === null
+                      ? 'System variable'
+                      : 'Workspace variable'
+                  "
+                  :class="
+                    item.workspaceId === null ? 'bg-grey-lighten-5' : ''
+                  "
                 >
-                  <template v-slot:activator="{ props: tooltipProps }">
-                    <v-list-item
-                      :subtitle="
-                        item.workspaceId === null
-                          ? 'System variable'
-                          : 'Workspace variable'
-                      "
-                      :class="
-                        item.workspaceId === null ? 'bg-grey-lighten-5' : ''
-                      "
-                      v-bind="{ ...props, ...tooltipProps }"
-                    >
-                    </v-list-item>
-                  </template>
-                  <InfoCard
-                    :title="item.name"
-                    :subtitle="{ label: 'Code', value: item.code }"
-                    :items="[
-                      {
-                        label: 'Definition',
-                        value: item.definition,
-                      },
-                      {
-                        label: 'Description',
-                        value: item.description,
-                      },
-                      { label: 'Type', value: item.type },
-                    ]"
-                    :isWorkspace="!!item.workspaceId"
-                  />
-                </v-tooltip>
+                  <v-tooltip
+                    activator="parent"
+                    :open-delay="500"
+                    content-class="pa-0 ma-0 bg-transparent"
+                  >
+                    <InfoCard
+                      :title="item.name"
+                      :subtitle="{ label: 'Code', value: item.code }"
+                      :items="[
+                        {
+                          label: 'Definition',
+                          value: item.definition,
+                        },
+                        {
+                          label: 'Description',
+                          value: item.description,
+                        },
+                        { label: 'Type', value: item.type },
+                      ]"
+                      :isWorkspace="!!item.workspaceId"
+                    />
+                  </v-tooltip>
+                </v-list-item>
               </template>
               <template
                 v-slot:append
@@ -242,35 +239,33 @@
               class="required-label mt-2"
             >
               <template #item="{ props, item }">
-                <v-tooltip
-                  bottom
-                  :openDelay="500"
-                  content-class="pa-0 ma-0 bg-transparent"
+                <v-list-item
+                  v-bind="props"
+                  :subtitle="
+                    item.workspaceId == null
+                      ? 'System unit'
+                      : 'Workspace unit'
+                  "
+                  :class="
+                    item.workspaceId == null ? 'bg-grey-lighten-5' : ''
+                  "
                 >
-                  <template #activator="{ props: tooltipProps }">
-                    <v-list-item
-                      v-bind="{ ...props, ...tooltipProps }"
-                      :subtitle="
-                        item.workspaceId == null
-                          ? 'System unit'
-                          : 'Workspace unit'
-                      "
-                      :class="
-                        item.workspaceId == null ? 'bg-grey-lighten-5' : ''
-                      "
+                  <v-tooltip
+                    activator="parent"
+                    :open-delay="500"
+                    content-class="pa-0 ma-0 bg-transparent"
+                  >
+                    <InfoCard
+                      :title="item.name"
+                      :subtitle="{ label: 'Symbol', value: item.symbol }"
+                      :items="[
+                        { label: 'Definition', value: item.definition },
+                        { label: 'Type', value: item.type },
+                      ]"
+                      :isWorkspace="!!item.workspaceId"
                     />
-                  </template>
-
-                  <InfoCard
-                    :title="item.name"
-                    :subtitle="{ label: 'Symbol', value: item.symbol }"
-                    :items="[
-                      { label: 'Definition', value: item.definition },
-                      { label: 'Type', value: item.type },
-                    ]"
-                    :isWorkspace="!!item.workspaceId"
-                  />
-                </v-tooltip>
+                  </v-tooltip>
+                </v-list-item>
               </template>
 
               <template
@@ -313,38 +308,36 @@
               class="required-label mt-2"
             >
               <template #item="{ props, item }">
-                <v-tooltip
-                  bottom
-                  :openDelay="500"
-                  content-class="pa-0 ma-0 bg-transparent"
+                <v-list-item
+                  v-bind="props"
+                  :subtitle="
+                    item.workspaceId == null
+                      ? 'System level'
+                      : 'Workspace level'
+                  "
+                  :class="
+                    item.workspaceId == null ? 'bg-grey-lighten-5' : ''
+                  "
                 >
-                  <template #activator="{ props: tooltipProps }">
-                    <v-list-item
-                      v-bind="{ ...props, ...tooltipProps }"
-                      :subtitle="
-                        item.workspaceId == null
-                          ? 'System level'
-                          : 'Workspace level'
-                      "
-                      :class="
-                        item.workspaceId == null ? 'bg-grey-lighten-5' : ''
-                      "
+                  <v-tooltip
+                    activator="parent"
+                    :open-delay="500"
+                    content-class="pa-0 ma-0 bg-transparent"
+                  >
+                    <InfoCard
+                      :title="item.name"
+                      :subtitle="{
+                        label: 'Code',
+                        value: item.code,
+                      }"
+                      :items="[
+                        { label: 'Description', value: item.description },
+                        { label: 'Definition', value: item.definition },
+                      ]"
+                      :isWorkspace="!!item.workspaceId"
                     />
-                  </template>
-
-                  <InfoCard
-                    :title="item.name"
-                    :subtitle="{
-                      label: 'Code',
-                      value: item.code,
-                    }"
-                    :items="[
-                      { label: 'Description', value: item.description },
-                      { label: 'Definition', value: item.definition },
-                    ]"
-                    :isWorkspace="!!item.workspaceId"
-                  />
-                </v-tooltip>
+                  </v-tooltip>
+                </v-list-item>
               </template>
 
               <template
