@@ -1,9 +1,11 @@
 <template>
   <v-progress-linear v-if="loading" color="secondary" indeterminate />
   <div v-else-if="!loading && canShowSparkline" class="sparkline">
-    <div class="w-[300px] max-w-full max-[600px]:w-full">
+    <div
+      :class="hero ? 'w-full' : 'w-[300px] max-w-full max-[600px]:w-full'"
+    >
       <div
-        v-if="!compact"
+        v-if="!compact && !hero"
         class="sparkline-subtitle mb-1 hs-text-sm font-weight-light opacity-70"
       >
         Sparkline is showing most recent {{ validObservations.length }}
@@ -50,6 +52,12 @@
           />
         </svg>
       </div>
+      <div
+        v-if="hero && timeLabels.length"
+        class="d-flex justify-space-between hs-text-2xs text-medium-emphasis mt-1"
+      >
+        <span v-for="label in timeLabels" :key="label">{{ label }}</span>
+      </div>
     </div>
   </div>
   <div v-else>No observations</div>
@@ -64,6 +72,7 @@ import {
   preProcessData,
   ObservationArray,
 } from '@/utils/observationsUtils'
+import { formatTime } from '@/utils/time'
 import { useObservationStore } from '@/store/observations'
 
 const { fetchObservationsInRange } = useObservationStore()
@@ -75,6 +84,11 @@ const props = defineProps({
   },
   unitName: String,
   compact: {
+    type: Boolean,
+    default: false,
+  },
+  // Fills its container and labels the time range.
+  hero: {
     type: Boolean,
     default: false,
   },
@@ -288,17 +302,32 @@ const mostRecentDataValue = computed<LatestValuePayload>(() => {
   return { text: 'No observations', showUnit: false, isBad: false }
 })
 
-const sparklineColors = computed(() =>
-  isStale(props.datastream.phenomenonEndTime)
-    ? { line: '#9E9E9E', fill: '#EEEEEE', border: '#BDBDBD' }
-    : { line: '#4CAF50', fill: '#E8F5E9', border: '#BDBDBD' }
-)
+// Same order as the latest value's color: old data is gray even if it ended badly.
+const sparklineColors = computed(() => {
+  if (isStale(props.datastream.phenomenonEndTime))
+    return { line: '#9E9E9E', fill: '#EEEEEE', border: '#BDBDBD' }
+  if (mostRecentDataValue.value.isBad)
+    return {
+      line: 'var(--hs-error)',
+      fill: 'var(--hs-danger-bg)',
+      border: '#BDBDBD',
+    }
+  return { line: '#4CAF50', fill: '#E8F5E9', border: '#BDBDBD' }
+})
+
+const timeLabels = computed(() => {
+  const points = validObservations.value
+  if (points.length < 2) return []
+  const first = points[0].date
+  const last = points[points.length - 1].date
+  return [formatTime(first.toISOString()), formatTime(last.toISOString())]
+})
 
 const sparklineContainerStyle = computed(() => ({
   height: props.compact ? 'var(--hs-space-32)' : '100px',
   width: '100%',
-  border: props.compact ? 'none' : `2px solid ${sparklineColors.value.border}`,
-  borderRadius: props.compact ? '0' : '4px',
+  border: props.compact || props.hero ? 'none' : `2px solid ${sparklineColors.value.border}`,
+  borderRadius: props.compact || props.hero ? '0' : '4px',
   overflow: 'hidden',
 }))
 

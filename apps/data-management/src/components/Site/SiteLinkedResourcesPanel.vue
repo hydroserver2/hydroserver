@@ -146,116 +146,24 @@
     >
       <tbody>
         <tr
-          v-for="{ resource, url, isFile, extension, filename } in rows"
-          :key="resource.id"
+          v-for="view in rows"
+          :key="view.resource.id"
         >
           <td>
-            <div class="linked-resource-row">
-              <button
-                v-if="resource.type === 'Photo' && url"
-                type="button"
-                class="resource-thumbnail"
-                :aria-label="`Preview ${resource.name}`"
-                @click="openPhoto(resource)"
-              >
-                <v-img :src="url.href" height="100%" cover />
-              </button>
-              <div
-                v-else
-                class="resource-tile"
-                :class="{ 'resource-tile--link': !isFile }"
-                aria-hidden="true"
-              >
-                <v-icon
-                  :icon="isFile ? mdiFileDocument : mdiWeb"
-                  :size="extension ? 16 : 20"
-                />
-                <span v-if="extension" class="resource-extension hs-text-2xs">
-                  {{ extension }}
-                </span>
-              </div>
-
-              <div class="resource-name">
-                <div class="hs-title">
-                  <a
-                    v-if="url && !isFile"
-                    :href="url.href"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="text-primary"
-                  >
-                    {{ resource.name }}
-                    <v-icon :icon="mdiOpenInNew" size="small" />
-                  </a>
-                  <template v-else>{{ resource.name }}</template>
-                </div>
-              </div>
-
-              <div class="d-flex flex-shrink-0 ga-1">
-                <v-btn-icon
-                  v-if="isFile"
-                  :icon="mdiDownload"
-                  size="small"
-                  class="hs-table-icon-action"
-                  :title="`Download ${resource.name}`"
-                  :aria-label="`Download ${resource.name}`"
-                  :loading="downloadingId === resource.id"
-                  :disabled="downloadingId !== null"
-                  @click="downloadResource(resource)"
-                />
-                <template v-if="canEdit">
-                  <v-btn-icon
-                    :icon="mdiPencil"
-                    size="small"
-                    class="hs-table-icon-action"
-                    :title="`Edit ${resource.name}`"
-                    :aria-label="`Edit ${resource.name}`"
-                    :disabled="busy"
-                    @click="openEditor($event, resource, isFile, filename)"
-                  />
-                  <v-btn-icon
-                    :icon="mdiTrashCanOutline"
-                    size="small"
-                    class="hs-table-icon-action hs-table-icon-action--danger"
-                    :title="`Delete ${resource.name}`"
-                    :aria-label="`Delete ${resource.name}`"
-                    :disabled="busy"
-                    @click="openDeleteDialog(resource)"
-                  />
-                </template>
-              </div>
-
-              <div v-if="showDetails" class="resource-details hs-text-sm">
-                <div class="text-medium-emphasis">
-                  {{ resource.type }} ·
-                  {{ isFile ? 'File' : 'External link' }}
-                </div>
-                <p
-                  v-if="resource.type !== 'Photo' && resource.description"
-                  class="resource-description mb-0"
-                >
-                  {{ resource.description }}
-                </p>
-                <button
-                  v-if="isFile && filename"
-                  type="button"
-                  class="resource-link text-primary"
-                  :disabled="downloadingId !== null"
-                  @click="downloadResource(resource)"
-                >
-                  {{ filename }}
-                </button>
-                <a
-                  v-else-if="url && !isFile"
-                  :href="url.href"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="resource-link text-primary"
-                >
-                  {{ url.href }}
-                </a>
-              </div>
-            </div>
+            <LinkedResourceRow
+              class="linked-resource-row"
+              :view="view"
+              :can-edit="canEdit"
+              :show-details="showDetails"
+              :busy="busy"
+              :downloading-id="downloadingId"
+              @preview="openPhoto(view.resource)"
+              @download="downloadResource(view.resource)"
+              @edit="
+                openEditor($event, view.resource, view.isFile, view.filename)
+              "
+              @delete="openDeleteDialog(view.resource)"
+            />
           </td>
         </tr>
       </tbody>
@@ -331,20 +239,16 @@ import {
   mdiArrowDown,
   mdiArrowUp,
   mdiChevronDown,
-  mdiDownload,
-  mdiFileDocument,
-  mdiOpenInNew,
-  mdiPencil,
   mdiSort,
-  mdiTrashCanOutline,
-  mdiWeb,
 } from '@mdi/js'
+import LinkedResourceRow from '@/components/Site/LinkedResourceRow.vue'
 import SiteLinkedResourceForm from '@/components/Site/SiteLinkedResourceForm.vue'
 import SiteTableHeader from '@/components/Site/SiteTableHeader.vue'
 import LoadMoreRow from '@/components/base/LoadMoreRow.vue'
 import { usePagedList } from '@/composables/usePagedList'
 import { settings } from '@/config/settings'
 import { downloadBlob } from '@/utils/download'
+import { linkedResourceView, urlFilename, webUrl } from '@/utils/linkedResources'
 import { Snackbar } from '@/utils/notifications'
 import {
   parseSiteResourceQuery,
@@ -502,33 +406,15 @@ function updateSort(sort: SiteResourceSort) {
   search.value = serializeSiteResourceQuery(filters, text, sort)
 }
 
-function urlFilename(url: URL | null) {
-  const filename = url?.pathname.split('/').pop() ?? ''
-  try {
-    return decodeURIComponent(filename)
-  } catch {
-    return filename
-  }
-}
-
 const listId = useId()
 const showDetails = ref(false)
 const rows = computed(() =>
-  resources.value.map((resource) => {
-    const url = webUrl(resource.link)
-    // Older servers return only a URL, so fall back to the site storage path.
-    const parentPath = url?.pathname.slice(0, url.pathname.lastIndexOf('/'))
-    const isFile = resource.source
-      ? resource.source === 'file'
-      : !!parentPath &&
-        (parentPath.endsWith(`/monitoring-sites/${props.monitoringSiteId}`) ||
-          parentPath.endsWith(`/things/${props.monitoringSiteId}`))
-    const extension = isFile
-      ? url?.pathname.match(/\.([a-z0-9]{1,4})$/i)?.[1].toUpperCase()
-      : undefined
-    const filename = isFile ? urlFilename(url) : ''
-    return { resource, url, isFile, extension, filename }
-  })
+  resources.value.map((resource) =>
+    linkedResourceView(resource, [
+      `monitoring-sites/${props.monitoringSiteId}`,
+      `things/${props.monitoringSiteId}`,
+    ])
+  )
 )
 
 const editorOpen = ref(false)
@@ -581,15 +467,6 @@ watch(
   },
   { immediate: true }
 )
-
-function webUrl(value: string) {
-  try {
-    const url = new URL(value)
-    return ['http:', 'https:'].includes(url.protocol) ? url : null
-  } catch {
-    return null
-  }
-}
 
 async function loadTypes() {
   loadingTypes.value = true
@@ -780,72 +657,7 @@ async function uploadDroppedPhotos(event: DragEvent) {
   padding: 0;
 }
 
-.linked-resource-row {
-  display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0 var(--hs-space-12);
-  padding: var(--hs-space-6) 0;
-}
-
 .linked-resources-list tr + tr .linked-resource-row {
   border-block-start: 1px solid var(--hs-border);
-}
-
-.resource-name,
-.resource-details {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.resource-details {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--hs-space-4);
-  grid-column: 2 / -1;
-  padding-block-end: var(--hs-space-6);
-}
-
-.resource-link {
-  text-align: start;
-}
-
-.resource-description {
-  white-space: pre-wrap;
-}
-
-.resource-thumbnail {
-  width: 100%;
-  aspect-ratio: 1;
-  overflow: hidden;
-  background: var(--hs-surface-muted);
-  border: 1px solid var(--hs-border);
-  border-radius: var(--hs-radius-sm);
-  cursor: zoom-in;
-}
-
-.resource-tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  aspect-ratio: 1;
-  color: var(--hs-primary);
-  background: color-mix(in srgb, var(--hs-primary) 12%, var(--hs-surface));
-  border: 1px solid color-mix(in srgb, var(--hs-primary) 30%, var(--hs-surface));
-  border-radius: var(--hs-radius-sm);
-}
-
-.resource-tile--link {
-  background: var(--hs-surface);
-  border-color: var(--hs-primary);
-  border-radius: 50%;
-}
-
-.resource-extension {
-  font-weight: var(--hs-font-weight-bold);
-  line-height: 1;
 }
 </style>

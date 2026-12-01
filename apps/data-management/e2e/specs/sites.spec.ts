@@ -1209,31 +1209,412 @@ test.describe('sites and workspaces', () => {
     expect(download.suggestedFilename()).toMatch(/\.(csv|zip)$/)
   })
 
-  test('site datastream metadata modal exposes sections and csv download', async ({
+  test('datastream details slide in, switch, and stay shareable', async ({
     page,
   }) => {
-    await authenticateSession(page, users.owner.email, users.owner.password)
+    const { id, name } = fixtures.datastreams.public
+    const listRequests: string[] = []
+    page.on('request', (request) => {
+      const { pathname } = new URL(request.url())
+      if (pathname.endsWith('/linked-resources')) listRequests.push(pathname)
+    })
+
     await page.goto(`/sites/${fixtures.monitoringSites.public.id}`)
-
+    // Opening, switching, and closing leave the page where it was.
+    const scrollTop = () =>
+      page.locator('.site-details-body').evaluate((body) => body.scrollTop)
+    const viewDetails = page.getByTestId(`datastream-metadata-${id}`)
     await page
-      .getByTestId(`datastream-metadata-${fixtures.datastreams.public.id}`)
+      .locator('.site-details-body')
+      .evaluate((body) => body.scrollTo(0, body.scrollHeight))
+    await expect.poll(scrollTop).toBeGreaterThan(0)
+    await expect(
+      page.locator(`[data-datastream-id="${id}"] .sparkline`)
+    ).toBeVisible()
+    await viewDetails.scrollIntoViewIfNeeded()
+    const start = await scrollTop()
+    const expectUnmoved = () => expect.poll(scrollTop).toBe(start)
+    await viewDetails.click()
+    await expect(page.getByTestId('datastream-details')).toBeInViewport()
+    await expectUnmoved()
+    await page
+      .getByTestId(`datastream-rail-${fixtures.datastreams.public.id}`)
       .click()
-    const metadataDialog = page.getByRole('dialog')
-    await expect(
-      metadataDialog.getByText('Datastream information')
-    ).toBeVisible()
-    await expect(
-      metadataDialog.getByText('General', { exact: true })
-    ).toBeVisible()
-    await metadataDialog.getByText('Observed property', { exact: true }).click()
-    await expect(metadataDialog.getByText('Code')).toBeVisible()
+    await expectUnmoved()
+    await page.getByRole('button', { name: 'Close datastream details' }).click()
+    await expect(page.getByTestId('datastream-details')).toHaveCount(0)
+    await expectUnmoved()
 
-    const csvDownload = page.waitForEvent('download')
-    await metadataDialog.getByRole('button', { name: 'Download' }).click()
-    const download = await csvDownload
-    expect(download.suggestedFilename()).toBe(
-      `datastream_${fixtures.datastreams.public.id}.csv`
+    await viewDetails.click()
+    const details = page.getByTestId('datastream-details')
+    await expect(details.getByRole('heading', { name })).toBeFocused()
+    await expect(page).toHaveURL(new RegExp(`details=${id}`))
+    await expect(page.locator(`[data-datastream-id="${id}"]`)).toBeHidden()
+    await expect(page.getByTestId(`datastream-rail-${id}`)).toHaveAttribute(
+      'aria-current',
+      'true'
     )
+
+    // Visitors can read everything but change nothing.
+    await expect(details.getByText('Time spacing', { exact: true })).toBeVisible()
+    await expect(
+      details.getByRole('tab', { name: 'Metadata' })
+    ).toHaveAttribute('aria-selected', 'true')
+    await expect(
+      details.getByRole('heading', { name: 'Processing level' })
+    ).toBeVisible()
+    await details.getByRole('tab', { name: 'Tags' }).click()
+    await expect(details.getByRole('button', { name: 'Add tag' })).toHaveCount(0)
+    const datastreamListRequests = () =>
+      listRequests.filter((path) => path.includes(id)).length
+    expect(datastreamListRequests()).toBe(0)
+    await details.getByRole('tab', { name: 'Linked resources' }).click()
+    await expect(
+      details.getByRole('button', { name: 'Add resource' })
+    ).toHaveCount(0)
+    await expect.poll(datastreamListRequests).toBe(1)
+
+    // Filtering the open datastream out keeps it open and says so.
+    const search = page.getByRole('combobox', { name: 'Search datastreams' })
+    await search.fill('no such datastream')
+    await expect(details.getByText(/match the current search/)).toBeVisible()
+    await search.fill('')
+
+    await page.reload()
+    await expect(details.getByRole('heading', { name })).toBeVisible()
+    const download = page.waitForEvent('download')
+    await details.getByRole('button', { name: 'Download', exact: true }).click()
+    expect((await download).suggestedFilename()).toBe(`datastream_${id}.csv`)
+
+    await details.getByRole('heading', { name }).focus()
+    await page.keyboard.press('Escape')
+    await expect(details).toHaveCount(0)
+    await expect(page).not.toHaveURL(/details=/)
+    await expect(
+      page
+        .locator(`[data-datastream-id="${id}"]`)
+        .getByRole('button', { name, exact: true })
+    ).toBeFocused()
+  })
+
+  test('owners manage datastream tags and linked resources', async ({
+    page,
+    browser,
+  }) => {
+    const { id } = fixtures.datastreams.public
+    const sitePath = `/sites/${fixtures.monitoringSites.public.id}?details=${id}`
+    await authenticateSession(page, users.owner.email, users.owner.password)
+    await page.goto(sitePath)
+    const details = page.getByTestId('datastream-details')
+    const dialog = page.getByRole('dialog')
+    const tagsTab = details.getByRole('tab', { name: 'Tags' })
+
+    await tagsTab.click()
+    await details.getByRole('button', { name: 'Add tag' }).click()
+    await details.getByRole('button', { name: 'Save tag' }).click()
+    await expect(details.getByText('Enter a key.')).toBeVisible()
+    await details.getByRole('combobox', { name: 'Key' }).fill('e2e_depth')
+    await details.getByRole('combobox', { name: 'Value' }).fill('0.6 m')
+    await details.getByRole('button', { name: 'Save tag' }).click()
+    const tag = page.getByTestId('datastream-tag-e2e_depth')
+    await expect(tag).toContainText('0.6 m')
+
+    await details.getByRole('button', { name: 'Edit tag e2e_depth' }).click()
+    await details.getByRole('combobox', { name: 'Value' }).fill('0.8 m')
+    await details.getByRole('button', { name: 'Update tag' }).click()
+    await expect(tag).toContainText('0.8 m')
+
+    const resourcesTab = details.getByRole('tab', { name: 'Linked resources' })
+    await resourcesTab.click()
+    const addResource = details.getByRole('button', { name: 'Add resource' })
+    const addPhoto = async (resourceName: string, file: boolean) => {
+      await addResource.click()
+      await dialog.getByLabel('Name', { exact: true }).fill(resourceName)
+      await dialog
+        .getByRole('combobox', { name: 'Resource type' })
+        .press('Enter')
+      await chooseOverlayOption(page, 'Photo')
+      if (file) {
+        await dialog
+          .getByRole('combobox', { name: 'Source', exact: true })
+          .press('Enter')
+        await chooseOverlayOption(page, 'Upload a file')
+        await dialog.locator('input[type="file"]').setInputFiles({
+          name: 'sensor.png',
+          mimeType: 'image/png',
+          buffer: sitePhotoPng,
+        })
+      } else {
+        await dialog.getByLabel('External URL').fill('https://example.com/a')
+      }
+      await dialog.getByRole('button', { name: 'Save' }).click()
+    }
+    await addPhoto('Sensor photo', true)
+    await expect(dialog).toBeHidden()
+    await expect(resourcesTab).toContainText('1')
+    await addPhoto('Sensor photo', false)
+    await expect(
+      dialog.getByText(
+        'A linked resource with this name already exists on the datastream.'
+      )
+    ).toBeVisible()
+    await dialog.getByRole('button', { name: 'Cancel' }).click()
+
+    const visitorContext = await browser.newContext()
+    try {
+      const visitor = await visitorContext.newPage()
+      await visitor.goto(sitePath)
+      await visitor
+        .getByTestId('datastream-details')
+        .getByRole('tab', { name: 'Linked resources' })
+        .click()
+      const download = visitor.waitForEvent('download')
+      await visitor
+        .getByRole('button', { name: 'Download Sensor photo' })
+        .click()
+      expect((await download).suggestedFilename()).toBe('sensor.png')
+      await expect(
+        visitor.getByRole('button', { name: 'Delete Sensor photo' })
+      ).toHaveCount(0)
+    } finally {
+      await visitorContext.close()
+    }
+
+    await details.getByRole('button', { name: 'Delete Sensor photo' }).click()
+    await dialog.getByRole('button', { name: 'Delete', exact: true }).click()
+    await expect(details.getByText('No linked resources yet')).toBeVisible()
+    await expect(resourcesTab).toContainText('0')
+
+    await tagsTab.click()
+    await details.getByRole('button', { name: 'Delete tag e2e_depth' }).click()
+    await dialog.getByRole('button', { name: 'Delete', exact: true }).click()
+    await expect(tag).toHaveCount(0)
+
+    // Edit and delete stay reachable while the cards are collapsed.
+    await details.getByTestId(`datastream-actions-${id}`).click()
+    await expect(page.getByText('Delete datastream')).toBeVisible()
+  })
+
+  test('cards and details share one paged, searchable datastream list', async ({
+    page,
+    context,
+  }) => {
+    const { id } = fixtures.datastreams.public
+    const requests: URL[] = []
+    page.on('request', (request) => {
+      const url = new URL(request.url())
+      if (url.pathname.startsWith('/api/ogc/')) requests.push(url)
+    })
+    const pages = () =>
+      requests
+        .filter(({ pathname }) => pathname.endsWith('/datastreams/items'))
+        .map(({ searchParams }) => ({
+          offset: searchParams.get('offset'),
+          limit: searchParams.get('limit'),
+          q: searchParams.get('q'),
+          methodId: searchParams.get('methodId'),
+        }))
+    const to = (path: string) =>
+      requests.filter(({ pathname }) => pathname.endsWith(path))
+
+    // Sixty copies of a seeded datastream, searched and paged like the server.
+    const copyId = (index: number) =>
+      index ? `00000000-0000-4000-8000-${String(index).padStart(12, '0')}` : id
+    await page.route('**/collections/datastreams/items?*', async (route) => {
+      const url = new URL(route.request().url())
+      const offset = Number(url.searchParams.get('offset') ?? 0)
+      const limit = Number(url.searchParams.get('limit') ?? 100)
+      const q = url.searchParams.get('q') ?? ''
+      for (const key of ['q', 'offset']) url.searchParams.delete(key)
+      url.searchParams.set('limit', '1')
+      const response = await route.fetch({ url: url.toString() })
+      const body = await response.json()
+      const rows = Array.from({ length: 60 }, (_, index) => ({
+        ...body.data[0],
+        id: copyId(index),
+        name: `Sensor ${String(index + 1).padStart(2, '0')}`,
+      })).filter(({ name }) => name.includes(q))
+      await route.fulfill({
+        response,
+        json: {
+          ...body,
+          data: rows.slice(offset, offset + limit),
+          meta: { offset, limit, numberMatched: rows.length },
+        },
+      })
+    })
+    await page.route('**/collections/datastreams/items/*', async (route) => {
+      const copy = route.request().url().match(/items\/(0{8}-[0-9a-f-]+)\?/)?.[1]
+      if (!copy) return route.fallback()
+      const response = await route.fetch({
+        url: route.request().url().replace(copy, id),
+      })
+      const body = await response.json()
+      body.data = {
+        ...body.data,
+        id: copy,
+        name: `Sensor ${String(Number(copy.slice(-12)) + 1).padStart(2, '0')}`,
+      }
+      await route.fulfill({ response, json: body })
+    })
+
+    await page.goto(`/sites/${fixtures.monitoringSites.public.id}`)
+    const cards = page.locator('[data-datastream-id]')
+    const body = page.locator('.site-details-body')
+    const names = page.locator('.site-datastreams__rail-item')
+    const details = page.getByTestId('datastream-details')
+    const heading = (name: string) => details.getByRole('heading', { name })
+    const toBottom = () =>
+      body.evaluate((element) => element.scrollTo(0, element.scrollHeight))
+    const page1 = { offset: '0', limit: '25', q: null, methodId: null }
+    await expect(cards.first()).toBeVisible()
+    await expect(page.getByText('60 available')).toBeVisible()
+    await expect(page.getByTestId('site-tab-datastreams')).toContainText('60')
+    await page.waitForTimeout(500)
+    // One page, and none of the workspace's metadata.
+    expect(pages()).toEqual([page1])
+    for (const path of ['/units/items', '/methods/items', '/result-qualifiers/items'])
+      expect(to(path)).toHaveLength(0)
+
+    // Opening a card loads that datastream's related records, nothing more.
+    requests.length = 0
+    await cards.nth(1).getByText('View full metadata').click()
+    await expect(heading('Sensor 02')).toBeVisible()
+    await expect(names).toHaveCount(25)
+    await details.getByRole('heading', { name: 'Method' }).waitFor()
+    // Every linked record lists all its fields, with a UUID to copy.
+    for (const [title, labels] of Object.entries({
+      'Observed property': ['Name', 'Type', 'Code', 'Definition', 'Description'],
+      Method: ['Name', 'Type', 'Code', 'Sensor manufacturer', 'Sensor model',
+        'Sensor model definition', 'Definition', 'Description'],
+      Unit: ['Name', 'Symbol', 'Type', 'Definition'],
+      'Processing level': ['Name', 'Code', 'Definition', 'Description'],
+    })) {
+      const group = details
+        .locator('.datastream-details__group')
+        .filter({ has: page.getByRole('heading', { name: title, exact: true }) })
+      await expect(group.locator('dt')).toHaveText([
+        ...labels,
+        'Workspace',
+        'UUID',
+      ])
+    }
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    const methodUuid = details
+      .locator('.datastream-details__group')
+      .filter({ has: page.getByRole('heading', { name: 'Method', exact: true }) })
+      .locator('.datastream-details__copyable')
+    // Dispatched, so the click doesn't scroll the page and load more names.
+    await methodUuid.getByRole('button').dispatchEvent('click')
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      (await methodUuid.locator('.hs-font-data').innerText()).trim()
+    )
+    const [detail] = to(`/datastreams/items/${copyId(1)}`)
+    expect(detail.searchParams.get('include')).toBe(
+      'method,observedProperty,processingLevel,unit'
+    )
+    expect(pages()).toEqual([])
+
+    // Scrolling the names loads the next page, and the cards have it too.
+    await toBottom()
+    await expect(names).toHaveCount(50)
+    expect(pages()).toEqual([{ ...page1, offset: '25' }])
+    await names.nth(40).click()
+    await expect(heading('Sensor 41')).toBeInViewport()
+    await expect(names.nth(40)).toBeInViewport()
+    const tops = async () => ({
+      name: (await names.nth(40).boundingBox())!.y,
+      panel: (await details.boundingBox())!.y,
+    })
+    await page.waitForTimeout(400)
+    const start = await tops()
+    await body.evaluate((element) => element.scrollBy(0, 60))
+    await expect.poll(async () => (await tops()).name).toBe(start.name - 60)
+    expect((await tops()).panel).toBe(start.panel - 60)
+
+    // Searching in the details view starts again from the first page.
+    requests.length = 0
+    const search = page.getByRole('combobox', { name: 'Search datastreams' })
+    await search.fill('Sensor 1')
+    await expect(names).toHaveCount(10)
+    expect(pages()).toEqual([{ ...page1, q: 'Sensor 1' }])
+    await expect(heading('Sensor 41')).toBeVisible()
+    // The filter names come only now, limited to this site.
+    expect(to('/units/items')).toHaveLength(1)
+    expect(to('/units/items')[0].searchParams.get('monitoringSiteId')).toBe(
+      fixtures.monitoringSites.public.id
+    )
+
+    // The cards show the same results, then keep paging from where it left off.
+    await page.getByRole('button', { name: 'Close datastream details' }).click()
+    await expect(cards).toHaveCount(10)
+    await search.fill('')
+    await expect(cards.first()).toContainText('Sensor 01')
+    requests.length = 0
+    await expect(async () => {
+      await toBottom()
+      await expect(cards).toHaveCount(60, { timeout: 300 })
+    }).toPass()
+    expect(pages()).toEqual([
+      { ...page1, offset: '25' },
+      { ...page1, offset: '50' },
+    ])
+
+    // Filtering asks the server by id.
+    requests.length = 0
+    await body.evaluate((element) => element.scrollTo(0, 0))
+    await page.getByRole('button', { name: 'Filter by method' }).click()
+    await page.locator('.hs-table-filter-menu__option').first().click()
+    await expect.poll(() => pages().length).toBe(1)
+    expect(pages()[0]).toEqual({ ...page1, methodId: expect.any(String) })
+  })
+
+  test('datastream details link to the task that feeds the datastream', async ({
+    page,
+    browser,
+  }) => {
+    await authenticateSession(page, users.owner.email, users.owner.password)
+    const siteId = fixtures.monitoringSites.private.id
+    const list = async (path: string, params: Record<string, string>) => {
+      const response = await page.request.get(
+        `${apiBaseUrl}/api/ogc/collections/${path}/items`,
+        { params }
+      )
+      expect(response.ok(), await response.text()).toBeTruthy()
+      return (await response.json()).data
+    }
+    const tasks = await list('data-product-tasks', {
+      workspaceId: fixtures.workspaces.private.id,
+    })
+    const task = tasks.find(
+      ({ name }: { name: string }) =>
+        name === fixtures.orchestration.aggregationTaskName
+    )
+    const [{ outputDatastreamId: id }] = await list(
+      'data-product-transformations',
+      { taskId: task.id }
+    )
+
+    await page.goto(`/sites/${siteId}?details=${id}`)
+    const strip = page.getByTestId('datastream-details-task')
+    await expect(strip.getByRole('link', { name: task.name })).toBeVisible()
+    await strip.getByRole('link', { name: 'Manage task' }).click()
+    await expect(page).toHaveURL(new RegExp(`task_id=${task.id}`))
+    await expect(page.getByRole('heading', { name: task.name })).toBeVisible()
+
+    const visitorContext = await browser.newContext()
+    try {
+      const visitor = await visitorContext.newPage()
+      await visitor.goto(
+        `/sites/${fixtures.monitoringSites.public.id}?details=${fixtures.datastreams.public.id}`
+      )
+      await expect(visitor.getByTestId('datastream-details')).toBeVisible()
+      await expect(
+        visitor.getByTestId('datastream-details-task')
+      ).toHaveCount(0)
+    } finally {
+      await visitorContext.close()
+    }
   })
 
   test('site links into visualization preserve site and datastream selection', async ({

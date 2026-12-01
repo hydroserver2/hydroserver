@@ -653,9 +653,11 @@ onMounted(async () => {
     console.error('Error fetching rating curves from DB', error)
   )
   void refreshResourceSummary()
-  void loadDatastreamCount().catch((error) =>
-    console.error('Error fetching datastream count', error)
-  )
+  // The Datastreams tab reports its own count with its first page.
+  if (activeTab.value !== 'datastreams')
+    void loadDatastreamCount().catch((error) =>
+      console.error('Error fetching datastream count', error)
+    )
 
   const monitoringSiteResponse = await hs.monitoringSites
     .getItem(monitoringSiteId, {
