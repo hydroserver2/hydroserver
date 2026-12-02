@@ -848,6 +848,10 @@ function pageScroller() {
     : (document.scrollingElement ?? document.documentElement)
 }
 
+// Room between the title bar and the pinned details, matching the gap between
+// the site's map and tabs (--hs-space-16).
+const DETAILS_PINNED_GAP = 16
+
 function visibleOffset() {
   const section = datastreamSectionElement()
   if (!section) return 0
@@ -857,7 +861,12 @@ function visibleOffset() {
     : parseFloat(
         getComputedStyle(section).getPropertyValue('--v-layout-top')
       ) || 0
-  return Math.max(0, Math.round(top - section.getBoundingClientRect().top))
+  // Not clamped before adding the gap, so it shrinks smoothly to nothing as
+  // the section's own top comes into view.
+  return Math.max(
+    0,
+    Math.round(top + DETAILS_PINNED_GAP - section.getBoundingClientRect().top)
+  )
 }
 
 // Scrolling up carries the details along, so no gap opens above them.
