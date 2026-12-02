@@ -23,7 +23,11 @@ if TYPE_CHECKING:
 class Datastream(HydroServerBaseModel):
     name: str = Field(..., max_length=255)
     description: str
-    type: Literal["timeSeriesCoverage"] = "timeSeriesCoverage"
+    type: Literal["timeSeriesCoverage", "profileCoverage"] = "timeSeriesCoverage"
+    z_reference: Optional[str] = Field(None, max_length=255)
+    z_unit_id: Optional[uuid.UUID] = None
+    z_min: Optional[float] = None
+    z_max: Optional[float] = None
     sampled_medium: str = Field(..., max_length=255)
     no_data_value: float
     aggregation_statistic: str = Field(..., max_length=255)
@@ -54,7 +58,7 @@ class Datastream(HydroServerBaseModel):
         "name", "description", "type", "sampled_medium", "no_data_value", "aggregation_statistic",
         "time_aggregation_interval", "status", "is_private", "is_restricted",
         "time_aggregation_interval_unit", "intended_time_spacing", "intended_time_spacing_unit", "monitoring_site_id",
-        "method_id", "observed_property_id", "processing_level_id", "unit_id"
+        "method_id", "observed_property_id", "processing_level_id", "unit_id", "z_reference", "z_unit_id"
     }
 
     def __init__(self, client: "HydroServer", **data):
