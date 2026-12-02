@@ -79,10 +79,7 @@
         {{ resource.type }} ·
         {{ isFile ? 'File' : 'External link' }}
       </div>
-      <p
-        v-if="resource.type !== 'Photo' && resource.description"
-        class="resource-description mb-0"
-      >
+      <p v-if="resource.description" class="resource-description mb-0">
         {{ resource.description }}
       </p>
       <button
