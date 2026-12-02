@@ -314,11 +314,11 @@ class TestApplyAggregationCalendarGrid:
         assert result[RESULT_COL].tolist() == [23.0, 1.0]
 
     def test_data_starting_on_an_ambiguous_local_midnight(self):
-        # America/Havana falls back at 01:00 → 00:00 on 2026-11-01, so that day runs
-        # from the first 00:00 (-04) = 04:00Z to 2026-11-02 00:00 (-05) = 05:00Z (25h).
-        df = _hourly_df(_utc(2026, 11, 1, 4), _utc(2026, 11, 2, 6))
+        # America/Havana fell back from 01:00 to 00:00 on 2025-11-02, so that day ran
+        # from the first 00:00 (-04) = 04:00Z to 2025-11-03 00:00 (-05) = 05:00Z (25h).
+        df = _hourly_df(_utc(2025, 11, 2, 4), _utc(2025, 11, 3, 6))
         result = apply_aggregation(df, interval="1d", method="sum", local_timezone="America/Havana")
-        assert result[TIMESTAMP_COL].tolist() == [pd.Timestamp("2026-11-01T04:00Z"), pd.Timestamp("2026-11-02T05:00Z")]
+        assert result[TIMESTAMP_COL].tolist() == [pd.Timestamp("2025-11-02T04:00Z"), pd.Timestamp("2025-11-03T05:00Z")]
         assert result[RESULT_COL].tolist() == [25.0, 1.0]
 
     def test_time_weighted_mean_window_ends_at_its_edge_when_next_window_is_empty(self):
