@@ -42,8 +42,6 @@ class DatastreamService(HydroServerBaseService):
         processing_level: Union["ProcessingLevel", UUID, str] = ...,
         unit: Union["Unit", UUID, str] = ...,
         type: Literal["timeSeriesCoverage", "profileCoverage"] = ...,
-        z_reference: str = ...,
-        z_unit: Union["Unit", UUID, str] = ...,
         sampled_medium: str = ...,
         status: Optional[str] = ...,
         tag: Tuple[str, str] = ...,
@@ -53,6 +51,9 @@ class DatastreamService(HydroServerBaseService):
         phenomenon_time_max: datetime = ...,
         phenomenon_time_min: datetime = ...,
         fetch_all: bool = False,
+        *,
+        z_reference: str = ...,
+        z_unit: Union["Unit", UUID, str] = ...,
     ) -> HydroServerCollection:
         """
         Fetch a collection of HydroServer datastreams.
@@ -117,12 +118,13 @@ class DatastreamService(HydroServerBaseService):
         ] = None,
         status: Optional[str] = None,
         type: Literal["timeSeriesCoverage", "profileCoverage"] = "timeSeriesCoverage",
-        z_reference: Optional[str] = None,
-        z_unit: Optional[Union["Unit", UUID, str]] = None,
         is_private: bool = False,
         is_restricted: bool = False,
         tags: Optional[Dict[str, str]] = None,
         uid: Optional[UUID] = None,
+        *,
+        z_reference: Optional[str] = None,
+        z_unit: Optional[Union["Unit", UUID, str]] = None,
     ) -> "Datastream":
         """Create a new datastream."""
 
@@ -169,9 +171,6 @@ class DatastreamService(HydroServerBaseService):
         unit: Union["Unit", UUID, str] = ...,
         unit_id: UUID = ...,
         type: Literal["timeSeriesCoverage", "profileCoverage"] = ...,
-        z_reference: str = ...,
-        z_unit: Union["Unit", UUID, str] = ...,
-        z_unit_id: UUID = ...,
         sampled_medium: str = ...,
         no_data_value: float = ...,
         aggregation_statistic: str = ...,
@@ -187,6 +186,10 @@ class DatastreamService(HydroServerBaseService):
         is_private: bool = ...,
         is_restricted: bool = ...,
         tags: Dict[str, Optional[str]] = ...,
+        *,
+        z_reference: str = ...,
+        z_unit: Union["Unit", UUID, str] = ...,
+        z_unit_id: UUID = ...,
     ) -> "Datastream":
         """Update a datastream."""
 
