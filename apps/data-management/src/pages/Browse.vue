@@ -118,7 +118,6 @@ import {
 } from '@/bootstrap/appInitialization'
 import { useWorkspacePermissions } from '@/composables/useWorkspacePermissions'
 import { useMonitoringSiteStore } from '@/store/monitoringSite'
-import { useTagStore } from '@/store/tags'
 import { usePhotosStore } from '@/store/photos'
 import { Snackbar } from '@/utils/notifications'
 
@@ -129,7 +128,6 @@ const workspaceStore = useWorkspaceStore()
 const { workspaces, selectedWorkspace, associatedWorkspaces } =
   storeToRefs(workspaceStore)
 const { monitoringSite: storedMonitoringSite } = storeToRefs(useMonitoringSiteStore())
-const { tags, previewTags } = storeToRefs(useTagStore())
 const { photos, newPhotos, photosToDelete } = storeToRefs(usePhotosStore())
 const { setWorkspaces } = workspaceStore
 const { hasPermission } = useWorkspacePermissions()
@@ -261,8 +259,6 @@ const closeSiteRegistration = async () => {
 
 const resetSiteFormContext = () => {
   storedMonitoringSite.value = undefined
-  tags.value = {}
-  previewTags.value = {}
   photos.value = []
   newPhotos.value = []
   photosToDelete.value = []
@@ -294,7 +290,6 @@ const openSiteEditor = async (site: MonitoringSiteMapSummary) => {
 
     resetSiteFormContext()
     storedMonitoringSite.value = monitoringSite
-    tags.value = monitoringSite.tags ?? {}
     photos.value = linkedResourceResponse.data.filter((linkedResource) => linkedResource.type === 'Photo')
     editingSite.value = site
     showEditSiteForm.value = true

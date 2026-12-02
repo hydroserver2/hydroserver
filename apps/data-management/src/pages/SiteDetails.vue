@@ -243,7 +243,9 @@
             class="site-details-tags"
             :tags="monitoringSite.tags"
             :can-edit="canEditMonitoringSite"
-            @edit="isRegisterModalOpen = true"
+            :monitoring-site-id="monitoringSite.id"
+            :workspace-id="monitoringSite.workspaceId"
+            @updated="onTagsUpdated"
           />
         </aside>
 
@@ -395,13 +397,13 @@
 import { onMounted, computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useMonitoringSiteStore } from '@/store/monitoringSite'
-import { useTagStore } from '@/store/tags'
 import { storeToRefs } from 'pinia'
 import hs, {
   PermissionAction,
   PermissionResource,
   Workspace,
   LinkedResource,
+  type MonitoringSite,
 } from '@hydroserver/client'
 import router from '@/router/router'
 import OpenLayersMap from '@/components/Maps/OpenLayersMap.vue'
@@ -450,7 +452,10 @@ const targetDatastreamId = computed(() => {
 const siteTabs = ['datastreams', 'linked-resources', 'rating-curves'] as const
 type SiteTab = (typeof siteTabs)[number]
 
-// Preserve old photo deep links. A datastream deep link always opens Datastreams.
+// The selected tab lives in the URL (?tab=linked-resources) so views can be
+// linked. Switching tabs replaces the URL rather than adding history, so Back
+// leaves the page. Old ?tab=photos links still work, and a ?datastream= deep
+// link always opens Datastreams.
 const activeTab = computed<SiteTab>({
   get() {
     if (targetDatastreamId.value) return 'datastreams'
@@ -510,7 +515,6 @@ const { hasPermission } = useWorkspacePermissions(workspace)
 const loaded = ref(false)
 const authorized = ref(true)
 const { monitoringSite } = storeToRefs(useMonitoringSiteStore())
-const { tags } = storeToRefs(useTagStore())
 const { xs } = useDisplay()
 const isMobile = computed(() => xs.value)
 const canEditMonitoringSite = computed(() =>
@@ -596,6 +600,11 @@ async function loadRatingCurveCount() {
   if (typeof count === 'number' && ratingCurveCount.value === null) {
     ratingCurveCount.value = count
   }
+}
+
+// Each tag saves on its own; keep the rest of the loaded site as it is.
+function onTagsUpdated(updated: MonitoringSite) {
+  if (monitoringSite.value) monitoringSite.value.tags = updated.tags ?? {}
 }
 
 function onSiteFormClosed() {
@@ -687,7 +696,6 @@ onMounted(async () => {
       return null
     })
 
-  tags.value = monitoringSiteResponse?.tags ?? {}
   monitoringSite.value = monitoringSiteResponse ?? undefined
   try {
     workspace.value =

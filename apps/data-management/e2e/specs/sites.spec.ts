@@ -13,6 +13,26 @@ import {
 const datastreamEntriesByName = (page: Page, name: string) =>
   page.locator('[data-datastream-id]').filter({ hasText: name })
 
+// Tags are added on the site page, one at a time, after the site exists.
+async function addSiteTag(page: Page, key: string, value: string) {
+  const editTags = page.getByTestId('edit-site-tags-button')
+  // Edit tags appears once permissions load; skip it if already managing.
+  await expect(
+    editTags.or(page.getByTestId('done-site-tags-button'))
+  ).toBeVisible()
+  if (await editTags.isVisible()) await editTags.click()
+  await page.getByTestId('add-site-tag-button').click()
+  const form = page.getByTestId('site-tag-form')
+  const keyField = form.getByRole('combobox', { name: 'Key' })
+  await keyField.fill(key)
+  await keyField.press('Enter')
+  const valueField = form.getByRole('combobox', { name: 'Value' })
+  await valueField.fill(value)
+  await valueField.press('Enter')
+  await form.getByRole('button', { name: 'Save tag' }).click()
+  await expect(form).toHaveCount(0)
+}
+
 test.describe('sites and workspaces', () => {
   const apiBaseUrl = process.env.E2E_API_BASE_URL || 'http://127.0.0.1:18000'
   const sitePhotoPng = Buffer.from(
@@ -458,15 +478,9 @@ test.describe('sites and workspaces', () => {
     await page.getByLabel('Latitude').fill('41.7501')
     await page.getByLabel('Longitude').fill('-111.8102')
     await page.getByLabel('Elevation (m)').fill('1380')
-    const tagKey = siteFormDialog.getByRole('combobox', { name: 'Key' })
-    await tagKey.fill('E2E')
-    await tagKey.press('Enter')
-    const tagValue = siteFormDialog.getByRole('combobox', { name: 'Value' })
-    await tagValue.fill('Registration')
-    await tagValue.press('Enter')
-    await siteFormDialog
-      .getByRole('button', { name: 'Add', exact: true })
-      .click()
+    await expect(
+      siteFormDialog.getByRole('combobox', { name: 'Key' })
+    ).toHaveCount(0)
     await page.getByRole('button', { name: 'Save' }).click()
 
     const siteRow = page.locator('.site-row').filter({ hasText: siteName })
@@ -478,6 +492,7 @@ test.describe('sites and workspaces', () => {
       page.getByRole('heading', { name: siteName, exact: true })
     ).toBeVisible()
     await expect(page.getByText(siteCode, { exact: true })).toBeVisible()
+    await addSiteTag(page, 'E2E', 'Registration')
     await expect(page.getByTestId('site-tag-E2E')).toContainText('Registration')
 
     await page.goto('/browse')
@@ -580,18 +595,23 @@ test.describe('sites and workspaces', () => {
       page.getByRole('heading', { name: renamedSiteName, exact: true })
     ).toBeVisible()
     
-    await page.getByTestId('edit-site-button').click()
-    const editDialog = page.getByRole('dialog')
-    const tagKeyField = editDialog.getByRole('combobox', { name: 'Key' })
-    await tagKeyField.fill('E2E-Live')
-    await tagKeyField.press('Enter')
-    const tagValueField = editDialog.getByRole('combobox', { name: 'Value' })
-    await tagValueField.fill('Reactive')
-    await tagValueField.press('Enter')
-    await editDialog.getByRole('button', { name: 'Add', exact: true }).click()
-    await editDialog.getByRole('button', { name: 'Save' }).click()
-
+    await addSiteTag(page, 'E2E-Live', 'Reactive')
     await expect(page.getByTestId('site-tag-E2E-Live')).toContainText('Reactive')
+
+    // Editing a tag changes only its value, and saves on its own.
+    await page.getByRole('button', { name: 'Edit tag E2E-Live' }).click()
+    const editTagForm = page.getByTestId('site-tag-form')
+    const editValue = editTagForm.getByRole('combobox', { name: 'Value' })
+    await editValue.fill('Edited')
+    await editValue.press('Enter')
+    await editTagForm.getByRole('button', { name: 'Save tag' }).click()
+    await expect(page.getByTestId('site-tag-E2E-Live')).toContainText('Edited')
+    await page.getByTestId('done-site-tags-button').click()
+
+    // Saving the site form afterwards must not bring back old tag values.
+    await page.getByTestId('edit-site-button').click()
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(page.getByTestId('site-tag-E2E-Live')).toContainText('Edited')
 
     await page.getByTestId('site-access-control-button').click()
     await page.getByTestId('site-privacy-checkbox').click()

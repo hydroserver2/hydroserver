@@ -160,12 +160,6 @@
                   >
                 </v-col>
               </v-row>
-
-              <v-row>
-                <v-col>
-                  <SiteTagManager :monitoring-site-id="monitoringSiteId" />
-                </v-col>
-              </v-row>
             </v-col>
           </v-row>
         </v-card-text>
@@ -186,8 +180,6 @@ import { useMonitoringSiteStore } from '@/store/monitoringSite'
 import { VForm } from 'vuetify/components'
 import { rules } from '@/utils/rules'
 import { storeToRefs } from 'pinia'
-import SiteTagManager from '@/components/Site/SiteTagManager.vue'
-import { useTagStore } from '@/store/tags'
 import countryList from 'country-list'
 import { useVocabularyStore } from '@/composables/useVocabulary'
 import hs, { MonitoringSite } from '@hydroserver/client'
@@ -200,8 +192,6 @@ const countryTitle = (item: { name: string; code: string } | undefined) => {
 }
 
 const { monitoringSite: storedMonitoringSite } = storeToRefs(useMonitoringSiteStore())
-const { tags, previewTags } = storeToRefs(useTagStore())
-const { updateTags } = useTagStore()
 const vocabularyStore = useVocabularyStore()
 
 const props = defineProps({
@@ -218,10 +208,6 @@ const includeDataDisclaimer = ref(monitoringSite.dataDisclaimer !== '')
 function cloneMonitoringSite(source?: MonitoringSite) {
   const clonedMonitoringSite = source ? JSON.parse(JSON.stringify(source)) : {}
   Object.assign(monitoringSite, new MonitoringSite(), clonedMonitoringSite)
-}
-
-function resetPendingSiteChanges() {
-  previewTags.value = props.monitoringSiteId ? { ...tags.value } : {}
 }
 
 watch(
@@ -243,7 +229,6 @@ function closeDialog() {
   if (props.monitoringSiteId) cloneMonitoringSite(storedMonitoringSite.value)
   else cloneMonitoringSite()
   includeDataDisclaimer.value = !!monitoringSite.dataDisclaimer
-  resetPendingSiteChanges()
   emit('close')
 }
 
@@ -253,20 +238,15 @@ async function uploadMonitoringSite() {
   if (!includeDataDisclaimer.value) monitoringSite.dataDisclaimer = ''
 
   monitoringSite.workspaceId = props.workspaceId
+  // Tags are edited one at a time on the site page, so the form leaves them out.
+  const { tags: _tags, ...siteFields } = monitoringSite
   const monitoringSiteRes = props.monitoringSiteId
-    ? await hs.monitoringSites.updateItem(monitoringSite)
+    ? await hs.monitoringSites.updateItem(siteFields)
     : await hs.monitoringSites.createItem(monitoringSite)
 
   if (monitoringSiteRes) storedMonitoringSite.value = monitoringSiteRes
 
   if (!props.monitoringSiteId) emit('site-created')
-
-  // Set the tag context to the current site so updateTags can compare
-  // against what we already have if anything.
-  tags.value = monitoringSiteRes?.tags ?? {}
-
-  await updateTags(storedMonitoringSite.value!.id)
-  if (storedMonitoringSite.value) storedMonitoringSite.value.tags = tags.value
   closeDialog()
 }
 
@@ -280,7 +260,6 @@ function onMapLocationClicked(locationData: MonitoringSite) {
 }
 
 onMounted(async () => {
-  resetPendingSiteChanges()
   countries.value = countryList.getData()
   if (props.monitoringSiteId) {
     await populateMonitoringSite()
@@ -292,7 +271,6 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
-  resetPendingSiteChanges()
 })
 </script>
 
