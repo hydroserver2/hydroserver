@@ -16,10 +16,15 @@ export const usePhotosStore = defineStore('photos', () => {
     photosToDelete.value = []
   }
 
+  // Returns true when every upload succeeded. Failed files and links stay
+  // pending so the user can retry without re-adding them.
   const uploadNewPhotos = async (monitoringSiteId: string) => {
-    if (!newPhotos.value.length && !newLinks.value.length) return
+    if (!newPhotos.value.length && !newLinks.value.length) return true
 
-    const filePromises = newPhotos.value.map((file) => {
+    const files = [...newPhotos.value]
+    const links = [...newLinks.value]
+
+    const filePromises = files.map((file) => {
       const data = new FormData()
       data.append('name', file.name)
       data.append('type', 'Photo')
@@ -27,7 +32,7 @@ export const usePhotosStore = defineStore('photos', () => {
       return hs.monitoringSites.createLinkedResource(monitoringSiteId, data)
     })
 
-    const linkPromises = newLinks.value.map((link) => {
+    const linkPromises = links.map((link) => {
       const data = new FormData()
       data.append('name', link)
       data.append('type', 'Photo')
@@ -41,48 +46,63 @@ export const usePhotosStore = defineStore('photos', () => {
     ])
 
     const photoData: LinkedResource[] = []
-    responses.forEach((res) => {
+    const failedFiles: File[] = []
+    const failedLinks: string[] = []
+    responses.forEach((res, i) => {
       if (res.ok) {
         photoData.push(res.data)
-      } else {
-        console.error('Error uploading photo', res)
-        Snackbar.error(res.message || 'Unable to upload photo.')
+        return
       }
+      console.error('Error uploading photo', res)
+      Snackbar.error(res.message || 'Unable to upload photo.')
+      if (i < files.length) failedFiles.push(files[i])
+      else failedLinks.push(links[i - files.length])
     })
     photos.value = [...photos.value, ...photoData]
+    newPhotos.value = failedFiles
+    newLinks.value = failedLinks
+    return !failedFiles.length && !failedLinks.length
   }
 
+  // Returns true when every delete succeeded. Failed ids stay pending.
   const deleteSelectedPhotos = async (monitoringSiteId: string) => {
-    if (!photosToDelete.value.length) return
+    if (!photosToDelete.value.length) return true
+    const ids = [...photosToDelete.value]
     const responses = await Promise.all(
-      photosToDelete.value.map((id) =>
+      ids.map((id) =>
         hs.monitoringSites.deleteLinkedResource(monitoringSiteId, id)
       )
     )
     const deletedIds: string[] = []
+    const failedIds: string[] = []
     responses.forEach((res, i) => {
-      const id = photosToDelete.value[i]
       if (res.ok) {
-        deletedIds.push(id)
+        deletedIds.push(ids[i])
       } else {
+        failedIds.push(ids[i])
         console.error('Error deleting photo', res)
         Snackbar.error(res.message || 'Unable to delete photo.')
       }
     })
     photos.value = photos.value.filter((p) => !deletedIds.includes(p.id))
+    photosToDelete.value = failedIds
+    return !failedIds.length
   }
 
+  // Returns true when everything saved. On failure, only the changes that
+  // didn't go through stay pending, so the editor can stay open for a retry.
   const updatePhotos = async (monitoringSiteId: string) => {
     try {
       loading.value = true
-      await uploadNewPhotos(monitoringSiteId)
-      await deleteSelectedPhotos(monitoringSiteId)
+      const uploaded = await uploadNewPhotos(monitoringSiteId)
+      const deleted = await deleteSelectedPhotos(monitoringSiteId)
+      return uploaded && deleted
     } catch (error) {
       console.error('Error updating photos', error)
       Snackbar.error('Unable to update photos.')
+      return false
     } finally {
       loading.value = false
-      resetPendingPhotos()
     }
   }
 

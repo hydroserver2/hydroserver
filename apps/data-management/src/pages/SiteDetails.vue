@@ -426,8 +426,9 @@ const targetDatastreamId = computed(() => {
 const siteTabs = ['datastreams', 'photos', 'rating-curves'] as const
 type SiteTab = (typeof siteTabs)[number]
 
-// The selected tab lives in the URL (?tab=photos) so views can be linked and
-// the back button works. A ?datastream= deep link always opens Datastreams.
+// The selected tab lives in the URL (?tab=photos) so views can be linked.
+// Switching tabs replaces the URL rather than adding history, so Back leaves
+// the page. A ?datastream= deep link always opens Datastreams.
 const activeTab = computed<SiteTab>({
   get() {
     if (targetDatastreamId.value) return 'datastreams'

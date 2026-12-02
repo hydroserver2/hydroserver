@@ -151,9 +151,15 @@
           </div>
 
           <div class="rating-curve-form__file">
-            <v-btn variant="outlined" color="primary" @click="openEditFilePicker">
+            <v-btn
+              variant="outlined"
+              color="primary"
+              @click="openEditFilePicker"
+            >
               {{
-                selectedEditFile ? 'Change CSV file' : 'Replace points from a CSV file'
+                selectedEditFile
+                  ? 'Change CSV file'
+                  : 'Replace points from a CSV file'
               }}
             </v-btn>
             <span
@@ -381,21 +387,16 @@ import {
   parseRatingCurveCsvFile,
   toRatingCurveFileValidationMessage,
 } from '@/utils/orchestration/ratingCurveFile'
-import { useRatingCurveStore } from '@/store/ratingCurves'
 
 const props = withDefaults(
   defineProps<{
     monitoringSiteId?: string
     canEdit?: boolean
-    deferPersist?: boolean
     workspaceId?: string
-    refreshToken?: number
   }>(),
   {
     canEdit: false,
-    deferPersist: false,
     workspaceId: '',
-    refreshToken: 0,
   }
 )
 
@@ -409,10 +410,7 @@ type DisplayRatingCurve = {
   description: string
   fittingMethod: RatingCurveFittingMethod
   points: RatingCurveTuple[]
-  pending: boolean
 }
-
-const ratingCurveStore = useRatingCurveStore()
 
 const backendRatingCurves = ref<RatingCurve[]>([])
 const backendLoading = ref(false)
@@ -471,62 +469,17 @@ const fittingMethodOptions = [
 
 const canEditMonitoringSite = computed(() => props.canEdit)
 
-const loading = computed(() =>
-  props.deferPersist ? ratingCurveStore.loading : backendLoading.value
-)
+const loading = computed(() => backendLoading.value)
 
-const displayAttachments = computed<DisplayRatingCurve[]>(() => {
-  if (!props.deferPersist) {
-    return backendRatingCurves.value.map((curve) => ({
-      id: curve.id,
-      name: curve.name,
-      description: curve.description || '',
-      fittingMethod: curve.fittingMethod,
-      points: curve.points ?? [],
-      pending: false,
-    }))
-  }
-
-  const deletedIds = new Set(
-    ratingCurveStore.pendingDeleteIds.map((item) => String(item))
-  )
-  const metadataUpdatesById = new Map(
-    ratingCurveStore.pendingMetadataUpdates.map((item) => [
-      String(item.ratingCurveId),
-      item,
-    ])
-  )
-
-  const existing = ratingCurveStore.existingRatingCurves
-    .filter((attachment) => !deletedIds.has(String(attachment.id)))
-    .map((attachment) => {
-      const pendingMetadata = metadataUpdatesById.get(String(attachment.id))
-      const pendingReplace = ratingCurveStore.pendingReplaces.find(
-        (replace) => String(replace.ratingCurveId) === String(attachment.id)
-      )
-      return {
-        id: attachment.id,
-        name: pendingMetadata?.name ?? attachment.name,
-        description:
-          pendingMetadata?.description ?? (attachment.description || ''),
-        fittingMethod:
-          pendingMetadata?.fittingMethod ?? attachment.fittingMethod,
-        points: pendingReplace?.points ?? attachment.points ?? [],
-        pending: false,
-      }
-    })
-
-  const queued = ratingCurveStore.pendingCreates.map((item) => ({
-    id: item.tempId,
-    name: item.name,
-    description: item.description,
-    fittingMethod: item.fittingMethod,
-    points: item.points,
-    pending: true,
+const displayAttachments = computed<DisplayRatingCurve[]>(() =>
+  backendRatingCurves.value.map((curve) => ({
+    id: curve.id,
+    name: curve.name,
+    description: curve.description || '',
+    fittingMethod: curve.fittingMethod,
+    points: curve.points ?? [],
   }))
-
-  return [...existing, ...queued].sort((a, b) => a.name.localeCompare(b.name))
-})
+)
 
 const selectedFile = computed(() => {
   const value = attachmentFile.value
@@ -661,35 +614,6 @@ function emitRatingCurvesChanged() {
 }
 
 async function refreshRatingCurves() {
-  if (props.deferPersist) {
-    try {
-      await ratingCurveStore.loadExistingRatingCurves(props.monitoringSiteId)
-
-      const deletedIds = new Set(
-        ratingCurveStore.pendingDeleteIds.map((item) => String(item))
-      )
-      for (const curve of ratingCurveStore.existingRatingCurves) {
-        if (!deletedIds.has(String(curve.id))) {
-          previewRowsByAttachmentId.value[String(curve.id)] =
-            pointsToPreviewRows(curve.points ?? [])
-        }
-      }
-
-      for (const pending of ratingCurveStore.pendingCreates) {
-        previewRowsByAttachmentId.value[pending.tempId] = pending.previewRows
-      }
-
-      for (const pending of ratingCurveStore.pendingReplaces) {
-        previewRowsByAttachmentId.value[String(pending.ratingCurveId)] =
-          pending.previewRows
-      }
-    } catch (error: any) {
-      Snackbar.error(error?.message || 'Unable to load rating curves.')
-    }
-
-    return
-  }
-
   if (!props.monitoringSiteId) {
     backendRatingCurves.value = []
     emitRatingCurvesChanged()
@@ -698,9 +622,12 @@ async function refreshRatingCurves() {
 
   backendLoading.value = true
   try {
-    const items = await hs.ratingCurves.listItemsForMonitoringSite(props.monitoringSiteId, {
-      sortby: ['name'],
-    })
+    const items = await hs.ratingCurves.listItemsForMonitoringSite(
+      props.monitoringSiteId,
+      {
+        sortby: ['name'],
+      }
+    )
     backendRatingCurves.value = items.sort((a, b) =>
       a.name.localeCompare(b.name)
     )
@@ -742,22 +669,8 @@ function openDeleteDialog(item: DisplayRatingCurve) {
 
 async function handleDeleteClick(item: DisplayRatingCurve) {
   if (!canEditMonitoringSite.value) return
-  if (!props.deferPersist) {
-    if (await blockDeletionIfLinkedWithSpinner(item)) return
-    openDeleteDialog(item)
-    return
-  }
-
-  if (item.pending) {
-    ratingCurveStore.removeQueuedRatingCurveCreate(String(item.id))
-    delete previewRowsByAttachmentId.value[String(item.id)]
-  } else {
-    if (await blockDeletionIfLinkedWithSpinner(item)) return
-    ratingCurveStore.queueExistingRatingCurveDelete(item.id)
-    delete previewRowsByAttachmentId.value[String(item.id)]
-    delete previewErrorByAttachmentId.value[String(item.id)]
-    delete previewLoadingByAttachmentId.value[String(item.id)]
-  }
+  if (await blockDeletionIfLinkedWithSpinner(item)) return
+  openDeleteDialog(item)
 }
 
 async function createAttachment() {
@@ -784,20 +697,6 @@ async function createAttachment() {
       [Number(row.inputValue), Number(row.outputValue)] as RatingCurveTuple
   )
   const previewRows = pointsToPreviewRows(points)
-
-  if (props.deferPersist) {
-    const tempId = ratingCurveStore.queueRatingCurveCreate(
-      trimmedName,
-      attachmentDescription.value.trim(),
-      attachmentFittingMethod.value,
-      points,
-      previewRows
-    )
-    previewRowsByAttachmentId.value[tempId] = previewRows
-    openCreate.value = false
-    resetCreateState()
-    return
-  }
 
   if (!props.monitoringSiteId) {
     Snackbar.error('Save the site first before adding rating curves.')
@@ -838,25 +737,6 @@ async function createAttachment() {
 
 async function deleteAttachment() {
   if (!activeAttachment.value) return
-
-  if (props.deferPersist) {
-    if (activeAttachment.value.pending) {
-      ratingCurveStore.removeQueuedRatingCurveCreate(
-        String(activeAttachment.value.id)
-      )
-      delete previewRowsByAttachmentId.value[String(activeAttachment.value.id)]
-    } else {
-      ratingCurveStore.queueExistingRatingCurveDelete(activeAttachment.value.id)
-      delete previewRowsByAttachmentId.value[String(activeAttachment.value.id)]
-      delete previewErrorByAttachmentId.value[String(activeAttachment.value.id)]
-      delete previewLoadingByAttachmentId.value[
-        String(activeAttachment.value.id)
-      ]
-    }
-
-    openDelete.value = false
-    return
-  }
 
   if (!props.monitoringSiteId) {
     Snackbar.error('Save the site first before deleting rating curves.')
@@ -907,8 +787,6 @@ function taskDetailsRoute(task: { id: string; workspaceId: string }) {
 }
 
 async function blockDeletionIfLinked(item: DisplayRatingCurve) {
-  if (item.pending) return false
-
   const workspaceId = props.workspaceId?.trim()
   if (!workspaceId) {
     Snackbar.error('Unable to validate rating curve usage for this site.')
@@ -1001,50 +879,6 @@ async function saveEditAttachment() {
         [Number(row.inputValue), Number(row.outputValue)] as RatingCurveTuple
     )
     previewRows = pointsToPreviewRows(points)
-  }
-
-  if (props.deferPersist) {
-    if (item.pending) {
-      const updated = ratingCurveStore.updateQueuedRatingCurveCreate(
-        String(item.id),
-        {
-          ...(points ? { points } : {}),
-          ...(previewRows ? { previewRows } : {}),
-          name: trimmedName,
-          description: trimmedDescription,
-          fittingMethod: editAttachmentFittingMethod.value,
-        }
-      )
-      if (!updated) {
-        Snackbar.error('Unable to update pending rating curve.')
-        return
-      }
-    } else {
-      if (metadataChanged) {
-        ratingCurveStore.queueExistingRatingCurveMetadataUpdate(
-          item.id,
-          trimmedName,
-          trimmedDescription,
-          editAttachmentFittingMethod.value
-        )
-      }
-      if (fileChanged && points && previewRows) {
-        ratingCurveStore.queueExistingRatingCurveReplace(
-          item.id,
-          points,
-          previewRows
-        )
-      }
-    }
-
-    if (previewRows) {
-      previewRowsByAttachmentId.value[String(item.id)] = previewRows
-      delete previewErrorByAttachmentId.value[String(item.id)]
-      delete previewLoadingByAttachmentId.value[String(item.id)]
-    }
-    openEdit.value = false
-    resetEditState()
-    return
   }
 
   if (!props.monitoringSiteId) {
@@ -1325,13 +1159,6 @@ watch(
     void refreshRatingCurves()
   },
   { immediate: true }
-)
-
-watch(
-  () => props.refreshToken,
-  () => {
-    void refreshRatingCurves()
-  }
 )
 
 watch(selectedFile, (file) => {

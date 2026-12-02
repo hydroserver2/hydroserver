@@ -69,7 +69,11 @@
       </p>
     </template>
 
-    <div v-if="isDragging" class="site-photos-panel__drop-hint" aria-hidden="true">
+    <div
+      v-if="isDragging"
+      class="site-photos-panel__drop-hint"
+      aria-hidden="true"
+    >
       <span class="hs-text-md">Drop photos to add them</span>
     </div>
   </div>
@@ -121,15 +125,17 @@ function stopManaging() {
 async function savePhotos() {
   saving.value = true
   try {
-    await photosStore.updatePhotos(props.monitoringSiteId)
+    const saved = await photosStore.updatePhotos(props.monitoringSiteId)
+    // Stay open on failure so the user keeps what didn't save.
+    if (saved) isManaging.value = false
   } finally {
     saving.value = false
   }
-  isManaging.value = false
 }
 
 function onDragEnter(event: DragEvent) {
-  if (!acceptsDrops.value || !event.dataTransfer?.types.includes('Files')) return
+  if (!acceptsDrops.value || !event.dataTransfer?.types.includes('Files'))
+    return
   dragDepth += 1
   isDragging.value = true
 }
@@ -155,6 +161,8 @@ async function onDrop(event: DragEvent) {
   photosStore.resetPendingPhotos()
   newPhotos.value = images
   await photosStore.updatePhotos(props.monitoringSiteId)
+  // No editor is open to retry from, so drop anything that failed.
+  photosStore.resetPendingPhotos()
 }
 </script>
 
