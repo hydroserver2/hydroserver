@@ -1,16 +1,14 @@
 <script setup lang="ts">
-// Temporary v2-release notices, turned on per page with frontmatter:
-//   v1Notice: true          -> "the v1 docs have moved" notice
-//   playgroundNotice: true  -> "the playground still runs v1" notice
-//   v1Page: false           -> the page has no v1 counterpart, so don't link to one
-// Remove a notice by deleting its frontmatter key from each page (or this component).
+// Temporary v2-release notice, turned on per page with frontmatter:
+//   v1Notice: true  -> "the v1 docs have moved" notice
+//   v1Page: false   -> the page has no v1 counterpart, so don't link to one
+// Remove the notice by deleting its frontmatter key from each page (or this component).
 import { computed } from "vue";
 import { useData, withBase } from "vitepress";
 
 const { frontmatter, page } = useData();
 
 const showV1 = computed(() => frontmatter.value.v1Notice === true);
-const showPlayground = computed(() => frontmatter.value.playgroundNotice === true);
 const hasV1Page = computed(() => frontmatter.value.v1Page !== false);
 
 // The v1 docs are a separate build served at /v1/, so links to them must
@@ -25,7 +23,7 @@ const v1PageUrl = computed(() => {
 </script>
 
 <template>
-  <div v-if="showV1 || showPlayground" class="version-notices">
+  <div v-if="showV1" class="version-notices">
     <div v-if="showV1" class="version-notice info">
       <p class="version-notice-title">Looking for the HydroServer v1 docs?</p>
       <p>
@@ -35,20 +33,6 @@ const v1PageUrl = computed(() => {
         <template v-if="hasV1Page">
           <a :href="v1PageUrl" target="_self">View the v1 version of this page</a>.
         </template>
-      </p>
-    </div>
-    <div v-if="showPlayground" class="version-notice warning">
-      <p class="version-notice-title">
-        The playground hasn't been updated to HydroServer v2 yet
-      </p>
-      <p>
-        This page uses
-        <a href="https://playground.hydroserver.org">playground.hydroserver.org</a>
-        in its steps or examples, but the playground is still running HydroServer
-        v1. Until it's updated, the v2 features described here won't work there.
-        Use a HydroServer v2 instance<template v-if="hasV1Page">, or follow the
-          <a :href="v1PageUrl" target="_self">v1 version of this page</a> to use
-          the playground</template>.
       </p>
     </div>
   </div>
@@ -65,10 +49,6 @@ const v1PageUrl = computed(() => {
   padding: 12px 16px;
   font-size: var(--vp-custom-block-font-size);
   line-height: 24px;
-}
-
-.version-notice + .version-notice {
-  margin-top: 12px;
 }
 
 .version-notice p {
@@ -102,15 +82,5 @@ const v1PageUrl = computed(() => {
 
 .version-notice.info a {
   color: var(--vp-c-brand-1);
-}
-
-.version-notice.warning {
-  border-color: var(--vp-custom-block-warning-border);
-  color: var(--vp-custom-block-warning-text);
-  background-color: var(--vp-custom-block-warning-bg);
-}
-
-.version-notice.warning a {
-  color: var(--vp-custom-block-warning-text);
 }
 </style>
