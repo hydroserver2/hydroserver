@@ -1462,14 +1462,20 @@ const toggleVisibility = (datastream: Datastream) =>
   toggle(datastream, 'isPrivate', !datastream.isPrivate)
 
 async function onObservationsDelete() {
-  try {
-    await hs.datastreams.deleteObservations(item.value.id)
-    await refresh(item.value.id)
-  } catch (error) {
-    console.error('Failed to delete observations', error)
-    Snackbar.error('Failed to delete observations')
-  }
+  const { id } = item.value
   openObservationsDelete.value = false
+  const response = await hs.datastreams
+    .deleteObservations(id)
+    .catch((error) => {
+      console.error('Failed to delete observations', error)
+      return null
+    })
+  if (!response?.ok) {
+    Snackbar.error(response?.message || 'Failed to delete observations')
+    return
+  }
+  Snackbar.success('Observations deleted.')
+  await refresh(id)
 }
 
 watch(siteTotal, (count) => {

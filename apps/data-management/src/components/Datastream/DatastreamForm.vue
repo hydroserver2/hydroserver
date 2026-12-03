@@ -596,10 +596,18 @@
 
       <v-divider />
 
+      <v-card-text v-if="saveError" class="pb-0">
+        <v-alert type="error" variant="tonal" role="alert">
+          {{ saveError }}
+        </v-alert>
+      </v-card-text>
+
       <v-card-actions>
         <v-spacer />
-        <v-btn-cancel @click="emit('close')"> Cancel </v-btn-cancel>
-        <v-btn-dialog-action type="submit" class="my-4"
+        <v-btn-cancel :disabled="saving" @click="emit('close')">
+          Cancel
+        </v-btn-cancel>
+        <v-btn-dialog-action type="submit" class="my-4" :loading="saving"
           >{{ isEdit ? 'Update' : 'Create' }} datastream</v-btn-dialog-action
         >
       </v-card-actions>
@@ -740,26 +748,35 @@ function onSpacingUnitChange() {
   intendedTimeSpacingRef.value?.validate()
 }
 
+const saving = ref(false)
+const saveError = ref('')
+
+// Stays open when the server refuses, so the user can fix the problem or cancel.
 async function onSubmit() {
+  if (saving.value) return
   await myForm.value?.validate()
   if (!valid.value) return
   datastream.value.monitoringSiteId = props.monitoringSite.id
-  if (isEdit.value) {
-    try {
-      await hs.datastreams.update(datastream.value)
-      emit('updated', datastream.value)
-    } catch (error) {
-      console.error('Error updating datastream', error)
+  const action = isEdit.value ? 'update' : 'create'
+  saving.value = true
+  saveError.value = ''
+  try {
+    const response = isEdit.value
+      ? await hs.datastreams.update(datastream.value)
+      : await hs.datastreams.create(datastream.value)
+    if (!response.ok) {
+      saveError.value = response.message || `Unable to ${action} datastream.`
+      return
     }
-  } else {
-    try {
-      await hs.datastreams.create(datastream.value)
-      emit('created')
-    } catch (error) {
-      console.error('Error creating datastream', error)
-    }
+    if (isEdit.value) emit('updated', datastream.value)
+    else emit('created')
+    emit('close')
+  } catch (error) {
+    console.error(`Error trying to ${action} datastream`, error)
+    saveError.value = `Unable to ${action} datastream.`
+  } finally {
+    saving.value = false
   }
-  emit('close')
 }
 
 onMounted(async () => {

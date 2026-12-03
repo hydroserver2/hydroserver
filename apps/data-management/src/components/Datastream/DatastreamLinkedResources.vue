@@ -279,6 +279,7 @@ async function remove() {
     if (!response.ok)
       throw new Error(response.message || 'Unable to delete linked resource.')
     deleteOpen.value = false
+    Snackbar.success('Linked resource deleted.')
     void load()
   } catch (error) {
     saveError.value =

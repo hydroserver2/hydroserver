@@ -1543,6 +1543,23 @@ test.describe('sites and workspaces', () => {
     const renamed = `Renamed ${id.slice(0, 8)}`
     await details.getByRole('button', { name: 'Edit', exact: true }).click()
     await page.getByLabel('Datastream name').fill(renamed)
+    // A refused save keeps the form open with the server's reason.
+    const patchUrl = new RegExp(`/datastreams/items/${id}$`)
+    await page.route(patchUrl, (route) =>
+      route.request().method() === 'PATCH'
+        ? route.fulfill({
+            status: 400,
+            contentType: 'application/json',
+            body: JSON.stringify({ detail: 'Name is not allowed.' }),
+          })
+        : route.fallback()
+    )
+    await page.getByRole('button', { name: 'Update datastream' }).click()
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'Name is not allowed.' })
+    ).toBeVisible()
+    await expect(details.getByRole('heading', { name: renamed })).toHaveCount(0)
+    await page.unroute(patchUrl)
     await page.getByRole('button', { name: 'Update datastream' }).click()
     await expect(details.getByRole('heading', { name: renamed })).toBeVisible()
 

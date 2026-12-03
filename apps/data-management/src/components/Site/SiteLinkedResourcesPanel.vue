@@ -572,6 +572,7 @@ async function deleteResource() {
       throw new Error(response.message || 'Unable to delete linked resource.')
 
     deleteOpen.value = false
+    Snackbar.success('Linked resource deleted.')
     emit('changed', resource.type === 'Photo')
     void reload()
   } catch (error) {
