@@ -1,6 +1,5 @@
 ---
 v1Notice: true
-playgroundNotice: true
 ---
 
 # How to Use the HydroServer Streaming Data Loader
