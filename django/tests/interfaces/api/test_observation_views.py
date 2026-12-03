@@ -478,7 +478,7 @@ def test_get_observations_properties_filters_response_fields(client):
 
 
 @override_settings(CORS_ALLOW_ALL_ORIGINS=True)
-def test_get_observations_checksum_header_is_readable_cross_origin(client):
+def test_get_observations_checksum_and_link_headers_are_readable_cross_origin(client):
     datastream = _make_datastream(WorkspaceFactory())
     ObservationFactory(datastream=datastream)
 
@@ -489,7 +489,7 @@ def test_get_observations_checksum_header_is_readable_cross_origin(client):
     assert response.status_code == 200
     assert response["X-Checksum"]
     exposed = response["Access-Control-Expose-Headers"].lower().split(", ")
-    assert "x-checksum" in exposed
+    assert {"x-checksum", "link"} <= set(exposed)
 
 
 def test_create_observation_succeeds_for_workspace_owner(client):

@@ -3,7 +3,8 @@ import uuid
 
 import pytest
 
-from interfaces.api.http.content_negotiation import FORMAT_PARAM, PROFILE_PARAM, items_collection, profiles_path_collection
+from interfaces.api.formats.profiles import has_profiles
+from interfaces.api.http.content_negotiation import FORMAT_PARAM, PROFILE_PARAM, items_route
 from interfaces.api.http.query_params import declared_query_params
 from interfaces.api.urls import api
 from tests.core.sta.factories import DatastreamFactory, ObservationFactory
@@ -43,10 +44,11 @@ def test_declared_query_parameters_match_the_openapi_document():
             if parameter["in"] == "query"
         }
 
-        # negotiate_format reads f on collection item GET operations, and profile on the items GET operation of
-        # collections with profiles; the OpenAPI document adds them there.
-        negotiated = {FORMAT_PARAM} if method == "GET" and items_collection(path) else set()
-        if method == "GET" and profiles_path_collection(path):
+        # negotiate_format reads f on collection item GET operations, and profile where the collection has profiles
+        # for its items or item; the OpenAPI document adds them there.
+        route = items_route(path) if method == "GET" else None
+        negotiated = {FORMAT_PARAM} if route else set()
+        if route and has_profiles(route.collection, route.is_item):
             negotiated.add(PROFILE_PARAM)
 
         assert declared_query_params(operation) | negotiated == documented, f"{method} {path}"

@@ -429,7 +429,9 @@ export interface paths {
         };
         /**
          * Get Datastream Csv
-         * @description Download a datastream's observations and metadata as a CSV file.
+         * @deprecated
+         * @description Download a datastream's observations and metadata as a CSV file. Deprecated: download the datastream's
+         *     observations with f=csv and the annotated profile instead.
          */
         get: operations["interfaces_api_views_sta_datastream_get_datastream_csv"];
         put?: never;
@@ -2284,7 +2286,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
@@ -2296,7 +2298,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
@@ -2306,41 +2308,43 @@ export interface components {
         };
         /** CSVPayloadPostBody */
         CSVPayloadPostBody: {
+            /** Data Ingestion Window */
             dataIngestionWindow?: components["schemas"]["DataIngestionWindowPostBody"] | null;
-            /** Datastartrow */
+            /** Data Start Row */
             dataStartRow: number;
             /**
              * Delimiter
              * @enum {string}
              */
             delimiter: "," | "|" | "\t" | ";" | " ";
-            /** Headerrow */
+            /** Header Row */
             headerRow: number;
-            /** Timestampformat */
+            /** Timestamp Format */
             timestampFormat?: string | null;
-            /** Timestampkey */
+            /** Timestamp Key */
             timestampKey: string;
             /**
-             * Type
+             * Payload Type
              * @constant
              */
             type: "CSV";
         };
         /** CSVPayloadResponse */
         CSVPayloadResponse: {
+            /** Data Ingestion Window */
             dataIngestionWindow?: components["schemas"]["DataIngestionWindowResponse"] | null;
-            /** Datastartrow */
+            /** Data Start Row */
             dataStartRow?: number | null;
             /** Delimiter */
             delimiter?: ("," | "|" | "\t" | ";" | " ") | null;
-            /** Headerrow */
+            /** Header Row */
             headerRow?: number | null;
-            /** Timestampformat */
+            /** Timestamp Format */
             timestampFormat?: string | null;
-            /** Timestampkey */
+            /** Timestamp Key */
             timestampKey: string;
             /**
-             * Type
+             * Payload Type
              * @constant
              */
             type: "CSV";
@@ -2360,7 +2364,7 @@ export interface components {
             /** Email */
             email: string;
             /**
-             * Roleid
+             * Role ID
              * Format: uuid
              */
             roleId: string;
@@ -2390,7 +2394,7 @@ export interface components {
              */
             properties?: ("roleId" | "userEmail" | "serviceAccountEmail")[];
             /**
-             * Roleid
+             * Role ID
              * @description Collaborators with this role. Matches `id` in `roles`.
              * @default []
              */
@@ -2405,13 +2409,13 @@ export interface components {
         /** CollaboratorResponse */
         CollaboratorResponse: {
             /**
-             * Roleid
+             * Role ID
              * Format: uuid
              */
             roleId: string;
-            /** Serviceaccountemail */
+            /** Service Account Email */
             serviceAccountEmail?: string | null;
-            /** Useremail */
+            /** User Email */
             userEmail?: string | null;
         };
         /**
@@ -2476,9 +2480,9 @@ export interface components {
         };
         /** DataConnectionPatchBody */
         DataConnectionPatchBody: {
-            /** Authheadername */
+            /** Authorization Header Name */
             authHeaderName?: string | null;
-            /** Authheadervalue */
+            /** Authorization Header Value */
             authHeaderValue?: string | null;
             /** Description */
             description?: string | null;
@@ -2488,52 +2492,59 @@ export interface components {
             notification?: components["schemas"]["NotificationPatchBody"] | null;
             /** Payload */
             payload?: components["schemas"]["PayloadPatchBody"];
-            /** Placeholdervariables */
+            /** Placeholder Variables */
             placeholderVariables?: components["schemas"]["PlaceholderVariablePostBody"][];
-            /** Sourceurl */
+            /** Source URL */
             sourceUrl?: string;
             /** Timezone */
             timezone?: string | null;
-            /** Timezonetype */
+            /** Timezone Type */
             timezoneType?: ("offset" | "iana") | null;
         };
         /** DataConnectionPostBody */
         DataConnectionPostBody: {
-            /** Authheadername */
+            /** Authorization Header Name */
             authHeaderName?: string | null;
-            /** Authheadervalue */
+            /** Authorization Header Value */
             authHeaderValue?: string | null;
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * Uid
              * Format: uuid
              */
             id?: string;
             /** Name */
             name: string;
+            /** Notification */
             notification?: components["schemas"]["NotificationPostBody"] | null;
             /** Payload */
             payload: components["schemas"]["CSVPayloadPostBody"] | components["schemas"]["JSONPayloadPostBody"];
-            /** Placeholdervariables */
+            /** Placeholder Variables */
             placeholderVariables: components["schemas"]["PlaceholderVariablePostBody"][];
-            /** Sourceurl */
+            /** Source URL */
             sourceUrl: string;
             /** Timezone */
             timezone?: string | null;
-            /** Timezonetype */
+            /** Timezone Type */
             timezoneType?: ("offset" | "iana") | null;
             /**
-             * Workspaceid
+             * Workspace ID
              * Format: uuid
              */
             workspaceId: string;
         };
         /** DataConnectionQueryParameters */
         DataConnectionQueryParameters: {
-            /** @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box. */
+            /**
+             * Bbox
+             * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
+             */
             bbox?: number[] & (unknown | unknown);
-            /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
+            /**
+             * Datetime
+             * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
+             */
             datetime?: string;
             /**
              * Include
@@ -2553,7 +2564,7 @@ export interface components {
              */
             offset: number | null;
             /**
-             * Payloadtype
+             * Payload Type
              * @description Data connections whose payload is in this format: `CSV` or `JSON`.
              * @default []
              */
@@ -2575,7 +2586,7 @@ export interface components {
              */
             sortby: ("id" | "name" | "timestampKey" | "timestampFormat" | "timezoneType" | "timezone" | "workspaceId" | "workspaceName" | "-id" | "-name" | "-timestampKey" | "-timestampFormat" | "-timezoneType" | "-timezone" | "-workspaceId" | "-workspaceName" | "+id" | "+name" | "+timestampKey" | "+timestampFormat" | "+timezoneType" | "+timezone" | "+workspaceId" | "+workspaceName")[];
             /**
-             * Workspaceid
+             * Workspace
              * @description Data connections in this workspace. Matches `id` in `workspaces`.
              * @default []
              */
@@ -2583,43 +2594,44 @@ export interface components {
         };
         /** DataConnectionResponse */
         DataConnectionResponse: {
-            /** Authheadername */
+            /** Authorization Header Name */
             authHeaderName?: string | null;
-            /** Authheadervalue */
+            /** Authorization Header Value */
             authHeaderValue?: string | null;
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
             /** Name */
             name: string;
+            /** Notification */
             notification?: components["schemas"]["NotificationResponse"] | null;
             /** Payload */
             payload: components["schemas"]["CSVPayloadResponse"] | components["schemas"]["JSONPayloadResponse"];
-            /** Placeholdervariables */
+            /** Placeholder Variables */
             placeholderVariables: components["schemas"]["PlaceholderVariableResponse"][];
-            /** Sourceurl */
+            /** Source URL */
             sourceUrl: string;
             /**
-             * Taskattentioncount
+             * Task Attention Count
              * @default 0
              */
             taskAttentionCount: number;
             /**
-             * Taskcount
+             * Task Count
              * @default 0
              */
             taskCount: number;
             /** Timezone */
             timezone?: string | null;
-            /** Timezonetype */
+            /** Timezone Type */
             timezoneType?: ("offset" | "iana") | null;
             /**
-             * Workspaceid
+             * Workspace ID
              * Format: uuid
              */
             workspaceId: string;
@@ -2630,7 +2642,7 @@ export interface components {
             anchor?: ("latest_observation_timestamp" | "run_time" | "fixed_timestamp") | null;
             /** Lookback */
             lookback?: number | null;
-            /** Lookbackunits */
+            /** Lookback Units */
             lookbackUnits?: ("minutes" | "hours" | "days") | null;
             /** Timestamp */
             timestamp?: string | null;
@@ -2641,19 +2653,23 @@ export interface components {
             anchor?: ("latest_observation_timestamp" | "run_time" | "fixed_timestamp") | null;
             /** Lookback */
             lookback?: number | null;
-            /** Lookbackunits */
+            /** Lookback Units */
             lookbackUnits?: ("minutes" | "hours" | "days") | null;
             /** Timestamp */
             timestamp?: string | null;
         };
         /** DataIngestionWindowPostBody */
         DataIngestionWindowPostBody: {
+            /** End */
             end?: components["schemas"]["DataIngestionWindowBoundaryPostBody"] | null;
+            /** Start */
             start?: components["schemas"]["DataIngestionWindowBoundaryPostBody"] | null;
         };
         /** DataIngestionWindowResponse */
         DataIngestionWindowResponse: {
+            /** End */
             end?: components["schemas"]["DataIngestionWindowBoundaryResponse"] | null;
+            /** Start */
             start?: components["schemas"]["DataIngestionWindowBoundaryResponse"] | null;
         };
         /** DataProductTaskItemQueryParameters */
@@ -2683,24 +2699,31 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * Uid
              * Format: uuid
              */
             id?: string;
             /**
-             * Monitoringsiteid
+             * Monitoring Site ID
              * Format: uuid
              */
             monitoringSiteId: string;
             /** Name */
             name: string;
+            /** Schedule */
             schedule?: components["schemas"]["SchedulePostBody"] | null;
         };
         /** DataProductTaskQueryParameters */
         DataProductTaskQueryParameters: {
-            /** @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box. */
+            /**
+             * Bbox
+             * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
+             */
             bbox?: number[] & (unknown | unknown);
-            /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
+            /**
+             * Datetime
+             * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
+             */
             datetime?: string;
             /**
              * Include
@@ -2708,13 +2731,13 @@ export interface components {
              */
             include?: ("monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type")[];
             /**
-             * Inputdatastreamid
+             * Input Datastream
              * @description Data product tasks with a transformation that uses this datastream as an input. Matches `id` in `datastreams`.
              * @default []
              */
             inputDatastreamId: string[];
             /**
-             * Latestrunstatus
+             * Latest Run Status
              * @description Data product tasks whose latest run has this status: `PENDING`, `STARTED`, `SUCCESS`, or `FAILURE`. `null` matches tasks that have never run.
              * @default []
              */
@@ -2726,7 +2749,7 @@ export interface components {
              */
             limit: number;
             /**
-             * Monitoringsiteid
+             * Monitoring Site
              * @description Data product tasks for this monitoring site. Matches `id` in `monitoring-sites`.
              * @default []
              */
@@ -2738,7 +2761,7 @@ export interface components {
              */
             offset: number | null;
             /**
-             * Outputdatastreamid
+             * Output Datastream
              * @description Data product tasks with a transformation that outputs to this datastream. Matches `id` in `datastreams`.
              * @default []
              */
@@ -2754,7 +2777,7 @@ export interface components {
              */
             q?: string | null;
             /**
-             * Ratingcurveid
+             * Rating Curve
              * @description Data product tasks with a transformation that uses this rating curve. Matches `id` in `data-product-rating-curves`. `null` matches tasks with a transformation that doesn't use a rating curve, and tasks with no transformations.
              * @default []
              */
@@ -2772,13 +2795,13 @@ export interface components {
              */
             status: ("OK" | "Pending" | "Needs attention" | "Violations found" | "Behind schedule" | "Loading paused" | "Unknown")[];
             /**
-             * Transformationtype
+             * Transformation Type
              * @description Data product tasks with a transformation of this type: `aggregation`, `derivation`, or `rating_curve`.
              * @default []
              */
             transformationType: string[];
             /**
-             * Workspaceid
+             * Workspace
              * @description Data product tasks in this workspace. Matches `id` in `workspaces`.
              * @default []
              */
@@ -2789,19 +2812,21 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
+            /** Latest Run */
             latestRun?: components["schemas"]["TaskRunResponse"] | null;
             /**
-             * Monitoringsiteid
+             * Monitoring Site ID
              * Format: uuid
              */
             monitoringSiteId: string;
             /** Name */
             name: string;
+            /** Schedule */
             schedule?: components["schemas"]["ScheduleResponse"] | null;
             /**
              * Status
@@ -2810,12 +2835,12 @@ export interface components {
              */
             status: "OK" | "Pending" | "Needs attention" | "Violations found" | "Behind schedule" | "Loading paused" | "Unknown";
             /**
-             * Transformationtypes
+             * Transformation Types
              * @default []
              */
             transformationTypes: string[];
             /**
-             * Workspaceid
+             * Workspace ID
              * Format: uuid
              */
             workspaceId: string;
@@ -2835,93 +2860,99 @@ export interface components {
         };
         /** DataProductTransformationPatchBody */
         DataProductTransformationPatchBody: {
-            /** Aggregationmethod */
+            /** Aggregation Method */
             aggregationMethod?: ("mean" | "sum" | "min" | "max" | "first" | "last" | "time_weighted_mean") | null;
             /** Formula */
             formula?: string | null;
-            /** Inputdatastreams */
+            /** Input Datastreams */
             inputDatastreams?: components["schemas"]["TransformationInputPostBody"][];
-            /** Minvalues */
+            /** Minimum Values */
             minValues?: number | null;
             /**
-             * Outputdatastreamid
+             * Output Datastream ID
              * Format: uuid
              */
             outputDatastreamId?: string;
-            /** Outputinterval */
+            /** Output Interval */
             outputInterval?: number | null;
-            /** Outputintervalunits */
+            /** Output Interval Units */
             outputIntervalUnits?: ("minutes" | "hours" | "days" | "weeks" | "months") | null;
-            /** Ratingcurveid */
+            /** Rating Curve ID */
             ratingCurveId?: string | null;
-            /** Stoponerror */
+            /** Stop On Error */
             stopOnError?: boolean;
-            /** Stopongaps */
+            /** Stop On Gaps */
             stopOnGaps?: boolean;
             /** Timezone */
             timezone?: string | null;
-            /** Timezonetype */
+            /** Timezone Type */
             timezoneType?: ("offset" | "iana") | null;
         };
         /** DataProductTransformationPostBody */
         DataProductTransformationPostBody: {
-            /** Aggregationmethod */
+            /** Aggregation Method */
             aggregationMethod?: ("mean" | "sum" | "min" | "max" | "first" | "last" | "time_weighted_mean") | null;
             /** Formula */
             formula?: string | null;
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
             /**
-             * Inputdatastreams
+             * Input Datastreams
              * @default []
              */
             inputDatastreams: components["schemas"]["TransformationInputPostBody"][];
-            /** Minvalues */
+            /** Minimum Values */
             minValues?: number | null;
             /**
-             * Outputdatastreamid
+             * Output Datastream ID
              * Format: uuid
              */
             outputDatastreamId: string;
-            /** Outputinterval */
+            /** Output Interval */
             outputInterval?: number | null;
-            /** Outputintervalunits */
+            /** Output Interval Units */
             outputIntervalUnits?: ("minutes" | "hours" | "days" | "weeks" | "months") | null;
-            /** Ratingcurveid */
+            /** Rating Curve ID */
             ratingCurveId?: string | null;
             /**
-             * Stoponerror
+             * Stop On Error
              * @default true
              */
             stopOnError: boolean;
             /**
-             * Stopongaps
+             * Stop On Gaps
              * @default false
              */
             stopOnGaps: boolean;
             /**
-             * Taskid
+             * Task ID
              * Format: uuid
              */
             taskId: string;
             /** Timezone */
             timezone?: string | null;
-            /** Timezonetype */
+            /** Timezone Type */
             timezoneType?: ("offset" | "iana") | null;
             /**
-             * Transformationtype
+             * Transformation Type
              * @enum {string}
              */
             transformationType: "rating_curve" | "derivation" | "aggregation";
         };
         /** DataProductTransformationQueryParameters */
         DataProductTransformationQueryParameters: {
-            /** @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box. */
+            /**
+             * Bbox
+             * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
+             */
             bbox?: number[] & (unknown | unknown);
-            /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
+            /**
+             * Datetime
+             * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
+             */
             datetime?: string;
             /**
              * Include
@@ -2929,7 +2960,7 @@ export interface components {
              */
             include?: ("outputDatastream" | "outputDatastream.workspace" | "outputDatastream.workspace.owner" | "outputDatastream.monitoringSite" | "outputDatastream.monitoringSite.workspace" | "outputDatastream.monitoringSite.type" | "outputDatastream.method" | "outputDatastream.method.workspace" | "outputDatastream.method.type" | "outputDatastream.observedProperty" | "outputDatastream.observedProperty.workspace" | "outputDatastream.observedProperty.type" | "outputDatastream.processingLevel" | "outputDatastream.processingLevel.workspace" | "outputDatastream.unit" | "outputDatastream.unit.workspace" | "outputDatastream.unit.type" | "outputDatastream.zUnit" | "outputDatastream.zUnit.workspace" | "outputDatastream.zUnit.type" | "outputDatastream.zReference" | "outputDatastream.sampledMedium" | "outputDatastream.aggregationStatistic" | "outputDatastream.status" | "ratingCurve" | "ratingCurve.monitoringSite" | "ratingCurve.monitoringSite.workspace" | "ratingCurve.monitoringSite.type")[];
             /**
-             * Inputdatastreamid
+             * Input Datastreams  Datastream ID
              * @description Transformations that use this datastream as an input. Matches `id` in `datastreams`.
              * @default []
              */
@@ -2947,7 +2978,7 @@ export interface components {
              */
             offset: number | null;
             /**
-             * Outputdatastreamid
+             * Output Datastream ID
              * @description The transformation that outputs to this datastream. Matches `id` in `datastreams`.
              * @default []
              */
@@ -2964,19 +2995,19 @@ export interface components {
              */
             sortby: ("id" | "outputDatastreamId" | "transformationType" | "-id" | "-outputDatastreamId" | "-transformationType" | "+id" | "+outputDatastreamId" | "+transformationType")[];
             /**
-             * Taskid
+             * Task ID
              * @description Transformations of this data product task. Matches `id` in `data-product-tasks`.
              * @default []
              */
             taskId: string[];
             /**
-             * Transformationtype
+             * Transformation Type
              * @description Transformations of this type: `aggregation`, `derivation`, or `rating_curve`.
              * @default []
              */
             transformationType: string[];
             /**
-             * Workspaceid
+             * Workspace ID
              * @description Transformations of data product tasks in this workspace. Matches `id` in `workspaces`.
              * @default []
              */
@@ -2984,55 +3015,55 @@ export interface components {
         };
         /** DataProductTransformationResponse */
         DataProductTransformationResponse: {
-            /** Aggregationmethod */
+            /** Aggregation Method */
             aggregationMethod?: ("mean" | "sum" | "min" | "max" | "first" | "last" | "time_weighted_mean") | null;
             /** Formula */
             formula?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
             /**
-             * Inputdatastreams
+             * Input Datastreams
              * @default []
              */
             inputDatastreams: components["schemas"]["TransformationInputResponse"][];
-            /** Minvalues */
+            /** Minimum Values */
             minValues?: number | null;
             /**
-             * Outputdatastreamid
+             * Output Datastream ID
              * Format: uuid
              */
             outputDatastreamId: string;
-            /** Outputinterval */
+            /** Output Interval */
             outputInterval?: number | null;
-            /** Outputintervalunits */
+            /** Output Interval Units */
             outputIntervalUnits?: ("minutes" | "hours" | "days" | "weeks" | "months") | null;
-            /** Ratingcurveid */
+            /** Rating Curve ID */
             ratingCurveId?: string | null;
             /**
-             * Stoponerror
+             * Stop On Error
              * @default true
              */
             stopOnError: boolean;
             /**
-             * Stopongaps
+             * Stop On Gaps
              * @default false
              */
             stopOnGaps: boolean;
             /**
-             * Taskid
+             * Task ID
              * Format: uuid
              */
             taskId: string;
             /** Timezone */
             timezone?: string | null;
-            /** Timezonetype */
+            /** Timezone Type */
             timezoneType?: ("offset" | "iana") | null;
             /**
-             * Transformationtype
+             * Transformation Type
              * @enum {string}
              */
             transformationType: "rating_curve" | "derivation" | "aggregation";
@@ -3052,43 +3083,43 @@ export interface components {
         };
         /** DatastreamPatchBody */
         DatastreamPatchBody: {
-            /** Aggregationstatistic */
+            /** Aggregation Statistic */
             aggregationStatistic?: string;
             /** Description */
             description?: string;
-            /** Intendedtimespacing */
+            /** Intended Time Spacing */
             intendedTimeSpacing?: number | null;
-            /** Intendedtimespacingunit */
+            /** Intended Time Spacing Unit */
             intendedTimeSpacingUnit?: ("seconds" | "minutes" | "hours" | "days") | null;
-            /** Isprivate */
+            /** Private */
             isPrivate?: boolean;
-            /** Isrestricted */
+            /** Restricted */
             isRestricted?: boolean;
             /**
-             * Methodid
+             * Method ID
              * Format: uuid
              */
             methodId?: string;
             /**
-             * Monitoringsiteid
+             * Monitoring Site ID
              * Format: uuid
              */
             monitoringSiteId?: string;
             /** Name */
             name?: string;
-            /** Nodatavalue */
+            /** No Data Value */
             noDataValue?: number;
             /**
-             * Observedpropertyid
+             * Observed Property ID
              * Format: uuid
              */
             observedPropertyId?: string;
             /**
-             * Processinglevelid
+             * Processing Level ID
              * Format: uuid
              */
             processingLevelId?: string;
-            /** Sampledmedium */
+            /** Sampled Medium */
             sampledMedium?: string;
             /** Status */
             status?: string | null;
@@ -3096,10 +3127,10 @@ export interface components {
             tags?: {
                 [key: string]: string | null;
             };
-            /** Timeaggregationinterval */
+            /** Time Aggregation Interval */
             timeAggregationInterval?: number;
             /**
-             * Timeaggregationintervalunit
+             * Time Aggregation Interval Unit
              * @enum {string}
              */
             timeAggregationIntervalUnit?: "seconds" | "minutes" | "hours" | "days";
@@ -3109,65 +3140,65 @@ export interface components {
              */
             type?: "timeSeriesCoverage" | "profileCoverage";
             /**
-             * Unitid
+             * Unit ID
              * Format: uuid
              */
             unitId?: string;
-            /** Zreference */
+            /** Z Reference */
             zReference?: string | null;
-            /** Zunitid */
+            /** Z Unit ID */
             zUnitId?: string | null;
         };
         /** DatastreamPostBody */
         DatastreamPostBody: {
-            /** Aggregationstatistic */
+            /** Aggregation Statistic */
             aggregationStatistic: string;
             /** Description */
             description: string;
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
-            /** Intendedtimespacing */
+            /** Intended Time Spacing */
             intendedTimeSpacing?: number | null;
-            /** Intendedtimespacingunit */
+            /** Intended Time Spacing Unit */
             intendedTimeSpacingUnit?: ("seconds" | "minutes" | "hours" | "days") | null;
             /**
-             * Isprivate
+             * Private
              * @default false
              */
             isPrivate: boolean;
             /**
-             * Isrestricted
+             * Restricted
              * @default false
              */
             isRestricted: boolean;
             /**
-             * Methodid
+             * Method ID
              * Format: uuid
              */
             methodId: string;
             /**
-             * Monitoringsiteid
+             * Monitoring Site ID
              * Format: uuid
              */
             monitoringSiteId: string;
             /** Name */
             name: string;
-            /** Nodatavalue */
+            /** No Data Value */
             noDataValue: number;
             /**
-             * Observedpropertyid
+             * Observed Property ID
              * Format: uuid
              */
             observedPropertyId: string;
             /**
-             * Processinglevelid
+             * Processing Level ID
              * Format: uuid
              */
             processingLevelId: string;
-            /** Sampledmedium */
+            /** Sampled Medium */
             sampledMedium: string;
             /** Status */
             status?: string | null;
@@ -3178,10 +3209,10 @@ export interface components {
             tags: {
                 [key: string]: string;
             };
-            /** Timeaggregationinterval */
+            /** Time Aggregation Interval */
             timeAggregationInterval: number;
             /**
-             * Timeaggregationintervalunit
+             * Time Aggregation Interval Unit
              * @enum {string}
              */
             timeAggregationIntervalUnit: "seconds" | "minutes" | "hours" | "days";
@@ -3192,70 +3223,70 @@ export interface components {
              */
             type: "timeSeriesCoverage" | "profileCoverage";
             /**
-             * Unitid
+             * Unit ID
              * Format: uuid
              */
             unitId: string;
-            /** Zreference */
+            /** Z Reference */
             zReference?: string | null;
-            /** Zunitid */
+            /** Z Unit ID */
             zUnitId?: string | null;
         };
         /** DatastreamProperties */
         DatastreamProperties: {
-            /** Aggregationstatistic */
+            /** Aggregation Statistic */
             aggregationStatistic: string;
             /** Description */
             description: string;
-            /** Intendedtimespacing */
+            /** Intended Time Spacing */
             intendedTimeSpacing?: number | null;
-            /** Intendedtimespacingunit */
+            /** Intended Time Spacing Unit */
             intendedTimeSpacingUnit?: ("seconds" | "minutes" | "hours" | "days") | null;
             /**
-             * Isprivate
+             * Private
              * @default false
              */
             isPrivate: boolean;
             /**
-             * Isrestricted
+             * Restricted
              * @default false
              */
             isRestricted: boolean;
-            /** Linkedresources */
+            /** Datastream Linked Resources */
             linkedResources: components["schemas"]["LinkedResourceGetResponse"][];
             /**
-             * Methodid
+             * Method ID
              * Format: uuid
              */
             methodId: string;
             /**
-             * Monitoringsiteid
+             * Monitoring Site ID
              * Format: uuid
              */
             monitoringSiteId: string;
             /** Name */
             name: string;
-            /** Nodatavalue */
+            /** No Data Value */
             noDataValue: number;
             /**
-             * Observedpropertyid
+             * Observed Property ID
              * Format: uuid
              */
             observedPropertyId: string;
-            /** Phenomenonbegintime */
+            /** Phenomenon Begin Time */
             phenomenonBeginTime?: string | null;
-            /** Phenomenonendtime */
+            /** Phenomenon End Time */
             phenomenonEndTime?: string | null;
             /**
-             * Processinglevelid
+             * Processing Level ID
              * Format: uuid
              */
             processingLevelId: string;
-            /** Resultbegintime */
+            /** Result Begin Time */
             resultBeginTime?: string | null;
-            /** Resultendtime */
+            /** Result End Time */
             resultEndTime?: string | null;
-            /** Sampledmedium */
+            /** Sampled Medium */
             sampledMedium: string;
             /** Status */
             status?: string | null;
@@ -3266,10 +3297,10 @@ export interface components {
             tags: {
                 [key: string]: string;
             };
-            /** Timeaggregationinterval */
+            /** Time Aggregation Interval */
             timeAggregationInterval: number;
             /**
-             * Timeaggregationintervalunit
+             * Time Aggregation Interval Unit
              * @enum {string}
              */
             timeAggregationIntervalUnit: "seconds" | "minutes" | "hours" | "days";
@@ -3280,31 +3311,37 @@ export interface components {
              */
             type: "timeSeriesCoverage" | "profileCoverage";
             /**
-             * Unitid
+             * Unit ID
              * Format: uuid
              */
             unitId: string;
-            /** Valuecount */
+            /** Value Count */
             valueCount?: number | null;
             /**
-             * Workspaceid
+             * Workspace ID
              * Format: uuid
              */
             workspaceId: string;
-            /** Zmax */
+            /** Z Maximum */
             zMax?: number | null;
-            /** Zmin */
+            /** Z Minimum */
             zMin?: number | null;
-            /** Zreference */
+            /** Z Reference */
             zReference?: string | null;
-            /** Zunitid */
+            /** Z Unit ID */
             zUnitId?: string | null;
         };
         /** DatastreamQueryParameters */
         DatastreamQueryParameters: {
-            /** @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box. */
+            /**
+             * Bbox
+             * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
+             */
             bbox?: number[] & (unknown | unknown);
-            /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
+            /**
+             * Datetime
+             * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
+             */
             datetime?: string;
             /**
              * Include
@@ -3312,7 +3349,7 @@ export interface components {
              */
             include?: ("workspace" | "workspace.owner" | "monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type" | "method" | "method.workspace" | "method.workspace.owner" | "method.type" | "observedProperty" | "observedProperty.workspace" | "observedProperty.workspace.owner" | "observedProperty.type" | "processingLevel" | "processingLevel.workspace" | "processingLevel.workspace.owner" | "unit" | "unit.workspace" | "unit.workspace.owner" | "unit.type" | "zUnit" | "zUnit.workspace" | "zUnit.workspace.owner" | "zUnit.type" | "zReference" | "sampledMedium" | "aggregationStatistic" | "status")[];
             /**
-             * Isprivate
+             * Private
              * @description `false` returns only datastreams that are public at every level: the datastream, its monitoring site, and its workspace. `true` returns only datastreams that are private at every level.
              */
             isPrivate?: boolean | null;
@@ -3323,29 +3360,29 @@ export interface components {
              */
             limit: number;
             /**
-             * Maxvaluecount
+             * Value Count  Lte
              * @description Datastreams with at most this many observations.
              */
             maxValueCount?: number | null;
             /**
-             * Methodid
+             * Method ID
              * @description Datastreams produced by this method. Matches `id` in `methods`.
              * @default []
              */
             methodId: string[];
             /**
-             * Minvaluecount
+             * Value Count  Gte
              * @description Datastreams with at least this many observations.
              */
             minValueCount?: number | null;
             /**
-             * Monitoringsiteid
+             * Monitoring Site ID
              * @description Datastreams at this monitoring site. Matches `id` in `monitoring-sites`.
              * @default []
              */
             monitoringSiteId: string[];
             /**
-             * Observedpropertyid
+             * Observed Property ID
              * @description Datastreams that observe this observed property. Matches `id` in `observed-properties`.
              * @default []
              */
@@ -3357,7 +3394,7 @@ export interface components {
              */
             offset: number | null;
             /**
-             * Processinglevelid
+             * Processing Level ID
              * @description Datastreams at this processing level. Matches `id` in `processing-levels`.
              * @default []
              */
@@ -3373,13 +3410,13 @@ export interface components {
              */
             q?: string | null;
             /**
-             * Resultqualifier
+             * Observations  Result Qualifier ID
              * @description Not supported yet. Any value returns no datastreams.
              * @default []
              */
             resultQualifier: string[];
             /**
-             * Sampledmedium
+             * Sampled Medium
              * @description Datastreams with this sampled medium. Matches `name` in `sampled-mediums`.
              * @default []
              */
@@ -3409,25 +3446,25 @@ export interface components {
              */
             type: ("timeSeriesCoverage" | "profileCoverage")[];
             /**
-             * Unitid
+             * Unit ID
              * @description Datastreams in this unit. Matches `id` in `units`.
              * @default []
              */
             unitId: string[];
             /**
-             * Workspaceid
+             * Monitoring Site  Workspace ID
              * @description Datastreams in this workspace. Matches `id` in `workspaces`.
              * @default []
              */
             workspaceId: string[];
             /**
-             * Zreference
+             * Z Reference
              * @description Profile coverage datastreams measuring z from this datum. Matches `name` in `z-references`.
              * @default []
              */
             zReference: string[];
             /**
-             * Zunitid
+             * Z Unit ID
              * @description Profile coverage datastreams with z in this unit. Matches `id` in `units`.
              * @default []
              */
@@ -3435,65 +3472,65 @@ export interface components {
         };
         /** DatastreamResponse */
         DatastreamResponse: {
-            /** Aggregationstatistic */
+            /** Aggregation Statistic */
             aggregationStatistic: string;
             /** Description */
             description: string;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
-            /** Intendedtimespacing */
+            /** Intended Time Spacing */
             intendedTimeSpacing?: number | null;
-            /** Intendedtimespacingunit */
+            /** Intended Time Spacing Unit */
             intendedTimeSpacingUnit?: ("seconds" | "minutes" | "hours" | "days") | null;
             /**
-             * Isprivate
+             * Private
              * @default false
              */
             isPrivate: boolean;
             /**
-             * Isrestricted
+             * Restricted
              * @default false
              */
             isRestricted: boolean;
-            /** Linkedresources */
+            /** Datastream Linked Resources */
             linkedResources: components["schemas"]["LinkedResourceGetResponse"][];
             /**
-             * Methodid
+             * Method ID
              * Format: uuid
              */
             methodId: string;
             /**
-             * Monitoringsiteid
+             * Monitoring Site ID
              * Format: uuid
              */
             monitoringSiteId: string;
             /** Name */
             name: string;
-            /** Nodatavalue */
+            /** No Data Value */
             noDataValue: number;
             /**
-             * Observedpropertyid
+             * Observed Property ID
              * Format: uuid
              */
             observedPropertyId: string;
-            /** Phenomenonbegintime */
+            /** Phenomenon Begin Time */
             phenomenonBeginTime?: string | null;
-            /** Phenomenonendtime */
+            /** Phenomenon End Time */
             phenomenonEndTime?: string | null;
             /**
-             * Processinglevelid
+             * Processing Level ID
              * Format: uuid
              */
             processingLevelId: string;
-            /** Resultbegintime */
+            /** Result Begin Time */
             resultBeginTime?: string | null;
-            /** Resultendtime */
+            /** Result End Time */
             resultEndTime?: string | null;
-            /** Sampledmedium */
+            /** Sampled Medium */
             sampledMedium: string;
             /** Status */
             status?: string | null;
@@ -3504,10 +3541,10 @@ export interface components {
             tags: {
                 [key: string]: string;
             };
-            /** Timeaggregationinterval */
+            /** Time Aggregation Interval */
             timeAggregationInterval: number;
             /**
-             * Timeaggregationintervalunit
+             * Time Aggregation Interval Unit
              * @enum {string}
              */
             timeAggregationIntervalUnit: "seconds" | "minutes" | "hours" | "days";
@@ -3518,24 +3555,24 @@ export interface components {
              */
             type: "timeSeriesCoverage" | "profileCoverage";
             /**
-             * Unitid
+             * Unit ID
              * Format: uuid
              */
             unitId: string;
-            /** Valuecount */
+            /** Value Count */
             valueCount?: number | null;
             /**
-             * Workspaceid
+             * Workspace ID
              * Format: uuid
              */
             workspaceId: string;
-            /** Zmax */
+            /** Z Maximum */
             zMax?: number | null;
-            /** Zmin */
+            /** Z Minimum */
             zMin?: number | null;
-            /** Zreference */
+            /** Z Reference */
             zReference?: string | null;
-            /** Zunitid */
+            /** Z Unit ID */
             zUnitId?: string | null;
         };
         /** DatastreamStatusPatchBody */
@@ -3550,7 +3587,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
@@ -3562,7 +3599,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
@@ -3573,7 +3610,7 @@ export interface components {
         /** DatastreamVisualizationBootstrapQueryParameters */
         DatastreamVisualizationBootstrapQueryParameters: {
             /**
-             * Workspaceid
+             * Monitoring Site  Workspace ID
              * @description Datastreams in this workspace. Matches `id` in `workspaces`.
              * @default []
              */
@@ -3583,11 +3620,11 @@ export interface components {
         DatastreamVisualizationBootstrapResponse: {
             /** Datastreams */
             datastreams: components["schemas"]["VisualizationDatastreamResponse"][];
-            /** Monitoringsites */
+            /** Monitoring Sites */
             monitoringSites: components["schemas"]["VisualizationMonitoringSiteResponse"][];
-            /** Observedproperties */
+            /** Observed Properties */
             observedProperties: components["schemas"]["VisualizationObservedPropertyResponse"][];
-            /** Processinglevels */
+            /** Processing Levels */
             processingLevels: components["schemas"]["VisualizationProcessingLevelResponse"][];
         };
         /** EtlMappingItemQueryParameters */
@@ -3605,10 +3642,10 @@ export interface components {
         };
         /** EtlMappingPatchBody */
         EtlMappingPatchBody: {
-            /** Sourceidentifier */
+            /** Source Identifier */
             sourceIdentifier?: string;
             /**
-             * Targetdatastreamid
+             * Target Datastream ID
              * Format: uuid
              */
             targetDatastreamId?: string;
@@ -3616,31 +3653,37 @@ export interface components {
         /** EtlMappingPostBody */
         EtlMappingPostBody: {
             /**
-             * Etltaskid
+             * ETL Task ID
              * Format: uuid
              */
             etlTaskId: string;
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
-            /** Sourceidentifier */
+            /** Source Identifier */
             sourceIdentifier: string;
             /**
-             * Targetdatastreamid
+             * Target Datastream ID
              * Format: uuid
              */
             targetDatastreamId: string;
         };
         /** EtlMappingQueryParameters */
         EtlMappingQueryParameters: {
-            /** @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box. */
+            /**
+             * Bbox
+             * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
+             */
             bbox?: number[] & (unknown | unknown);
-            /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
+            /**
+             * Datetime
+             * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
+             */
             datetime?: string;
             /**
-             * Etltaskid
+             * ETL Task ID
              * @description Mappings of this ETL task. Matches `id` in `etl-tasks`.
              * @default []
              */
@@ -3674,19 +3717,19 @@ export interface components {
              */
             sortby: ("id" | "sourceIdentifier" | "targetDatastreamId" | "-id" | "-sourceIdentifier" | "-targetDatastreamId" | "+id" | "+sourceIdentifier" | "+targetDatastreamId")[];
             /**
-             * Sourceidentifier
+             * Source Identifier
              * @description Mappings for this source identifier, such as a CSV column name. Matches exactly, including case.
              * @default []
              */
             sourceIdentifier: string[];
             /**
-             * Targetdatastreamid
+             * Target Datastream ID
              * @description Mappings that load data into this datastream. Matches `id` in `datastreams`.
              * @default []
              */
             targetDatastreamId: string[];
             /**
-             * Workspaceid
+             * Workspace ID
              * @description Mappings of ETL tasks in this workspace. Matches `id` in `workspaces`.
              * @default []
              */
@@ -3695,20 +3738,20 @@ export interface components {
         /** EtlMappingResponse */
         EtlMappingResponse: {
             /**
-             * Etltaskid
+             * ETL Task ID
              * Format: uuid
              */
             etlTaskId: string;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
-            /** Sourceidentifier */
+            /** Source Identifier */
             sourceIdentifier: string;
             /**
-             * Targetdatastreamid
+             * Target Datastream ID
              * Format: uuid
              */
             targetDatastreamId: string;
@@ -3734,7 +3777,7 @@ export interface components {
             name?: string;
             /** Schedule */
             schedule?: components["schemas"]["SchedulePatchBody"] | null;
-            /** Taskvariables */
+            /** Task Variables */
             taskVariables?: {
                 [key: string]: unknown;
             };
@@ -3742,22 +3785,23 @@ export interface components {
         /** EtlTaskPostBody */
         EtlTaskPostBody: {
             /**
-             * Dataconnectionid
+             * Data Connection ID
              * Format: uuid
              */
             dataConnectionId: string;
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * Uid
              * Format: uuid
              */
             id?: string;
             /** Name */
             name: string;
+            /** Schedule */
             schedule?: components["schemas"]["SchedulePostBody"] | null;
             /**
-             * Taskvariables
+             * Task Variables
              * @default {}
              */
             taskVariables: {
@@ -3766,15 +3810,21 @@ export interface components {
         };
         /** EtlTaskQueryParameters */
         EtlTaskQueryParameters: {
-            /** @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box. */
+            /**
+             * Bbox
+             * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
+             */
             bbox?: number[] & (unknown | unknown);
             /**
-             * Dataconnectionid
+             * Data Connection ID
              * @description ETL tasks that use this data connection. Matches `id` in `etl-data-connections`.
              * @default []
              */
             dataConnectionId: string[];
-            /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
+            /**
+             * Datetime
+             * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
+             */
             datetime?: string;
             /**
              * Include
@@ -3782,7 +3832,7 @@ export interface components {
              */
             include?: ("dataConnection" | "dataConnection.workspace" | "dataConnection.workspace.owner")[];
             /**
-             * Latestrunstatus
+             * Latest Run Status
              * @description ETL tasks whose latest run has this status: `PENDING`, `STARTED`, `SUCCESS`, or `FAILURE`. `null` matches tasks that have never run.
              * @default []
              */
@@ -3794,27 +3844,27 @@ export interface components {
              */
             limit: number;
             /**
-             * Maxlatestrunfinishedat
+             * Maximum Latest Run Finished At
              * @description ETL tasks whose latest run finished at or before this RFC 3339 date-time.
              */
             maxLatestRunFinishedAt?: string | null;
             /**
-             * Maxlatestrunstartedat
+             * Maximum Latest Run Started At
              * @description ETL tasks whose latest run started at or before this RFC 3339 date-time.
              */
             maxLatestRunStartedAt?: string | null;
             /**
-             * Minlatestrunfinishedat
+             * Minimum Latest Run Finished At
              * @description ETL tasks whose latest run finished at or after this RFC 3339 date-time.
              */
             minLatestRunFinishedAt?: string | null;
             /**
-             * Minlatestrunstartedat
+             * Minimum Latest Run Started At
              * @description ETL tasks whose latest run started at or after this RFC 3339 date-time.
              */
             minLatestRunStartedAt?: string | null;
             /**
-             * Monitoringsiteid
+             * Monitoring Site ID
              * @description ETL tasks with a mapping that loads data into a datastream at this monitoring site. Matches `id` in `monitoring-sites`.
              * @default []
              */
@@ -3848,7 +3898,7 @@ export interface components {
              */
             status: ("OK" | "Pending" | "Needs attention" | "Violations found" | "Behind schedule" | "Loading paused" | "Unknown")[];
             /**
-             * Workspaceid
+             * Workspace ID
              * @description ETL tasks in this workspace. Matches `id` in `workspaces`.
              * @default []
              */
@@ -3857,26 +3907,28 @@ export interface components {
         /** EtlTaskResponse */
         EtlTaskResponse: {
             /**
-             * Dataconnectionid
+             * Data Connection ID
              * Format: uuid
              */
             dataConnectionId: string;
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
+            /** Latest Run */
             latestRun?: components["schemas"]["TaskRunResponse"] | null;
             /**
-             * Mappingcount
+             * Mapping Count
              * @default 0
              */
             mappingCount: number;
             /** Name */
             name: string;
+            /** Schedule */
             schedule?: components["schemas"]["ScheduleResponse"] | null;
             /**
              * Status
@@ -3885,14 +3937,14 @@ export interface components {
              */
             status: "OK" | "Pending" | "Needs attention" | "Violations found" | "Behind schedule" | "Loading paused" | "Unknown";
             /**
-             * Taskvariables
+             * Task Variables
              * @default {}
              */
             taskVariables: {
                 [key: string]: unknown;
             };
             /**
-             * Workspaceid
+             * Workspace ID
              * Format: uuid
              */
             workspaceId: string;
@@ -4764,30 +4816,32 @@ export interface components {
         };
         /** JSONPayloadPostBody */
         JSONPayloadPostBody: {
+            /** Data Ingestion Window */
             dataIngestionWindow?: components["schemas"]["DataIngestionWindowPostBody"] | null;
             /** Jmespath */
             jmespath: string;
-            /** Timestampformat */
+            /** Timestamp Format */
             timestampFormat?: string | null;
-            /** Timestampkey */
+            /** Timestamp Key */
             timestampKey: string;
             /**
-             * Type
+             * Payload Type
              * @constant
              */
             type: "JSON";
         };
         /** JSONPayloadResponse */
         JSONPayloadResponse: {
+            /** Data Ingestion Window */
             dataIngestionWindow?: components["schemas"]["DataIngestionWindowResponse"] | null;
             /** Jmespath */
             jmespath?: string | null;
-            /** Timestampformat */
+            /** Timestamp Format */
             timestampFormat?: string | null;
-            /** Timestampkey */
+            /** Timestamp Key */
             timestampKey: string;
             /**
-             * Type
+             * Payload Type
              * @constant
              */
             type: "JSON";
@@ -4820,7 +4874,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
@@ -4870,7 +4924,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
@@ -4882,7 +4936,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
@@ -4913,11 +4967,11 @@ export interface components {
             description?: string;
             /** Name */
             name?: string;
-            /** Sensormodel */
+            /** Sensor Model */
             sensorModel?: string | null;
-            /** Sensormodeldefinition */
+            /** Sensor Model Definition */
             sensorModelDefinition?: string | null;
-            /** Sensormodelmanufacturer */
+            /** Sensor Model Manufacturer */
             sensorModelManufacturer?: string | null;
             /** Type */
             type?: string;
@@ -4931,34 +4985,40 @@ export interface components {
             /** Description */
             description: string;
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
             /** Name */
             name: string;
-            /** Sensormodel */
+            /** Sensor Model */
             sensorModel?: string | null;
-            /** Sensormodeldefinition */
+            /** Sensor Model Definition */
             sensorModelDefinition?: string | null;
-            /** Sensormodelmanufacturer */
+            /** Sensor Model Manufacturer */
             sensorModelManufacturer?: string | null;
             /** Type */
             type: string;
-            /** Workspaceid */
+            /** Workspace ID */
             workspaceId?: string | null;
         };
         /** MethodQueryParameters */
         MethodQueryParameters: {
-            /** @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box. */
+            /**
+             * Bbox
+             * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
+             */
             bbox?: number[] & (unknown | unknown);
             /**
-             * Datastreamid
+             * Datastreams  ID
              * @description Methods used by this datastream. Matches `id` in `datastreams`. `null` matches methods that no datastream uses.
              * @default []
              */
             datastreamId: (string | "null")[];
-            /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
+            /**
+             * Datetime
+             * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
+             */
             datetime?: string;
             /**
              * Include
@@ -4972,7 +5032,7 @@ export interface components {
              */
             limit: number;
             /**
-             * Monitoringsiteid
+             * Datastreams  Monitoring Site ID
              * @description Methods used by datastreams at this monitoring site. Matches `id` in `monitoring-sites`. `null` matches methods that no datastream uses.
              * @default []
              */
@@ -4994,13 +5054,13 @@ export interface components {
              */
             q?: string | null;
             /**
-             * Sensormodel
+             * Sensor Model
              * @description Methods with this sensor model. `null` matches methods without one.
              * @default []
              */
             sensorModel: (string | "null")[];
             /**
-             * Sensormodelmanufacturer
+             * Sensor Model Manufacturer
              * @description Methods with this sensor manufacturer. `null` matches methods without one.
              * @default []
              */
@@ -5018,7 +5078,7 @@ export interface components {
              */
             type: string[];
             /**
-             * Workspaceid
+             * Workspace ID
              * @description Methods that belong to this workspace. Matches `id` in `workspaces`. `null` matches methods shared by every workspace.
              * @default []
              */
@@ -5033,22 +5093,22 @@ export interface components {
             /** Description */
             description: string;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
             /** Name */
             name: string;
-            /** Sensormodel */
+            /** Sensor Model */
             sensorModel?: string | null;
-            /** Sensormodeldefinition */
+            /** Sensor Model Definition */
             sensorModelDefinition?: string | null;
-            /** Sensormodelmanufacturer */
+            /** Sensor Model Manufacturer */
             sensorModelManufacturer?: string | null;
             /** Type */
             type: string;
-            /** Workspaceid */
+            /** Workspace ID */
             workspaceId: string | null;
         };
         /** MethodTypePatchBody */
@@ -5063,7 +5123,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
@@ -5075,7 +5135,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
@@ -5098,57 +5158,63 @@ export interface components {
         };
         /** MonitoringRulePatchBody */
         MonitoringRulePatchBody: {
-            /** Maxvalue */
+            /** Maximum Value */
             maxValue?: number | null;
-            /** Minvalue */
+            /** Minimum Value */
             minValue?: number | null;
-            /** Windowinterval */
+            /** Window Interval */
             windowInterval?: number | null;
-            /** Windowintervalunits */
+            /** Window Interval Units */
             windowIntervalUnits?: ("minutes" | "hours" | "days") | null;
         };
         /** MonitoringRulePostBody */
         MonitoringRulePostBody: {
             /**
-             * Datastreamid
+             * Datastream ID
              * Format: uuid
              */
             datastreamId: string;
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
-            /** Maxvalue */
+            /** Maximum Value */
             maxValue?: number | null;
-            /** Minvalue */
+            /** Minimum Value */
             minValue?: number | null;
             /**
-             * Ruletype
+             * Rule Type
              * @enum {string}
              */
             ruleType: "range" | "rate_of_change" | "persistence" | "missing_data";
             /**
-             * Taskid
+             * Task ID
              * Format: uuid
              */
             taskId: string;
-            /** Windowinterval */
+            /** Window Interval */
             windowInterval?: number | null;
-            /** Windowintervalunits */
+            /** Window Interval Units */
             windowIntervalUnits?: ("minutes" | "hours" | "days") | null;
         };
         /** MonitoringRuleQueryParameters */
         MonitoringRuleQueryParameters: {
-            /** @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box. */
+            /**
+             * Bbox
+             * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
+             */
             bbox?: number[] & (unknown | unknown);
             /**
-             * Datastreamid
+             * Datastream ID
              * @description Rules that check this datastream. Matches `id` in `datastreams`.
              * @default []
              */
             datastreamId: string[];
-            /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
+            /**
+             * Datetime
+             * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
+             */
             datetime?: string;
             /**
              * Include
@@ -5173,7 +5239,7 @@ export interface components {
              */
             properties?: ("id" | "taskId" | "datastreamId" | "ruleType" | "lastCheckedAt" | "minValue" | "maxValue" | "windowInterval" | "windowIntervalUnits")[];
             /**
-             * Ruletype
+             * Rule Type
              * @description Rules of this type: `range`, `rate_of_change`, `persistence`, or `missing_data`.
              * @default []
              */
@@ -5185,13 +5251,13 @@ export interface components {
              */
             sortby: ("id" | "ruleType" | "datastreamId" | "lastCheckedAt" | "-id" | "-ruleType" | "-datastreamId" | "-lastCheckedAt" | "+id" | "+ruleType" | "+datastreamId" | "+lastCheckedAt")[];
             /**
-             * Taskid
+             * Task ID
              * @description Rules of this monitoring task. Matches `id` in `monitoring-tasks`.
              * @default []
              */
             taskId: string[];
             /**
-             * Workspaceid
+             * Workspace ID
              * @description Rules of monitoring tasks in this workspace. Matches `id` in `workspaces`.
              * @default []
              */
@@ -5200,35 +5266,35 @@ export interface components {
         /** MonitoringRuleResponse */
         MonitoringRuleResponse: {
             /**
-             * Datastreamid
+             * Datastream ID
              * Format: uuid
              */
             datastreamId: string;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
-            /** Lastcheckedat */
+            /** Last Checked At */
             lastCheckedAt?: string | null;
-            /** Maxvalue */
+            /** Maximum Value */
             maxValue?: number | null;
-            /** Minvalue */
+            /** Minimum Value */
             minValue?: number | null;
             /**
-             * Ruletype
+             * Rule Type
              * @enum {string}
              */
             ruleType: "range" | "rate_of_change" | "persistence" | "missing_data";
             /**
-             * Taskid
+             * Task ID
              * Format: uuid
              */
             taskId: string;
-            /** Windowinterval */
+            /** Window Interval */
             windowInterval?: number | null;
-            /** Windowintervalunits */
+            /** Window Interval Units */
             windowIntervalUnits?: ("minutes" | "hours" | "days") | null;
         };
         /** MonitoringSiteItemQueryParameters */
@@ -5253,7 +5319,7 @@ export interface components {
              */
             type: string[];
             /**
-             * Workspaceid
+             * Workspace ID
              * @description Summaries of monitoring sites in this workspace. Matches `id` in `workspaces`.
              * @default []
              */
@@ -5264,12 +5330,12 @@ export interface components {
             /** Code */
             code: string;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
-            /** Isprivate */
+            /** Private */
             isPrivate: boolean;
             /** Latitude */
             latitude: number;
@@ -5284,14 +5350,17 @@ export interface components {
             /** Type */
             type: string;
             /**
-             * Workspaceid
+             * Workspace ID
              * Format: uuid
              */
             workspaceId: string;
         };
         /** MonitoringSiteMarkerQueryParameters */
         MonitoringSiteMarkerQueryParameters: {
-            /** @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box. */
+            /**
+             * Bbox
+             * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
+             */
             bbox?: number[] & (unknown | unknown);
             /**
              * Type
@@ -5300,7 +5369,7 @@ export interface components {
              */
             type: string[];
             /**
-             * Workspaceid
+             * Workspace ID
              * @description Markers for monitoring sites in this workspace. Matches `id` in `workspaces`.
              * @default []
              */
@@ -5309,12 +5378,12 @@ export interface components {
         /** MonitoringSiteMarkerResponse */
         MonitoringSiteMarkerResponse: {
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
-            /** Isprivate */
+            /** Private */
             isPrivate: boolean;
             /** Latitude */
             latitude: number;
@@ -5325,30 +5394,30 @@ export interface components {
             /** Type */
             type: string;
             /**
-             * Workspaceid
+             * Workspace ID
              * Format: uuid
              */
             workspaceId: string;
         };
         /** MonitoringSitePatchBody */
         MonitoringSitePatchBody: {
-            /** Adminarea1 */
+            /** State/Province */
             adminArea1?: string | null;
-            /** Adminarea2 */
+            /** County/District */
             adminArea2?: string | null;
             /** Code */
             code?: string;
             /** Country */
             country?: string | null;
-            /** Datadisclaimer */
+            /** Data Disclaimer */
             dataDisclaimer?: string | null;
             /** Description */
             description?: string;
-            /** Elevationdatum */
+            /** Elevation Datum */
             elevationDatum?: string | null;
-            /** Elevationm */
+            /** Elevation (m) */
             elevationM?: number | string | null;
-            /** Isprivate */
+            /** Private */
             isPrivate?: boolean;
             /** Latitude */
             latitude?: number | string;
@@ -5365,28 +5434,28 @@ export interface components {
         };
         /** MonitoringSitePostBody */
         MonitoringSitePostBody: {
-            /** Adminarea1 */
+            /** State/Province */
             adminArea1?: string | null;
-            /** Adminarea2 */
+            /** County/District */
             adminArea2?: string | null;
             /** Code */
             code: string;
             /** Country */
             country?: string | null;
-            /** Datadisclaimer */
+            /** Data Disclaimer */
             dataDisclaimer?: string | null;
             /** Description */
             description: string;
-            /** Elevationdatum */
+            /** Elevation Datum */
             elevationDatum?: string | null;
-            /** Elevationm */
+            /** Elevation (m) */
             elevationM?: number | string | null;
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
-            /** Isprivate */
+            /** Private */
             isPrivate: boolean;
             /** Latitude */
             latitude: number | string;
@@ -5404,32 +5473,32 @@ export interface components {
             /** Type */
             type: string;
             /**
-             * Workspaceid
+             * Workspace ID
              * Format: uuid
              */
             workspaceId: string;
         };
         /** MonitoringSiteProperties */
         MonitoringSiteProperties: {
-            /** Adminarea1 */
+            /** State/Province */
             adminArea1?: string | null;
-            /** Adminarea2 */
+            /** County/District */
             adminArea2?: string | null;
             /** Code */
             code: string;
             /** Country */
             country?: string | null;
-            /** Datadisclaimer */
+            /** Data Disclaimer */
             dataDisclaimer?: string | null;
             /** Description */
             description: string;
-            /** Elevationdatum */
+            /** Elevation Datum */
             elevationDatum?: string | null;
-            /** Elevationm */
+            /** Elevation (m) */
             elevationM?: number | null;
-            /** Isprivate */
+            /** Private */
             isPrivate: boolean;
-            /** Linkedresources */
+            /** Monitoring Site Linked Resources */
             linkedResources: components["schemas"]["LinkedResourceGetResponse"][];
             /** Name */
             name: string;
@@ -5443,7 +5512,7 @@ export interface components {
             /** Type */
             type: string;
             /**
-             * Workspaceid
+             * Workspace ID
              * Format: uuid
              */
             workspaceId: string;
@@ -5451,18 +5520,21 @@ export interface components {
         /** MonitoringSiteQueryParameters */
         MonitoringSiteQueryParameters: {
             /**
-             * Adminarea1
+             * Admin Area 1
              * @description Monitoring sites in this first-level administrative area, such as a state or province. `null` matches sites without one.
              * @default []
              */
             adminArea1: (string | "null")[];
             /**
-             * Adminarea2
+             * Admin Area 2
              * @description Monitoring sites in this second-level administrative area, such as a county. `null` matches sites without one.
              * @default []
              */
             adminArea2: (string | "null")[];
-            /** @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box. */
+            /**
+             * Bbox
+             * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
+             */
             bbox?: number[] & (unknown | unknown);
             /**
              * Country
@@ -5470,7 +5542,10 @@ export interface components {
              * @default []
              */
             country: (string | "null")[];
-            /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
+            /**
+             * Datetime
+             * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
+             */
             datetime?: string;
             /**
              * Include
@@ -5478,7 +5553,7 @@ export interface components {
              */
             include?: ("workspace" | "workspace.owner" | "type")[];
             /**
-             * Isprivate
+             * Private
              * @description `false` returns only monitoring sites that are public, in public workspaces. `true` returns only private monitoring sites in private workspaces.
              */
             isPrivate?: boolean | null;
@@ -5523,7 +5598,7 @@ export interface components {
              */
             type: string[];
             /**
-             * Workspaceid
+             * Workspace ID
              * @description Monitoring sites in this workspace. Matches `id` in `workspaces`.
              * @default []
              */
@@ -5531,33 +5606,33 @@ export interface components {
         };
         /** MonitoringSiteResponse */
         MonitoringSiteResponse: {
-            /** Adminarea1 */
+            /** State/Province */
             adminArea1?: string | null;
-            /** Adminarea2 */
+            /** County/District */
             adminArea2?: string | null;
             /** Code */
             code: string;
             /** Country */
             country?: string | null;
-            /** Datadisclaimer */
+            /** Data Disclaimer */
             dataDisclaimer?: string | null;
             /** Description */
             description: string;
-            /** Elevationdatum */
+            /** Elevation Datum */
             elevationDatum?: string | null;
-            /** Elevationm */
+            /** Elevation (m) */
             elevationM?: number | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
-            /** Isprivate */
+            /** Private */
             isPrivate: boolean;
             /** Latitude */
             latitude: number;
-            /** Linkedresources */
+            /** Monitoring Site Linked Resources */
             linkedResources: components["schemas"]["LinkedResourceGetResponse"][];
             /** Longitude */
             longitude: number;
@@ -5573,7 +5648,7 @@ export interface components {
             /** Type */
             type: string;
             /**
-             * Workspaceid
+             * Workspace ID
              * Format: uuid
              */
             workspaceId: string;
@@ -5587,7 +5662,7 @@ export interface components {
              */
             type: string[];
             /**
-             * Workspaceid
+             * Workspace ID
              * @description Task summaries for monitoring sites in this workspace. Matches `id` in `workspaces`.
              * @default []
              */
@@ -5596,30 +5671,30 @@ export interface components {
         /** MonitoringSiteTaskSummaryResponse */
         MonitoringSiteTaskSummaryResponse: {
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
             /**
-             * Monitoringtaskattentioncount
+             * Monitoring Task Attention Count
              * @default 0
              */
             monitoringTaskAttentionCount: number;
             /**
-             * Monitoringtaskcount
+             * Monitoring Task Count
              * @default 0
              */
             monitoringTaskCount: number;
             /** Name */
             name: string;
             /**
-             * Producttaskattentioncount
+             * Product Task Attention Count
              * @default 0
              */
             productTaskAttentionCount: number;
             /**
-             * Producttaskcount
+             * Product Task Count
              * @default 0
              */
             productTaskCount: number;
@@ -5638,7 +5713,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
@@ -5650,7 +5725,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
@@ -5687,12 +5762,12 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * Uid
              * Format: uuid
              */
             id?: string;
             /**
-             * Monitoringsiteid
+             * Monitoring Site ID
              * Format: uuid
              */
             monitoringSiteId: string;
@@ -5703,19 +5778,26 @@ export interface components {
              * @default []
              */
             recipients: string[];
+            /** Schedule */
             schedule?: components["schemas"]["SchedulePostBody"] | null;
         };
         /** MonitoringTaskQueryParameters */
         MonitoringTaskQueryParameters: {
-            /** @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box. */
+            /**
+             * Bbox
+             * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
+             */
             bbox?: number[] & (unknown | unknown);
             /**
-             * Datastreamid
+             * Datastream
              * @description Monitoring tasks with a rule that checks this datastream. Matches `id` in `datastreams`.
              * @default []
              */
             datastreamId: string[];
-            /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
+            /**
+             * Datetime
+             * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
+             */
             datetime?: string;
             /**
              * Include
@@ -5723,7 +5805,7 @@ export interface components {
              */
             include?: ("monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type")[];
             /**
-             * Latestrunstatus
+             * Latest Run Status
              * @description Monitoring tasks whose latest run has this status: `PENDING`, `STARTED`, `SUCCESS`, or `FAILURE`. `null` matches tasks that have never run.
              * @default []
              */
@@ -5735,7 +5817,7 @@ export interface components {
              */
             limit: number;
             /**
-             * Monitoringsiteid
+             * Monitoring Site
              * @description Monitoring tasks for this monitoring site. Matches `id` in `monitoring-sites`.
              * @default []
              */
@@ -5757,7 +5839,7 @@ export interface components {
              */
             q?: string | null;
             /**
-             * Ruletype
+             * Rule Type
              * @description Monitoring tasks with a rule of this type: `range`, `rate_of_change`, `persistence`, or `missing_data`.
              * @default []
              */
@@ -5775,7 +5857,7 @@ export interface components {
              */
             status: ("OK" | "Pending" | "Needs attention" | "Violations found" | "Behind schedule" | "Loading paused" | "Unknown")[];
             /**
-             * Workspaceid
+             * Workspace
              * @description Monitoring tasks in this workspace. Matches `id` in `workspaces`.
              * @default []
              */
@@ -5786,14 +5868,15 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
+            /** Latest Run */
             latestRun?: components["schemas"]["TaskRunResponse"] | null;
             /**
-             * Monitoringsiteid
+             * Monitoring Site ID
              * Format: uuid
              */
             monitoringSiteId: string;
@@ -5805,12 +5888,13 @@ export interface components {
              */
             recipients: string[];
             /**
-             * Ruletypecounts
+             * Rule Type Counts
              * @default {}
              */
             ruleTypeCounts: {
                 [key: string]: number;
             };
+            /** Schedule */
             schedule?: components["schemas"]["ScheduleResponse"] | null;
             /**
              * Status
@@ -5819,43 +5903,45 @@ export interface components {
              */
             status: "OK" | "Pending" | "Needs attention" | "Violations found" | "Behind schedule" | "Loading paused" | "Unknown";
             /**
-             * Workspaceid
+             * Workspace ID
              * Format: uuid
              */
             workspaceId: string;
         };
         /** NotificationPatchBody */
         NotificationPatchBody: {
-            /** Recipientemails */
+            /** Recipient Emails */
             recipientEmails?: string[];
             /** Schedule */
             schedule?: components["schemas"]["SchedulePatchBody"] | null;
         };
         /** NotificationPostBody */
         NotificationPostBody: {
-            /** Recipientemails */
+            /** Recipient Emails */
             recipientEmails: string[];
+            /** Schedule */
             schedule: components["schemas"]["SchedulePostBody"];
         };
         /** NotificationResponse */
         NotificationResponse: {
-            /** Recipientemails */
+            /** Recipient Emails */
             recipientEmails: string[];
+            /** Schedule */
             schedule?: components["schemas"]["ScheduleResponse"] | null;
         };
         /** ObservationBulkColumnarPostBody */
         ObservationBulkColumnarPostBody: {
             /**
-             * Datastreamid
+             * Datastream ID
              * Format: uuid
              */
             datastreamId: string;
-            /** Phenomenontime */
+            /** Phenomenon Time */
             phenomenonTime: (string)[];
             /** Result */
             result: (number | null)[];
             /**
-             * Resultqualifiers
+             * Result Qualifiers
              * @default []
              */
             resultQualifiers: string[][];
@@ -5868,13 +5954,13 @@ export interface components {
         /** ObservationBulkDeleteBody */
         ObservationBulkDeleteBody: {
             /**
-             * Datastreamid
+             * Datastream ID
              * Format: uuid
              */
             datastreamId: string;
-            /** Phenomenontimeend */
+            /** Phenomenon Time End */
             phenomenonTimeEnd?: string | null;
-            /** Phenomenontimestart */
+            /** Phenomenon Time Start */
             phenomenonTimeStart?: string | null;
         };
         /** ObservationBulkPostBody */
@@ -5882,7 +5968,7 @@ export interface components {
             /** Data */
             data: unknown[][];
             /**
-             * Datastreamid
+             * Datastream ID
              * Format: uuid
              */
             datastreamId: string;
@@ -5897,36 +5983,37 @@ export interface components {
              */
             mode?: ("insert" | "append" | "backfill" | "replace") | null;
             /**
-             * Phenomenontimeend
+             * Phenomenon Time End
              * @description End of the range `replace` deletes. Requires `phenomenonTimeStart`.
              */
             phenomenonTimeEnd?: string | null;
             /**
-             * Phenomenontimestart
+             * Phenomenon Time Start
              * @description Start of the range `replace` deletes. Requires `phenomenonTimeEnd`.
              */
             phenomenonTimeStart?: string | null;
         };
         /** ObservationColumnResponse */
         ObservationColumnResponse: {
+            /** Columns */
             columns: components["schemas"]["ObservationColumns"];
             /**
-             * Datastreamid
+             * Datastream ID
              * Format: uuid
              */
             datastreamId: string;
-            /** Workspaceid */
+            /** Workspace ID */
             workspaceId?: string | null;
         };
         /** ObservationColumns */
         ObservationColumns: {
-            /** Id */
+            /** ID */
             id?: string[] | null;
-            /** Phenomenontime */
+            /** Phenomenon Time */
             phenomenonTime?: unknown[] | null;
             /** Result */
             result?: unknown[] | null;
-            /** Resultqualifiers */
+            /** Result Qualifiers */
             resultQualifiers?: unknown[] | null;
             /** Z */
             z?: unknown[] | null;
@@ -5947,21 +6034,21 @@ export interface components {
         /** ObservationPostBody */
         ObservationPostBody: {
             /**
-             * Datastreamid
+             * Datastream ID
              * Format: uuid
              */
             datastreamId: string;
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
-            /** Phenomenontime */
+            /** Phenomenon Time */
             phenomenonTime: string;
             /** Result */
             result: number;
             /**
-             * Resultqualifiers
+             * Result Qualifiers
              * @default []
              */
             resultQualifiers: string[];
@@ -5971,24 +6058,24 @@ export interface components {
         /** ObservationProperties */
         ObservationProperties: {
             /**
-             * Datastreamid
+             * Datastream ID
              * Format: uuid
              */
             datastreamId: string;
             /**
-             * Phenomenontime
+             * Phenomenon Time
              * Format: date-time
              */
             phenomenonTime: string;
             /** Result */
             result: number;
             /**
-             * Resultqualifiers
+             * Result Qualifiers
              * @default []
              */
             resultQualifiers: string[];
             /**
-             * Workspaceid
+             * Workspace ID
              * Format: uuid
              */
             workspaceId: string;
@@ -5997,15 +6084,21 @@ export interface components {
         };
         /** ObservationQueryParameters */
         ObservationQueryParameters: {
-            /** @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box. */
+            /**
+             * Bbox
+             * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
+             */
             bbox?: number[] & (unknown | unknown);
             /**
-             * Datastreamid
+             * Datastream ID
              * @description Observations in this datastream. Matches `id` in `datastreams`.
              * @default []
              */
             datastreamId: string[];
-            /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
+            /**
+             * Datetime
+             * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
+             */
             datetime?: string;
             /**
              * Include
@@ -6019,12 +6112,12 @@ export interface components {
              */
             limit: number;
             /**
-             * Maxz
+             * Maximum Z
              * @description Observations with a z at or below this value.
              */
             maxZ?: number | null;
             /**
-             * Minz
+             * Minimum Z
              * @description Observations with a z at or above this value.
              */
             minZ?: number | null;
@@ -6040,7 +6133,7 @@ export interface components {
              */
             properties?: ("id" | "workspaceId" | "datastreamId" | "phenomenonTime" | "z" | "result" | "resultQualifiers")[];
             /**
-             * Resultqualifiers
+             * Result Qualifiers
              * @description Observations with this result qualifier. Matches `name` in `result-qualifiers`.
              * @default []
              */
@@ -6055,30 +6148,30 @@ export interface components {
         /** ObservationResponse */
         ObservationResponse: {
             /**
-             * Datastreamid
+             * Datastream ID
              * Format: uuid
              */
             datastreamId: string;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
             /**
-             * Phenomenontime
+             * Phenomenon Time
              * Format: date-time
              */
             phenomenonTime: string;
             /** Result */
             result: number;
             /**
-             * Resultqualifiers
+             * Result Qualifiers
              * @default []
              */
             resultQualifiers: string[];
             /**
-             * Workspaceid
+             * Workspace ID
              * Format: uuid
              */
             workspaceId: string;
@@ -6088,7 +6181,7 @@ export interface components {
         /** ObservationRowResponse */
         ObservationRowResponse: {
             /**
-             * Datastreamid
+             * Datastream ID
              * Format: uuid
              */
             datastreamId: string;
@@ -6096,7 +6189,7 @@ export interface components {
             fields: ("id" | "phenomenonTime" | "z" | "result" | "resultQualifiers")[];
             /** Rows */
             rows: unknown[][];
-            /** Workspaceid */
+            /** Workspace ID */
             workspaceId?: string | null;
         };
         /** ObservedPropertyItemQueryParameters */
@@ -6134,7 +6227,7 @@ export interface components {
             /** Description */
             description: string;
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
@@ -6142,20 +6235,26 @@ export interface components {
             name: string;
             /** Type */
             type: string;
-            /** Workspaceid */
+            /** Workspace ID */
             workspaceId: string | null;
         };
         /** ObservedPropertyQueryParameters */
         ObservedPropertyQueryParameters: {
-            /** @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box. */
+            /**
+             * Bbox
+             * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
+             */
             bbox?: number[] & (unknown | unknown);
             /**
-             * Datastreamid
+             * Datastreams  ID
              * @description Observed properties used by this datastream. Matches `id` in `datastreams`. `null` matches observed properties that no datastream uses.
              * @default []
              */
             datastreamId: (string | "null")[];
-            /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
+            /**
+             * Datetime
+             * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
+             */
             datetime?: string;
             /**
              * Include
@@ -6169,7 +6268,7 @@ export interface components {
              */
             limit: number;
             /**
-             * Monitoringsiteid
+             * Datastreams  Monitoring Site ID
              * @description Observed properties used by datastreams at this monitoring site. Matches `id` in `monitoring-sites`. `null` matches observed properties that no datastream uses.
              * @default []
              */
@@ -6203,7 +6302,7 @@ export interface components {
              */
             type: string[];
             /**
-             * Workspaceid
+             * Workspace ID
              * @description Observed properties that belong to this workspace. Matches `id` in `workspaces`. `null` matches observed properties shared by every workspace.
              * @default []
              */
@@ -6218,7 +6317,7 @@ export interface components {
             /** Description */
             description: string;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
@@ -6227,7 +6326,7 @@ export interface components {
             name: string;
             /** Type */
             type: string;
-            /** Workspaceid */
+            /** Workspace ID */
             workspaceId?: string | null;
         };
         /** ObservedPropertyTypePatchBody */
@@ -6242,7 +6341,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
@@ -6254,7 +6353,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
@@ -6975,32 +7074,32 @@ export interface components {
         };
         /** PayloadPatchBody */
         PayloadPatchBody: {
-            /** Dataingestionwindow */
+            /** Data Ingestion Window */
             dataIngestionWindow?: components["schemas"]["DataIngestionWindowPostBody"] | null;
-            /** Datastartrow */
+            /** Data Start Row */
             dataStartRow?: number | null;
             /** Delimiter */
             delimiter?: ("," | "|" | "\t" | ";" | " ") | null;
-            /** Headerrow */
+            /** Header Row */
             headerRow?: number | null;
             /** Jmespath */
             jmespath?: string | null;
-            /** Timestampformat */
+            /** Timestamp Format */
             timestampFormat?: string | null;
-            /** Timestampkey */
+            /** Timestamp Key */
             timestampKey?: string | null;
-            /** Type */
+            /** Payload Type */
             type?: ("CSV" | "JSON") | null;
         };
         /** PermissionResponse */
         PermissionResponse: {
             /**
-             * Action
+             * Permission Type
              * @enum {string}
              */
             action: "view" | "create" | "edit" | "delete";
             /**
-             * Resource
+             * Resource Type
              * @enum {string}
              */
             resource: "*" | "Workspace" | "Role" | "ServiceAccount" | "Collaborator" | "MonitoringSite" | "MonitoringSiteType" | "LinkedResourceType" | "ObservedProperty" | "ObservedPropertyType" | "ProcessingLevel" | "ResultQualifier" | "Method" | "MethodType" | "Unit" | "UnitType" | "SampledMedium" | "AggregationStatistic" | "DatastreamStatus" | "ZReference" | "Datastream" | "Observation" | "DataConnection" | "EtlTask" | "EtlMapping" | "RatingCurve" | "DataProductTask" | "DataProductTransformation" | "MonitoringTask" | "MonitoringRule";
@@ -7009,10 +7108,10 @@ export interface components {
         PlaceholderVariablePostBody: {
             /** Name */
             name: string;
-            /** Timestampformat */
+            /** Timestamp Format */
             timestampFormat?: string | null;
             /**
-             * Type
+             * Variable Type
              * @enum {string}
              */
             type: "run_time" | "latest_observation_timestamp" | "per_task" | "window_start" | "window_end";
@@ -7021,10 +7120,10 @@ export interface components {
         PlaceholderVariableResponse: {
             /** Name */
             name: string;
-            /** Timestampformat */
+            /** Timestamp Format */
             timestampFormat?: string | null;
             /**
-             * Type
+             * Variable Type
              * @enum {string}
              */
             type: "run_time" | "latest_observation_timestamp" | "per_task" | "window_start" | "window_end";
@@ -7062,26 +7161,32 @@ export interface components {
             /** Description */
             description: string;
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
             /** Name */
             name: string;
-            /** Workspaceid */
+            /** Workspace ID */
             workspaceId?: string | null;
         };
         /** ProcessingLevelQueryParameters */
         ProcessingLevelQueryParameters: {
-            /** @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box. */
+            /**
+             * Bbox
+             * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
+             */
             bbox?: number[] & (unknown | unknown);
             /**
-             * Datastreamid
+             * Datastreams  ID
              * @description Processing levels used by this datastream. Matches `id` in `datastreams`. `null` matches processing levels that no datastream uses.
              * @default []
              */
             datastreamId: (string | "null")[];
-            /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
+            /**
+             * Datetime
+             * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
+             */
             datetime?: string;
             /**
              * Include
@@ -7095,7 +7200,7 @@ export interface components {
              */
             limit: number;
             /**
-             * Monitoringsiteid
+             * Datastreams  Monitoring Site ID
              * @description Processing levels used by datastreams at this monitoring site. Matches `id` in `monitoring-sites`. `null` matches processing levels that no datastream uses.
              * @default []
              */
@@ -7123,7 +7228,7 @@ export interface components {
              */
             sortby: ("code" | "name" | "-code" | "-name" | "+code" | "+name")[];
             /**
-             * Workspaceid
+             * Workspace ID
              * @description Processing levels that belong to this workspace. Matches `id` in `workspaces`. `null` matches processing levels shared by every workspace.
              * @default []
              */
@@ -7138,14 +7243,14 @@ export interface components {
             /** Description */
             description: string;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
             /** Name */
             name: string;
-            /** Workspaceid */
+            /** Workspace ID */
             workspaceId: string | null;
         };
         /** QualityControlHistoryItemQueryParameters */
@@ -7164,21 +7269,27 @@ export interface components {
         /** QualityControlHistoryPostBody */
         QualityControlHistoryPostBody: {
             /**
-             * Manageddatastreamid
+             * Managed Datastream ID
              * Format: uuid
              */
             managedDatastreamId: string;
             /**
-             * Sourcedatastreamid
+             * Source Datastream ID
              * Format: uuid
              */
             sourceDatastreamId: string;
         };
         /** QualityControlHistoryQueryParameters */
         QualityControlHistoryQueryParameters: {
-            /** @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box. */
+            /**
+             * Bbox
+             * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
+             */
             bbox?: number[] & (unknown | unknown);
-            /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
+            /**
+             * Datetime
+             * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
+             */
             datetime?: string;
             /**
              * Include
@@ -7192,7 +7303,7 @@ export interface components {
              */
             limit: number;
             /**
-             * Manageddatastreamid
+             * Managed Datastream ID
              * @description The history whose managed datastream is this datastream. Matches `id` in `datastreams`.
              * @default []
              */
@@ -7215,7 +7326,7 @@ export interface components {
              */
             sortby: ("id" | "createdAt" | "phenomenonTimeStart" | "phenomenonTimeEnd" | "-id" | "-createdAt" | "-phenomenonTimeStart" | "-phenomenonTimeEnd" | "+id" | "+createdAt" | "+phenomenonTimeStart" | "+phenomenonTimeEnd")[];
             /**
-             * Sourcedatastreamid
+             * Source Datastream ID
              * @description Histories whose source datastream is this datastream. Matches `id` in `datastreams`. `null` matches histories without a source datastream.
              * @default []
              */
@@ -7224,31 +7335,31 @@ export interface components {
         /** QualityControlHistoryResponse */
         QualityControlHistoryResponse: {
             /**
-             * Createdat
+             * Created At
              * Format: date-time
              */
             createdAt: string;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
-            /** Managedchecksum */
+            /** Managed Checksum */
             managedChecksum?: string | null;
             /**
-             * Manageddatastreamid
+             * Managed Datastream ID
              * Format: uuid
              */
             managedDatastreamId: string;
-            /** Phenomenontimeend */
+            /** Phenomenon Time End */
             phenomenonTimeEnd?: string | null;
-            /** Phenomenontimestart */
+            /** Phenomenon Time Start */
             phenomenonTimeStart?: string | null;
-            /** Sourcechecksum */
+            /** Source Checksum */
             sourceChecksum?: string | null;
             /**
-             * Sourcedatastreamid
+             * Source Datastream ID
              * Format: uuid
              */
             sourceDatastreamId: string;
@@ -7281,7 +7392,7 @@ export interface components {
             /** Comment */
             comment?: string | null;
             /**
-             * Operationtype
+             * Operation Type
              * @enum {string}
              */
             operationType: "SELECTION" | "VALUE_THRESHOLD" | "DATETIME_RANGE" | "CHANGE" | "RATE_OF_CHANGE" | "FIND_GAPS" | "PERSISTENCE" | "ADD_POINTS" | "CHANGE_VALUES" | "ASSIGN_VALUES_BULK" | "DELETE_POINTS" | "DRIFT_CORRECTION" | "INTERPOLATE" | "SHIFT_DATETIMES" | "FILL_GAPS" | "ASSIGN_DATETIMES_BULK";
@@ -7328,19 +7439,20 @@ export interface components {
             /** Comment */
             comment?: string | null;
             /**
-             * Createdat
+             * Created At
              * Format: date-time
              */
             createdAt: string;
+            /** Created By */
             createdBy: components["schemas"]["UserContactResponse"];
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
             /**
-             * Operationtype
+             * Operation Type
              * @enum {string}
              */
             operationType: "SELECTION" | "VALUE_THRESHOLD" | "DATETIME_RANGE" | "CHANGE" | "RATE_OF_CHANGE" | "FIND_GAPS" | "PERSISTENCE" | "ADD_POINTS" | "CHANGE_VALUES" | "ASSIGN_VALUES_BULK" | "DELETE_POINTS" | "DRIFT_CORRECTION" | "INTERPOLATE" | "SHIFT_DATETIMES" | "FILL_GAPS" | "ASSIGN_DATETIMES_BULK";
@@ -7364,15 +7476,15 @@ export interface components {
         QualityControlSessionPostBody: {
             /** Description */
             description?: string | null;
-            /** Phenomenontimeend */
+            /** Phenomenon Time End */
             phenomenonTimeEnd: string;
-            /** Phenomenontimestart */
+            /** Phenomenon Time Start */
             phenomenonTimeStart: string;
         };
         /** QualityControlSessionQueryParameters */
         QualityControlSessionQueryParameters: {
             /**
-             * Ancestorof
+             * Ancestor Of
              * @description Returns the sessions that this session depends on, directly or through other sessions. Matches `id` of a session in this history.
              */
             ancestorOf?: string | null;
@@ -7382,7 +7494,7 @@ export interface components {
              */
             include?: string | null;
             /**
-             * Includeancestors
+             * Include Ancestors
              * @description `true` also returns the sessions that the matched sessions depend on, directly or through other sessions.
              * @default false
              */
@@ -7405,12 +7517,12 @@ export interface components {
              */
             properties?: ("id" | "historyId" | "createdBy" | "createdAt" | "phenomenonTimeStart" | "phenomenonTimeEnd" | "status" | "committedAt" | "description" | "sourceChecksum" | "managedChecksum" | "dependencyIds")[];
             /**
-             * Rangeend
+             * Range End
              * @description Sessions whose time range starts before this RFC 3339 date-time. Use with `rangeStart` to find the sessions that overlap a time range.
              */
             rangeEnd?: string | null;
             /**
-             * Rangestart
+             * Range Start
              * @description Sessions whose time range ends after this RFC 3339 date-time. Use with `rangeEnd` to find the sessions that overlap a time range.
              */
             rangeStart?: string | null;
@@ -7428,42 +7540,43 @@ export interface components {
         };
         /** QualityControlSessionResponse */
         QualityControlSessionResponse: {
-            /** Committedat */
+            /** Committed At */
             committedAt?: string | null;
             /**
-             * Createdat
+             * Created At
              * Format: date-time
              */
             createdAt: string;
+            /** Created By */
             createdBy: components["schemas"]["UserContactResponse"];
-            /** Dependencyids */
+            /** Dependency Ids */
             dependencyIds: string[];
             /** Description */
             description?: string | null;
             /**
-             * Historyid
+             * History ID
              * Format: uuid
              */
             historyId: string;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
-            /** Managedchecksum */
+            /** Managed Checksum */
             managedChecksum?: string | null;
             /**
-             * Phenomenontimeend
+             * Phenomenon Time End
              * Format: date-time
              */
             phenomenonTimeEnd: string;
             /**
-             * Phenomenontimestart
+             * Phenomenon Time Start
              * Format: date-time
              */
             phenomenonTimeStart: string;
-            /** Sourcechecksum */
+            /** Source Checksum */
             sourceChecksum: string;
             /**
              * Status
@@ -7489,7 +7602,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Fittingmethod
+             * Fitting Method
              * @enum {string}
              */
             fittingMethod?: "linear" | "power_law";
@@ -7506,17 +7619,17 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Fittingmethod
+             * Fitting Method
              * @enum {string}
              */
             fittingMethod: "linear" | "power_law";
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
             /**
-             * Monitoringsiteid
+             * Monitoring Site ID
              * Format: uuid
              */
             monitoringSiteId: string;
@@ -7533,9 +7646,15 @@ export interface components {
         };
         /** RatingCurveQueryParameters */
         RatingCurveQueryParameters: {
-            /** @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box. */
+            /**
+             * Bbox
+             * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
+             */
             bbox?: number[] & (unknown | unknown);
-            /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
+            /**
+             * Datetime
+             * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
+             */
             datetime?: string;
             /**
              * Include
@@ -7549,7 +7668,7 @@ export interface components {
              */
             limit: number;
             /**
-             * Monitoringsiteid
+             * Monitoring Site ID
              * @description Rating curves that belong to this monitoring site. Matches `id` in `monitoring-sites`.
              * @default []
              */
@@ -7577,7 +7696,7 @@ export interface components {
              */
             sortby: ("id" | "name" | "monitoringSiteId" | "monitoringSiteName" | "workspaceId" | "workspaceName" | "fittingMethod" | "-id" | "-name" | "-monitoringSiteId" | "-monitoringSiteName" | "-workspaceId" | "-workspaceName" | "-fittingMethod" | "+id" | "+name" | "+monitoringSiteId" | "+monitoringSiteName" | "+workspaceId" | "+workspaceName" | "+fittingMethod")[];
             /**
-             * Workspaceid
+             * Monitoring Site  Workspace ID
              * @description Rating curves at monitoring sites in this workspace. Matches `id` in `workspaces`.
              * @default []
              */
@@ -7588,18 +7707,18 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Fittingmethod
+             * Fitting Method
              * @enum {string}
              */
             fittingMethod: "linear" | "power_law";
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
             /**
-             * Monitoringsiteid
+             * Monitoring Site ID
              * Format: uuid
              */
             monitoringSiteId: string;
@@ -7639,20 +7758,26 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
             /** Name */
             name: string;
-            /** Workspaceid */
+            /** Workspace ID */
             workspaceId?: string | null;
         };
         /** ResultQualifierQueryParameters */
         ResultQualifierQueryParameters: {
-            /** @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box. */
+            /**
+             * Bbox
+             * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
+             */
             bbox?: number[] & (unknown | unknown);
-            /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
+            /**
+             * Datetime
+             * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
+             */
             datetime?: string;
             /**
              * Include
@@ -7688,7 +7813,7 @@ export interface components {
              */
             sortby: ("name" | "-name" | "+name")[];
             /**
-             * Workspaceid
+             * Workspace ID
              * @description Result qualifiers that belong to this workspace. Matches `id` in `workspaces`. `null` matches result qualifiers shared by every workspace.
              * @default []
              */
@@ -7699,14 +7824,14 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
             /** Name */
             name: string;
-            /** Workspaceid */
+            /** Workspace ID */
             workspaceId: string | null;
         };
         /** RoleItemQueryParameters */
@@ -7724,9 +7849,15 @@ export interface components {
         };
         /** RoleQueryParameters */
         RoleQueryParameters: {
-            /** @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box. */
+            /**
+             * Bbox
+             * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
+             */
             bbox?: number[] & (unknown | unknown);
-            /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
+            /**
+             * Datetime
+             * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
+             */
             datetime?: string;
             /**
              * Include
@@ -7757,7 +7888,7 @@ export interface components {
              */
             sortby: ("name" | "-name" | "+name")[];
             /**
-             * Workspaceid
+             * Workspace ID
              * @description Roles that belong to this workspace. Matches `id` in `workspaces`. `null` matches HydroServer's built-in roles, which are available in every workspace.
              * @default []
              */
@@ -7768,7 +7899,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
@@ -7777,7 +7908,7 @@ export interface components {
             name: string;
             /** Permissions */
             permissions: components["schemas"]["PermissionResponse"][];
-            /** Workspaceid */
+            /** Workspace ID */
             workspaceId: string | null;
         };
         /** SampledMediumPatchBody */
@@ -7792,7 +7923,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
@@ -7804,7 +7935,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
@@ -7820,9 +7951,9 @@ export interface components {
             enabled?: boolean;
             /** Interval */
             interval?: number | null;
-            /** Intervalperiod */
+            /** Interval Period */
             intervalPeriod?: ("minutes" | "hours" | "days") | null;
-            /** Starttime */
+            /** Start Time */
             startTime?: string | null;
         };
         /** SchedulePostBody */
@@ -7836,9 +7967,9 @@ export interface components {
             enabled: boolean;
             /** Interval */
             interval?: number | null;
-            /** Intervalperiod */
+            /** Interval Period */
             intervalPeriod?: ("minutes" | "hours" | "days") | null;
-            /** Starttime */
+            /** Start Time */
             startTime?: string | null;
         };
         /** ScheduleResponse */
@@ -7849,11 +7980,11 @@ export interface components {
             enabled: boolean;
             /** Interval */
             interval?: number | null;
-            /** Intervalperiod */
+            /** Interval Period */
             intervalPeriod?: ("minutes" | "hours" | "days") | null;
-            /** Nextrunat */
+            /** Next Run At */
             nextRunAt?: string | null;
-            /** Starttime */
+            /** Start Time */
             startTime?: string | null;
         };
         /** ServiceAccountContactResponse */
@@ -7861,7 +7992,7 @@ export interface components {
             /** Email */
             email: string;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
@@ -7902,9 +8033,9 @@ export interface components {
         ServiceAccountPatchBody: {
             /** Description */
             description?: string | null;
-            /** Isactive */
+            /** Active */
             isActive?: boolean;
-            /** Keyexpiresat */
+            /** Key Expires At */
             keyExpiresAt?: string | null;
             /** Name */
             name?: string;
@@ -7914,17 +8045,17 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
-            /** Isactive */
+            /** Active */
             isActive: boolean;
-            /** Keyexpiresat */
+            /** Key Expires At */
             keyExpiresAt?: string | null;
             /** Name */
             name: string;
-            /** Roleid */
+            /** Role ID */
             roleId?: string | null;
         };
         /** ServiceAccountQueryParameters */
@@ -7961,7 +8092,7 @@ export interface components {
         /** ServiceAccountResponse */
         ServiceAccountResponse: {
             /**
-             * Createdat
+             * Created At
              * Format: date-time
              */
             createdAt: string;
@@ -7970,21 +8101,21 @@ export interface components {
             /** Email */
             email: string;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
-            /** Isactive */
+            /** Active */
             isActive: boolean;
-            /** Keyexpiresat */
+            /** Key Expires At */
             keyExpiresAt?: string | null;
-            /** Lastusedat */
+            /** Last Used At */
             lastUsedAt: string | null;
             /** Name */
             name: string;
             /**
-             * Workspaceid
+             * Workspace ID
              * Format: uuid
              */
             workspaceId: string;
@@ -7993,7 +8124,7 @@ export interface components {
         SiteTypeIconResponse: {
             /** Icon */
             icon: string;
-            /** Sitetypes */
+            /** Site Types */
             siteTypes: string[];
         };
         /** TaskRunQueryParameters */
@@ -8010,22 +8141,22 @@ export interface components {
              */
             limit: number;
             /**
-             * Maxfinishedat
+             * Finished At  Lte
              * @description Task runs that finished at or before this RFC 3339 date-time.
              */
             maxFinishedAt?: string | null;
             /**
-             * Maxstartedat
+             * Started At  Lte
              * @description Task runs that started at or before this RFC 3339 date-time.
              */
             maxStartedAt?: string | null;
             /**
-             * Minfinishedat
+             * Finished At  Gte
              * @description Task runs that finished at or after this RFC 3339 date-time.
              */
             minFinishedAt?: string | null;
             /**
-             * Minstartedat
+             * Started At  Gte
              * @description Task runs that started at or after this RFC 3339 date-time.
              */
             minStartedAt?: string | null;
@@ -8056,14 +8187,14 @@ export interface components {
         /** TaskRunResponse */
         TaskRunResponse: {
             /**
-             * Displaystatus
+             * Display Status
              * @enum {string}
              */
             displayStatus: "OK" | "Pending" | "Needs attention" | "Violations found" | "Behind schedule" | "Loading paused" | "Unknown";
-            /** Finishedat */
+            /** Finished At */
             finishedAt?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
@@ -8075,7 +8206,7 @@ export interface components {
                 [key: string]: unknown;
             } | null;
             /**
-             * Startedat
+             * Started At
              * Format: date-time
              */
             startedAt: string;
@@ -8088,21 +8219,21 @@ export interface components {
         /** TransformationInputPostBody */
         TransformationInputPostBody: {
             /**
-             * Datastreamid
+             * Datastream ID
              * Format: uuid
              */
             datastreamId: string;
-            /** Variablename */
+            /** Variable Name */
             variableName?: string | null;
         };
         /** TransformationInputResponse */
         TransformationInputResponse: {
             /**
-             * Datastreamid
+             * Datastream ID
              * Format: uuid
              */
             datastreamId: string;
-            /** Variablename */
+            /** Variable Name */
             variableName?: string | null;
         };
         /** UnitItemQueryParameters */
@@ -8134,7 +8265,7 @@ export interface components {
             /** Definition */
             definition?: string | null;
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
@@ -8144,20 +8275,26 @@ export interface components {
             symbol: string;
             /** Type */
             type: string;
-            /** Workspaceid */
+            /** Workspace ID */
             workspaceId?: string | null;
         };
         /** UnitQueryParameters */
         UnitQueryParameters: {
-            /** @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box. */
+            /**
+             * Bbox
+             * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
+             */
             bbox?: number[] & (unknown | unknown);
             /**
-             * Datastreamid
+             * Datastreams  ID
              * @description Units used by this datastream. Matches `id` in `datastreams`. `null` matches units that no datastream uses.
              * @default []
              */
             datastreamId: (string | "null")[];
-            /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
+            /**
+             * Datetime
+             * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
+             */
             datetime?: string;
             /**
              * Include
@@ -8171,7 +8308,7 @@ export interface components {
              */
             limit: number;
             /**
-             * Monitoringsiteid
+             * Datastreams  Monitoring Site ID
              * @description Units used by datastreams at this monitoring site. Matches `id` in `monitoring-sites`. `null` matches units that no datastream uses.
              * @default []
              */
@@ -8205,7 +8342,7 @@ export interface components {
              */
             type: string[];
             /**
-             * Workspaceid
+             * Workspace ID
              * @description Units that belong to this workspace. Matches `id` in `workspaces`. `null` matches units shared by every workspace.
              * @default []
              */
@@ -8216,7 +8353,7 @@ export interface components {
             /** Definition */
             definition?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
@@ -8227,7 +8364,7 @@ export interface components {
             symbol: string;
             /** Type */
             type: string;
-            /** Workspaceid */
+            /** Workspace ID */
             workspaceId: string | null;
         };
         /** UnitTypePatchBody */
@@ -8242,7 +8379,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
@@ -8254,7 +8391,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
@@ -8275,61 +8412,61 @@ export interface components {
             link?: string | null;
             /** Name */
             name: string;
-            /** Organizationname */
+            /** Organization Name */
             organizationName?: string | null;
             /** Phone */
             phone?: string | null;
-            /** Type */
+            /** User Type */
             type: string;
         };
         /** VisualizationDatastreamResponse */
         VisualizationDatastreamResponse: {
-            /** Aggregationstatistic */
+            /** Aggregation Statistic */
             aggregationStatistic: string;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
-            /** Intendedtimespacing */
+            /** Intended Time Spacing */
             intendedTimeSpacing?: number | null;
-            /** Intendedtimespacingunit */
+            /** Intended Time Spacing Unit */
             intendedTimeSpacingUnit?: ("seconds" | "minutes" | "hours" | "days") | null;
             /**
-             * Methodid
+             * Method ID
              * Format: uuid
              */
             methodId: string;
-            /** Methodname */
+            /** Method Name */
             methodName: string;
             /**
-             * Monitoringsiteid
+             * Monitoring Site ID
              * Format: uuid
              */
             monitoringSiteId: string;
             /** Name */
             name: string;
-            /** Nodatavalue */
+            /** No Data Value */
             noDataValue: number;
             /**
-             * Observedpropertyid
+             * Observed Property ID
              * Format: uuid
              */
             observedPropertyId: string;
-            /** Phenomenonbegintime */
+            /** Phenomenon Begin Time */
             phenomenonBeginTime?: string | null;
-            /** Phenomenonendtime */
+            /** Phenomenon End Time */
             phenomenonEndTime?: string | null;
             /**
-             * Processinglevelid
+             * Processing Level ID
              * Format: uuid
              */
             processingLevelId: string;
-            /** Timeaggregationinterval */
+            /** Time Aggregation Interval */
             timeAggregationInterval: number;
             /**
-             * Timeaggregationintervalunit
+             * Time Aggregation Interval Unit
              * @enum {string}
              */
             timeAggregationIntervalUnit: "seconds" | "minutes" | "hours" | "days";
@@ -8339,21 +8476,21 @@ export interface components {
              */
             type: "timeSeriesCoverage" | "profileCoverage";
             /**
-             * Unitid
+             * Unit ID
              * Format: uuid
              */
             unitId: string;
-            /** Unitname */
+            /** Unit Name */
             unitName: string;
-            /** Unitsymbol */
+            /** Unit Symbol */
             unitSymbol: string;
-            /** Valuecount */
+            /** Value Count */
             valueCount?: number | null;
-            /** Zreference */
+            /** Z Reference */
             zReference?: string | null;
-            /** Zunitid */
+            /** Z Unit ID */
             zUnitId?: string | null;
-            /** Zunitsymbol */
+            /** Z Unit Symbol */
             zUnitSymbol?: string | null;
         };
         /** VisualizationMonitoringSiteResponse */
@@ -8361,7 +8498,7 @@ export interface components {
             /** Code */
             code: string;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
@@ -8369,7 +8506,7 @@ export interface components {
             /** Name */
             name: string;
             /**
-             * Workspaceid
+             * Workspace ID
              * Format: uuid
              */
             workspaceId: string;
@@ -8379,7 +8516,7 @@ export interface components {
             /** Code */
             code?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
@@ -8390,7 +8527,7 @@ export interface components {
         /** VisualizationProcessingLevelResponse */
         VisualizationProcessingLevelResponse: {
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
@@ -8408,9 +8545,15 @@ export interface components {
         };
         /** VocabularyQueryParameters */
         VocabularyQueryParameters: {
-            /** @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box. */
+            /**
+             * Bbox
+             * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
+             */
             bbox?: number[] & (unknown | unknown);
-            /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
+            /**
+             * Datetime
+             * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
+             */
             datetime?: string;
             /**
              * Include
@@ -8451,7 +8594,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
@@ -8474,7 +8617,7 @@ export interface components {
         };
         /** WorkspacePatchBody */
         WorkspacePatchBody: {
-            /** Isprivate */
+            /** Private */
             isPrivate?: boolean;
             /** Name */
             name?: string;
@@ -8482,33 +8625,39 @@ export interface components {
         /** WorkspacePostBody */
         WorkspacePostBody: {
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
-            /** Isprivate */
+            /** Private */
             isPrivate: boolean;
             /** Name */
             name: string;
         };
         /** WorkspaceProperties */
         WorkspaceProperties: {
-            /** Collaboratorroleid */
+            /** Collaborator Role ID */
             collaboratorRoleId?: string | null;
-            /** Isprivate */
+            /** Private */
             isPrivate: boolean;
             /** Name */
             name: string;
-            /** Owneremail */
+            /** Owner Email */
             ownerEmail: string;
-            /** Pendingtransfertoemail */
+            /** Pending Transfer To Email */
             pendingTransferToEmail?: string | null;
         };
         /** WorkspaceQueryParameters */
         WorkspaceQueryParameters: {
-            /** @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box. */
+            /**
+             * Bbox
+             * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
+             */
             bbox?: number[] & (unknown | unknown);
-            /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
+            /**
+             * Datetime
+             * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
+             */
             datetime?: string;
             /**
              * Include
@@ -8516,12 +8665,12 @@ export interface components {
              */
             include?: ("owner" | "pendingTransferTo" | "collaboratorRole")[];
             /**
-             * Isassociated
+             * Associated
              * @description `true` returns only the workspaces you own, collaborate on, or have a pending transfer to. For a service account, that's its own workspace. `false` doesn't filter.
              */
             isAssociated?: boolean | null;
             /**
-             * Isprivate
+             * Private
              * @description `true` returns only private workspaces, and `false` only public ones.
              */
             isPrivate?: boolean | null;
@@ -8556,27 +8705,27 @@ export interface components {
         };
         /** WorkspaceResponse */
         WorkspaceResponse: {
-            /** Collaboratorroleid */
+            /** Collaborator Role ID */
             collaboratorRoleId?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
             id: string;
-            /** Isprivate */
+            /** Private */
             isPrivate: boolean;
             /** Name */
             name: string;
-            /** Owneremail */
+            /** Owner Email */
             ownerEmail: string;
-            /** Pendingtransfertoemail */
+            /** Pending Transfer To Email */
             pendingTransferToEmail?: string | null;
         };
         /** WorkspaceTransferBody */
         WorkspaceTransferBody: {
             /**
-             * Newowner
+             * New Owner
              * Format: email
              */
             newOwner: string;
@@ -8593,7 +8742,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * @description The new item's identifier. Generated if omitted.
              */
             id?: string | null;
@@ -8605,7 +8754,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */
@@ -8682,7 +8831,9 @@ export interface operations {
                 /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
                 q?: string | null;
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -8697,6 +8848,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_AggregationStatisticResponse_"];
+                    /** @example id,name,description */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -8776,7 +8929,9 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "name" | "description")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -8793,6 +8948,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_AggregationStatisticResponse_"];
+                    /** @example id,name,description */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -8938,7 +9095,9 @@ export interface operations {
                 /** @description Rating curves at monitoring sites in this workspace. Matches `id` in `workspaces`. */
                 workspaceId?: string[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -8953,6 +9112,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_RatingCurveResponse_"];
+                    /** @example id,name,description,fittingMethod,points,monitoringSiteId */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -9043,7 +9204,9 @@ export interface operations {
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -9060,6 +9223,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_RatingCurveResponse_"];
+                    /** @example id,name,description,fittingMethod,points,monitoringSiteId */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -9244,7 +9409,9 @@ export interface operations {
                 /** @description Data product tasks with a transformation that uses this rating curve. Matches `id` in `data-product-rating-curves`. `null` matches tasks with a transformation that doesn't use a rating curve, and tasks with no transformations. */
                 ratingCurveId?: (string | "null")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -9259,6 +9426,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_DataProductTaskResponse_"];
+                    /** @example id,name,description,status,workspaceId,monitoringSiteId,schedule,latestRun,transformationTypes */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -9349,7 +9518,9 @@ export interface operations {
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -9366,6 +9537,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_DataProductTaskResponse_"];
+                    /** @example id,name,description,status,workspaceId,monitoringSiteId,schedule,latestRun,transformationTypes */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -9711,7 +9884,9 @@ export interface operations {
                 /** @description Transformations of data product tasks in this workspace. Matches `id` in `workspaces`. */
                 workspaceId?: string[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -9726,6 +9901,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_DataProductTransformationResponse_"];
+                    /** @example id,outputDatastreamId,inputDatastreams,ratingCurveId,formula,aggregationMethod,outputIntervalUnits,outputInterval,timezoneType,timezone,minValues,stopOnGaps,stopOnError,taskId,transformationType */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -9834,7 +10011,9 @@ export interface operations {
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("outputDatastream" | "outputDatastream.workspace" | "outputDatastream.workspace.owner" | "outputDatastream.monitoringSite" | "outputDatastream.monitoringSite.workspace" | "outputDatastream.monitoringSite.type" | "outputDatastream.method" | "outputDatastream.method.workspace" | "outputDatastream.method.type" | "outputDatastream.observedProperty" | "outputDatastream.observedProperty.workspace" | "outputDatastream.observedProperty.type" | "outputDatastream.processingLevel" | "outputDatastream.processingLevel.workspace" | "outputDatastream.unit" | "outputDatastream.unit.workspace" | "outputDatastream.unit.type" | "outputDatastream.zUnit" | "outputDatastream.zUnit.workspace" | "outputDatastream.zUnit.type" | "outputDatastream.zReference" | "outputDatastream.sampledMedium" | "outputDatastream.aggregationStatistic" | "outputDatastream.status" | "ratingCurve" | "ratingCurve.monitoringSite" | "ratingCurve.monitoringSite.workspace" | "ratingCurve.monitoringSite.type")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -9851,6 +10030,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_DataProductTransformationResponse_"];
+                    /** @example id,outputDatastreamId,inputDatastreams,ratingCurveId,formula,aggregationMethod,outputIntervalUnits,outputInterval,timezoneType,timezone,minValues,stopOnGaps,stopOnError,taskId,transformationType */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -10019,7 +10200,9 @@ export interface operations {
                 /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
                 q?: string | null;
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -10034,6 +10217,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_DatastreamStatusResponse_"];
+                    /** @example id,name,description */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -10113,7 +10298,9 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "name" | "description")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -10130,6 +10317,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_DatastreamStatusResponse_"];
+                    /** @example id,name,description */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -10303,7 +10492,9 @@ export interface operations {
                 /** @description Datastreams with at least this many observations. */
                 minValueCount?: number | null;
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "geojson";
+                f?: "json" | "geojson" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -10319,6 +10510,8 @@ export interface operations {
                 content: {
                     "application/geo+json": components["schemas"]["GeoJSONFeatureCollection_DatastreamProperties_"];
                     "application/json": components["schemas"]["PaginatedResponse_DatastreamResponse_"];
+                    /** @example id,monitoringSiteId,methodId,observedPropertyId,processingLevelId,unitId,zUnitId,valueCount,phenomenonBeginTime,phenomenonEndTime,resultBeginTime,resultEndTime,zMin,zMax,name,description,type,zReference,sampledMedium,noDataValue,aggregationStatistic,timeAggregationInterval,status,isPrivate,isRestricted,timeAggregationIntervalUnit,intendedTimeSpacing,intendedTimeSpacingUnit,workspaceId,tags,linkedResources */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -10400,7 +10593,9 @@ export interface operations {
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("workspace" | "workspace.owner" | "monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type" | "method" | "method.workspace" | "method.workspace.owner" | "method.type" | "observedProperty" | "observedProperty.workspace" | "observedProperty.workspace.owner" | "observedProperty.type" | "processingLevel" | "processingLevel.workspace" | "processingLevel.workspace.owner" | "unit" | "unit.workspace" | "unit.workspace.owner" | "unit.type" | "zUnit" | "zUnit.workspace" | "zUnit.workspace.owner" | "zUnit.type" | "zReference" | "sampledMedium" | "aggregationStatistic" | "status")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "geojson";
+                f?: "json" | "geojson" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -10418,6 +10613,8 @@ export interface operations {
                 content: {
                     "application/geo+json": components["schemas"]["GeoJSONFeatureDocument_DatastreamProperties_"];
                     "application/json": components["schemas"]["ItemResponse_DatastreamResponse_"];
+                    /** @example id,monitoringSiteId,methodId,observedPropertyId,processingLevelId,unitId,zUnitId,valueCount,phenomenonBeginTime,phenomenonEndTime,resultBeginTime,resultEndTime,zMin,zMax,name,description,type,zReference,sampledMedium,noDataValue,aggregationStatistic,timeAggregationInterval,status,isPrivate,isRestricted,timeAggregationIntervalUnit,intendedTimeSpacing,intendedTimeSpacingUnit,workspaceId,tags,linkedResources */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -10979,7 +11176,9 @@ export interface operations {
                 /** @description Data connections whose payload is in this format: `CSV` or `JSON`. */
                 payloadType?: string[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -10994,6 +11193,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_DataConnectionResponse_"];
+                    /** @example id,name,description,sourceUrl,authHeaderName,authHeaderValue,timezoneType,timezone,workspaceId,payload,placeholderVariables,notification,taskCount,taskAttentionCount */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -11075,7 +11276,9 @@ export interface operations {
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("workspace" | "workspace.owner")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -11092,6 +11295,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_DataConnectionResponse_"];
+                    /** @example id,name,description,sourceUrl,authHeaderName,authHeaderValue,timezoneType,timezone,workspaceId,payload,placeholderVariables,notification,taskCount,taskAttentionCount */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -11257,7 +11462,9 @@ export interface operations {
                 /** @description Mappings of ETL tasks in this workspace. Matches `id` in `workspaces`. */
                 workspaceId?: string[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -11272,6 +11479,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_EtlMappingResponse_"];
+                    /** @example id,sourceIdentifier,targetDatastreamId,etlTaskId */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -11380,7 +11589,9 @@ export interface operations {
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("targetDatastream" | "targetDatastream.workspace" | "targetDatastream.workspace.owner" | "targetDatastream.monitoringSite" | "targetDatastream.monitoringSite.workspace" | "targetDatastream.monitoringSite.type" | "targetDatastream.method" | "targetDatastream.method.workspace" | "targetDatastream.method.type" | "targetDatastream.observedProperty" | "targetDatastream.observedProperty.workspace" | "targetDatastream.observedProperty.type" | "targetDatastream.processingLevel" | "targetDatastream.processingLevel.workspace" | "targetDatastream.unit" | "targetDatastream.unit.workspace" | "targetDatastream.unit.type" | "targetDatastream.zUnit" | "targetDatastream.zUnit.workspace" | "targetDatastream.zUnit.type" | "targetDatastream.zReference" | "targetDatastream.sampledMedium" | "targetDatastream.aggregationStatistic" | "targetDatastream.status")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -11397,6 +11608,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_EtlMappingResponse_"];
+                    /** @example id,sourceIdentifier,targetDatastreamId,etlTaskId */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -11583,7 +11796,9 @@ export interface operations {
                 /** @description ETL tasks whose latest run finished at or before this RFC 3339 date-time. */
                 maxLatestRunFinishedAt?: string | null;
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -11598,6 +11813,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_EtlTaskResponse_"];
+                    /** @example id,name,description,taskVariables,status,workspaceId,dataConnectionId,schedule,latestRun,mappingCount */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -11688,7 +11905,9 @@ export interface operations {
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("dataConnection" | "dataConnection.workspace" | "dataConnection.workspace.owner")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -11705,6 +11924,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_EtlTaskResponse_"];
+                    /** @example id,name,description,taskVariables,status,workspaceId,dataConnectionId,schedule,latestRun,mappingCount */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -12042,7 +12263,9 @@ export interface operations {
                 /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
                 q?: string | null;
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -12057,6 +12280,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_LinkedResourceTypeResponse_"];
+                    /** @example id,name,description */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -12136,7 +12361,9 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "name" | "description")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -12153,6 +12380,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_LinkedResourceTypeResponse_"];
+                    /** @example id,name,description */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -12294,7 +12523,9 @@ export interface operations {
                 /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
                 q?: string | null;
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -12309,6 +12540,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_MethodTypeResponse_"];
+                    /** @example id,name,description */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -12388,7 +12621,9 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "name" | "description")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -12405,6 +12640,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_MethodTypeResponse_"];
+                    /** @example id,name,description */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -12558,7 +12795,9 @@ export interface operations {
                 /** @description Methods with this sensor manufacturer. `null` matches methods without one. */
                 sensorModelManufacturer?: (string | "null")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -12573,6 +12812,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_MethodResponse_"];
+                    /** @example id,name,code,type,description,definition,sensorModel,sensorModelManufacturer,sensorModelDefinition,workspaceId */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -12663,7 +12904,9 @@ export interface operations {
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("workspace" | "workspace.owner" | "type")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -12680,6 +12923,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_MethodResponse_"];
+                    /** @example id,name,code,type,description,definition,sensorModel,sensorModelManufacturer,sensorModelDefinition,workspaceId */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -12836,7 +13081,9 @@ export interface operations {
                 /** @description Rules of monitoring tasks in this workspace. Matches `id` in `workspaces`. */
                 workspaceId?: string[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -12851,6 +13098,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_MonitoringRuleResponse_"];
+                    /** @example id,minValue,maxValue,windowInterval,windowIntervalUnits,taskId,datastreamId,ruleType,lastCheckedAt */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -12959,7 +13208,9 @@ export interface operations {
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("datastream" | "datastream.workspace" | "datastream.workspace.owner" | "datastream.monitoringSite" | "datastream.monitoringSite.workspace" | "datastream.monitoringSite.type" | "datastream.method" | "datastream.method.workspace" | "datastream.method.type" | "datastream.observedProperty" | "datastream.observedProperty.workspace" | "datastream.observedProperty.type" | "datastream.processingLevel" | "datastream.processingLevel.workspace" | "datastream.unit" | "datastream.unit.workspace" | "datastream.unit.type" | "datastream.zUnit" | "datastream.zUnit.workspace" | "datastream.zUnit.type" | "datastream.zReference" | "datastream.sampledMedium" | "datastream.aggregationStatistic" | "datastream.status")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -12976,6 +13227,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_MonitoringRuleResponse_"];
+                    /** @example id,minValue,maxValue,windowInterval,windowIntervalUnits,taskId,datastreamId,ruleType,lastCheckedAt */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -13144,7 +13397,9 @@ export interface operations {
                 /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
                 q?: string | null;
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -13159,6 +13414,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_MonitoringSiteTypeResponse_"];
+                    /** @example id,name,description */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -13238,7 +13495,9 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "name" | "description")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -13255,6 +13514,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_MonitoringSiteTypeResponse_"];
+                    /** @example id,name,description */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -13410,7 +13671,9 @@ export interface operations {
                 /** @description `false` returns only monitoring sites that are public, in public workspaces. `true` returns only private monitoring sites in private workspaces. */
                 isPrivate?: boolean | null;
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "geojson";
+                f?: "json" | "geojson" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -13426,6 +13689,8 @@ export interface operations {
                 content: {
                     "application/geo+json": components["schemas"]["GeoJSONFeatureCollection_MonitoringSiteProperties_"];
                     "application/json": components["schemas"]["PaginatedResponse_MonitoringSiteResponse_"];
+                    /** @example id,latitude,longitude,name,description,code,type,elevationM,elevationDatum,adminArea1,adminArea2,country,dataDisclaimer,isPrivate,workspaceId,tags,linkedResources */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -13498,7 +13763,9 @@ export interface operations {
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("workspace" | "workspace.owner" | "type")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "geojson";
+                f?: "json" | "geojson" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -13516,6 +13783,8 @@ export interface operations {
                 content: {
                     "application/geo+json": components["schemas"]["GeoJSONFeatureDocument_MonitoringSiteProperties_"];
                     "application/json": components["schemas"]["ItemResponse_MonitoringSiteResponse_"];
+                    /** @example id,latitude,longitude,name,description,code,type,elevationM,elevationDatum,adminArea1,adminArea2,country,dataDisclaimer,isPrivate,workspaceId,tags,linkedResources */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -14139,7 +14408,9 @@ export interface operations {
                 /** @description Monitoring tasks with a rule of this type: `range`, `rate_of_change`, `persistence`, or `missing_data`. */
                 ruleType?: string[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -14154,6 +14425,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_MonitoringTaskResponse_"];
+                    /** @example id,name,description,status,workspaceId,monitoringSiteId,schedule,latestRun,ruleTypeCounts,recipients */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -14244,7 +14517,9 @@ export interface operations {
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -14261,6 +14536,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_MonitoringTaskResponse_"];
+                    /** @example id,name,description,status,workspaceId,monitoringSiteId,schedule,latestRun,ruleTypeCounts,recipients */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -14709,9 +14986,9 @@ export interface operations {
                 /** @description Observations with a z at or below this value. */
                 maxZ?: number | null;
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "geojson";
-                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the items are in the format's standard representation. Profiles: https://hydroserver.org/profiles/observations/row: Observations as rows grouped by datastream (json); https://hydroserver.org/profiles/observations/column: Observations as columns grouped by datastream (json). */
-                profile?: ("https://hydroserver.org/profiles/observations/row" | "https://hydroserver.org/profiles/observations/column")[];
+                f?: "json" | "geojson" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/observations/row: Observations as rows grouped by datastream (json); https://hydroserver.org/profiles/observations/column: Observations as columns grouped by datastream (json); https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: ("https://hydroserver.org/profiles/observations/row" | "https://hydroserver.org/profiles/observations/column" | "https://hydroserver.org/profiles/csv/annotated")[];
             };
             header?: never;
             path?: never;
@@ -14727,6 +15004,8 @@ export interface operations {
                 content: {
                     "application/geo+json": components["schemas"]["GeoJSONFeatureCollection_ObservationProperties_"];
                     "application/json": components["schemas"]["PaginatedResponse_ObservationResponse_"] | components["schemas"]["PaginatedResponse_ObservationRowResponse_"] | components["schemas"]["PaginatedResponse_ObservationColumnResponse_"];
+                    /** @example id,phenomenonTime,z,result,resultQualifiers,workspaceId,datastreamId */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -14826,7 +15105,9 @@ export interface operations {
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("datastream" | "datastream.workspace" | "datastream.workspace.owner" | "datastream.monitoringSite" | "datastream.monitoringSite.workspace" | "datastream.monitoringSite.type" | "datastream.method" | "datastream.method.workspace" | "datastream.method.type" | "datastream.observedProperty" | "datastream.observedProperty.workspace" | "datastream.observedProperty.type" | "datastream.processingLevel" | "datastream.processingLevel.workspace" | "datastream.unit" | "datastream.unit.workspace" | "datastream.unit.type" | "datastream.zUnit" | "datastream.zUnit.workspace" | "datastream.zUnit.type" | "datastream.zReference" | "datastream.sampledMedium" | "datastream.aggregationStatistic" | "datastream.status" | "workspace" | "workspace.owner" | "resultQualifiers" | "resultQualifiers.workspace" | "resultQualifiers.workspace.owner")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "geojson";
+                f?: "json" | "geojson" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -14844,6 +15125,8 @@ export interface operations {
                 content: {
                     "application/geo+json": components["schemas"]["GeoJSONFeatureDocument_ObservationProperties_"];
                     "application/json": components["schemas"]["ItemResponse_ObservationResponse_"];
+                    /** @example id,phenomenonTime,z,result,resultQualifiers,workspaceId,datastreamId */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -14941,7 +15224,9 @@ export interface operations {
                 /** @description Observed properties of this type. Matches `name` in `observed-property-types`. */
                 type?: string[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -14956,6 +15241,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_ObservedPropertyResponse_"];
+                    /** @example id,name,definition,description,type,code,workspaceId */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -15046,7 +15333,9 @@ export interface operations {
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("workspace" | "workspace.owner" | "type")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -15063,6 +15352,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_ObservedPropertyResponse_"];
+                    /** @example id,name,definition,description,type,code,workspaceId */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -15213,7 +15504,9 @@ export interface operations {
                 /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
                 q?: string | null;
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -15228,6 +15521,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_ObservedPropertyTypeResponse_"];
+                    /** @example id,name,description */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -15307,7 +15602,9 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "name" | "description")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -15324,6 +15621,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_ObservedPropertyTypeResponse_"];
+                    /** @example id,name,description */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -15471,7 +15770,9 @@ export interface operations {
                 /** @description Processing levels used by this datastream. Matches `id` in `datastreams`. `null` matches processing levels that no datastream uses. */
                 datastreamId?: (string | "null")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -15486,6 +15787,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_ProcessingLevelResponse_"];
+                    /** @example id,code,name,description,definition,workspaceId */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -15576,7 +15879,9 @@ export interface operations {
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("workspace" | "workspace.owner")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -15593,6 +15898,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_ProcessingLevelResponse_"];
+                    /** @example id,code,name,description,definition,workspaceId */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -15745,7 +16052,9 @@ export interface operations {
                 /** @description Histories whose source datastream is this datastream. Matches `id` in `datastreams`. `null` matches histories without a source datastream. */
                 sourceDatastreamId?: (string | "null")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -15760,6 +16069,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_QualityControlHistoryResponse_"];
+                    /** @example id,managedDatastreamId,sourceDatastreamId,createdAt,phenomenonTimeStart,phenomenonTimeEnd,sourceChecksum,managedChecksum */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -15859,7 +16170,9 @@ export interface operations {
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("managedDatastream" | "managedDatastream.workspace" | "managedDatastream.workspace.owner" | "managedDatastream.monitoringSite" | "managedDatastream.monitoringSite.workspace" | "managedDatastream.monitoringSite.type" | "managedDatastream.method" | "managedDatastream.method.workspace" | "managedDatastream.method.type" | "managedDatastream.observedProperty" | "managedDatastream.observedProperty.workspace" | "managedDatastream.observedProperty.type" | "managedDatastream.processingLevel" | "managedDatastream.processingLevel.workspace" | "managedDatastream.unit" | "managedDatastream.unit.workspace" | "managedDatastream.unit.type" | "managedDatastream.zUnit" | "managedDatastream.zUnit.workspace" | "managedDatastream.zUnit.type" | "managedDatastream.zReference" | "managedDatastream.sampledMedium" | "managedDatastream.aggregationStatistic" | "managedDatastream.status" | "sourceDatastream" | "sourceDatastream.workspace" | "sourceDatastream.workspace.owner" | "sourceDatastream.monitoringSite" | "sourceDatastream.monitoringSite.workspace" | "sourceDatastream.monitoringSite.type" | "sourceDatastream.method" | "sourceDatastream.method.workspace" | "sourceDatastream.method.type" | "sourceDatastream.observedProperty" | "sourceDatastream.observedProperty.workspace" | "sourceDatastream.observedProperty.type" | "sourceDatastream.processingLevel" | "sourceDatastream.processingLevel.workspace" | "sourceDatastream.unit" | "sourceDatastream.unit.workspace" | "sourceDatastream.unit.type" | "sourceDatastream.zUnit" | "sourceDatastream.zUnit.workspace" | "sourceDatastream.zUnit.type" | "sourceDatastream.zReference" | "sourceDatastream.sampledMedium" | "sourceDatastream.aggregationStatistic" | "sourceDatastream.status")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -15876,6 +16189,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_QualityControlHistoryResponse_"];
+                    /** @example id,managedDatastreamId,sourceDatastreamId,createdAt,phenomenonTimeStart,phenomenonTimeEnd,sourceChecksum,managedChecksum */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -16654,7 +16969,9 @@ export interface operations {
                 /** @description Result qualifiers that belong to this workspace. Matches `id` in `workspaces`. `null` matches result qualifiers shared by every workspace. */
                 workspaceId?: (string | "null")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -16669,6 +16986,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_ResultQualifierResponse_"];
+                    /** @example id,name,description,workspaceId */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -16750,7 +17069,9 @@ export interface operations {
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("workspace" | "workspace.owner")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -16767,6 +17088,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_ResultQualifierResponse_"];
+                    /** @example id,name,description,workspaceId */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -16908,7 +17231,9 @@ export interface operations {
                 /** @description Roles that belong to this workspace. Matches `id` in `workspaces`. `null` matches HydroServer's built-in roles, which are available in every workspace. */
                 workspaceId?: (string | "null")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -16923,6 +17248,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_RoleResponse_"];
+                    /** @example id,name,description,workspaceId,permissions */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -16944,7 +17271,9 @@ export interface operations {
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("workspace" | "workspace.owner")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -16961,6 +17290,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_RoleResponse_"];
+                    /** @example id,name,description,workspaceId,permissions */
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */
@@ -17003,7 +17334,9 @@ export interface operations {
                 /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
                 q?: string | null;
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -17018,6 +17351,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_SampledMediumResponse_"];
+                    /** @example id,name,description */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -17097,7 +17432,9 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "name" | "description")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -17114,6 +17451,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_SampledMediumResponse_"];
+                    /** @example id,name,description */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -17255,7 +17594,9 @@ export interface operations {
                 /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
                 q?: string | null;
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -17270,6 +17611,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_UnitTypeResponse_"];
+                    /** @example id,name,description */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -17349,7 +17692,9 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "name" | "description")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -17366,6 +17711,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_UnitTypeResponse_"];
+                    /** @example id,name,description */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -17515,7 +17862,9 @@ export interface operations {
                 /** @description Units of this type. Matches `name` in `unit-types`. */
                 type?: string[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -17530,6 +17879,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_UnitResponse_"];
+                    /** @example id,name,symbol,definition,type,workspaceId */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -17611,7 +17962,9 @@ export interface operations {
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("workspace" | "workspace.owner" | "type")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -17628,6 +17981,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_UnitResponse_"];
+                    /** @example id,name,symbol,definition,type,workspaceId */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -17782,7 +18137,9 @@ export interface operations {
                 /** @description `true` returns only private workspaces, and `false` only public ones. */
                 isPrivate?: boolean | null;
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "geojson";
+                f?: "json" | "geojson" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -17798,6 +18155,8 @@ export interface operations {
                 content: {
                     "application/geo+json": components["schemas"]["GeoJSONFeatureCollection_WorkspaceProperties_"];
                     "application/json": components["schemas"]["PaginatedResponse_WorkspaceResponse_"];
+                    /** @example id,name,isPrivate,ownerEmail,pendingTransferToEmail,collaboratorRoleId */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -17879,7 +18238,9 @@ export interface operations {
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("owner" | "pendingTransferTo" | "collaboratorRole")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "geojson";
+                f?: "json" | "geojson" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -17897,6 +18258,8 @@ export interface operations {
                 content: {
                     "application/geo+json": components["schemas"]["GeoJSONFeatureDocument_WorkspaceProperties_"];
                     "application/json": components["schemas"]["ItemResponse_WorkspaceResponse_"];
+                    /** @example id,name,isPrivate,ownerEmail,pendingTransferToEmail,collaboratorRoleId */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -18680,7 +19043,9 @@ export interface operations {
                 /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
                 q?: string | null;
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path?: never;
@@ -18695,6 +19060,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_ZReferenceResponse_"];
+                    /** @example id,name,description */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */
@@ -18774,7 +19141,9 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "name" | "description")[];
                 /** @description Response format. Overrides the Accept header. */
-                f?: "json";
+                f?: "json" | "csv";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
             header?: never;
             path: {
@@ -18791,6 +19160,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemResponse_ZReferenceResponse_"];
+                    /** @example id,name,description */
+                    "text/csv": string;
                 };
             };
             /** @description Bad Request */

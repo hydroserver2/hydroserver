@@ -28,8 +28,8 @@ class Format:
 
     key: str
     media_type: str
-    # Formats that can't carry links in the body, such as CSV, send them in a Link header (RFC 8288).
     links_in_body: bool = True
+    includes_profile: Optional[str] = None
     conformance: tuple[str, ...] = ()
 
     @property
@@ -52,7 +52,20 @@ class Format:
     def encode(self, document: ResponseDocument, context: EncodeContext) -> bytes:
         raise NotImplementedError
 
+    def headers(self, context: EncodeContext) -> dict[str, str]:
+        """Headers a successful response in the format adds."""
+
+        return {}
+
     def document_schema(self, collection: CollectionDefinition, kind: DocumentKind) -> Optional[type[BaseModel]]:
         """The model that documents the format's responses in the OpenAPI document, if the format adds one."""
+
+        return None
+
+    def document_content(self, collection: CollectionDefinition, kind: DocumentKind) -> Optional[dict]:
+        """
+        The OpenAPI Media Type Object that documents the format's responses, for formats whose documents aren't
+        JSON and can't be described by a model (document_schema).
+        """
 
         return None

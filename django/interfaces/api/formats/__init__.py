@@ -1,11 +1,12 @@
 from interfaces.api.collections import CollectionDefinition
+from interfaces.api.formats.csv import CSVFormat
 from interfaces.api.formats.base import DocumentKind, EncodeContext, Format
 from interfaces.api.formats.document import ResponseDocument
 from interfaces.api.formats.geojson import GeoJSONFormat
 from interfaces.api.formats.json import JSONFormat
 
 # The formats collections can serve their items in, by the f parameter value that selects them.
-FORMATS: dict[str, Format] = {fmt.key: fmt for fmt in (JSONFormat(), GeoJSONFormat())}
+FORMATS: dict[str, Format] = {fmt.key: fmt for fmt in (JSONFormat(), GeoJSONFormat(), CSVFormat())}
 
 
 def get_format(key: str) -> Format:

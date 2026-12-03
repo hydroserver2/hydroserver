@@ -62,6 +62,8 @@ class HydroServerNinjaAPI(NinjaAPI):
                 response = HttpResponse(content, status=status)
 
             response["Content-Type"] = response_format.content_type
+            for header, value in response_format.headers(context).items():
+                response[header] = value
 
             if not response_format.links_in_body and isinstance(data, dict) and data.get("links"):
                 response["Link"] = link_header(data["links"])
@@ -95,8 +97,8 @@ class HydroServerNinjaAPI(NinjaAPI):
                 collection = route.collection
                 path_item["get"].setdefault("parameters", []).append(format_parameter(collection))
 
-                if not route.is_item and has_profiles(collection):
-                    path_item["get"]["parameters"].append(profile_parameter(collection))
+                if has_profiles(collection, route.is_item):
+                    path_item["get"]["parameters"].append(profile_parameter(collection, route.is_item))
 
                 kind = "item" if route.is_item else "items"
                 responses = path_item["get"]["responses"]
@@ -105,6 +107,8 @@ class HydroServerNinjaAPI(NinjaAPI):
                     model = fmt.document_schema(collection, kind)
                     if model is not None:
                         content[fmt.media_type] = {"schema": self.response_schema(schema, model)}
+                    elif (media := fmt.document_content(collection, kind)) is not None:
+                        content[fmt.media_type] = media
 
         bucket_refs, typed_included = {}, {}
         for path_item in schema.get("paths", {}).values():
@@ -178,12 +182,12 @@ def format_parameter(collection: CollectionDefinition) -> dict:
     }
 
 
-def profile_parameter(collection: CollectionDefinition) -> dict:
+def profile_parameter(collection: CollectionDefinition, item: bool = False) -> dict:
     """
-    The OpenAPI Parameter Object for the profile parameter of a collection's items GET operation.
+    The OpenAPI Parameter Object for the profile parameter of a collection's items, or item, GET operation.
     """
 
-    by_format = {fmt.key: collection_profiles(collection, fmt.key) for fmt in collection_formats(collection)}
+    by_format = {fmt.key: collection_profiles(collection, fmt.key, item) for fmt in collection_formats(collection)}
     profiles = list(dict.fromkeys(profile for profiles in by_format.values() for profile in profiles))
     listing = "; ".join(
         f"{profile.uri}: {profile.title} ({', '.join(key for key, supported in by_format.items() if profile in supported)})"
@@ -197,9 +201,9 @@ def profile_parameter(collection: CollectionDefinition) -> dict:
         "style": "form",
         "explode": False,
         "description": (
-            "Profiles to represent the items in, by URI, in order of preference. Profiles the response format "
-            "doesn't support are ignored, and without a supported profile the items are in the format's standard "
-            f"representation. Profiles: {listing}."
+            f"Profiles to represent the {'item' if item else 'items'} in, by URI, in order of preference. Profiles the "
+            "response format doesn't support are ignored, and without a supported profile the response is in the "
+            f"format's standard representation. Profiles: {listing}."
         ),
         "schema": {"type": "array", "items": {"type": "string", "enum": [profile.uri for profile in profiles]}},
     }
