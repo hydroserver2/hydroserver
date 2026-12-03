@@ -1,3 +1,7 @@
+---
+playgroundNotice: true
+---
+
 # HydroServer Overview
 
 ## What is HydroServer?

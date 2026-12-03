@@ -1,3 +1,7 @@
+---
+playgroundNotice: true
+---
+
 # Loading Data from an Internet Connected Datalogger
 
 The HydroServer SensorThings API supports posting Observations data. This means that any device or datalogger that is connected to the Internet and can make HTTP POST requests can stream data directly into HydroServer through the SensorThings API. For generic guidance on using the SensorThings API, see our documentation on [loading data using SensorThings](/user-guides/how-to/loading-data-with-sensorthings.md). In this article, we describe how to write code to send data to HydroServer and provide examples.

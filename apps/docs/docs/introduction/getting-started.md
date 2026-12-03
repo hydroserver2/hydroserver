@@ -1,8 +1,12 @@
+---
+playgroundNotice: true
+---
+
 # Getting Started
 
 ## Explore Our Playground Instance
 
-You might want to get a feel for what HydroServer offers before deploying your own instance. Our playground instance is an up-to-date demo environment where you can experiment with the features and functionalities of HydroServer. Feel free to create an account and load some data.
+You might want to get a feel for what HydroServer offers before deploying your own instance. Our playground instance is a demo environment where you can experiment with the features and functionalities of HydroServer. The playground now runs HydroServer v2, so it won't match these v1 docs. See the notice above for the v2 docs.
 
 **Access the Playground Instance here**:
 

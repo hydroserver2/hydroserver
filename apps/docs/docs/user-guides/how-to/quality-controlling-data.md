@@ -1,3 +1,7 @@
+---
+playgroundNotice: true
+---
+
 # Quality Controlling Data with the QC App
 
 :::warning

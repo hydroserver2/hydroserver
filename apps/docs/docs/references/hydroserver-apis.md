@@ -1,3 +1,7 @@
+---
+playgroundNotice: true
+---
+
 # HydroServer APIs
 
 ## SensorThings API

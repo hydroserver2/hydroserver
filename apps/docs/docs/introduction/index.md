@@ -1,3 +1,7 @@
+---
+playgroundNotice: true
+---
+
 # Introduction
 
 Use the menu to your left to navigate through HyroServer's documentation. The following is a brief overview of the documentation we provide:
