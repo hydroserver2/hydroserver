@@ -89,11 +89,14 @@ test.describe('sites and workspaces', () => {
     await authenticateSession(page, users.owner.email, users.owner.password)
     await page.goto(`/sites/${fixtures.monitoringSites.public.id}`)
 
+    const rows = page.locator('[data-datastream-id]')
     const row = page.locator(`[data-datastream-id="${id}"]`)
+    await expect(rows.first()).not.toHaveAttribute('data-datastream-id', id)
     await row.locator('[data-testid^="datastream-actions-"]').click()
     await page.getByText('Edit datastream metadata', { exact: true }).click()
     await page.getByLabel('Datastream name').fill(name)
     await page.getByRole('button', { name: 'Update datastream' }).click()
+    await expect(rows.first()).toHaveAttribute('data-datastream-id', id)
     await expect(row).toContainText(name)
 
     await row.locator('[data-testid^="datastream-actions-"]').click()

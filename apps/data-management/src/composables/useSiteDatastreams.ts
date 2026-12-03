@@ -282,8 +282,15 @@ export function useSiteDatastreams(
     if (open.value?.id === id) open.value = merge(open.value)
   }
 
-  /** Re-read one datastream after its metadata or data changed. */
-  async function refresh(id: string) {
+  /** Re-read a datastream and restart paging if its position or membership changed. */
+  async function refresh(id: string, { reloadList = false } = {}) {
+    if (reloadList) {
+      await Promise.all([
+        reload(),
+        openId.value === id ? loadOpen(id) : undefined,
+      ])
+      return
+    }
     const details = await fetchDetails(id).catch(() => null)
     if (details) update(id, details)
   }
@@ -309,6 +316,7 @@ export function useSiteDatastreams(
     error,
     hasMore,
     loadMore,
+    reloadList: reload,
     retry,
     parsedSearch,
     hasFilters,

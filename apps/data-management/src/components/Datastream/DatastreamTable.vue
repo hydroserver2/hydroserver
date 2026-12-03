@@ -362,7 +362,7 @@
         @delete="openDialog(detailsDatastream, 'delete')"
         @open-chart="selectedChartDatastream = detailsDatastream"
         @retry="reloadOpen"
-        @updated="update($event.id, $event)"
+        @updated="onTagsUpdated"
         @resources-changed="
           (id, linkedResources) => update(id, { linkedResources })
         "
@@ -570,6 +570,7 @@ const {
   error,
   hasMore,
   loadMore,
+  reloadList,
   retry,
   parsedSearch,
   hasFilters,
@@ -628,7 +629,12 @@ function openDialog(datastream: SiteDatastream, dialog: 'edit' | 'delete') {
 async function onUpdated(datastream: Datastream) {
   update(datastream.id, datastream)
   if (optionsState.value === 'ready') void loadOptions(true)
-  await refresh(datastream.id)
+  await refresh(datastream.id, { reloadList: true })
+}
+
+function onTagsUpdated(datastream: Datastream) {
+  update(datastream.id, datastream)
+  if (parsedSearch.value.text) void reloadList()
 }
 
 const onCreated = () => added()
@@ -1505,7 +1511,7 @@ async function onObservationsDelete() {
     return
   }
   Snackbar.success('Observations deleted.')
-  await refresh(id)
+  await refresh(id, { reloadList: activeSort.value.key !== 'name' })
 }
 
 watch(siteTotal, (count) => {

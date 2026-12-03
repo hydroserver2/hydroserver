@@ -159,4 +159,32 @@ describe('useSiteDatastreams', () => {
     expect(state.total.value).toBe(39)
     expect(state.siteTotal.value).toBe(39)
   })
+
+  it('restarts paging after an edit and discards an in-flight page', async () => {
+    const { state } = setup('b')
+    await settle()
+
+    let finishOldPage!: (value: unknown) => void
+    list
+      .mockImplementationOnce(
+        () => new Promise((resolve) => (finishOldPage = resolve))
+      )
+      .mockResolvedValueOnce(
+        ok([row('b', { name: 'A renamed stream' }), row('a')], {
+          meta: { numberMatched: 40 },
+        })
+      )
+    const oldPage = state.loadMore()
+    expect(list.mock.lastCall![0].offset).toBe(2)
+
+    get.mockResolvedValueOnce(ok(row('b', { name: 'A renamed stream' })))
+    await state.refresh('b', { reloadList: true })
+    expect(list.mock.lastCall![0].offset).toBe(0)
+    finishOldPage(ok([row('a'), row('c')], { meta: { numberMatched: 40 } }))
+    await oldPage
+
+    expect(state.open.value?.name).toBe('A renamed stream')
+    expect(state.items.value.map(({ id }) => id)).toEqual(['b', 'a'])
+    expect(state.total.value).toBe(40)
+  })
 })
