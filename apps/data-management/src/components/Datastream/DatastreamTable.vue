@@ -927,9 +927,39 @@ async function closeDetails({ removed = false } = {}) {
   else await router.push({ query: listQuery() })
 }
 
+// A link that opens with a datastream shows it, even where the site's map and
+// cards come first, as on a phone. Room for the details' title and header.
+const REVEAL_HEIGHT = 160
+let revealOnLoad = !!detailsId.value
+watch(
+  detailsDatastream,
+  async (datastream) => {
+    if (!revealOnLoad || !datastream) return
+    revealOnLoad = false
+    await nextTick()
+    const section = datastreamSectionElement()
+    if (!section) return
+    const scroller = pageScroller()
+    const inBody = scroller.classList.contains('site-details-body')
+    const visibleTop = inBody
+      ? scroller.getBoundingClientRect().top
+      : parseFloat(getComputedStyle(section).getPropertyValue('--v-layout-top')) ||
+        0
+    const visibleBottom = inBody
+      ? scroller.getBoundingClientRect().bottom
+      : window.innerHeight
+    const top = section.getBoundingClientRect().top
+    if (top + REVEAL_HEIGHT <= visibleBottom) return
+    scroller.scrollTop += top - visibleTop - DETAILS_PINNED_GAP
+  },
+  { immediate: true }
+)
+
 // Runs before the list is hidden or shown, however the URL changed: a click,
 // Back or Forward, or a link.
 watch(detailsId, async (id, previous) => {
+  // Only the page's first datastream is brought into view on its own.
+  revealOnLoad = false
   if (id && !previous) {
     // The details take the list's place without moving the page.
     const scroller = pageScroller()

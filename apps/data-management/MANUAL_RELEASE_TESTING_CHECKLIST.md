@@ -82,11 +82,11 @@ Work through this list before production release alongside CI.
 - [ ] **Load Template button** — on the "Add datastream" form, click "Load
       Template", select an existing orchestration template, and confirm the form
       pre-fills with the template's field values.
-- [ ] **Rating curve manager CRUD** — on a site details page, open "Manage rating
-      curves", add a CSV-backed rating curve, confirm its preview/details render,
+- [ ] **Rating curve manager CRUD** — on a site details page, open the Rating
+      curves tab, add a CSV-backed rating curve, confirm its preview/details render,
       update its description or file, download it, and delete it successfully.
 - [ ] **Rating curve delete guard** — attach a site rating curve to an
-      orchestration task, then return to the site's rating curve manager and
+      orchestration task, then return to the site's Rating curves tab and
       confirm deletion is blocked with links to the referencing task(s).
 - [ ] **Site tags** — click Edit tags on the Tags card, add, edit, and delete
       a tag, and confirm each change saves on its own and URL values are

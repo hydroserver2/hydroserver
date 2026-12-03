@@ -586,6 +586,25 @@ test.describe('sites and workspaces', () => {
 
     await page.getByTestId('edit-site-button').click()
     await page.getByLabel('Site name').fill(renamedSiteName)
+    // A refused save keeps the form open with the server's reason.
+    const siteUrl = new RegExp(
+      `/monitoring-sites/items/${fixtures.monitoringSites.mutablePublic.id}$`
+    )
+    await page.route(siteUrl, (route) =>
+      route.request().method() === 'PATCH'
+        ? route.fulfill({
+            status: 400,
+            contentType: 'application/json',
+            body: JSON.stringify({ detail: 'Site code is already in use.' }),
+          })
+        : route.fallback()
+    )
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'Site code is already in use.' })
+    ).toBeVisible()
+    await expect(page.getByLabel('Site name')).toHaveValue(renamedSiteName)
+    await page.unroute(siteUrl)
     await page.getByRole('button', { name: 'Save' }).click()
 
     await expect(
@@ -1420,6 +1439,16 @@ test.describe('sites and workspaces', () => {
     const details = page.getByTestId('datastream-details')
     await page.goto(`${sitePath}?details=${id}`)
     await expect(details.getByRole('heading', { name })).toBeVisible()
+
+    // On a phone the map and site cards come first; the link scrolls past them.
+    const phone = await page.context().browser()!.newPage({
+      viewport: { width: 375, height: 812 },
+    })
+    await phone.goto(`${sitePath}?details=${id}`)
+    await expect(
+      phone.getByTestId('datastream-details').getByRole('heading', { name })
+    ).toBeInViewport()
+    await phone.close()
 
     // Closing a pasted link shows the list as a new page, so Back reopens it.
     await details.getByRole('button', { name: 'Back to datastreams' }).click()

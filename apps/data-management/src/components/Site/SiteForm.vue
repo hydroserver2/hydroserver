@@ -171,16 +171,28 @@
         </v-card-text>
       </div>
       <v-card-actions class="site-form-actions">
+        <v-alert
+          v-if="saveError"
+          type="error"
+          variant="tonal"
+          density="compact"
+          role="alert"
+          class="site-form-error"
+        >
+          {{ saveError }}
+        </v-alert>
         <v-spacer></v-spacer>
-        <v-btn-cancel @click="closeDialog">Cancel</v-btn-cancel>
-        <v-btn-dialog-action @click="uploadMonitoringSite">Save</v-btn-dialog-action>
+        <v-btn-cancel :disabled="saving" @click="closeDialog">Cancel</v-btn-cancel>
+        <v-btn-dialog-action :loading="saving" @click="uploadMonitoringSite">
+          Save
+        </v-btn-dialog-action>
       </v-card-actions>
     </v-form>
   </v-card>
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { onMounted, reactive, ref, watch } from 'vue'
 import OpenLayersMap from '@/components/Maps/OpenLayersMap.vue'
 import { useMonitoringSiteStore } from '@/store/monitoringSite'
 import { VForm } from 'vuetify/components'
@@ -232,28 +244,46 @@ async function populateMonitoringSite() {
 }
 
 function closeDialog() {
+  saveError.value = ''
   if (props.monitoringSiteId) cloneMonitoringSite(storedMonitoringSite.value)
   else cloneMonitoringSite()
   includeDataDisclaimer.value = !!monitoringSite.dataDisclaimer
   emit('close')
 }
 
+const saving = ref(false)
+const saveError = ref('')
+
+// Stays open when the server refuses, so the user can fix the problem or cancel.
 async function uploadMonitoringSite() {
+  if (saving.value) return
   await myForm.value?.validate()
   if (!valid.value) return
   if (!includeDataDisclaimer.value) monitoringSite.dataDisclaimer = ''
 
   monitoringSite.workspaceId = props.workspaceId
-  // Tags are edited one at a time on the site page, so the form leaves them out.
-  const { tags: _tags, ...siteFields } = monitoringSite
-  const monitoringSiteRes = props.monitoringSiteId
-    ? await hs.monitoringSites.updateItem(siteFields)
-    : await hs.monitoringSites.createItem(monitoringSite)
-
-  if (monitoringSiteRes) storedMonitoringSite.value = monitoringSiteRes
-
-  if (!props.monitoringSiteId) emit('site-created')
-  closeDialog()
+  const action = props.monitoringSiteId ? 'update' : 'create'
+  saving.value = true
+  saveError.value = ''
+  try {
+    // Tags are edited one at a time on the site page, so the form leaves them out.
+    const { tags: _tags, ...siteFields } = monitoringSite
+    const response = props.monitoringSiteId
+      ? await hs.monitoringSites.update(siteFields)
+      : await hs.monitoringSites.create(monitoringSite)
+    if (!response.ok) {
+      saveError.value = response.message || `Unable to ${action} site.`
+      return
+    }
+    storedMonitoringSite.value = response.data
+    if (!props.monitoringSiteId) emit('site-created')
+    closeDialog()
+  } catch (error) {
+    console.error(`Error trying to ${action} site`, error)
+    saveError.value = `Unable to ${action} site.`
+  } finally {
+    saving.value = false
+  }
 }
 
 function onMapLocationClicked(locationData: MonitoringSite) {
@@ -276,8 +306,6 @@ onMounted(async () => {
   }
 })
 
-onUnmounted(() => {
-})
 </script>
 
 <style scoped>
@@ -341,5 +369,10 @@ onUnmounted(() => {
   border-top: 1px solid var(--hs-border);
   background: var(--hs-surface);
   padding: var(--hs-space-12) var(--hs-space-16);
+}
+
+.site-form-error {
+  flex: 1 1 auto;
+  margin-inline-end: var(--hs-space-8);
 }
 </style>
