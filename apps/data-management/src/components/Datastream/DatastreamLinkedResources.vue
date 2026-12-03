@@ -331,4 +331,10 @@ async function download(resource: LinkedResource) {
 .datastream-resources__list li + li .datastream-resources__row {
   border-block-start: 1px solid var(--hs-border);
 }
+
+/* The panel's padding is the only space below the list. */
+.datastream-resources__list li:last-child .datastream-resources__row,
+.datastream-resources__list li:last-child :deep(.resource-details) {
+  padding-block-end: 0;
+}
 </style>

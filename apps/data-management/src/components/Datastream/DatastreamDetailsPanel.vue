@@ -565,9 +565,7 @@ defineExpose({ focusTitle })
   border-block: 1px solid var(--hs-border);
 }
 
-/* Tall enough that switching tabs doesn't make the page jump. */
 .datastream-details__body {
-  min-height: 18rem;
   padding: var(--hs-space-16);
 }
 

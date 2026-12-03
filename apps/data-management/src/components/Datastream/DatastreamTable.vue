@@ -829,9 +829,10 @@ const detailsIndex = computed(() =>
   items.value.findIndex(({ id }) => id === detailsId.value)
 )
 
-// The details take the list's place without moving the page: the section keeps
-// the list's height, and the details start at the top of the visible area. Going
-// back returns to the same spot in the list.
+// The details take the list's place without moving the page: the details start
+// at the top of the visible area, and the section keeps only as much of the
+// list's height as the page needs to stay put. Going back returns to the same
+// spot in the list.
 const heldHeight = ref(0)
 const detailsOffset = ref(0)
 const sectionStyle = computed(() => ({
@@ -869,10 +870,26 @@ function visibleOffset() {
   )
 }
 
-// Scrolling up carries the details along, so no gap opens above them.
+// Gives back the held height the page could still be scrolled through. A
+// shorter page would pull the view up; anything more is empty space.
+function releaseHeldHeight() {
+  const section = datastreamSectionElement()
+  if (!heldHeight.value || !section) return
+  const scroller = pageScroller()
+  const below =
+    scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight
+  heldHeight.value = Math.max(
+    0,
+    Math.min(heldHeight.value, Math.ceil(section.offsetHeight - below))
+  )
+}
+
+// Scrolling up carries the details along, so no gap opens above them, and lets
+// go of the held height, so scrolling back down ends with the details.
 function followScroll() {
   if (detailsOffset.value)
     detailsOffset.value = Math.min(detailsOffset.value, visibleOffset())
+  releaseHeldHeight()
 }
 
 onMounted(() =>
@@ -898,6 +915,7 @@ async function openDetails(id: string) {
   const { datastream: _highlight, ...query } = route.query
   await router.replace({ query: { ...query, details: id } })
   await nextTick()
+  releaseHeldHeight()
   // Stepping leaves focus on the arrow, so it can be pressed again.
   if (opening) detailsPanelRef.value?.focusTitle()
 }
