@@ -3903,7 +3903,21 @@ export interface components {
             features: components["schemas"]["GeoJSONFeature_DatastreamProperties_"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /** Links */
             links: components["schemas"]["Link"][];
@@ -3923,7 +3937,9 @@ export interface components {
             features: components["schemas"]["GeoJSONFeature_MonitoringSiteProperties_"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /** Links */
             links: components["schemas"]["Link"][];
@@ -3943,7 +3959,23 @@ export interface components {
             features: components["schemas"]["GeoJSONFeature_ObservationProperties_"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                datastreams?: components["schemas"]["DatastreamResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                resultQualifiers?: components["schemas"]["ResultQualifierResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /** Links */
             links: components["schemas"]["Link"][];
@@ -3963,7 +3995,9 @@ export interface components {
             features: components["schemas"]["GeoJSONFeature_WorkspaceProperties_"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                collaboratorRoles?: components["schemas"]["RoleResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                pendingTransferRecipients?: components["schemas"]["UserContactResponse"][];
             } | null;
             /** Links */
             links: components["schemas"]["Link"][];
@@ -3987,7 +4021,21 @@ export interface components {
             id: string;
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /** Links */
             links: components["schemas"]["Link"][];
@@ -4008,7 +4056,9 @@ export interface components {
             id: string;
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /** Links */
             links: components["schemas"]["Link"][];
@@ -4029,7 +4079,23 @@ export interface components {
             id: string;
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                datastreams?: components["schemas"]["DatastreamResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                resultQualifiers?: components["schemas"]["ResultQualifierResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /** Links */
             links: components["schemas"]["Link"][];
@@ -4050,7 +4116,9 @@ export interface components {
             id: string;
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                collaboratorRoles?: components["schemas"]["RoleResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                pendingTransferRecipients?: components["schemas"]["UserContactResponse"][];
             } | null;
             /** Links */
             links: components["schemas"]["Link"][];
@@ -4165,7 +4233,8 @@ export interface components {
             data: components["schemas"]["DataConnectionResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4178,7 +4247,10 @@ export interface components {
             data: components["schemas"]["DataProductTaskResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4191,7 +4263,23 @@ export interface components {
             data: components["schemas"]["DataProductTransformationResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                outputDatastreams?: components["schemas"]["DatastreamResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                ratingCurves?: components["schemas"]["RatingCurveResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -4204,7 +4292,21 @@ export interface components {
             data: components["schemas"]["DatastreamResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -4230,7 +4332,22 @@ export interface components {
             data: components["schemas"]["EtlMappingResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                targetDatastreams?: components["schemas"]["DatastreamResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -4243,7 +4360,9 @@ export interface components {
             data: components["schemas"]["EtlTaskResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                dataConnections?: components["schemas"]["DataConnectionResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4282,7 +4401,9 @@ export interface components {
             data: components["schemas"]["MethodResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4308,7 +4429,22 @@ export interface components {
             data: components["schemas"]["MonitoringRuleResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                datastreams?: components["schemas"]["DatastreamResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -4321,7 +4457,9 @@ export interface components {
             data: components["schemas"]["MonitoringSiteResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4347,7 +4485,10 @@ export interface components {
             data: components["schemas"]["MonitoringTaskResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4360,7 +4501,23 @@ export interface components {
             data: components["schemas"]["ObservationResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                datastreams?: components["schemas"]["DatastreamResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                resultQualifiers?: components["schemas"]["ResultQualifierResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -4373,7 +4530,9 @@ export interface components {
             data: components["schemas"]["ObservedPropertyResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4399,7 +4558,8 @@ export interface components {
             data: components["schemas"]["ProcessingLevelResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4412,7 +4572,23 @@ export interface components {
             data: components["schemas"]["QualityControlHistoryResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                managedDatastreams?: components["schemas"]["DatastreamResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                sourceDatastreams?: components["schemas"]["DatastreamResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -4451,7 +4627,10 @@ export interface components {
             data: components["schemas"]["RatingCurveResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4464,7 +4643,8 @@ export interface components {
             data: components["schemas"]["ResultQualifierResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4477,7 +4657,8 @@ export interface components {
             data: components["schemas"]["RoleResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4503,7 +4684,8 @@ export interface components {
             data: components["schemas"]["ServiceAccountResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4529,7 +4711,9 @@ export interface components {
             data: components["schemas"]["UnitResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4555,7 +4739,9 @@ export interface components {
             data: components["schemas"]["WorkspaceResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                collaboratorRoles?: components["schemas"]["RoleResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                pendingTransferRecipients?: components["schemas"]["UserContactResponse"][];
             } | null;
             /**
              * Links
@@ -6097,7 +6283,11 @@ export interface components {
             data: components["schemas"]["CollaboratorResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                roles?: components["schemas"]["RoleResponse"][];
+                serviceAccounts?: components["schemas"]["ServiceAccountContactResponse"][];
+                users?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6112,7 +6302,8 @@ export interface components {
             data: components["schemas"]["DataConnectionResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6127,7 +6318,10 @@ export interface components {
             data: components["schemas"]["DataProductTaskResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6142,7 +6336,23 @@ export interface components {
             data: components["schemas"]["DataProductTransformationResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                outputDatastreams?: components["schemas"]["DatastreamResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                ratingCurves?: components["schemas"]["RatingCurveResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -6157,7 +6367,21 @@ export interface components {
             data: components["schemas"]["DatastreamResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -6187,7 +6411,22 @@ export interface components {
             data: components["schemas"]["EtlMappingResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                targetDatastreams?: components["schemas"]["DatastreamResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -6202,7 +6441,9 @@ export interface components {
             data: components["schemas"]["EtlTaskResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                dataConnections?: components["schemas"]["DataConnectionResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6247,7 +6488,9 @@ export interface components {
             data: components["schemas"]["MethodResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6277,7 +6520,22 @@ export interface components {
             data: components["schemas"]["MonitoringRuleResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                datastreams?: components["schemas"]["DatastreamResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -6292,7 +6550,9 @@ export interface components {
             data: components["schemas"]["MonitoringSiteResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6322,7 +6582,10 @@ export interface components {
             data: components["schemas"]["MonitoringTaskResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6337,7 +6600,23 @@ export interface components {
             data: components["schemas"]["ObservationColumnResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                datastreams?: components["schemas"]["DatastreamResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                resultQualifiers?: components["schemas"]["ResultQualifierResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -6352,7 +6631,23 @@ export interface components {
             data: components["schemas"]["ObservationResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                datastreams?: components["schemas"]["DatastreamResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                resultQualifiers?: components["schemas"]["ResultQualifierResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -6367,7 +6662,23 @@ export interface components {
             data: components["schemas"]["ObservationRowResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                datastreams?: components["schemas"]["DatastreamResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                resultQualifiers?: components["schemas"]["ResultQualifierResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -6382,7 +6693,9 @@ export interface components {
             data: components["schemas"]["ObservedPropertyResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6412,7 +6725,8 @@ export interface components {
             data: components["schemas"]["ProcessingLevelResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6427,7 +6741,23 @@ export interface components {
             data: components["schemas"]["QualityControlHistoryResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                managedDatastreams?: components["schemas"]["DatastreamResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                sourceDatastreams?: components["schemas"]["DatastreamResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -6472,7 +6802,10 @@ export interface components {
             data: components["schemas"]["RatingCurveResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6487,7 +6820,8 @@ export interface components {
             data: components["schemas"]["ResultQualifierResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6502,7 +6836,8 @@ export interface components {
             data: components["schemas"]["RoleResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6532,7 +6867,8 @@ export interface components {
             data: components["schemas"]["ServiceAccountResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6562,7 +6898,9 @@ export interface components {
             data: components["schemas"]["UnitResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6592,7 +6930,9 @@ export interface components {
             data: components["schemas"]["WorkspaceResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                collaboratorRoles?: components["schemas"]["RoleResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                pendingTransferRecipients?: components["schemas"]["UserContactResponse"][];
             } | null;
             /**
              * Links
@@ -7516,6 +7856,19 @@ export interface components {
             /** Starttime */
             startTime?: string | null;
         };
+        /** ServiceAccountContactResponse */
+        ServiceAccountContactResponse: {
+            /** Email */
+            email: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description The item's unique identifier.
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
         /** ServiceAccountCreatedResponse */
         ServiceAccountCreatedResponse: {
             /**
@@ -8092,6 +8445,19 @@ export interface components {
              * @default []
              */
             sortby: ("name" | "-name" | "+name")[];
+        };
+        /** VocabularyResponse */
+        VocabularyResponse: {
+            /** Description */
+            description?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description The item's unique identifier.
+             */
+            id: string;
+            /** Name */
+            name: string;
         };
         /** WorkspaceItemQueryParameters */
         WorkspaceItemQueryParameters: {

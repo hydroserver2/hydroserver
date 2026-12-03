@@ -4652,9 +4652,98 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "aggregationStatistics": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreamStatuses": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methodTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methods": {
+                    "items": {
+                      "$ref": "#/components/schemas/MethodResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ObservedPropertyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedPropertyTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "processingLevels": {
+                    "items": {
+                      "$ref": "#/components/schemas/ProcessingLevelResponse"
+                    },
+                    "type": "array"
+                  },
+                  "sampledMediums": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "unitTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "units": {
+                    "items": {
+                      "$ref": "#/components/schemas/UnitResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  },
+                  "zReferences": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -4714,9 +4803,26 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -4776,9 +4882,110 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "aggregationStatistics": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreamStatuses": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreams": {
+                    "items": {
+                      "$ref": "#/components/schemas/DatastreamResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methodTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methods": {
+                    "items": {
+                      "$ref": "#/components/schemas/MethodResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ObservedPropertyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedPropertyTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "processingLevels": {
+                    "items": {
+                      "$ref": "#/components/schemas/ProcessingLevelResponse"
+                    },
+                    "type": "array"
+                  },
+                  "resultQualifiers": {
+                    "items": {
+                      "$ref": "#/components/schemas/ResultQualifierResponse"
+                    },
+                    "type": "array"
+                  },
+                  "sampledMediums": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "unitTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "units": {
+                    "items": {
+                      "$ref": "#/components/schemas/UnitResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  },
+                  "zReferences": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -4838,9 +5045,26 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "collaboratorRoles": {
+                    "items": {
+                      "$ref": "#/components/schemas/RoleResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "pendingTransferRecipients": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -4938,9 +5162,98 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "aggregationStatistics": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreamStatuses": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methodTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methods": {
+                    "items": {
+                      "$ref": "#/components/schemas/MethodResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ObservedPropertyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedPropertyTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "processingLevels": {
+                    "items": {
+                      "$ref": "#/components/schemas/ProcessingLevelResponse"
+                    },
+                    "type": "array"
+                  },
+                  "sampledMediums": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "unitTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "units": {
+                    "items": {
+                      "$ref": "#/components/schemas/UnitResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  },
+                  "zReferences": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -5027,9 +5340,26 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -5116,9 +5446,110 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "aggregationStatistics": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreamStatuses": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreams": {
+                    "items": {
+                      "$ref": "#/components/schemas/DatastreamResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methodTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methods": {
+                    "items": {
+                      "$ref": "#/components/schemas/MethodResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ObservedPropertyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedPropertyTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "processingLevels": {
+                    "items": {
+                      "$ref": "#/components/schemas/ProcessingLevelResponse"
+                    },
+                    "type": "array"
+                  },
+                  "resultQualifiers": {
+                    "items": {
+                      "$ref": "#/components/schemas/ResultQualifierResponse"
+                    },
+                    "type": "array"
+                  },
+                  "sampledMediums": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "unitTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "units": {
+                    "items": {
+                      "$ref": "#/components/schemas/UnitResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  },
+                  "zReferences": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -5205,9 +5636,26 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "collaboratorRoles": {
+                    "items": {
+                      "$ref": "#/components/schemas/RoleResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "pendingTransferRecipients": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -5616,9 +6064,20 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -5651,9 +6110,32 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -5686,9 +6168,110 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "aggregationStatistics": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreamStatuses": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methodTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methods": {
+                    "items": {
+                      "$ref": "#/components/schemas/MethodResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ObservedPropertyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedPropertyTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "outputDatastreams": {
+                    "items": {
+                      "$ref": "#/components/schemas/DatastreamResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "processingLevels": {
+                    "items": {
+                      "$ref": "#/components/schemas/ProcessingLevelResponse"
+                    },
+                    "type": "array"
+                  },
+                  "ratingCurves": {
+                    "items": {
+                      "$ref": "#/components/schemas/RatingCurveResponse"
+                    },
+                    "type": "array"
+                  },
+                  "sampledMediums": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "unitTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "units": {
+                    "items": {
+                      "$ref": "#/components/schemas/UnitResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  },
+                  "zReferences": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -5721,9 +6304,98 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "aggregationStatistics": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreamStatuses": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methodTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methods": {
+                    "items": {
+                      "$ref": "#/components/schemas/MethodResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ObservedPropertyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedPropertyTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "processingLevels": {
+                    "items": {
+                      "$ref": "#/components/schemas/ProcessingLevelResponse"
+                    },
+                    "type": "array"
+                  },
+                  "sampledMediums": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "unitTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "units": {
+                    "items": {
+                      "$ref": "#/components/schemas/UnitResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  },
+                  "zReferences": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -5791,9 +6463,104 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "aggregationStatistics": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreamStatuses": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methodTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methods": {
+                    "items": {
+                      "$ref": "#/components/schemas/MethodResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ObservedPropertyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedPropertyTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "processingLevels": {
+                    "items": {
+                      "$ref": "#/components/schemas/ProcessingLevelResponse"
+                    },
+                    "type": "array"
+                  },
+                  "sampledMediums": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "targetDatastreams": {
+                    "items": {
+                      "$ref": "#/components/schemas/DatastreamResponse"
+                    },
+                    "type": "array"
+                  },
+                  "unitTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "units": {
+                    "items": {
+                      "$ref": "#/components/schemas/UnitResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  },
+                  "zReferences": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -5826,9 +6593,26 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "dataConnections": {
+                    "items": {
+                      "$ref": "#/components/schemas/DataConnectionResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -5931,9 +6715,26 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "methodTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -6001,9 +6802,104 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "aggregationStatistics": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreamStatuses": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreams": {
+                    "items": {
+                      "$ref": "#/components/schemas/DatastreamResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methodTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methods": {
+                    "items": {
+                      "$ref": "#/components/schemas/MethodResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ObservedPropertyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedPropertyTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "processingLevels": {
+                    "items": {
+                      "$ref": "#/components/schemas/ProcessingLevelResponse"
+                    },
+                    "type": "array"
+                  },
+                  "sampledMediums": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "unitTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "units": {
+                    "items": {
+                      "$ref": "#/components/schemas/UnitResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  },
+                  "zReferences": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -6036,9 +6932,26 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -6106,9 +7019,32 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -6141,9 +7077,110 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "aggregationStatistics": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreamStatuses": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreams": {
+                    "items": {
+                      "$ref": "#/components/schemas/DatastreamResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methodTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methods": {
+                    "items": {
+                      "$ref": "#/components/schemas/MethodResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ObservedPropertyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedPropertyTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "processingLevels": {
+                    "items": {
+                      "$ref": "#/components/schemas/ProcessingLevelResponse"
+                    },
+                    "type": "array"
+                  },
+                  "resultQualifiers": {
+                    "items": {
+                      "$ref": "#/components/schemas/ResultQualifierResponse"
+                    },
+                    "type": "array"
+                  },
+                  "sampledMediums": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "unitTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "units": {
+                    "items": {
+                      "$ref": "#/components/schemas/UnitResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  },
+                  "zReferences": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -6176,9 +7213,26 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "observedPropertyTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -6246,9 +7300,20 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -6281,9 +7346,110 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "aggregationStatistics": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreamStatuses": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "managedDatastreams": {
+                    "items": {
+                      "$ref": "#/components/schemas/DatastreamResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methodTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methods": {
+                    "items": {
+                      "$ref": "#/components/schemas/MethodResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ObservedPropertyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedPropertyTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "processingLevels": {
+                    "items": {
+                      "$ref": "#/components/schemas/ProcessingLevelResponse"
+                    },
+                    "type": "array"
+                  },
+                  "sampledMediums": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "sourceDatastreams": {
+                    "items": {
+                      "$ref": "#/components/schemas/DatastreamResponse"
+                    },
+                    "type": "array"
+                  },
+                  "unitTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "units": {
+                    "items": {
+                      "$ref": "#/components/schemas/UnitResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  },
+                  "zReferences": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -6386,9 +7552,32 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -6421,9 +7610,20 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -6456,9 +7656,20 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -6526,9 +7737,20 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -6596,9 +7818,26 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "unitTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -6666,9 +7905,26 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "collaboratorRoles": {
+                    "items": {
+                      "$ref": "#/components/schemas/RoleResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "pendingTransferRecipients": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -11220,9 +12476,38 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "roles": {
+                    "items": {
+                      "$ref": "#/components/schemas/RoleResponse"
+                    },
+                    "type": "array"
+                  },
+                  "serviceAccounts": {
+                    "items": {
+                      "$ref": "#/components/schemas/ServiceAccountContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "users": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -11263,9 +12548,20 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -11306,9 +12602,32 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -11349,9 +12668,110 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "aggregationStatistics": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreamStatuses": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methodTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methods": {
+                    "items": {
+                      "$ref": "#/components/schemas/MethodResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ObservedPropertyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedPropertyTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "outputDatastreams": {
+                    "items": {
+                      "$ref": "#/components/schemas/DatastreamResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "processingLevels": {
+                    "items": {
+                      "$ref": "#/components/schemas/ProcessingLevelResponse"
+                    },
+                    "type": "array"
+                  },
+                  "ratingCurves": {
+                    "items": {
+                      "$ref": "#/components/schemas/RatingCurveResponse"
+                    },
+                    "type": "array"
+                  },
+                  "sampledMediums": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "unitTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "units": {
+                    "items": {
+                      "$ref": "#/components/schemas/UnitResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  },
+                  "zReferences": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -11392,9 +12812,98 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "aggregationStatistics": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreamStatuses": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methodTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methods": {
+                    "items": {
+                      "$ref": "#/components/schemas/MethodResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ObservedPropertyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedPropertyTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "processingLevels": {
+                    "items": {
+                      "$ref": "#/components/schemas/ProcessingLevelResponse"
+                    },
+                    "type": "array"
+                  },
+                  "sampledMediums": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "unitTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "units": {
+                    "items": {
+                      "$ref": "#/components/schemas/UnitResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  },
+                  "zReferences": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -11478,9 +12987,104 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "aggregationStatistics": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreamStatuses": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methodTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methods": {
+                    "items": {
+                      "$ref": "#/components/schemas/MethodResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ObservedPropertyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedPropertyTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "processingLevels": {
+                    "items": {
+                      "$ref": "#/components/schemas/ProcessingLevelResponse"
+                    },
+                    "type": "array"
+                  },
+                  "sampledMediums": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "targetDatastreams": {
+                    "items": {
+                      "$ref": "#/components/schemas/DatastreamResponse"
+                    },
+                    "type": "array"
+                  },
+                  "unitTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "units": {
+                    "items": {
+                      "$ref": "#/components/schemas/UnitResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  },
+                  "zReferences": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -11521,9 +13125,26 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "dataConnections": {
+                    "items": {
+                      "$ref": "#/components/schemas/DataConnectionResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -11650,9 +13271,26 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "methodTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -11736,9 +13374,104 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "aggregationStatistics": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreamStatuses": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreams": {
+                    "items": {
+                      "$ref": "#/components/schemas/DatastreamResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methodTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methods": {
+                    "items": {
+                      "$ref": "#/components/schemas/MethodResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ObservedPropertyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedPropertyTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "processingLevels": {
+                    "items": {
+                      "$ref": "#/components/schemas/ProcessingLevelResponse"
+                    },
+                    "type": "array"
+                  },
+                  "sampledMediums": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "unitTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "units": {
+                    "items": {
+                      "$ref": "#/components/schemas/UnitResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  },
+                  "zReferences": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -11779,9 +13512,26 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -11865,9 +13615,32 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -11908,9 +13681,110 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "aggregationStatistics": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreamStatuses": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreams": {
+                    "items": {
+                      "$ref": "#/components/schemas/DatastreamResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methodTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methods": {
+                    "items": {
+                      "$ref": "#/components/schemas/MethodResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ObservedPropertyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedPropertyTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "processingLevels": {
+                    "items": {
+                      "$ref": "#/components/schemas/ProcessingLevelResponse"
+                    },
+                    "type": "array"
+                  },
+                  "resultQualifiers": {
+                    "items": {
+                      "$ref": "#/components/schemas/ResultQualifierResponse"
+                    },
+                    "type": "array"
+                  },
+                  "sampledMediums": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "unitTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "units": {
+                    "items": {
+                      "$ref": "#/components/schemas/UnitResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  },
+                  "zReferences": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -11951,9 +13825,110 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "aggregationStatistics": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreamStatuses": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreams": {
+                    "items": {
+                      "$ref": "#/components/schemas/DatastreamResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methodTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methods": {
+                    "items": {
+                      "$ref": "#/components/schemas/MethodResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ObservedPropertyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedPropertyTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "processingLevels": {
+                    "items": {
+                      "$ref": "#/components/schemas/ProcessingLevelResponse"
+                    },
+                    "type": "array"
+                  },
+                  "resultQualifiers": {
+                    "items": {
+                      "$ref": "#/components/schemas/ResultQualifierResponse"
+                    },
+                    "type": "array"
+                  },
+                  "sampledMediums": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "unitTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "units": {
+                    "items": {
+                      "$ref": "#/components/schemas/UnitResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  },
+                  "zReferences": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -11994,9 +13969,110 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "aggregationStatistics": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreamStatuses": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreams": {
+                    "items": {
+                      "$ref": "#/components/schemas/DatastreamResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methodTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methods": {
+                    "items": {
+                      "$ref": "#/components/schemas/MethodResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ObservedPropertyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedPropertyTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "processingLevels": {
+                    "items": {
+                      "$ref": "#/components/schemas/ProcessingLevelResponse"
+                    },
+                    "type": "array"
+                  },
+                  "resultQualifiers": {
+                    "items": {
+                      "$ref": "#/components/schemas/ResultQualifierResponse"
+                    },
+                    "type": "array"
+                  },
+                  "sampledMediums": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "unitTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "units": {
+                    "items": {
+                      "$ref": "#/components/schemas/UnitResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  },
+                  "zReferences": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -12037,9 +14113,26 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "observedPropertyTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -12123,9 +14216,20 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -12166,9 +14270,110 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "aggregationStatistics": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "datastreamStatuses": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "managedDatastreams": {
+                    "items": {
+                      "$ref": "#/components/schemas/DatastreamResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methodTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "methods": {
+                    "items": {
+                      "$ref": "#/components/schemas/MethodResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/ObservedPropertyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "observedPropertyTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "processingLevels": {
+                    "items": {
+                      "$ref": "#/components/schemas/ProcessingLevelResponse"
+                    },
+                    "type": "array"
+                  },
+                  "sampledMediums": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "sourceDatastreams": {
+                    "items": {
+                      "$ref": "#/components/schemas/DatastreamResponse"
+                    },
+                    "type": "array"
+                  },
+                  "unitTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "units": {
+                    "items": {
+                      "$ref": "#/components/schemas/UnitResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  },
+                  "zReferences": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -12295,9 +14500,32 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "monitoringSiteTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "monitoringSites": {
+                    "items": {
+                      "$ref": "#/components/schemas/MonitoringSiteResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -12338,9 +14566,20 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -12381,9 +14620,20 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -12467,9 +14717,20 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -12553,9 +14814,26 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "unitTypes": {
+                    "items": {
+                      "$ref": "#/components/schemas/VocabularyResponse"
+                    },
+                    "type": "array"
+                  },
+                  "workspaces": {
+                    "items": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -12639,9 +14917,26 @@
           "included": {
             "anyOf": [
               {
-                "additionalProperties": {
-                  "items": {},
-                  "type": "array"
+                "description": "Related resources requested with include, by type.",
+                "properties": {
+                  "collaboratorRoles": {
+                    "items": {
+                      "$ref": "#/components/schemas/RoleResponse"
+                    },
+                    "type": "array"
+                  },
+                  "owners": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  },
+                  "pendingTransferRecipients": {
+                    "items": {
+                      "$ref": "#/components/schemas/UserContactResponse"
+                    },
+                    "type": "array"
+                  }
                 },
                 "type": "object"
               },
@@ -15443,6 +17738,31 @@
         "title": "ScheduleResponse",
         "type": "object"
       },
+      "ServiceAccountContactResponse": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "description": "The item's unique identifier.",
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email"
+        ],
+        "title": "ServiceAccountContactResponse",
+        "type": "object"
+      },
       "ServiceAccountCreatedResponse": {
         "properties": {
           "id": {
@@ -17037,6 +19357,38 @@
           }
         },
         "title": "VocabularyQueryParameters",
+        "type": "object"
+      },
+      "VocabularyResponse": {
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "description": "The item's unique identifier.",
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 255,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "VocabularyResponse",
         "type": "object"
       },
       "WorkspaceItemQueryParameters": {

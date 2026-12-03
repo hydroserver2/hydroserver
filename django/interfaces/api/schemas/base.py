@@ -132,12 +132,14 @@ def comma_array_schema(literal_type: Any) -> dict:
 
 
 INCLUDE_MAX_DEPTH = 3
+INCLUDE_BUCKETS_KEY = "x-include-buckets"
 
 
 class IncludePaths:
     """
     Annotation for an include parameter: validates its relationship paths (JSON:API, e.g. datastream.unit) against a
-    collection's include relations, and documents them as the parameter's enum. A relation names the include
+    collection's include relations, and documents them as the parameter's enum, with the buckets they return under
+    INCLUDE_BUCKETS_KEY for the response's included resources. A relation names the include
     relations of the resources it returns by import path ("includes"), so the paths are generated on first use: up to
     INCLUDE_MAX_DEPTH steps, leaving out steps back to a resource type already in the path, and relations marked
     "nested": False after the first step.
@@ -147,19 +149,21 @@ class IncludePaths:
         self.relations = relations
 
     @cached_property
-    def paths(self) -> list[str]:
-        def walk(relations: dict, prefix: str, seen: tuple[dict, ...]) -> Iterator[str]:
+    def paths(self) -> dict[str, dict]:
+        """The allowed paths, each with the relation it ends on."""
+
+        def walk(relations: dict, prefix: str, seen: tuple[dict, ...]) -> Iterator[tuple[str, dict]]:
             for name, config in relations.items():
                 target = import_string(config["includes"]) if "includes" in config else None
                 if (prefix and config.get("nested") is False) or any(target is visited for visited in seen):
                     continue
 
-                yield f"{prefix}{name}"
+                yield f"{prefix}{name}", config
 
                 if target is not None and prefix.count(".") + 1 < INCLUDE_MAX_DEPTH:
                     yield from walk(target, f"{prefix}{name}.", (*seen, target))
 
-        return list(walk(self.relations, "", (self.relations,)))
+        return dict(walk(self.relations, "", (self.relations,)))
 
     def __get_pydantic_core_schema__(self, source: Any, handler: GetCoreSchemaHandler) -> core_schema.CoreSchema:
         def validate(value: Optional[list[str]]) -> Optional[list[str]]:
@@ -172,7 +176,16 @@ class IncludePaths:
         return core_schema.no_info_after_validator_function(validate, handler(source))
 
     def __get_pydantic_json_schema__(self, schema: core_schema.CoreSchema, handler: GetJsonSchemaHandler) -> dict:
-        return comma_array_schema(Literal[*self.paths])
+        buckets = {}
+        for config in self.paths.values():
+            response_schema = config["response_schema"]
+            buckets[config["bucket"]] = (
+                response_schema
+                if isinstance(response_schema, str)
+                else f"{response_schema.__module__}.{response_schema.__qualname__}"
+            )
+
+        return {**comma_array_schema(Literal[*self.paths]), INCLUDE_BUCKETS_KEY: buckets}
 
 
 def sortby_array_schema(literal_type: Any) -> dict:
