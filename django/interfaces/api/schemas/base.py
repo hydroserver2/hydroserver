@@ -1,9 +1,12 @@
 import copy
 import uuid
 
-from typing import Optional, Any, Union, Annotated, Generic, Literal, TypeVar, get_args, get_origin
+from functools import cached_property
+from typing import Optional, Any, Union, Annotated, Generic, Iterator, Literal, TypeVar, get_args, get_origin
+from django.utils.module_loading import import_string
 from ninja import Schema, Query
 from pydantic.alias_generators import to_camel
+from pydantic_core import core_schema
 from pydantic import (
     AfterValidator,
     AliasGenerator,
@@ -11,6 +14,8 @@ from pydantic import (
     BeforeValidator,
     ConfigDict,
     Field,
+    GetCoreSchemaHandler,
+    GetJsonSchemaHandler,
     ValidationInfo,
     field_validator,
     model_serializer,
@@ -124,6 +129,50 @@ def comma_array_schema(literal_type: Any) -> dict:
         "style": "form",
         "explode": False,
     }
+
+
+INCLUDE_MAX_DEPTH = 3
+
+
+class IncludePaths:
+    """
+    Annotation for an include parameter: validates its relationship paths (JSON:API, e.g. datastream.unit) against a
+    collection's include relations, and documents them as the parameter's enum. A relation names the include
+    relations of the resources it returns by import path ("includes"), so the paths are generated on first use: up to
+    INCLUDE_MAX_DEPTH steps, leaving out steps back to a resource type already in the path, and relations marked
+    "nested": False after the first step.
+    """
+
+    def __init__(self, relations: dict):
+        self.relations = relations
+
+    @cached_property
+    def paths(self) -> list[str]:
+        def walk(relations: dict, prefix: str, seen: tuple[dict, ...]) -> Iterator[str]:
+            for name, config in relations.items():
+                target = import_string(config["includes"]) if "includes" in config else None
+                if (prefix and config.get("nested") is False) or any(target is visited for visited in seen):
+                    continue
+
+                yield f"{prefix}{name}"
+
+                if target is not None and prefix.count(".") + 1 < INCLUDE_MAX_DEPTH:
+                    yield from walk(target, f"{prefix}{name}.", (*seen, target))
+
+        return list(walk(self.relations, "", (self.relations,)))
+
+    def __get_pydantic_core_schema__(self, source: Any, handler: GetCoreSchemaHandler) -> core_schema.CoreSchema:
+        def validate(value: Optional[list[str]]) -> Optional[list[str]]:
+            unknown = [path for path in value or () if path not in self.paths]
+            if unknown:
+                raise ValueError(f"Unsupported include paths: {', '.join(unknown)}.")
+
+            return value
+
+        return core_schema.no_info_after_validator_function(validate, handler(source))
+
+    def __get_pydantic_json_schema__(self, schema: core_schema.CoreSchema, handler: GetJsonSchemaHandler) -> dict:
+        return comma_array_schema(Literal[*self.paths])
 
 
 def sortby_array_schema(literal_type: Any) -> dict:

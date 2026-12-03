@@ -129,7 +129,7 @@ class DataConnectionAPIService(SchedulingService, APIService):
         return {
             "data": DataConnectionResponse.model_validate(data_connection),
             "included": self.resolve_includes(
-                [data_connection], requested_includes, self.INCLUDE_RELATIONS
+                [data_connection], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -181,7 +181,7 @@ class DataConnectionAPIService(SchedulingService, APIService):
             "data": [DataConnectionResponse.model_validate(c) for c in connections],
             "meta": meta,
             "included": self.resolve_includes(
-                connections, requested_includes, self.INCLUDE_RELATIONS
+                connections, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

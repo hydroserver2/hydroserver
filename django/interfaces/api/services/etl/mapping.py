@@ -112,7 +112,7 @@ class EtlMappingAPIService(APIService):
             "data": [EtlMappingResponse.model_validate(m) for m in mappings],
             "meta": meta,
             "included": self.resolve_includes(
-                mappings, requested_includes, self.INCLUDE_RELATIONS
+                mappings, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -136,7 +136,7 @@ class EtlMappingAPIService(APIService):
         return {
             "data": EtlMappingResponse.model_validate(mapping),
             "included": self.resolve_includes(
-                [mapping], requested_includes, self.INCLUDE_RELATIONS
+                [mapping], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

@@ -98,7 +98,7 @@ class MonitoringTaskAPIService(TaskService[MonitoringTask], APIService):
         return {
             "data": MonitoringTaskResponse.model_validate(task),
             "included": self.resolve_includes(
-                [task], requested_includes, self.INCLUDE_RELATIONS
+                [task], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -206,7 +206,7 @@ class MonitoringTaskAPIService(TaskService[MonitoringTask], APIService):
             "data": [MonitoringTaskResponse.model_validate(task) for task in tasks],
             "meta": meta,
             "included": self.resolve_includes(
-                tasks, requested_includes, self.INCLUDE_RELATIONS
+                tasks, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

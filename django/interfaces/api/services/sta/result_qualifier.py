@@ -91,7 +91,7 @@ class ResultQualifierAPIService(APIService):
             "data": [self.response_schema.model_validate(term) for term in terms],
             "meta": meta,
             "included": self.resolve_includes(
-                terms, requested_includes, self.INCLUDE_RELATIONS
+                terms, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -112,7 +112,7 @@ class ResultQualifierAPIService(APIService):
         return {
             "data": self.response_schema.model_validate(term),
             "included": self.resolve_includes(
-                [term], requested_includes, self.INCLUDE_RELATIONS
+                [term], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

@@ -234,7 +234,7 @@ class ObservationAPIService(APIService):
         response["X-Checksum"] = self.generate_checksum(checksum_uuid, meta.number_matched)
 
         if profile in ("row", "column"):
-            return self.grouped_values(queryset, meta, profile, properties, requested_includes)
+            return self.grouped_values(queryset, meta, profile, properties, include, principal)
 
         if requested_includes:
             observations = list(queryset.all())
@@ -245,7 +245,7 @@ class ObservationAPIService(APIService):
                 ],
                 "meta": meta,
                 "included": self.resolve_includes(
-                    observations, requested_includes, self.INCLUDE_RELATIONS
+                    observations, include, self.INCLUDE_RELATIONS, principal
                 ),
             }
 
@@ -278,7 +278,8 @@ class ObservationAPIService(APIService):
         meta,
         profile: Literal["row", "column"],
         properties: Optional[list[str]],
-        requested_includes: set[str],
+        include: Optional[list[str]],
+        principal: User | ServiceAccount | AnonymousPrincipal,
     ):
         """
         A page of observations as groups of their selected property values per datastream, in the order each
@@ -291,7 +292,7 @@ class ObservationAPIService(APIService):
         with_workspace = properties is None or "workspaceId" in properties
         included = None
 
-        if requested_includes:
+        if include:
             observations = list(queryset)
             entries = (
                 (
@@ -301,7 +302,7 @@ class ObservationAPIService(APIService):
                 )
                 for observation in observations
             )
-            included = self.resolve_includes(observations, requested_includes, self.INCLUDE_RELATIONS)
+            included = self.resolve_includes(observations, include, self.INCLUDE_RELATIONS, principal)
         else:
             lookups = [
                 "datastream_id",
@@ -365,7 +366,7 @@ class ObservationAPIService(APIService):
         return {
             "data": ObservationResponse.model_validate(observation),
             "included": self.resolve_includes(
-                [observation], requested_includes, self.INCLUDE_RELATIONS
+                [observation], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
