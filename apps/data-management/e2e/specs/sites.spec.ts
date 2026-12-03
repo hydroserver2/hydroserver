@@ -1362,7 +1362,7 @@ test.describe('sites and workspaces', () => {
       ).toHaveCount(0)
 
     // Visitors can read everything but change nothing.
-    await expect(details.getByText('Time spacing', { exact: true })).toBeVisible()
+    await expect(details.getByText('Intended time spacing', { exact: true })).toBeVisible()
     await expect(
       details.getByRole('tab', { name: 'Metadata' })
     ).toHaveAttribute('aria-selected', 'true')
@@ -1606,6 +1606,24 @@ test.describe('sites and workspaces', () => {
     await expect(heading('Sensor 02')).toBeVisible()
     await expect(details.getByText('2 of 60')).toBeVisible()
     await details.getByRole('heading', { name: 'Method' }).waitFor()
+    // The datastream's own fields come first, then each linked record's.
+    const group = (title: string) =>
+      details
+        .locator('.datastream-details__group')
+        .filter({ has: page.getByRole('heading', { name: title, exact: true }) })
+    await expect(details.locator('.datastream-details__group h4')).toHaveText([
+      'General', 'Sampling', 'Observed property', 'Method', 'Unit',
+      'Processing level',
+    ])
+    await expect(group('General').locator('dt')).toHaveText([
+      'Name', 'Description', 'Type', 'Status', 'Observations',
+      'First observation', 'Last observation', 'Visibility', 'Data download',
+      'UUID',
+    ])
+    await expect(group('Sampling').locator('dt')).toHaveText([
+      'Sampled medium', 'Intended time spacing', 'Aggregation statistic',
+      'Aggregation interval', 'Nodata value',
+    ])
     // Every linked record lists all its fields, with a UUID to copy.
     for (const [title, labels] of Object.entries({
       'Observed property': ['Name', 'Type', 'Code', 'Definition', 'Description'],

@@ -158,27 +158,6 @@
             class="mb-4"
             aria-label="Loading datastream metadata"
           />
-          <p v-if="datastream.description" class="datastream-details__description">
-            {{ datastream.description }}
-          </p>
-          <dl class="datastream-details__facts">
-            <div v-for="fact in facts" :key="fact.label">
-              <dt>{{ fact.label }}</dt>
-              <dd>{{ fact.value }}</dd>
-            </div>
-            <div class="datastream-details__uuid">
-              <dt>Datastream UUID</dt>
-              <dd>
-                <span class="hs-font-data">{{ datastream.id }}</span>
-                <HsCopyButton
-                  :value="datastream.id"
-                  :label="name"
-                  @copied="Snackbar.success('Datastream UUID copied to clipboard')"
-                  @error="Snackbar.error('Failed to copy datastream UUID')"
-                />
-              </dd>
-            </div>
-          </dl>
           <section
             v-for="group in metadata"
             :key="group.title"
@@ -319,56 +298,25 @@ const sparklineKey = computed(
 )
 
 const spacing = (amount?: number | null, unit?: string | null) =>
-  amount ? `${amount} ${amount === 1 ? unit?.replace(/s$/, '') : unit}` : ''
+  amount == null
+    ? ''
+    : `${amount} ${amount === 1 ? unit?.replace(/s$/, '') : unit ?? ''}`
 
-type Item = { label: string; value: string }
-const present = (items: { label: string; value: unknown }[]): Item[] =>
-  items
-    .filter(({ value }) => value !== null && value !== undefined && value !== '')
-    .map(({ label, value }) => ({ label, value: String(value) }))
+type MetadataItem = { label: string; value: string; copy?: boolean }
+type Field = [label: string, value: string | number | null | undefined]
 
-// Most-asked first: what it measures, how, how often, and for how long.
-const facts = computed(() => {
-  const d = props.datastream
-  return present([
-    { label: 'Observed property', value: props.observedProperty?.name },
-    { label: 'Unit', value: d.unitName },
-    { label: 'Method', value: props.method?.name },
-    { label: 'Processing level', value: props.processingLevel?.name },
-    {
-      label: 'Time spacing',
-      value: spacing(d.intendedTimeSpacing, d.intendedTimeSpacingUnit),
-    },
-    {
-      label: 'Observations',
-      value: Number.isFinite(Number(d.valueCount))
-        ? Number(d.valueCount).toLocaleString()
-        : '',
-    },
-    {
-      label: 'First observation',
-      value: d.phenomenonBeginTime ? d.beginDate : '',
-    },
-    {
-      label: 'Last observation',
-      value: d.phenomenonEndTime ? d.endDate : '',
-    },
-    { label: 'Visibility', value: d.isPrivate ? 'Private' : 'Public' },
-    {
-      label: 'Data download',
-      value: d.isRestricted ? 'Restricted' : 'Allowed',
-    },
-  ])
-})
+// Every field is listed, so a blank one is plainly blank.
+const items = (fields: Field[]): MetadataItem[] =>
+  fields.map(([label, value]) => ({
+    label,
+    value: String(value ?? '').trim() || '–',
+  }))
 
-type MetadataItem = Item & { copy?: boolean }
-
-// Every field of a linked record, so a blank one is plainly blank.
 const linkedItems = (
   record: { id: string; workspaceId?: string | null },
-  fields: [label: string, value: string | null | undefined][]
+  fields: Field[]
 ): MetadataItem[] => [
-  ...fields.map(([label, value]) => ({ label, value: value?.trim() || '–' })),
+  ...items(fields),
   {
     label: 'Workspace',
     value: !record.workspaceId
@@ -383,30 +331,45 @@ const linkedItems = (
 const metadata = computed(() => {
   const d = props.datastream
   const { method, observedProperty: op, processingLevel: level, unit } = props
+  // The site, tags and linked resources are shown elsewhere on the page.
   const groups: { title: string; items: MetadataItem[] }[] = [
     {
-      title: 'Sampling',
+      title: 'General',
       items: [
-        ...present([
-          { label: 'Sampled medium', value: d.sampledMedium },
-          { label: 'Aggregation statistic', value: d.aggregationStatistic },
-          {
-            label: 'Aggregation interval',
-            value: spacing(
-              d.timeAggregationInterval,
-              d.timeAggregationIntervalUnit
-            ),
-          },
-          { label: 'Nodata value', value: d.noDataValue },
-          { label: 'Status', value: d.status },
-          {
-            label: 'Type',
-            value: DATASTREAM_TYPE_LABELS[d.type as DatastreamType] ?? d.type,
-          },
-          { label: 'Workspace', value: props.workspaceName },
+        ...items([
+          ['Name', d.name],
+          ['Description', d.description],
+          ['Type', DATASTREAM_TYPE_LABELS[d.type as DatastreamType] ?? d.type],
+          ['Status', d.status],
+          [
+            'Observations',
+            Number.isFinite(Number(d.valueCount))
+              ? Number(d.valueCount).toLocaleString()
+              : null,
+          ],
+          ['First observation', d.phenomenonBeginTime ? d.beginDate : null],
+          ['Last observation', d.phenomenonEndTime ? d.endDate : null],
+          ['Visibility', d.isPrivate ? 'Private' : 'Public'],
+          ['Data download', d.isRestricted ? 'Restricted' : 'Allowed'],
         ]),
-        { label: 'Workspace UUID', value: d.workspaceId, copy: true },
+        { label: 'UUID', value: d.id, copy: true },
       ],
+    },
+    {
+      title: 'Sampling',
+      items: items([
+        ['Sampled medium', d.sampledMedium],
+        [
+          'Intended time spacing',
+          spacing(d.intendedTimeSpacing, d.intendedTimeSpacingUnit),
+        ],
+        ['Aggregation statistic', d.aggregationStatistic],
+        [
+          'Aggregation interval',
+          spacing(d.timeAggregationInterval, d.timeAggregationIntervalUnit),
+        ],
+        ['Nodata value', d.noDataValue],
+      ]),
     },
   ]
   if (op)
@@ -608,19 +571,6 @@ defineExpose({ focusTitle })
   padding: var(--hs-space-16);
 }
 
-.datastream-details__description {
-  margin: 0 0 var(--hs-space-16);
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-
-.datastream-details__facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: var(--hs-space-12) var(--hs-space-16);
-  margin: 0;
-}
-
 .datastream-details dt {
   color: var(--hs-text-secondary);
 }
@@ -631,15 +581,6 @@ defineExpose({ focusTitle })
   overflow-wrap: anywhere;
 }
 
-.datastream-details__facts dd {
-  font-weight: var(--hs-font-weight-medium);
-}
-
-.datastream-details__uuid {
-  grid-column: 1 / -1;
-}
-
-.datastream-details__uuid dd,
 .datastream-details__copyable {
   display: flex;
   align-items: center;
@@ -648,6 +589,10 @@ defineExpose({ focusTitle })
 
 .datastream-details__group {
   margin-top: var(--hs-space-24);
+}
+
+.datastream-details__group:first-of-type {
+  margin-top: 0;
 }
 
 .datastream-details__group h4 {
@@ -672,10 +617,6 @@ defineExpose({ focusTitle })
 }
 
 @container site-datastreams (width < 40rem) {
-  .datastream-details__facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .datastream-details__metadata {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
