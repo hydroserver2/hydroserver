@@ -77,6 +77,17 @@ test.describe('sites and workspaces', () => {
     await expect(
       page.getByRole('link', { name: 'Visualize', exact: true })
     ).toBeVisible()
+
+    const cards = page.locator('[data-datastream-id]')
+    await expect(cards).toHaveCount(2)
+    await page
+      .getByRole('combobox', { name: 'Search datastreams' })
+      .fill(fixtures.metadata.publicAssignedUnit.name)
+    await expect(cards).toHaveCount(1)
+    await expect(cards.first()).toHaveAttribute(
+      'data-datastream-id',
+      fixtures.datastreams.public.id
+    )
   })
 
   test('owner can delete a datastream using the copied confirmation prompt', async ({
