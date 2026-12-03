@@ -1,6 +1,7 @@
 import uuid
 
 import pytest
+from django.core.files.storage import FileSystemStorage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.test.client import BOUNDARY, MULTIPART_CONTENT, encode_multipart
@@ -1171,6 +1172,47 @@ def test_update_monitoring_site_linked_resource_succeeds_for_name(client):
     assert not response.content
     linked_resources = client.get(_linked_resources_url(monitoring_site.id)).json()["data"]
     assert linked_resources[0]["name"] == "Updated Report"
+
+
+@pytest.mark.parametrize("replacement_name", ["report.pdf", "revised.pdf"])
+def test_replace_monitoring_site_linked_resource_file(
+    client, settings, monkeypatch, tmp_path, replacement_name
+):
+    settings.MEDIA_STORAGE_ENABLED = True
+    storage = FileSystemStorage(location=tmp_path, allow_overwrite=True)
+    monkeypatch.setattr(MonitoringSiteLinkedResource._meta.get_field("file"), "storage", storage)
+    owner = UserFactory()
+    site = MonitoringSiteFactory(workspace=WorkspaceFactory(owner=owner))
+    client.force_login(owner)
+    url = _linked_resources_url(site.id)
+    created = client.post(
+        url,
+        data={
+            "name": "Site Report",
+            "type": "Report",
+            "file": SimpleUploadedFile("report.pdf", b"original"),
+        },
+    )
+    assert created.status_code == 201
+    resource = MonitoringSiteLinkedResource.objects.get(pk=created.json()["id"])
+    original_key = resource.file.name
+    assert storage.exists(original_key)
+
+    response = client.patch(
+        f"{url}/{resource.id}",
+        data=encode_multipart(
+            BOUNDARY, {"file": SimpleUploadedFile(replacement_name, b"replacement")}
+        ),
+        content_type=MULTIPART_CONTENT,
+    )
+
+    assert response.status_code == 204
+    resource.refresh_from_db()
+    assert (resource.file.name == original_key) == (replacement_name == "report.pdf")
+    with resource.file.open("rb") as uploaded:
+        assert uploaded.read() == b"replacement"
+    if resource.file.name != original_key:
+        assert not storage.exists(original_key)
 
 
 def test_update_monitoring_site_linked_resource_returns_400_for_mode_switch(client):

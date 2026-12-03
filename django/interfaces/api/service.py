@@ -605,7 +605,8 @@ class APIService:
         linked_resource.full_clean()
         linked_resource.save()
 
-        if stored_file:
+        # Storage may overwrite the old object when the replacement has the same key.
+        if stored_file and stored_file.name != linked_resource.file.name:
             stored_file.delete(save=False)
 
     @staticmethod
