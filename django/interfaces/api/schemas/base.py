@@ -5,6 +5,7 @@ from functools import cached_property
 from typing import Optional, Any, Union, Annotated, Generic, Iterator, Literal, TypeVar, get_args, get_origin
 from django.utils.module_loading import import_string
 from ninja import Schema, Query
+from ninja.schema import DjangoGetter
 from pydantic.alias_generators import to_camel, to_snake
 from pydantic_core import core_schema
 from pydantic import (
@@ -17,6 +18,7 @@ from pydantic import (
     Field,
     GetCoreSchemaHandler,
     GetJsonSchemaHandler,
+    ModelWrapValidatorHandler,
     ValidationInfo,
     field_validator,
     model_serializer,
@@ -446,6 +448,25 @@ class NewItemId(Schema):
     id: Optional[uuid.UUID] = Field(None, description="The new item's identifier. Generated if omitted.")
 
 
+class AttributeGetter(DjangoGetter):
+    """
+    django-ninja's DjangoGetter without its fallback to Django's template Variable.resolve for an attribute the
+    object doesn't have. Response schemas try a field's camelCase alias before its name, so for a model instance the
+    alias misses on every field of every item, and the fallback calls dir() on each miss. Without dots in the key, the
+    fallback can only find a value by indexing, so it's kept for objects that support indexing, as are dicts and
+    resolvers.
+    """
+
+    __slots__ = ()
+
+    def __getattr__(self, key: str) -> Any:
+        obj = self._obj
+        if key in self._schema_cls._ninja_resolvers or isinstance(obj, dict) or hasattr(type(obj), "__getitem__"):
+            return super().__getattr__(key)
+
+        return self._convert_result(getattr(obj, key))
+
+
 class BaseGetResponse(Schema):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -453,6 +474,23 @@ class BaseGetResponse(Schema):
         alias_generator=to_camel,
         field_title_generator=human_title,
     )
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def _run_root_validator(cls, values: Any, handler: ModelWrapValidatorHandler, info: ValidationInfo) -> Any:
+        """
+        Overrides django-ninja's root validator. A value that is already an instance of the schema, such as a service
+        that returns XResponse.model_validate(obj), is returned as it is: wrapped in a getter, pydantic wouldn't
+        recognise it and would validate it in full again. Other values are read through AttributeGetter.
+        """
+
+        if isinstance(values, cls):
+            return values
+
+        if cls.model_config.get("extra") == "forbid" or cls.model_config.get("validate_assignment", False):
+            handler(values)
+
+        return handler(AttributeGetter(values, cls, info.context))
 
 
 class CreatedResponse(ItemId):
