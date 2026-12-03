@@ -23,12 +23,9 @@ async function addSiteTag(page: Page, key: string, value: string) {
   if (await editTags.isVisible()) await editTags.click()
   await page.getByTestId('add-site-tag-button').click()
   const form = page.getByTestId('site-tag-form')
-  const keyField = form.getByRole('combobox', { name: 'Key' })
-  await keyField.fill(key)
-  await keyField.press('Enter')
-  const valueField = form.getByRole('combobox', { name: 'Value' })
-  await valueField.fill(value)
-  await valueField.press('Enter')
+  // Fill and click Save tag; Enter in a field would also submit the form.
+  await form.getByRole('combobox', { name: 'Key' }).fill(key)
+  await form.getByRole('combobox', { name: 'Value' }).fill(value)
   await form.getByRole('button', { name: 'Save tag' }).click()
   await expect(form).toHaveCount(0)
 }
@@ -601,9 +598,7 @@ test.describe('sites and workspaces', () => {
     // Editing a tag changes only its value, and saves on its own.
     await page.getByRole('button', { name: 'Edit tag E2E-Live' }).click()
     const editTagForm = page.getByTestId('site-tag-form')
-    const editValue = editTagForm.getByRole('combobox', { name: 'Value' })
-    await editValue.fill('Edited')
-    await editValue.press('Enter')
+    await editTagForm.getByRole('combobox', { name: 'Value' }).fill('Edited')
     await editTagForm.getByRole('button', { name: 'Save tag' }).click()
     await expect(page.getByTestId('site-tag-E2E-Live')).toContainText('Edited')
     await page.getByTestId('done-site-tags-button').click()

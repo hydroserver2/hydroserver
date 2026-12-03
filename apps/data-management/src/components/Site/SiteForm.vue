@@ -53,6 +53,7 @@
                 <v-col cols="12"
                   ><v-textarea
                     label="Site description *"
+                    rows="7"
                     v-model="monitoringSite.description"
                     :rules="rules.requiredDescription"
                 /></v-col>
@@ -65,26 +66,8 @@
                   />
                 </v-col>
               </v-row>
-              <v-row no-gutters class="pt-2">
-                <v-col>
-                  <v-switch
-                    v-model="includeDataDisclaimer"
-                    color="primary"
-                    hide-details
-                    label="Include a data disclaimer for this site"
-                  ></v-switch>
-                </v-col>
-              </v-row>
-              <v-row v-if="includeDataDisclaimer" no-gutters>
-                <v-col>
-                  <v-textarea
-                    v-model="monitoringSite.dataDisclaimer"
-                    color="primary"
-                  ></v-textarea>
-                </v-col>
-              </v-row>
             </v-col>
-            <v-col cols="12" md="6">
+            <v-col cols="12" md="6" class="site-form-location">
               <h6 class="hs-text-md my-4">Site location</h6>
               <v-row>
                 <v-col cols="12" sm="6">
@@ -158,6 +141,29 @@
                       <span>{{ monitoringSite.country }}</span>
                     </template></v-autocomplete
                   >
+                </v-col>
+              </v-row>
+              <v-row no-gutters class="pt-2">
+                <!-- The switch track overhangs its box by 4px; ps-1 lines it up with the fields. -->
+                <v-col class="ps-1">
+                  <v-switch
+                    v-model="includeDataDisclaimer"
+                    color="primary"
+                    hide-details
+                    label="Include a data disclaimer for this site"
+                  ></v-switch>
+                </v-col>
+              </v-row>
+              <v-row
+                v-if="includeDataDisclaimer"
+                no-gutters
+                class="site-form-disclaimer"
+              >
+                <v-col>
+                  <v-textarea
+                    v-model="monitoringSite.dataDisclaimer"
+                    color="primary"
+                  ></v-textarea>
                 </v-col>
               </v-row>
             </v-col>
@@ -295,6 +301,40 @@ onUnmounted(() => {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/* Side by side, the disclaimer box stretches to the bottom of the left
+   column so the two halves of the form end on the same line. */
+@media (min-width: 960px) {
+  .site-form-location {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* v-row grows by default; keep the location fields at their natural
+     spacing so only the disclaimer box stretches. */
+  .site-form-location > .v-row {
+    flex: 0 0 auto;
+  }
+
+  .site-form-location > .site-form-disclaimer {
+    flex: 1 1 auto;
+  }
+
+  .site-form-disclaimer > .v-col {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .site-form-disclaimer :deep(.v-textarea) {
+    flex: 1 1 auto;
+    grid-template-rows: 1fr auto;
+  }
+
+  .site-form-disclaimer :deep(.v-input__control),
+  .site-form-disclaimer :deep(.v-field) {
+    height: 100%;
+  }
 }
 
 .site-form-actions {
