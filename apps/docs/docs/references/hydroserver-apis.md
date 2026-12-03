@@ -1,6 +1,5 @@
 ---
 v1Notice: true
-playgroundNotice: true
 ---
 
 # HydroServer APIs

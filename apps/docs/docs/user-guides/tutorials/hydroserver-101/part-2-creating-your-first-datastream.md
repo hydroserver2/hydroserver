@@ -1,6 +1,5 @@
 ---
 v1Notice: true
-playgroundNotice: true
 ---
 
 # Part 2: Creating Your First Datastream

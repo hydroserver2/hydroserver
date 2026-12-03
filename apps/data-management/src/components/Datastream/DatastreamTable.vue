@@ -4,13 +4,6 @@
     class="site-datastreams"
     aria-labelledby="site-datastreams-heading"
   >
-    <p
-      v-if="monitoringSite?.dataDisclaimer"
-      class="site-datastreams__disclaimer hs-text-md"
-    >
-      {{ monitoringSite.dataDisclaimer }}
-    </p>
-
     <div class="hs-table-tools site-datastreams__tools">
       <div class="site-datastreams__tools-primary">
         <div class="site-datastreams__heading">
@@ -50,7 +43,6 @@
                 workspace
               )
             "
-            size="small"
             data-testid="add-datastream-button"
             @click="openCreate = true"
           >
@@ -69,7 +61,7 @@
       />
     </div>
 
-    <div class="hs-table-card site-datastreams__table-card">
+    <div class="site-datastreams__table-card">
       <div class="site-datastreams__table-controls">
         <div class="site-datastreams__filter-header-content">
           <div class="site-datastreams__filters">
@@ -718,6 +710,9 @@ const props = defineProps({
   targetDatastreamId: { type: String, default: '' },
 })
 
+// Lets the page show how many datastreams are available (e.g. on its tab).
+const emit = defineEmits<{ 'datastream-count': [count: number] }>()
+
 type LinkedDatastreamTask = {
   id: string
   name: string
@@ -820,7 +815,16 @@ const onCreated = async () => {
   await loadDatastreams()
 }
 
-const { item, items, openEdit, openDelete, openDialog, onUpdate, onDelete } =
+const {
+  item,
+  items,
+  isLoading,
+  openEdit,
+  openDelete,
+  openDialog,
+  onUpdate,
+  onDelete,
+} =
   useTableLogic(
     async (monitoringSiteId: string) =>
       await hs.datastreams.listAllItems({
@@ -1854,6 +1858,16 @@ const loadDatastreams = async () => {
     console.error('Error fetching datastreams', e)
   }
 }
+
+// Report the count once the first load finishes (not the empty list before
+// it), then again whenever datastreams are added or removed.
+watch(
+  [isLoading, () => visibleDatastreams.value.length],
+  ([loading, count]) => {
+    if (!loading) emit('datastream-count', count)
+  },
+  { immediate: true }
+)
 </script>
 
 <style scoped>
@@ -2375,13 +2389,12 @@ const loadDatastreams = async () => {
 .site-datastreams {
   min-width: 0;
 }
-.site-datastreams__disclaimer {
-  margin: 0 0 var(--hs-space-8);
-  color: var(--hs-error);
-}
+/* No top margin: the site page's tab panel already pads the top, so the
+   buttons line up with the Photos and Rating curves tabs. */
 .site-datastreams__tools {
   flex-wrap: wrap;
   align-items: flex-end;
+  margin-top: 0;
 }
 .site-datastreams__tools-primary,
 .site-datastreams__heading,
@@ -2420,16 +2433,17 @@ const loadDatastreams = async () => {
   max-width: none;
   margin-left: 0;
 }
+/* The rows sit directly on the page's tab card: no extra bordered wrapper or
+   tinted backdrop, just the filter bar and one card per datastream. */
 .site-datastreams__table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  background: var(--hs-background);
 }
 .site-datastreams__table-controls {
   padding: var(--hs-space-6) var(--hs-space-8);
   background: var(--hs-surface-muted);
-  border-bottom: 1px solid var(--hs-border);
+  border-radius: var(--hs-radius-md);
 }
 .site-datastreams__filter-header-content {
   width: 100%;
@@ -2462,7 +2476,7 @@ const loadDatastreams = async () => {
   display: flex;
   flex-direction: column;
   gap: var(--hs-space-8);
-  padding: var(--hs-space-8);
+  padding: var(--hs-space-8) 0 0;
 }
 .site-datastreams__table tbody tr {
   position: relative;
@@ -2642,6 +2656,11 @@ const loadDatastreams = async () => {
     display: block;
     width: 100%;
   }
+  /* Keep the cards stacked with a gap between them. */
+  .site-datastreams__table tbody {
+    display: flex;
+    flex-direction: column;
+  }
   .site-datastreams__table tbody tr {
     padding: 0;
   }
@@ -2669,8 +2688,27 @@ const loadDatastreams = async () => {
     align-items: flex-start;
     flex-direction: column;
   }
+  /* .hs-table-tools stacks vertically on phones, where a 28rem basis would
+     become a 28rem-tall gap under the heading. */
+  .site-datastreams__tools-primary {
+    flex-basis: auto;
+  }
   .site-datastreams__sparkline {
     flex-basis: calc(4 * var(--hs-space-32));
+  }
+  /* Phone cards are too narrow for value, date, and count on one line: let
+     them wrap below the sparkline instead of being clipped by the card. */
+  .site-datastreams__observations {
+    flex-wrap: wrap;
+    row-gap: var(--hs-space-4);
+  }
+  .site-datastreams__latest {
+    flex-wrap: wrap;
+    row-gap: var(--hs-space-2);
+    white-space: normal;
+  }
+  .site-datastreams__latest-item {
+    white-space: nowrap;
   }
 }
 </style>
