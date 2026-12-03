@@ -1347,6 +1347,15 @@ test.describe('sites and workspaces', () => {
     await expect(page.getByTestId('datastream-details')).toHaveCount(0)
     await expectUnmoved()
 
+    // The browser's Back and Forward close and reopen them like pages.
+    await page.goForward()
+    await expect(page.getByTestId('datastream-details')).toBeVisible()
+    await expect(page).toHaveURL(new RegExp(`details=${id}`))
+    await page.goBack()
+    await expect(page.getByTestId('datastream-details')).toHaveCount(0)
+    await expect(page).not.toHaveURL(/details=/)
+    await expectUnmoved()
+
     await viewDetails.click()
     const details = page.getByTestId('datastream-details')
     await expect(details.getByRole('heading', { name })).toBeFocused()
@@ -1401,6 +1410,34 @@ test.describe('sites and workspaces', () => {
         .locator(`[data-datastream-id="${id}"]`)
         .getByRole('button', { name, exact: true })
     ).toBeFocused()
+  })
+
+  test('a datastream link opens its details, and Back reopens them', async ({
+    page,
+  }) => {
+    const { id, name } = fixtures.datastreams.public
+    const sitePath = `/sites/${fixtures.monitoringSites.public.id}`
+    const details = page.getByTestId('datastream-details')
+    await page.goto(`${sitePath}?details=${id}`)
+    await expect(details.getByRole('heading', { name })).toBeVisible()
+
+    // Closing a pasted link shows the list as a new page, so Back reopens it.
+    await details.getByRole('button', { name: 'Back to datastreams' }).click()
+    await expect(details).toHaveCount(0)
+    await expect(page).not.toHaveURL(/details=/)
+    await page.goBack()
+    await expect(details.getByRole('heading', { name })).toBeVisible()
+    await page.goForward()
+    await expect(details).toHaveCount(0)
+
+    // A link to a datastream that isn't there says so, and leaves the list.
+    await page.goto(`${sitePath}?details=00000000-0000-7000-8000-000000000000`)
+    await expect(page.getByText('That datastream isn’t available.')).toBeVisible()
+    await expect(page).not.toHaveURL(/details=/)
+    await expect(details).toHaveCount(0)
+    await expect(
+      page.getByRole('heading', { name: 'Datastreams', exact: true })
+    ).toBeVisible()
   })
 
   test('owners manage datastream tags and linked resources', async ({

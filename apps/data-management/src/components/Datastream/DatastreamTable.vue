@@ -642,7 +642,7 @@ async function onDelete() {
   }
   openDelete.value = false
   remove(id)
-  if (detailsId.value === id) await closeDetails()
+  if (detailsId.value === id) await closeDetails({ removed: true })
 }
 
 const selectedChartDatastream = ref<Datastream | null>(null)
@@ -902,44 +902,64 @@ onBeforeUnmount(() =>
   window.removeEventListener('scroll', followScroll, { capture: true })
 )
 
-async function openDetails(id: string) {
-  const opening = !detailsDatastream.value
-  if (opening) {
+// The URL says which datastream is open, so Back and Forward move between the
+// list and its details like pages. Opening from the list adds a history entry;
+// stepping between datastreams replaces it, so Back returns to the list.
+function listQuery() {
+  const { details: _details, datastream: _highlight, ...query } = route.query
+  return query
+}
+
+async function openDetails(id: string, { replace = false } = {}) {
+  const location = { query: { ...listQuery(), details: id } }
+  await (replace || detailsId.value
+    ? router.replace(location)
+    : router.push(location))
+}
+
+// Closing returns to the list entry it came from when there is one, so the
+// history doesn't fill with list, details, list, details. Otherwise, e.g. for
+// a pasted link, the list gets its own entry, and Back reopens the details.
+async function closeDetails({ removed = false } = {}) {
+  const list = router.resolve({ query: listQuery() }).fullPath
+  if (window.history.state?.back === list) router.back()
+  else if (removed) await router.replace({ query: listQuery() })
+  else await router.push({ query: listQuery() })
+}
+
+// Runs before the list is hidden or shown, however the URL changed: a click,
+// Back or Forward, or a link.
+watch(detailsId, async (id, previous) => {
+  if (id && !previous) {
+    // The details take the list's place without moving the page.
     const scroller = pageScroller()
     returnTo = { scroller, top: scroller.scrollTop }
     heldHeight.value = datastreamSectionElement()?.offsetHeight ?? 0
     detailsOffset.value = visibleOffset()
-    // In place before the list is hidden.
     await nextTick()
+    releaseHeldHeight()
+    detailsPanelRef.value?.focusTitle()
+  } else if (id) {
+    // Stepping leaves focus on the arrow, so it can be pressed again.
+    await nextTick()
+    releaseHeldHeight()
+  } else if (previous) {
+    // The list is back, so the page no longer needs propping up.
+    heldHeight.value = 0
+    detailsOffset.value = 0
+    await nextTick()
+    if (returnTo) returnTo.scroller.scrollTop = returnTo.top
+    returnTo = undefined
+    const row = bodyRef.value?.querySelector<HTMLElement>(
+      `[data-datastream-id="${CSS.escape(previous)}"]`
+    )
+    // Its card may not be loaded yet; loading every card before it would be slow.
+    const focusTarget =
+      row?.querySelector<HTMLElement>('.site-datastreams__name') ??
+      datastreamSectionElement()
+    focusTarget?.focus({ preventScroll: true })
   }
-  const { datastream: _highlight, ...query } = route.query
-  await router.replace({ query: { ...query, details: id } })
-  await nextTick()
-  releaseHeldHeight()
-  // Stepping leaves focus on the arrow, so it can be pressed again.
-  if (opening) detailsPanelRef.value?.focusTitle()
-}
-
-async function closeDetails() {
-  const id = detailsId.value
-  const { details: _details, ...query } = route.query
-  await router.replace({ query })
-  await nextTick()
-  // The list is back, so the page no longer needs propping up.
-  heldHeight.value = 0
-  detailsOffset.value = 0
-  await nextTick()
-  if (returnTo) returnTo.scroller.scrollTop = returnTo.top
-  returnTo = undefined
-  const row = bodyRef.value?.querySelector<HTMLElement>(
-    `[data-datastream-id="${CSS.escape(id)}"]`
-  )
-  // Its card may not be loaded yet; loading every card before it would be slow.
-  const focusTarget =
-    row?.querySelector<HTMLElement>('.site-datastreams__name') ??
-    datastreamSectionElement()
-  focusTarget?.focus({ preventScroll: true })
-}
+})
 
 // Steps through the same searched, filtered, and sorted list as the cards,
 // loading its next page when needed.
@@ -974,8 +994,15 @@ watch(
   [detailsDatastream, detailsState],
   ([datastream, state]) => {
     if (!datastream && state !== 'loading') cardsShown.value = true
-    if (!datastream && state === 'error')
-      Snackbar.error('Unable to load datastream details')
+    if (datastream || (state !== 'missing' && state !== 'error')) return
+    Snackbar.error(
+      state === 'missing'
+        ? 'That datastream isn’t available. It may have been deleted, or you may not have access to it.'
+        : 'Unable to load datastream details'
+    )
+    // The link led nowhere, so it gives way to the list rather than staying in
+    // the history for Back to land on again.
+    void router.replace({ query: listQuery() })
   },
   { immediate: true }
 )
@@ -1098,7 +1125,7 @@ async function scrollToTargetDatastream() {
 
   // Not on the first page: open it rather than load every page before it.
   if (targetDatastreamIndex.value === -1) {
-    void openDetails(id)
+    void openDetails(id, { replace: true })
     return
   }
 
