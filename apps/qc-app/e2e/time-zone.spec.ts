@@ -6,8 +6,12 @@
 
 import { expect, test, type Page } from '@playwright/test'
 import { installMocks } from './support/mocks'
-import { setupEditView } from './support/app'
-import { FIXTURE_OBS_START_MS, MANAGED_DATASTREAM_ID } from './support/fixtures'
+import { gotoHome, setupEditView } from './support/app'
+import {
+  DATASTREAM_ID,
+  FIXTURE_OBS_START_MS,
+  MANAGED_DATASTREAM_ID,
+} from './support/fixtures'
 
 test.use({ timezoneId: 'Asia/Tokyo' })
 
@@ -45,6 +49,41 @@ async function pickUtc(page: Page) {
 
 test.beforeEach(async ({ page }) => {
   await installMocks(page, { qcHistories: true })
+})
+
+// A fixed offset's label (UTC+09:00) is longer than a zone abbreviation, and
+// used to squeeze the time out of view.
+test('a long zone label leaves the time in date fields readable', async ({
+  page,
+}) => {
+  await gotoHome(page)
+  await page.getByTestId('nav-rail-time-zone').click()
+  await page.getByTestId('time-zone-mode').click()
+  await page.getByRole('option', { name: 'Fixed UTC offset' }).click()
+  await page.keyboard.press('Escape')
+
+  await page.getByTestId(`edit-datastream-${DATASTREAM_ID}`).click()
+  await page.getByTestId(`edit-managed-${MANAGED_DATASTREAM_ID}`).click()
+  const fields = page.getByTestId('date-picker-time')
+  await expect(fields).toHaveCount(2)
+
+  for (const field of await fields.all()) {
+    await expect(field).toContainText('UTC+09:00')
+    const fit = await field.evaluate((el) => {
+      const input = el.querySelector('input')!
+      const suffix = el.querySelector('.v-text-field__suffix')!
+      return {
+        hidden: input.scrollWidth - input.clientWidth,
+        overlap:
+          input.getBoundingClientRect().right -
+          suffix.getBoundingClientRect().left,
+        value: input.value,
+      }
+    })
+    expect(fit.value).toMatch(/^\d\d:\d\d$/)
+    expect(fit.hidden).toBeLessThanOrEqual(0)
+    expect(fit.overlap).toBeLessThanOrEqual(1)
+  }
 })
 
 test('opens zoomed to the session window, in the chosen zone', async ({

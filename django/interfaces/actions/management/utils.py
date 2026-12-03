@@ -2,6 +2,7 @@ import random
 from uuid import UUID
 from django.core.management.base import CommandError
 from core.sta.models import Observation, Datastream
+from core.sta.models.datastream import TIME_SERIES_COVERAGE
 
 
 def generate_test_timeseries(datastream_id: UUID):
@@ -11,6 +12,9 @@ def generate_test_timeseries(datastream_id: UUID):
         datastream = Datastream.objects.get(pk=datastream_id)
     except Datastream.DoesNotExist:
         raise CommandError(f"Datastream {datastream_id} does not exist.")
+
+    if datastream.type != TIME_SERIES_COVERAGE:
+        raise CommandError("Test observations can only be generated for time series datastreams.")
 
     if not datastream.phenomenon_begin_time:
         raise CommandError("Datastream must have a phenomenon_begin_time.")

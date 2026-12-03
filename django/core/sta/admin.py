@@ -20,11 +20,15 @@ from core.sta.models import (
     UnitType,
     AggregationStatistic,
     DatastreamStatus,
+    ZReference,
     SampledMedium,
     LinkedResourceType,
 )
 from interfaces.actions.management.utils import generate_test_timeseries
+from interfaces.api.services.sta.datastream import DatastreamAPIService, OBSERVATION_STATISTICS_FIELDS
 from hydroserver.admin import VocabularyAdmin
+
+datastream_service = DatastreamAPIService()
 
 
 class MonitoringSiteAdmin(admin.ModelAdmin):
@@ -123,15 +127,16 @@ class DatastreamAdmin(admin.ModelAdmin):
 
     def populate_with_test_observations(self, request, queryset):
         if request.user.is_superuser:
-            with transaction.atomic():
-                try:
+            try:
+                with transaction.atomic():
                     for datastream in queryset:
                         generate_test_timeseries(datastream.id)
-                except CommandError as e:
-                    self.message_user(
-                        request, f"An error occurred: {str(e)}", level="error"
-                    )
-            self.message_user(request, "Observations loaded successfully.")
+            except CommandError as e:
+                self.message_user(
+                    request, f"An error occurred: {str(e)}", level="error"
+                )
+            else:
+                self.message_user(request, "Observations loaded successfully.")
         else:
             self.message_user(
                 request,
@@ -147,12 +152,9 @@ class DatastreamAdmin(admin.ModelAdmin):
                         datastream_id=datastream.id
                     )
                     observations.delete()
-                    datastream.phenomenon_begin_time = None
-                    datastream.phenomenon_end_time = None
-                    datastream.result_begin_time = None
-                    datastream.result_end_time = None
-                    datastream.value_count = 0
-                    datastream.save()
+                    datastream_service.update_observation_statistics(
+                        datastream, OBSERVATION_STATISTICS_FIELDS
+                    )
             self.message_user(request, "Observations deleted successfully.")
         else:
             self.message_user(
@@ -323,6 +325,29 @@ class DatastreamStatusAdmin(admin.ModelAdmin, VocabularyAdmin):
         )
 
 
+class ZReferenceAdmin(admin.ModelAdmin, VocabularyAdmin):
+    list_display = ("id", "name")
+    change_list_template = "admin/sta/zreference/change_list.html"
+
+    def get_urls(self):
+        urls = super().get_urls()
+
+        return [
+            path(
+                "load-default-z-reference-data/",
+                self.admin_site.admin_view(self.load_default_data),
+                name="z_reference_load_default_data",
+            ),
+        ] + urls
+
+    def load_default_data(self, request):
+        return self.load_fixtures(
+            request,
+            "admin:sta_zreference_changelist",
+            ["core/sta/fixtures/default_z_references.yaml"],
+        )
+
+
 class SampledMediumAdmin(admin.ModelAdmin, VocabularyAdmin):
     list_display = ("id", "name")
     change_list_template = "admin/sta/sampledmedium/change_list.html"
@@ -385,4 +410,5 @@ admin.site.register(ObservedPropertyType, ObservedPropertyTypeAdmin)
 admin.site.register(UnitType, UnitTypeAdmin)
 admin.site.register(AggregationStatistic, AggregationStatisticAdmin)
 admin.site.register(DatastreamStatus, DatastreamStatusAdmin)
+admin.site.register(ZReference, ZReferenceAdmin)
 admin.site.register(SampledMedium, SampledMediumAdmin)

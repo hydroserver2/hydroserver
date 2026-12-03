@@ -277,7 +277,7 @@ export interface GraphSeries {
 
 export type TimeSpacingUnit = "seconds" | "minutes" | "hours" | "days";
 
-export type DatastreamType = "timeSeriesCoverage";
+export type DatastreamType = "timeSeriesCoverage" | "profileCoverage";
 
 export interface Tag {
   key: string;
@@ -371,6 +371,10 @@ export class Datastream {
   description: string;
   monitoringSiteId: string;
   type: DatastreamType;
+  zReference: string | null;
+  zUnitId: string | null;
+  zMin: number | null;
+  zMax: number | null;
   status?: string;
   sampledMedium: string;
   noDataValue: number;
@@ -397,6 +401,10 @@ export class Datastream {
     this.description = "";
     this.monitoringSiteId = monitoringSiteId || "";
     this.type = "timeSeriesCoverage";
+    this.zReference = null;
+    this.zUnitId = null;
+    this.zMin = null;
+    this.zMax = null;
     this.sampledMedium = "";
     this.noDataValue = -9999;
     this.aggregationStatistic = "";
@@ -417,6 +425,10 @@ export interface DatastreamExtended {
   name: string;
   description: string;
   type: DatastreamType;
+  zReference?: string | null;
+  zUnitId?: string | null;
+  zMin?: number | null;
+  zMax?: number | null;
   status?: string;
   sampledMedium: string;
   noDataValue: number;
