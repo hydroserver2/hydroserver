@@ -37,41 +37,60 @@
     >
       <v-icon :icon="mdiClose" size="16" />
     </button>
-    <div
-      v-if="activeSuggestion && activeSuggestion.items.length"
-      class="hs-query-search-popover bg-surface"
-      role="listbox"
-      @mouseleave="suggestionIndex = 0"
+    <VOverlay
+      v-if="activeSuggestion && inputEl"
+      model-value
+      :target="inputEl"
+      attach="body"
+      location-strategy="connected"
+      location="bottom start"
+      scroll-strategy="reposition"
+      :offset="4"
+      min-width="17.5rem"
+      max-width="22.5rem"
+      max-height="20rem"
+      :scrim="false"
+      :close-on-back="false"
+      :transition="false"
+      content-class="hs-query-search-overlay"
+      @update:model-value="suggestionsEnabled = $event"
     >
-      <div class="hs-query-search-popover__title hs-subheading">
-        {{
-          activeSuggestion.type === 'key'
-            ? 'Filter by…'
-            : activeSuggestion.label
-        }}
-      </div>
-      <button
-        v-for="(item, index) in activeSuggestion.items"
-        :key="item"
-        type="button"
-        class="hs-query-search-popover__option hs-text-md"
-        :class="{
-          'hs-query-search-popover__option--active': index === suggestionIndex,
-        }"
-        role="option"
-        :aria-selected="index === suggestionIndex"
-        @mouseenter="suggestionIndex = index"
-        @mousedown.prevent="applySuggestion(item)"
+      <div
+        class="hs-query-search-popover bg-surface"
+        role="listbox"
+        @mouseleave="resetSuggestionIndex"
       >
-        {{ item }}{{ activeSuggestion.type === 'key' ? ':' : '' }}
-      </button>
-    </div>
+        <div class="hs-query-search-popover__title hs-subheading">
+          {{
+            activeSuggestion.type === 'key'
+              ? 'Filter by…'
+              : activeSuggestion.label
+          }}
+        </div>
+        <button
+          v-for="(item, index) in activeSuggestion.items"
+          :key="item"
+          type="button"
+          class="hs-query-search-popover__option hs-text-md"
+          :class="{
+            'hs-query-search-popover__option--active': index === suggestionIndex,
+          }"
+          role="option"
+          :aria-selected="index === suggestionIndex"
+          @mouseenter="suggestionIndex = index"
+          @mousedown.prevent="applySuggestion(item)"
+        >
+          {{ item }}{{ activeSuggestion.type === 'key' ? ':' : '' }}
+        </button>
+      </div>
+    </VOverlay>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { mdiClose, mdiMagnify } from '@mdi/js'
+import { VOverlay } from 'vuetify/components'
 import type { HsQueryQualifier } from './types'
 import { queryQualifierTokens } from './querySearch'
 
@@ -254,9 +273,11 @@ const activeSuggestion = computed(() => {
     : null
 })
 
-watch(activeSuggestion, () => {
+function resetSuggestionIndex() {
   suggestionIndex.value = 0
-})
+}
+
+watch(activeSuggestion, resetSuggestionIndex)
 
 function replaceCurrentToken(replacement: string) {
   const { start, end } = currentToken.value

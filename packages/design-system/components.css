@@ -160,19 +160,32 @@ label.required-label::after {
 }
 
 .hs-query-search-popover {
-  position: absolute;
-  top: calc(100% + var(--hs-space-4));
-  left: 0;
-  z-index: 2000;
   width: max-content;
-  min-width: min(100%, 17.5rem);
-  max-width: min(22.5rem, calc(100vw - var(--hs-space-32)));
-  max-height: 20rem;
   padding: var(--hs-space-8) 0;
   overflow-y: auto;
   border: 1px solid var(--hs-border);
   border-radius: var(--hs-radius-sm);
   box-shadow: var(--hs-shadow-popover);
+}
+
+/* Keep scrolling on the list so Vuetify positions the overlay against the viewport. */
+.hs-query-search-overlay {
+  width: max-content;
+}
+
+.hs-query-search-overlay > .hs-query-search-popover {
+  width: 100%;
+  max-height: inherit;
+}
+
+.hs-query-search-popover:not(.hs-query-search-overlay > *) {
+  position: absolute;
+  top: calc(100% + var(--hs-space-4));
+  left: 0;
+  z-index: 2000;
+  min-width: min(100%, 17.5rem);
+  max-width: min(22.5rem, calc(100vw - var(--hs-space-32)));
+  max-height: 20rem;
 }
 
 .hs-query-search-popover__title {

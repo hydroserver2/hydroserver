@@ -90,6 +90,100 @@ test.describe('sites and workspaces', () => {
     )
   })
 
+  test('datastream search suggestions remain clickable while the table reloads', async ({
+    page,
+  }) => {
+    const reload = Promise.withResolvers<void>()
+    const units = Promise.withResolvers<void>()
+    const unitNames = Array.from(
+      { length: 18 },
+      (_, index) => `Test unit ${String(index + 1).padStart(2, '0')}`
+    )
+    await page.route('**/collections/datastreams/items?*', async (route) => {
+      if (new URL(route.request().url()).searchParams.get('q') === 'unit')
+        await reload.promise
+      await route.continue()
+    })
+    await page.route('**/collections/units/items?*', async (route) => {
+      await units.promise
+      const response = await route.fetch()
+      const body = await response.json()
+      const data = [
+        ...body.data,
+        ...unitNames.map((name) => ({ id: name, name })),
+      ]
+      await route.fulfill({
+        response,
+        json: {
+          ...body,
+          data,
+          meta: {
+            ...body.meta,
+            numberMatched: data.length,
+            numberReturned: data.length,
+          },
+        },
+      })
+    })
+
+    try {
+      await page.goto(`/sites/${fixtures.monitoringSites.public.id}`)
+      await expect(page.locator('[data-datastream-id]').first()).toBeVisible()
+      const search = page.getByRole('combobox', { name: 'Search datastreams' })
+      await search.fill('unit')
+      await expect(
+        page.getByRole('progressbar', { name: 'Loading more rows' })
+      ).toBeAttached()
+
+      const menu = page.getByRole('listbox')
+      const distanceFromSearch = async () => {
+        const [input, box] = await Promise.all([
+          search.boundingBox(),
+          menu.boundingBox(),
+        ])
+        if (!input || !box) return Infinity
+        const verticalGap = Math.min(
+          Math.abs(box.y - (input.y + input.height)),
+          Math.abs(input.y - (box.y + box.height))
+        )
+        return Math.max(Math.abs(box.x - input.x), verticalGap)
+      }
+      await expect.poll(distanceFromSearch).toBeLessThan(8)
+      const unitKey = menu.getByRole('option', { name: 'unit:', exact: true })
+      await unitKey.click({ trial: true, timeout: 5000 })
+      const emptyMenuVisible = await unitKey.evaluate(async (element) => {
+        element.dispatchEvent(
+          new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+        )
+        // Unit values are still loading. Check the first frame after selection.
+        await new Promise(requestAnimationFrame)
+        const popover = document.querySelector('.hs-query-search-popover')
+        return Boolean(popover?.getClientRects().length)
+      })
+      await expect(search).toHaveValue('unit:')
+      expect(emptyMenuVisible).toBe(false)
+      await expect(page.locator('.hs-query-search-popover')).toHaveCount(0)
+
+      units.resolve()
+      await expect(
+        menu.getByRole('option', {
+          name: fixtures.metadata.publicAssignedUnit.name,
+        })
+      ).toBeVisible()
+      expect(
+        await menu.evaluate((el) => el.scrollHeight > el.clientHeight)
+      ).toBe(true)
+      const lastUnit = menu.getByRole('option', { name: 'Test unit 18' })
+      await lastUnit.scrollIntoViewIfNeeded()
+      await expect.poll(distanceFromSearch).toBeLessThan(8)
+      await lastUnit.click()
+      await expect(search).toHaveValue('unit:"Test unit 18" ')
+    } finally {
+      reload.resolve()
+      units.resolve()
+    }
+  })
+
   test('owner can delete a datastream using the copied confirmation prompt', async ({
     page,
     context,
