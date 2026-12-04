@@ -253,7 +253,7 @@ class ObservationAPIService(APIService):
         # the response schemas look up camelCase aliases first, and django-ninja falls back to Django's
         # template Variable.resolve, which calls dir(), for every attribute a model instance doesn't have.
         rows = queryset.values_list(
-            "id", "phenomenon_time", "result", "result_qualifiers", "datastream_id",
+            "id", "phenomenon_time", "z", "result", "result_qualifiers", "datastream_id",
             OBSERVATION_GROUP_WORKSPACE_FIELD,
         )
         return {
@@ -261,12 +261,13 @@ class ObservationAPIService(APIService):
                 {
                     "id": observation_id,
                     "phenomenonTime": phenomenon_time,
+                    "z": float(z) if z is not None else None,
                     "result": result,
                     "resultQualifiers": result_qualifiers,
                     "datastreamId": datastream_id,
                     "workspaceId": workspace_id,
                 }
-                for observation_id, phenomenon_time, result, result_qualifiers, datastream_id, workspace_id in rows
+                for observation_id, phenomenon_time, z, result, result_qualifiers, datastream_id, workspace_id in rows
             ],
             "meta": meta,
             "included": None,
