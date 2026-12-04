@@ -9,6 +9,7 @@ from django.utils import timezone
 from core.types import Unset
 from processing.orchestration.status import ISSUE_STATUSES, annotate_task_status
 from interfaces.api.schemas import (
+    IncludePaths,
     BaseGetResponse,
     BasePostBody,
     BasePatchBody,
@@ -35,9 +36,9 @@ DATA_CONNECTION_INCLUDE_RELATIONS = {
         "path": "workspace",
         "bucket": "workspaces",
         "response_schema": WorkspaceResponse,
+        "includes": "interfaces.api.schemas.iam.workspace.WORKSPACE_INCLUDE_RELATIONS",
     },
 }
-DataConnectionIncludeRelation = Literal[*DATA_CONNECTION_INCLUDE_RELATIONS.keys()]
 
 _sortby_fields = (
     "id",
@@ -84,9 +85,9 @@ class DataConnectionFilterFields(Schema):
         "All properties are returned if omitted.",
     )
     include: Annotated[
-        Optional[list[DataConnectionIncludeRelation]],
+        Optional[list[str]],
         BeforeValidator(split_comma_separated),
-        WithJsonSchema(comma_array_schema(DataConnectionIncludeRelation)),
+        IncludePaths(DATA_CONNECTION_INCLUDE_RELATIONS),
     ] = Query(
         None,
         description="Comma-separated list of related resources to include in the response.",

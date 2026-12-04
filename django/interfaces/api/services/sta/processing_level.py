@@ -87,9 +87,7 @@ class ProcessingLevelAPIService(APIService):
         )
 
         if requested_includes:
-            select_paths = [
-                self.INCLUDE_RELATIONS[name]["path"] for name in requested_includes
-            ]
+            select_paths = self.resolve_select_related_paths(requested_includes, self.INCLUDE_RELATIONS)
             queryset = queryset.select_related(*select_paths)
 
         queryset = principal.filter_by_permission(queryset, "can_view").distinct()
@@ -103,7 +101,7 @@ class ProcessingLevelAPIService(APIService):
             ],
             "meta": meta,
             "included": self.resolve_includes(
-                processing_levels, requested_includes, self.INCLUDE_RELATIONS
+                processing_levels, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -114,9 +112,7 @@ class ProcessingLevelAPIService(APIService):
         include: Optional[list[str]] = None,
     ):
         requested_includes = self.resolve_include_set(include)
-        select_paths = [
-            self.INCLUDE_RELATIONS[name]["path"] for name in requested_includes
-        ]
+        select_paths = self.resolve_select_related_paths(requested_includes, self.INCLUDE_RELATIONS)
         processing_level = self.get_processing_level_for_action(
             principal=principal, uid=uid, action="view", select_related=select_paths
         )
@@ -124,7 +120,7 @@ class ProcessingLevelAPIService(APIService):
         return {
             "data": ProcessingLevelResponse.model_validate(processing_level),
             "included": self.resolve_includes(
-                [processing_level], requested_includes, self.INCLUDE_RELATIONS
+                [processing_level], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

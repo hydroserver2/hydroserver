@@ -99,7 +99,7 @@ class MethodAPIService(APIService):
             "data": [MethodResponse.model_validate(method) for method in methods],
             "meta": meta,
             "included": self.resolve_includes(
-                methods, requested_includes, self.INCLUDE_RELATIONS
+                methods, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -120,7 +120,7 @@ class MethodAPIService(APIService):
         return {
             "data": MethodResponse.model_validate(method),
             "included": self.resolve_includes(
-                [method], requested_includes, self.INCLUDE_RELATIONS
+                [method], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

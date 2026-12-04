@@ -104,8 +104,6 @@ class DatastreamAPIService(APIService):
         )
         prefetch_paths = []
 
-        if "workspace" in requested_includes:
-            select_paths.append("monitoring_site__workspace__owner")
         if "monitoringSite" in requested_includes:
             prefetch_paths.append("monitoring_site__monitoring_site_linked_resources")
 
@@ -243,7 +241,7 @@ class DatastreamAPIService(APIService):
             "data": [DatastreamResponse.model_validate(ds) for ds in datastreams],
             "meta": meta,
             "included": self.resolve_includes(
-                datastreams, requested_includes, self.INCLUDE_RELATIONS
+                datastreams, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -397,7 +395,7 @@ class DatastreamAPIService(APIService):
         return {
             "data": DatastreamResponse.model_validate(datastream),
             "included": self.resolve_includes(
-                [datastream], requested_includes, self.INCLUDE_RELATIONS
+                [datastream], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

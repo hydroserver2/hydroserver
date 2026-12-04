@@ -6,6 +6,7 @@ from ninja import Query, Schema
 
 from core.types import ISODatetime
 from interfaces.api.schemas import (
+    IncludePaths,
     BaseGetResponse,
     BasePostBody,
     BaseQueryParameters,
@@ -25,16 +26,15 @@ QUALITY_CONTROL_HISTORY_INCLUDE_RELATIONS = {
         "path": "managed_datastream",
         "bucket": "managedDatastreams",
         "response_schema": DatastreamResponse,
+        "includes": "interfaces.api.schemas.sta.datastream.DATASTREAM_INCLUDE_RELATIONS",
     },
     "sourceDatastream": {
         "path": "source_datastream",
         "bucket": "sourceDatastreams",
         "response_schema": DatastreamResponse,
+        "includes": "interfaces.api.schemas.sta.datastream.DATASTREAM_INCLUDE_RELATIONS",
     },
 }
-QualityControlHistoryIncludeRelation = Literal[
-    *QUALITY_CONTROL_HISTORY_INCLUDE_RELATIONS.keys()
-]
 
 _sortby_fields = ("id", "createdAt", "phenomenonTimeStart", "phenomenonTimeEnd")
 QualityControlHistorySortByFields = Literal[
@@ -65,9 +65,9 @@ class QualityControlHistoryFilterFields(Schema):
         "All properties are returned if omitted.",
     )
     include: Annotated[
-        Optional[list[QualityControlHistoryIncludeRelation]],
+        Optional[list[str]],
         BeforeValidator(split_comma_separated),
-        WithJsonSchema(comma_array_schema(QualityControlHistoryIncludeRelation)),
+        IncludePaths(QUALITY_CONTROL_HISTORY_INCLUDE_RELATIONS),
     ] = Query(
         None,
         description="Comma-separated list of related resources to include in the response.",

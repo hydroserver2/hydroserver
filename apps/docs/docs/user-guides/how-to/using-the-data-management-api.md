@@ -156,7 +156,13 @@ curl "$HS/collections/datastreams/items?properties=id,name,monitoringSiteId,unit
 }
 ```
 
-Each collection's interactive documentation lists the relations it can include.
+To include records related to related records, give a path of relation names separated by dots, up to three steps. Each record along the path is returned too. For example, this returns a datastream's observations with the datastream, its unit, and its monitoring site:
+
+```sh
+curl "$HS/collections/observations/items?datastreamId={id}&include=datastream.unit,datastream.monitoringSite"
+```
+
+Each collection's interactive documentation lists the relations and paths it can include.
 
 ## Filtering
 

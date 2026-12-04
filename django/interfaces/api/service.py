@@ -2,7 +2,7 @@ import json
 import re
 import uuid
 
-from typing import Union, Any, Optional, Type
+from typing import Union, Any, Iterable, Optional, Type
 from pydantic.alias_generators import to_snake
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -11,6 +11,7 @@ from django.core.exceptions import EmptyResultSet, FieldDoesNotExist
 from django.db import connection
 from django.db.models import QuerySet, Model, JSONField, Q, F, Exists, OuterRef
 from django.db.models.functions import Greatest
+from django.utils.module_loading import import_string
 
 from core.iam.models import Workspace, ServiceAccount
 from core.iam.permissions.anonymous import AnonymousPrincipal
@@ -343,31 +344,85 @@ class APIService:
 
     @staticmethod
     def resolve_include_set(include: Optional[list[str]]) -> set[str]:
-        """Resolve a list of include items into a set of unique items."""
+        """
+        The relations that include paths start with, which the objects the paths are resolved from are loaded with.
+        """
 
-        return set(include) if include else set()
+        return {path.split(".")[0] for path in include or ()}
 
     @staticmethod
-    def resolve_includes(objects: list, requested: set[str], registry: dict) -> dict:
+    def resolve_includes(
+        objects: list,
+        include: Optional[Iterable[str]],
+        registry: dict,
+        principal: "User | ServiceAccount | AnonymousPrincipal",
+        buckets: Optional[dict[str, tuple[Any, dict]]] = None,
+    ) -> dict:
         """
-        Resolves and includes specified related objects based on a given configuration, ensuring that only the
-        requested data is retrieved and transformed through the provided registry definitions.
+        Resolves include relationship paths (JSON:API, e.g. datastream.unit) into the objects' related resources,
+        by bucket. A path's first step is read from the objects, which are loaded with it. Each later step is read in
+        one query per relation, with the related resources' own relations selected and the relation's
+        prefetch_related prefetched, so they serialize without further queries. Every step is filtered by what the
+        principal can view, except relations marked "filtered": False, such as the caller's own collaborator role. A
+        path returns its intermediate resources too, and paths into the same bucket are merged by primary key.
         """
 
-        buckets: dict[str, tuple[Any, dict]] = {}
+        nested = buckets is not None
+        buckets = {} if buckets is None else buckets
 
-        for name in requested:
+        for name in dict.fromkeys(path.split(".")[0] for path in include or ()):
             config = registry[name]
 
             if "vocabulary_model" in config:
                 related_by_pk = APIService.resolve_vocabulary_include(objects, config)
             elif "scoped_vocabulary_model" in config:
                 related_by_pk = APIService.resolve_scoped_vocabulary_include(objects, config)
-            else:
-                related_by_pk = APIService.resolve_relation_include(objects, config)
+            elif nested:
+                model = target = type(objects[0])
+                for step in config["path"].split("__"):
+                    target = target._meta.get_field(step).related_model
 
-            if related_by_pk:
-                buckets.setdefault(config["bucket"], (config["response_schema"], {}))[1].update(related_by_pk)
+                relations = import_string(config["includes"]) if "includes" in config else {}
+                queryset = target.objects.filter(
+                    pk__in=model.objects.filter(pk__in=[obj.pk for obj in objects]).values(config["path"])
+                ).select_related(
+                    *(
+                        relation["path"]
+                        for relation in relations.values()
+                        if "path" in relation and relation.get("nested", True)
+                    )
+                ).prefetch_related(*config.get("prefetch_related", ()))
+                related_by_pk = {related.pk: related for related in queryset}
+            else:
+                related_by_pk = {
+                    related.pk: related
+                    for obj in objects
+                    if (related := APIService.walk_attribute_path(obj, config["path"])) is not None
+                }
+
+            target = type(next(iter(related_by_pk.values()), None))
+            if getattr(target, "workspace_field", None) is not None and config.get("filtered", True):
+                viewable = set(
+                    principal.filter_by_permission(target.objects.filter(pk__in=related_by_pk), "can_view")
+                    .values_list("pk", flat=True)
+                )
+                related_by_pk = {pk: related for pk, related in related_by_pk.items() if pk in viewable}
+
+            if not related_by_pk:
+                continue
+
+            schema = config["response_schema"]
+            schema = import_string(schema) if isinstance(schema, str) else schema
+            buckets.setdefault(config["bucket"], (schema, {}))[1].update(related_by_pk)
+
+            remaining = [path.split(".", 1)[1] for path in include if path.startswith(f"{name}.")]
+            if remaining:
+                APIService.resolve_includes(
+                    list(related_by_pk.values()), remaining, import_string(config["includes"]), principal, buckets
+                )
+
+        if nested:
+            return buckets
 
         return {
             bucket: [response_schema.model_validate(related) for related in related_by_pk.values()]
@@ -383,16 +438,6 @@ class APIService:
                 break
 
         return resolved
-
-    @staticmethod
-    def resolve_relation_include(objects: list, config: dict) -> dict:
-        related_by_pk = {}
-        for obj in objects:
-            related = APIService.walk_attribute_path(obj, config["path"])
-            if related is not None:
-                related_by_pk[related.pk] = related
-
-        return related_by_pk
 
     @staticmethod
     def resolve_vocabulary_include(objects: list, config: dict) -> dict:
@@ -447,11 +492,18 @@ class APIService:
 
     @staticmethod
     def resolve_select_related_paths(requested: set[str], registry: dict) -> list[str]:
+        """
+        The select_related paths that load the requested include relations' first step, with the relations their
+        response reads (marked "serialized": True in the target's include relations), such as a workspace's owner.
+        """
+
         paths = []
         for name in requested:
             config = registry[name]
             if "path" in config:
+                relations = import_string(config["includes"]) if "includes" in config else {}
                 paths.append(config["path"])
+                paths += [f"{config['path']}__{rel['path']}" for rel in relations.values() if rel.get("serialized")]
             elif "workspace_path" in config:
                 prefix = "__".join(config["workspace_path"].split("__")[:-1])
                 if prefix:
