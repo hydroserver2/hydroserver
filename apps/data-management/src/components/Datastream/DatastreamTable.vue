@@ -9,321 +9,326 @@
     tabindex="-1"
     :style="sectionStyle"
   >
-    <div v-show="!detailsDatastream">
-      <!-- Reaching for the search or filters loads their names. -->
-      <div
-        @focusin="loadOptions()"
-        @pointerdown="loadOptions()"
-      >
-        <SiteTableHeader
-          heading-id="site-datastreams-heading"
-          title="Datastreams"
-          :count="total"
-        >
-          <template #actions>
-            <div class="hs-table-actions">
-              <v-btn
-                size="small"
-                variant="text"
-                :prepend-icon="mdiChartLine"
-                :to="{
-                  name: 'VisualizeData',
-                  query: { sites: monitoringSite!.id },
-                }"
-              >
-                Visualize
-              </v-btn>
-              <v-btn
-                size="small"
-                variant="text"
-                :aria-pressed="showDatastreamIds"
-                @click="showDatastreamIds = !showDatastreamIds"
-              >
-                {{ showDatastreamIds ? 'Display less' : 'Display more' }}
-              </v-btn>
-              <v-btn-page-action
-                v-if="
-                  hasPermission(
-                    PermissionResource.Datastream,
-                    PermissionAction.Create,
-                    workspace
-                  )
-                "
-                data-testid="add-datastream-button"
-                @click="openCreate = true"
-              >
-                Add datastream
-              </v-btn-page-action>
-            </div>
-          </template>
-          <template #search>
-            <HsQuerySearchInput
-              :model-value="search"
-              placeholder="Search datastreams…"
-              aria-label="Search datastreams"
-              :qualifiers="searchQualifiers"
-              @update:model-value="updateSearch"
-              @clear="clearSearch"
-            />
-          </template>
-          <template #filters>
-            <HsTableFilterMenu
-              v-for="filter in filterDefinitions"
-              :key="filter.key"
-              v-model:search="filterSearches[filter.key]"
-              :title="`Filter by ${filter.label}`"
-              :label="filter.label"
-              :section-label="filter.sectionLabel"
-              :options="filter.options"
-              :selected="parsedSearch.filters[filter.key]"
-              case-insensitive
-              :empty-text="
-                optionsState === 'loading'
-                  ? 'Loading…'
-                  : `No ${filter.label.toLowerCase()} found`
-              "
-              @toggle="toggleFilter(filter.key, $event)"
-            >
-              <template #activator="{ props: menuProps }">
+    <Transition name="datastream-push-list" :css="animatePush">
+      <div v-show="!detailsDatastream">
+        <!-- Reaching for the search or filters loads their names. -->
+        <div @focusin="loadOptions()" @pointerdown="loadOptions()">
+          <SiteTableHeader
+            heading-id="site-datastreams-heading"
+            title="Datastreams"
+            :count="total"
+          >
+            <template #actions>
+              <div class="hs-table-actions">
                 <v-btn
-                  v-bind="menuProps"
-                  variant="text"
                   size="small"
-                  class="site-table-header__filter-button"
-                  :class="{
-                    'site-table-header__filter-button--active':
-                      filter.selectedCount > 0,
+                  variant="text"
+                  :prepend-icon="mdiChartLine"
+                  :to="{
+                    name: 'VisualizeData',
+                    query: { sites: monitoringSite!.id },
                   }"
-                  :append-icon="mdiChevronDown"
-                  :aria-label="`Filter by ${filter.label.toLowerCase()}`"
                 >
-                  {{ filter.label }}
-                  <span
-                    v-if="filter.selectedCount"
-                    class="site-table-header__filter-count"
-                  >
-                    {{ filter.selectedCount }}
-                  </span>
+                  Visualize
                 </v-btn>
-              </template>
-            </HsTableFilterMenu>
-          </template>
-          <template #sort>
-            <v-menu location="bottom end" attach="body">
-              <template #activator="{ props: menuProps }">
                 <v-btn
-                  v-bind="menuProps"
-                  variant="text"
                   size="small"
-                  :prepend-icon="mdiSort"
-                  :append-icon="mdiChevronDown"
-                  class="site-table-header__sort-button"
+                  variant="text"
+                  :aria-pressed="showDatastreamIds"
+                  @click="showDatastreamIds = !showDatastreamIds"
                 >
-                  {{ sortButtonLabel }}
+                  {{ showDatastreamIds ? 'Display less' : 'Display more' }}
                 </v-btn>
-              </template>
-              <v-list class="site-datastreams__sort-menu" density="comfortable">
-                <div class="site-datastreams__sort-menu-title">Sort by</div>
-                <v-list-item
-                  v-for="option in sortOptions"
-                  :key="option.key"
-                  @click="setSortKey(option.key)"
+                <v-btn-page-action
+                  v-if="
+                    hasPermission(
+                      PermissionResource.Datastream,
+                      PermissionAction.Create,
+                      workspace
+                    )
+                  "
+                  data-testid="add-datastream-button"
+                  @click="openCreate = true"
                 >
-                  <template #prepend>
-                    <v-icon
-                      :icon="mdiCheck"
-                      :class="{
-                        'site-datastreams__sort-check--hidden':
-                          activeSort.key !== option.key,
-                      }"
-                    />
-                  </template>
-                  <v-list-item-title>{{ option.label }}</v-list-item-title>
-                </v-list-item>
-                <v-divider class="my-1" />
-                <div class="site-datastreams__sort-menu-title">Order</div>
-                <v-list-item
-                  v-for="option in sortOrderOptions"
-                  :key="option.order"
-                  @click="setSortOrder(option.order)"
-                >
-                  <template #prepend>
-                    <v-icon :icon="option.icon" />
-                  </template>
-                  <v-list-item-title>{{ option.label }}</v-list-item-title>
-                  <template #append>
-                    <v-icon
-                      :icon="mdiCheck"
-                      :class="{
-                        'site-datastreams__sort-check--hidden':
-                          activeSort.order !== option.order,
-                      }"
-                    />
-                  </template>
-                </v-list-item>
-              </v-list>
-            </v-menu>
-          </template>
-        </SiteTableHeader>
-      </div>
-      <div ref="bodyRef">
-        <!-- Mounted only once the cards are first shown, then kept, so a link
-             straight to one datastream doesn't load every card's plot. -->
-        <table
-          v-if="cardsShown"
-          class="site-datastreams__table hs-text-sm"
-        >
-          <tbody>
-            <tr
-              v-for="(item, index) in renderedDatastreams"
-              :key="item.id"
-              :class="{
-                'site-datastreams__row--highlighted': isTargetDatastream(item.id),
-              }"
-              :data-datastream-id="item.id"
-              :data-load-more-trigger="
-                isLoadMoreTrigger(index) ? 'true' : undefined
-              "
-            >
-              <td class="site-datastreams__name-cell" data-label="Datastream">
-                <div class="site-datastreams__name-row">
-                  <button
-                    type="button"
-                    class="site-datastreams__name"
-                    :title="datastreamName(item)"
-                    @click="openDetails(item.id)"
+                  Add datastream
+                </v-btn-page-action>
+              </div>
+            </template>
+            <template #search>
+              <HsQuerySearchInput
+                :model-value="search"
+                placeholder="Search datastreams…"
+                aria-label="Search datastreams"
+                :qualifiers="searchQualifiers"
+                @update:model-value="updateSearch"
+                @clear="clearSearch"
+              />
+            </template>
+            <template #filters>
+              <HsTableFilterMenu
+                v-for="filter in filterDefinitions"
+                :key="filter.key"
+                v-model:search="filterSearches[filter.key]"
+                :title="`Filter by ${filter.label}`"
+                :label="filter.label"
+                :section-label="filter.sectionLabel"
+                :options="filter.options"
+                :selected="parsedSearch.filters[filter.key]"
+                case-insensitive
+                :empty-text="
+                  optionsState === 'loading'
+                    ? 'Loading…'
+                    : `No ${filter.label.toLowerCase()} found`
+                "
+                @toggle="toggleFilter(filter.key, $event)"
+              >
+                <template #activator="{ props: menuProps }">
+                  <v-btn
+                    v-bind="menuProps"
+                    variant="text"
+                    size="small"
+                    class="site-table-header__filter-button"
+                    :class="{
+                      'site-table-header__filter-button--active':
+                        filter.selectedCount > 0,
+                    }"
+                    :append-icon="mdiChevronDown"
+                    :aria-label="`Filter by ${filter.label.toLowerCase()}`"
                   >
-                    {{ datastreamName(item) }}
-                  </button>
-                  <div class="site-datastreams__id">
+                    {{ filter.label }}
                     <span
-                      v-if="showDatastreamIds"
-                      class="hs-font-data hs-text-sm"
-                      :title="item.id"
+                      v-if="filter.selectedCount"
+                      class="site-table-header__filter-count"
                     >
-                      {{ item.id }}
+                      {{ filter.selectedCount }}
                     </span>
-                    <HsCopyButton
-                      :value="item.id"
-                      :label="datastreamName(item)"
-                      :data-testid="`copy-datastream-id-${item.id}`"
-                      @copied="
-                        Snackbar.success('Datastream UUID copied to clipboard')
-                      "
-                      @error="Snackbar.error('Failed to copy datastream UUID')"
-                    />
-                  </div>
-                </div>
-                <div class="site-datastreams__observation-line">
-                  <div
-                    v-if="!canViewData(item)"
-                    class="site-datastreams__private-data"
+                  </v-btn>
+                </template>
+              </HsTableFilterMenu>
+            </template>
+            <template #sort>
+              <v-menu location="bottom end" attach="body">
+                <template #activator="{ props: menuProps }">
+                  <v-btn
+                    v-bind="menuProps"
+                    variant="text"
+                    size="small"
+                    :prepend-icon="mdiSort"
+                    :append-icon="mdiChevronDown"
+                    class="site-table-header__sort-button"
                   >
-                    <v-icon :icon="mdiLock" size="16" />
-                    Data download restricted
-                  </div>
-                  <div v-else class="site-datastreams__observations">
-                    <!-- The open panel loads the same observations; two loads at
-                         once would cancel each other. -->
-                    <Sparkline
-                      v-if="detailsDatastream?.id !== item.id"
-                      :key="`${item.id}:${item.phenomenonEndTime}`"
-                      class="site-datastreams__sparkline"
-                      :datastream="item"
-                      :unit-name="item.unitName"
-                      compact
-                      @open-chart="selectedChartDatastream = item"
-                      @latest-value="
-                        (value) => handleLatestValueUpdate(item.id, value)
-                      "
-                    />
-                    <div
-                      class="site-datastreams__latest"
-                      :class="latestStatusClass(item)"
+                    {{ sortButtonLabel }}
+                  </v-btn>
+                </template>
+                <v-list
+                  class="site-datastreams__sort-menu"
+                  density="comfortable"
+                >
+                  <div class="site-datastreams__sort-menu-title">Sort by</div>
+                  <v-list-item
+                    v-for="option in sortOptions"
+                    :key="option.key"
+                    @click="setSortKey(option.key)"
+                  >
+                    <template #prepend>
+                      <v-icon
+                        :icon="mdiCheck"
+                        :class="{
+                          'site-datastreams__sort-check--hidden':
+                            activeSort.key !== option.key,
+                        }"
+                      />
+                    </template>
+                    <v-list-item-title>{{ option.label }}</v-list-item-title>
+                  </v-list-item>
+                  <v-divider class="my-1" />
+                  <div class="site-datastreams__sort-menu-title">Order</div>
+                  <v-list-item
+                    v-for="option in sortOrderOptions"
+                    :key="option.order"
+                    @click="setSortOrder(option.order)"
+                  >
+                    <template #prepend>
+                      <v-icon :icon="option.icon" />
+                    </template>
+                    <v-list-item-title>{{ option.label }}</v-list-item-title>
+                    <template #append>
+                      <v-icon
+                        :icon="mdiCheck"
+                        :class="{
+                          'site-datastreams__sort-check--hidden':
+                            activeSort.order !== option.order,
+                        }"
+                      />
+                    </template>
+                  </v-list-item>
+                </v-list>
+              </v-menu>
+            </template>
+          </SiteTableHeader>
+        </div>
+        <div ref="bodyRef">
+          <!-- Mounted only once the cards are first shown, then kept, so a link
+               straight to one datastream doesn't load every card's plot. -->
+          <table v-if="cardsShown" class="site-datastreams__table hs-text-sm">
+            <tbody>
+              <tr
+                v-for="(item, index) in renderedDatastreams"
+                :key="item.id"
+                :class="{
+                  'site-datastreams__row--highlighted': isTargetDatastream(
+                    item.id
+                  ),
+                }"
+                :data-datastream-id="item.id"
+                :data-load-more-trigger="
+                  isLoadMoreTrigger(index) ? 'true' : undefined
+                "
+              >
+                <td class="site-datastreams__name-cell" data-label="Datastream">
+                  <div class="site-datastreams__name-row">
+                    <button
+                      type="button"
+                      class="site-datastreams__name"
+                      :title="datastreamName(item)"
+                      @click="openDetails(item.id)"
                     >
+                      {{ datastreamName(item) }}
+                    </button>
+                    <div class="site-datastreams__id">
                       <span
-                        v-if="shouldShowLatestValue(item.id)"
-                        class="site-datastreams__latest-item"
+                        v-if="showDatastreamIds"
+                        class="hs-font-data hs-text-sm"
+                        :title="item.id"
                       >
-                        Latest <strong>{{ latestValueDisplay(item) }}</strong>
+                        {{ item.id }}
                       </span>
-                      <span
-                        v-if="Number(item.valueCount) > 0"
-                        class="site-datastreams__latest-item"
-                      >
-                        {{ item.endDate }}
-                      </span>
-                      <span
-                        v-if="Number(item.valueCount) > 0"
-                        class="site-datastreams__latest-item site-datastreams__observation-count"
-                      >
-                        {{ formatObservationCount(item.valueCount) }} obs
-                      </span>
+                      <HsCopyButton
+                        :value="item.id"
+                        :label="datastreamName(item)"
+                        :data-testid="`copy-datastream-id-${item.id}`"
+                        @copied="
+                          Snackbar.success(
+                            'Datastream UUID copied to clipboard'
+                          )
+                        "
+                        @error="
+                          Snackbar.error('Failed to copy datastream UUID')
+                        "
+                      />
                     </div>
                   </div>
-                </div>
-              </td>
-              <td class="site-datastreams__actions-cell" data-label="Actions">
-                <DatastreamRowActions
-                  v-if="!detailsDatastream"
-                  class="site-datastreams__row-actions"
-                  :datastream="item"
-                  :workspace="workspace"
-                  @action="runAction($event, item)"
-                />
-                <v-btn
-                  size="small"
-                  variant="outlined"
-                  class="site-datastreams__metadata-button"
-                  :data-testid="`datastream-metadata-${item.id}`"
-                  @click="openDetails(item.id)"
-                >
-                  View full metadata
-                </v-btn>
-                <div
-                  v-if="downloading[item.id]"
-                  class="site-datastreams__download"
-                >
-                  <v-progress-circular
-                    indeterminate
-                    size="16"
-                    width="2"
-                    color="primary"
+                  <div class="site-datastreams__observation-line">
+                    <div
+                      v-if="!canViewData(item)"
+                      class="site-datastreams__private-data"
+                    >
+                      <v-icon :icon="mdiLock" size="16" />
+                      Data download restricted
+                    </div>
+                    <div v-else class="site-datastreams__observations">
+                      <!-- The open panel loads the same observations; two loads at
+                           once would cancel each other. -->
+                      <Sparkline
+                        v-if="detailsDatastream?.id !== item.id"
+                        :key="`${item.id}:${item.phenomenonEndTime}`"
+                        class="site-datastreams__sparkline"
+                        :datastream="item"
+                        :unit-name="item.unitName"
+                        compact
+                        @open-chart="selectedChartDatastream = item"
+                        @latest-value="
+                          (value) => handleLatestValueUpdate(item.id, value)
+                        "
+                      />
+                      <div
+                        class="site-datastreams__latest"
+                        :class="latestStatusClass(item)"
+                      >
+                        <span
+                          v-if="shouldShowLatestValue(item.id)"
+                          class="site-datastreams__latest-item"
+                        >
+                          Latest <strong>{{ latestValueDisplay(item) }}</strong>
+                        </span>
+                        <span
+                          v-if="Number(item.valueCount) > 0"
+                          class="site-datastreams__latest-item"
+                        >
+                          {{ item.endDate }}
+                        </span>
+                        <span
+                          v-if="Number(item.valueCount) > 0"
+                          class="site-datastreams__latest-item site-datastreams__observation-count"
+                        >
+                          {{ formatObservationCount(item.valueCount) }} obs
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td class="site-datastreams__actions-cell" data-label="Actions">
+                  <DatastreamRowActions
+                    v-if="!detailsDatastream"
+                    class="site-datastreams__row-actions"
+                    :datastream="item"
+                    :workspace="workspace"
+                    @action="runAction($event, item)"
                   />
-                  Preparing file…
-                </div>
-              </td>
-              <td
-                v-if="showTaskRow || showTaskSkeleton"
-                colspan="2"
-                class="site-datastreams__task-cell"
-              >
-                <DatastreamTaskStrip
-                  class="datastream-task-link--card"
-                  :tasks="linkedTasksForDatastream(item.id)"
-                  :loading="showTaskSkeleton"
-                />
-              </td>
-            </tr>
-            <tr v-if="total === 0">
-              <td colspan="2" class="site-datastreams__empty">
-                No datastreams match the current filters.
-              </td>
-            </tr>
-          </tbody>
-          <LoadMoreRow
-            :colspan="2"
-            :has-more="hasMore && allRendered"
-            :loading="listPending"
-            :error="listError"
-            @load="loadMore"
-            @retry="retryList"
-          />
-        </table>
+                  <v-btn
+                    size="small"
+                    variant="outlined"
+                    class="site-datastreams__metadata-button"
+                    :data-testid="`datastream-metadata-${item.id}`"
+                    @click="openDetails(item.id)"
+                  >
+                    View full metadata
+                  </v-btn>
+                  <div
+                    v-if="downloading[item.id]"
+                    class="site-datastreams__download"
+                  >
+                    <v-progress-circular
+                      indeterminate
+                      size="16"
+                      width="2"
+                      color="primary"
+                    />
+                    Preparing file…
+                  </div>
+                </td>
+                <td
+                  v-if="showTaskRow || showTaskSkeleton"
+                  colspan="2"
+                  class="site-datastreams__task-cell"
+                >
+                  <DatastreamTaskStrip
+                    class="datastream-task-link--card"
+                    :tasks="linkedTasksForDatastream(item.id)"
+                    :loading="showTaskSkeleton"
+                  />
+                </td>
+              </tr>
+              <tr v-if="total === 0">
+                <td colspan="2" class="site-datastreams__empty">
+                  No datastreams match the current filters.
+                </td>
+              </tr>
+            </tbody>
+            <LoadMoreRow
+              :colspan="2"
+              :has-more="hasMore && allRendered"
+              :loading="listPending"
+              :error="listError"
+              @load="loadMore"
+              @retry="retryList"
+            />
+          </table>
+        </div>
       </div>
-    </div>
+    </Transition>
 
-    <Transition name="datastream-slide">
+    <Transition name="datastream-push-details" :css="animatePush">
       <DatastreamDetailsPanel
         v-if="detailsDatastream"
         ref="detailsPanelRef"
@@ -452,10 +457,7 @@ import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import { useMonitoringSiteStore } from '@/store/monitoringSite'
 import { useWorkspaceStore } from '@/store/workspaces'
-import {
-  Datastream,
-  Workspace,
-} from '@hydroserver/client'
+import { Datastream, Workspace } from '@hydroserver/client'
 import { useWorkspacePermissions } from '@/composables/useWorkspacePermissions'
 import { Snackbar } from '@/utils/notifications'
 import LoadMoreRow from '@/components/base/LoadMoreRow.vue'
@@ -664,7 +666,9 @@ const latestValues = reactive<
 const rawEtlTasks = ref<any[]>([])
 const rawDataProductTasks = ref<any[]>([])
 const etlMappingsByTaskId = ref<Record<string, EtlMapping[]>>({})
-const transformationsByTaskId = ref<Record<string, DataProductTransformation[]>>({})
+const transformationsByTaskId = ref<
+  Record<string, DataProductTransformation[]>
+>({})
 const linkedTasksLoaded = ref(false)
 const linkedTasksErrored = ref(false)
 let linkedTasksRequestId = 0
@@ -949,8 +953,9 @@ watch(
     const inBody = scroller.classList.contains('site-details-body')
     const visibleTop = inBody
       ? scroller.getBoundingClientRect().top
-      : parseFloat(getComputedStyle(section).getPropertyValue('--v-layout-top')) ||
-        0
+      : parseFloat(
+          getComputedStyle(section).getPropertyValue('--v-layout-top')
+        ) || 0
     const visibleBottom = inBody
       ? scroller.getBoundingClientRect().bottom
       : window.innerHeight
@@ -961,9 +966,14 @@ watch(
   { immediate: true }
 )
 
+// A page that loads with a datastream open shows it straight away; only moving
+// between the list and the details pushes one aside for the other.
+const animatePush = ref(false)
+
 // Runs before the list is hidden or shown, however the URL changed: a click,
 // Back or Forward, or a link.
 watch(detailsId, async (id, previous) => {
+  animatePush.value = true
   // Only the page's first datastream is brought into view on its own.
   revealOnLoad = false
   if (id && !previous) {
@@ -982,10 +992,11 @@ watch(detailsId, async (id, previous) => {
   } else if (previous) {
     // The list is back, so the page no longer needs propping up.
     heldHeight.value = 0
-    detailsOffset.value = 0
     await nextTick()
     if (returnTo) returnTo.scroller.scrollTop = returnTo.top
     returnTo = undefined
+    // The details leave from where they're seen, so the list visibly pushes them out.
+    detailsOffset.value = visibleOffset()
     const row = bodyRef.value?.querySelector<HTMLElement>(
       `[data-datastream-id="${CSS.escape(previous)}"]`
     )
@@ -1421,10 +1432,7 @@ watch(
 )
 
 watch(
-  [
-    deepLinkedDatastreamId,
-    total,
-  ],
+  [deepLinkedDatastreamId, total],
   () => {
     void scrollToTargetDatastream()
   },
@@ -1807,7 +1815,7 @@ watch(siteTotal, (count) => {
 .site-datastreams__name:focus-visible {
   color: rgb(var(--v-theme-primary));
 }
-/* A datastream's details slide in over the list and take its place. */
+/* A datastream's details push the list off to the left and take its place. */
 .site-datastreams {
   container: site-datastreams / inline-size;
   position: relative;
@@ -1823,23 +1831,31 @@ watch(siteTotal, (count) => {
 .site-datastreams__details {
   margin-top: var(--datastream-details-offset, 0);
 }
-.datastream-slide-enter-active,
-.datastream-slide-leave-active {
-  transition: transform 0.24s cubic-bezier(0.2, 0, 0, 1);
+.datastream-push-list-enter-active,
+.datastream-push-list-leave-active,
+.datastream-push-details-enter-active,
+.datastream-push-details-leave-active {
+  transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1);
 }
-.datastream-slide-enter-from,
-.datastream-slide-leave-to {
+.datastream-push-list-enter-from,
+.datastream-push-list-leave-to {
+  transform: translateX(calc(-100% - var(--hs-space-16)));
+}
+.datastream-push-details-enter-from,
+.datastream-push-details-leave-to {
   transform: translateX(calc(100% + var(--hs-space-16)));
 }
-/* Slides out over the list, which is already back underneath. */
-.datastream-slide-leave-active {
+/* The side moving out leaves the flow, so the two travel side by side. */
+.datastream-push-list-leave-active,
+.datastream-push-details-leave-active {
   position: absolute;
   inset: 0 0 auto;
-  z-index: 1;
 }
 @media (prefers-reduced-motion: reduce) {
-  .datastream-slide-enter-active,
-  .datastream-slide-leave-active {
+  .datastream-push-list-enter-active,
+  .datastream-push-list-leave-active,
+  .datastream-push-details-enter-active,
+  .datastream-push-details-leave-active {
     transition: none;
   }
 }
