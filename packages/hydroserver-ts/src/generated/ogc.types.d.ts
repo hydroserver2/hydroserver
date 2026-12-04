@@ -5328,7 +5328,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /**
-             * Id
+             * ID
              * Format: uuid
              * @description The item's unique identifier.
              */

@@ -9577,7 +9577,7 @@
           "id": {
             "description": "The item's unique identifier.",
             "format": "uuid",
-            "title": "Id",
+            "title": "ID",
             "type": "string"
           },
           "link": {

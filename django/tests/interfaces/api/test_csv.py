@@ -10,7 +10,8 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
 from core.sta.models import Method
-from interfaces.api.formats.csv import cell
+from interfaces.api.collections import COLLECTIONS
+from interfaces.api.formats.csv import cell, item_columns
 from interfaces.api.formats.profiles import PROFILES
 from tests.core.iam.factories import WorkspaceFactory
 from tests.core.sta.factories import DatastreamFactory, MonitoringSiteFactory, ObservationFactory, UnitFactory
@@ -140,6 +141,34 @@ def test_annotated_csv_of_an_item_without_include_has_only_the_preamble(client):
 
     assert len(_parse(response)[0]) == 4
     assert _links(response)["profile"] == ANNOTATED
+
+
+def test_annotated_csv_heads_columns_with_titles(client):
+    datastream = _datastream_with_observations(1)
+    params = {"f": "csv", "datastreamId": str(datastream.id), "properties": "phenomenonTime,result,resultQualifiers"}
+
+    plain = _parse(client.get(OBSERVATIONS_PATH, params))[1][0]
+    annotated = _parse(client.get(OBSERVATIONS_PATH, {**params, "profile": ANNOTATED}))[1][0]
+
+    assert plain == ["phenomenonTime", "result", "resultQualifiers"]
+    assert annotated == ["Phenomenon Time", "Result", "Result Qualifiers"]
+
+
+def test_annotated_csv_of_an_item_heads_columns_with_explicit_titles(client):
+    site = MonitoringSiteFactory(workspace=WorkspaceFactory())
+    path = f"{COLLECTIONS_PATH}/monitoring-sites/items/{site.id}"
+
+    header = _parse(client.get(path, {"f": "csv", "profile": ANNOTATED}))[1][0]
+
+    assert header[0] == "ID"
+    assert {"Elevation (m)", "State/Province", "County/District"} <= set(header)
+
+
+@pytest.mark.parametrize("collection", [c for c in COLLECTIONS if c.item_schema], ids=lambda c: c.id)
+def test_column_titles_are_unique_in_each_collection(collection):
+    titles = list(item_columns(collection.item_schema).values())
+
+    assert len(set(titles)) == len(titles)
 
 
 def test_openapi_documents_csv_and_deprecates_the_datastream_export(client):

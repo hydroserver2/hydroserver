@@ -22,9 +22,9 @@ UTC_NOTE = (
 class CSVFormat(Format):
     """
     CSV (RFC 4180): a header row, then one row per item, with the columns of the collection's item schema. Under the
-    annotated profile, # comment lines before the header describe the resources the include parameter names, by the
-    titles of their schemas' fields; without it the file is plain CSV and include is ignored. OGC defines no CSV
-    conformance class.
+    annotated profile, the header row has the titles of the item schema's fields, and # comment lines before it
+    describe the resources the include parameter names, by the titles of their schemas' fields; without it the file
+    is plain CSV with API names, and include is ignored. OGC defines no CSV conformance class.
     """
 
     key = "csv"
@@ -39,13 +39,16 @@ class CSVFormat(Format):
     def encode(self, document: ResponseDocument, context: EncodeContext) -> bytes:
         request = context.request
         requested = requested_properties(request)
-        columns = [
-            name for name in item_columns(context.collection.item_schema) if requested is None or name in requested
-        ]
+        columns = {
+            name: title
+            for name, title in item_columns(context.collection.item_schema).items()
+            if requested is None or name in requested
+        }
         buffer = io.StringIO()
 
         profile = getattr(request, "response_profile", None)
-        if profile is not None and profile.key == self.includes_profile:
+        annotated = profile is not None and profile.key == self.includes_profile
+        if annotated:
             lines = ["=" * 77, f"Generated on: {timezone.now().isoformat()}", UTC_NOTE]
             for bucket, resources in (document.included or {}).items():
                 section, titles = bucket_titles(bucket)
@@ -61,7 +64,7 @@ class CSVFormat(Format):
             )
 
         writer = csv.writer(buffer, lineterminator="\r\n")
-        writer.writerow(columns)
+        writer.writerow(columns.values() if annotated else columns)
         for item in [document.items] if document.is_item else document.items:
             cells = [cell(item.get(name)) for name in columns]
             # The csv module doesn't quote a first cell starting with #, which readers that skip comments would drop.
@@ -83,12 +86,15 @@ class CSVFormat(Format):
 
 
 @cache
-def item_columns(item_schema: str) -> tuple[str, ...]:
-    """The CSV columns of a collection's items: its item schema's properties by their API names, id first."""
+def item_columns(item_schema: str) -> dict[str, str]:
+    """
+    The CSV columns of a collection's items: its item schema's properties by their API names, id first, with the
+    titles that head them in annotated CSV.
+    """
 
     properties = import_string(item_schema).model_json_schema(mode="serialization", by_alias=True)["properties"]
 
-    return ("id", *(name for name in properties if name != "id"))
+    return {name: properties[name]["title"] for name in ("id", *(name for name in properties if name != "id"))}
 
 
 @cache
