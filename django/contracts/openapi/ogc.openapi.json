@@ -6950,6 +6950,41 @@
         "title": "ItemResponse[MonitoringRuleResponse]",
         "type": "object"
       },
+      "ItemResponse_MonitoringSiteLinkedResourceGetResponse_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MonitoringSiteLinkedResourceGetResponse"
+          },
+          "included": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {},
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Included"
+          },
+          "links": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "title": "Links",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ItemResponse[MonitoringSiteLinkedResourceGetResponse]",
+        "type": "object"
+      },
       "ItemResponse_MonitoringSiteResponse_": {
         "properties": {
           "data": {
@@ -9524,6 +9559,147 @@
           }
         },
         "title": "MonitoringSiteItemQueryParameters",
+        "type": "object"
+      },
+      "MonitoringSiteLinkedResourceGetResponse": {
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "description": "The item's unique identifier.",
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "file",
+              "link"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "link",
+          "source"
+        ],
+        "title": "MonitoringSiteLinkedResourceGetResponse",
+        "type": "object"
+      },
+      "MonitoringSiteLinkedResourceQueryParameters": {
+        "properties": {
+          "limit": {
+            "default": 100,
+            "description": "The maximum number of items to return. (default: 100, maximum: 100000)",
+            "maximum": 100000,
+            "minimum": 0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": 0,
+            "description": "Number of items to skip.",
+            "title": "Offset"
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Comma-separated list of properties to include in the response. All properties are returned if omitted.",
+            "title": "Properties"
+          },
+          "q": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Search resource names and descriptions.",
+            "title": "Q"
+          },
+          "sortby": {
+            "default": [],
+            "description": "Select one or more fields to sort the response by.",
+            "items": {
+              "enum": [
+                "name",
+                "-name",
+                "type",
+                "-type",
+                "+name",
+                "+type"
+              ],
+              "type": "string"
+            },
+            "title": "Sortby",
+            "type": "array"
+          },
+          "source": {
+            "default": [],
+            "description": "Filter by uploaded files or external links.",
+            "items": {
+              "enum": [
+                "file",
+                "link"
+              ],
+              "type": "string"
+            },
+            "title": "Source",
+            "type": "array"
+          },
+          "type": {
+            "default": [],
+            "description": "Linked resources of this type. Matches `name` in `linked-resource-types`.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Type",
+            "type": "array"
+          }
+        },
+        "title": "MonitoringSiteLinkedResourceQueryParameters",
         "type": "object"
       },
       "MonitoringSiteMapSummaryQueryParameters": {
@@ -13545,6 +13721,49 @@
           "meta"
         ],
         "title": "PaginatedResponse[MonitoringRuleResponse]",
+        "type": "object"
+      },
+      "PaginatedResponse_MonitoringSiteLinkedResourceGetResponse_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/MonitoringSiteLinkedResourceGetResponse"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "included": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {},
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Included"
+          },
+          "links": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "PaginatedResponse[MonitoringSiteLinkedResourceGetResponse]",
         "type": "object"
       },
       "PaginatedResponse_MonitoringSiteResponse_": {
@@ -33323,6 +33542,68 @@
               "title": "Type",
               "type": "array"
             }
+          },
+          {
+            "description": "Search resource names and descriptions.",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search resource names and descriptions.",
+              "title": "Q"
+            }
+          },
+          {
+            "description": "Filter by uploaded files or external links.",
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Filter by uploaded files or external links.",
+              "items": {
+                "enum": [
+                  "file",
+                  "link"
+                ],
+                "type": "string"
+              },
+              "title": "Source",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Select one or more fields to sort the response by.",
+            "explode": false,
+            "in": "query",
+            "name": "sortby",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Select one or more fields to sort the response by.",
+              "items": {
+                "enum": [
+                  "name",
+                  "-name",
+                  "type",
+                  "-type",
+                  "+name",
+                  "+type"
+                ],
+                "type": "string"
+              },
+              "title": "Sortby",
+              "type": "array"
+            },
+            "style": "form"
           }
         ],
         "responses": {
@@ -33330,7 +33611,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedResponse_LinkedResourceGetResponse_"
+                  "$ref": "#/components/schemas/PaginatedResponse_MonitoringSiteLinkedResourceGetResponse_"
                 }
               }
             },
@@ -33654,7 +33935,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ItemResponse_LinkedResourceGetResponse_"
+                  "$ref": "#/components/schemas/ItemResponse_MonitoringSiteLinkedResourceGetResponse_"
                 }
               }
             },

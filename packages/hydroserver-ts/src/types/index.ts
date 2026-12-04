@@ -445,6 +445,7 @@ export interface LinkedResource {
   description?: string | null
   type: string
   link: string
+  source?: 'file' | 'link'
 }
 
 export class OAuthProvider {

@@ -191,6 +191,49 @@ def test_get_datastreams_q_matches_tag_value(client):
     assert {d["id"] for d in response.json()["data"]} == {str(match.id)}
 
 
+@pytest.mark.parametrize(
+    "q",
+    ["Optical Probe", "Dissolved Oxygen", "Provisional Review", "milligrams per liter"],
+)
+def test_get_site_datastreams_q_matches_related_metadata_names(client, q):
+    site = MonitoringSiteFactory()
+    match = DatastreamFactory(
+        monitoring_site=site,
+        method=MethodFactory(workspace=site.workspace, name="Optical Probe"),
+        observed_property=ObservedPropertyFactory(workspace=site.workspace, name="Dissolved Oxygen"),
+        processing_level=ProcessingLevelFactory(workspace=site.workspace, name="Provisional Review"),
+        unit=UnitFactory(workspace=site.workspace, name="Milligrams per liter"),
+    )
+    DatastreamFactory(monitoring_site=site)
+
+    response = client.get(DATASTREAMS_URL, {"monitoringSiteId": site.id, "q": q})
+
+    assert response.status_code == 200
+    assert [row["id"] for row in response.json()["data"]] == [str(match.id)]
+
+
+def test_get_site_datastreams_q_matches_renamed_metadata_before_paging(client):
+    site = MonitoringSiteFactory()
+    method = MethodFactory(workspace=site.workspace, name="Optical Probe")
+    DatastreamFactory(monitoring_site=site, method=method, name="A Lake Sensor", private=True)
+    DatastreamFactory(monitoring_site=site, name="B Lake Sensor", description="")
+    DatastreamFactory(monitoring_site=site, method=method, name="C Lake Sensor")
+    match = DatastreamFactory(monitoring_site=site, method=method, name="D Lake Sensor")
+    method.name = "Fluorescence Probe"
+    method.save(update_fields=["name"])
+
+    response = client.get(
+        DATASTREAMS_URL,
+        {"monitoringSiteId": site.id, "q": "fluoresc probe,unmatched", "sortby": "name",
+         "offset": 1, "limit": 1},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["meta"]["numberMatched"] == 2
+    assert [row["id"] for row in body["data"]] == [str(match.id)]
+
+
 # --- create_datastream ---------------------------------------------------------------
 
 
