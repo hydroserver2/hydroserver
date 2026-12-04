@@ -8923,8 +8923,14 @@ export interface operations {
                 sortby?: ("name" | "-name" | "+name")[];
                 /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
                 q?: string | null;
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -8940,6 +8946,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_AggregationStatisticResponse_"];
                     /** @example id,name,description */
                     "text/csv": string;
@@ -9021,8 +9028,14 @@ export interface operations {
             query?: {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "name" | "description")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -9040,6 +9053,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_AggregationStatisticResponse_"];
                     /** @example id,name,description */
                     "text/csv": string;
@@ -9187,8 +9201,14 @@ export interface operations {
                 monitoringSiteId?: string[];
                 /** @description Rating curves at monitoring sites in this workspace. Matches `id` in `workspaces`. */
                 workspaceId?: string[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -9204,6 +9224,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_RatingCurveResponse_"];
                     /** @example id,name,description,fittingMethod,points,monitoringSiteId */
                     "text/csv": string;
@@ -9296,8 +9317,14 @@ export interface operations {
                 properties?: ("id" | "monitoringSiteId" | "name" | "description" | "fittingMethod" | "points")[];
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -9315,6 +9342,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_RatingCurveResponse_"];
                     /** @example id,name,description,fittingMethod,points,monitoringSiteId */
                     "text/csv": string;
@@ -9501,8 +9529,14 @@ export interface operations {
                 inputDatastreamId?: string[];
                 /** @description Data product tasks with a transformation that uses this rating curve. Matches `id` in `data-product-rating-curves`. `null` matches tasks with a transformation that doesn't use a rating curve, and tasks with no transformations. */
                 ratingCurveId?: (string | "null")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -9518,6 +9552,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_DataProductTaskResponse_"];
                     /** @example id,name,description,status,workspaceId,monitoringSiteId,schedule,latestRun,transformationTypes */
                     "text/csv": string;
@@ -9610,8 +9645,14 @@ export interface operations {
                 properties?: ("id" | "workspaceId" | "monitoringSiteId" | "schedule" | "status" | "latestRun" | "transformationTypes" | "name" | "description")[];
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -9629,6 +9670,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_DataProductTaskResponse_"];
                     /** @example id,name,description,status,workspaceId,monitoringSiteId,schedule,latestRun,transformationTypes */
                     "text/csv": string;
@@ -9976,8 +10018,14 @@ export interface operations {
                 taskId?: string[];
                 /** @description Transformations of data product tasks in this workspace. Matches `id` in `workspaces`. */
                 workspaceId?: string[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -9993,6 +10041,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_DataProductTransformationResponse_"];
                     /** @example id,outputDatastreamId,inputDatastreams,ratingCurveId,formula,aggregationMethod,outputIntervalUnits,outputInterval,timezoneType,timezone,minValues,stopOnGaps,stopOnError,taskId,transformationType */
                     "text/csv": string;
@@ -10103,8 +10152,14 @@ export interface operations {
                 properties?: ("id" | "taskId" | "transformationType" | "outputDatastreamId" | "inputDatastreams" | "ratingCurveId" | "formula" | "aggregationMethod" | "outputIntervalUnits" | "outputInterval" | "timezoneType" | "timezone" | "minValues" | "stopOnGaps" | "stopOnError")[];
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("outputDatastream" | "outputDatastream.workspace" | "outputDatastream.workspace.owner" | "outputDatastream.monitoringSite" | "outputDatastream.monitoringSite.workspace" | "outputDatastream.monitoringSite.type" | "outputDatastream.method" | "outputDatastream.method.workspace" | "outputDatastream.method.type" | "outputDatastream.observedProperty" | "outputDatastream.observedProperty.workspace" | "outputDatastream.observedProperty.type" | "outputDatastream.processingLevel" | "outputDatastream.processingLevel.workspace" | "outputDatastream.unit" | "outputDatastream.unit.workspace" | "outputDatastream.unit.type" | "outputDatastream.zUnit" | "outputDatastream.zUnit.workspace" | "outputDatastream.zUnit.type" | "outputDatastream.zReference" | "outputDatastream.sampledMedium" | "outputDatastream.aggregationStatistic" | "outputDatastream.status" | "ratingCurve" | "ratingCurve.monitoringSite" | "ratingCurve.monitoringSite.workspace" | "ratingCurve.monitoringSite.type")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -10122,6 +10177,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_DataProductTransformationResponse_"];
                     /** @example id,outputDatastreamId,inputDatastreams,ratingCurveId,formula,aggregationMethod,outputIntervalUnits,outputInterval,timezoneType,timezone,minValues,stopOnGaps,stopOnError,taskId,transformationType */
                     "text/csv": string;
@@ -10292,8 +10348,14 @@ export interface operations {
                 sortby?: ("name" | "-name" | "+name")[];
                 /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
                 q?: string | null;
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -10309,6 +10371,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_DatastreamStatusResponse_"];
                     /** @example id,name,description */
                     "text/csv": string;
@@ -10390,8 +10453,14 @@ export interface operations {
             query?: {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "name" | "description")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -10409,6 +10478,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_DatastreamStatusResponse_"];
                     /** @example id,name,description */
                     "text/csv": string;
@@ -10584,8 +10654,15 @@ export interface operations {
                 maxValueCount?: number | null;
                 /** @description Datastreams with at least this many observations. */
                 minValueCount?: number | null;
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "geojson" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `geojson` (`application/geo+json`): GeoJSON features, with each item's geometry.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "geojson" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -10601,6 +10678,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/geo+json": components["schemas"]["GeoJSONFeatureCollection_DatastreamProperties_"];
                     "application/json": components["schemas"]["PaginatedResponse_DatastreamResponse_"];
                     /** @example id,monitoringSiteId,methodId,observedPropertyId,processingLevelId,unitId,zUnitId,valueCount,phenomenonBeginTime,phenomenonEndTime,resultBeginTime,resultEndTime,zMin,zMax,name,description,type,zReference,sampledMedium,noDataValue,aggregationStatistic,timeAggregationInterval,status,isPrivate,isRestricted,timeAggregationIntervalUnit,intendedTimeSpacing,intendedTimeSpacingUnit,workspaceId,tags,linkedResources */
@@ -10685,8 +10763,15 @@ export interface operations {
                 properties?: ("id" | "workspaceId" | "name" | "description" | "type" | "zReference" | "sampledMedium" | "noDataValue" | "aggregationStatistic" | "timeAggregationInterval" | "status" | "isPrivate" | "isRestricted" | "timeAggregationIntervalUnit" | "intendedTimeSpacing" | "intendedTimeSpacingUnit" | "valueCount" | "phenomenonBeginTime" | "phenomenonEndTime" | "resultBeginTime" | "resultEndTime" | "zMin" | "zMax" | "monitoringSiteId" | "methodId" | "observedPropertyId" | "processingLevelId" | "unitId" | "zUnitId" | "tags" | "linkedResources")[];
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("workspace" | "workspace.owner" | "monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type" | "method" | "method.workspace" | "method.workspace.owner" | "method.type" | "observedProperty" | "observedProperty.workspace" | "observedProperty.workspace.owner" | "observedProperty.type" | "processingLevel" | "processingLevel.workspace" | "processingLevel.workspace.owner" | "unit" | "unit.workspace" | "unit.workspace.owner" | "unit.type" | "zUnit" | "zUnit.workspace" | "zUnit.workspace.owner" | "zUnit.type" | "zReference" | "sampledMedium" | "aggregationStatistic" | "status")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "geojson" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `geojson` (`application/geo+json`): GeoJSON features, with each item's geometry.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "geojson" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -10704,6 +10789,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/geo+json": components["schemas"]["GeoJSONFeatureDocument_DatastreamProperties_"];
                     "application/json": components["schemas"]["ItemResponse_DatastreamResponse_"];
                     /** @example id,monitoringSiteId,methodId,observedPropertyId,processingLevelId,unitId,zUnitId,valueCount,phenomenonBeginTime,phenomenonEndTime,resultBeginTime,resultEndTime,zMin,zMax,name,description,type,zReference,sampledMedium,noDataValue,aggregationStatistic,timeAggregationInterval,status,isPrivate,isRestricted,timeAggregationIntervalUnit,intendedTimeSpacing,intendedTimeSpacingUnit,workspaceId,tags,linkedResources */
@@ -11268,8 +11354,14 @@ export interface operations {
                 workspaceId?: string[];
                 /** @description Data connections whose payload is in this format: `CSV` or `JSON`. */
                 payloadType?: string[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -11285,6 +11377,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_DataConnectionResponse_"];
                     /** @example id,name,description,sourceUrl,authHeaderName,authHeaderValue,timezoneType,timezone,workspaceId,payload,placeholderVariables,notification,taskCount,taskAttentionCount */
                     "text/csv": string;
@@ -11368,8 +11461,14 @@ export interface operations {
                 properties?: ("id" | "name" | "description" | "sourceUrl" | "authHeaderName" | "authHeaderValue" | "timezoneType" | "timezone" | "workspaceId" | "payload" | "placeholderVariables" | "notification" | "taskCount" | "taskAttentionCount")[];
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("workspace" | "workspace.owner")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -11387,6 +11486,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_DataConnectionResponse_"];
                     /** @example id,name,description,sourceUrl,authHeaderName,authHeaderValue,timezoneType,timezone,workspaceId,payload,placeholderVariables,notification,taskCount,taskAttentionCount */
                     "text/csv": string;
@@ -11554,8 +11654,14 @@ export interface operations {
                 etlTaskId?: string[];
                 /** @description Mappings of ETL tasks in this workspace. Matches `id` in `workspaces`. */
                 workspaceId?: string[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -11571,6 +11677,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_EtlMappingResponse_"];
                     /** @example id,sourceIdentifier,targetDatastreamId,etlTaskId */
                     "text/csv": string;
@@ -11681,8 +11788,14 @@ export interface operations {
                 properties?: ("id" | "etlTaskId" | "sourceIdentifier" | "targetDatastreamId")[];
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("targetDatastream" | "targetDatastream.workspace" | "targetDatastream.workspace.owner" | "targetDatastream.monitoringSite" | "targetDatastream.monitoringSite.workspace" | "targetDatastream.monitoringSite.type" | "targetDatastream.method" | "targetDatastream.method.workspace" | "targetDatastream.method.type" | "targetDatastream.observedProperty" | "targetDatastream.observedProperty.workspace" | "targetDatastream.observedProperty.type" | "targetDatastream.processingLevel" | "targetDatastream.processingLevel.workspace" | "targetDatastream.unit" | "targetDatastream.unit.workspace" | "targetDatastream.unit.type" | "targetDatastream.zUnit" | "targetDatastream.zUnit.workspace" | "targetDatastream.zUnit.type" | "targetDatastream.zReference" | "targetDatastream.sampledMedium" | "targetDatastream.aggregationStatistic" | "targetDatastream.status")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -11700,6 +11813,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_EtlMappingResponse_"];
                     /** @example id,sourceIdentifier,targetDatastreamId,etlTaskId */
                     "text/csv": string;
@@ -11888,8 +12002,14 @@ export interface operations {
                 minLatestRunFinishedAt?: string | null;
                 /** @description ETL tasks whose latest run finished at or before this RFC 3339 date-time. */
                 maxLatestRunFinishedAt?: string | null;
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -11905,6 +12025,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_EtlTaskResponse_"];
                     /** @example id,name,description,taskVariables,status,workspaceId,dataConnectionId,schedule,latestRun,mappingCount */
                     "text/csv": string;
@@ -11997,8 +12118,14 @@ export interface operations {
                 properties?: ("id" | "workspaceId" | "dataConnectionId" | "schedule" | "status" | "latestRun" | "mappingCount" | "name" | "description" | "taskVariables")[];
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("dataConnection" | "dataConnection.workspace" | "dataConnection.workspace.owner")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -12016,6 +12143,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_EtlTaskResponse_"];
                     /** @example id,name,description,taskVariables,status,workspaceId,dataConnectionId,schedule,latestRun,mappingCount */
                     "text/csv": string;
@@ -12355,8 +12483,14 @@ export interface operations {
                 sortby?: ("name" | "-name" | "+name")[];
                 /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
                 q?: string | null;
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -12372,6 +12506,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_LinkedResourceTypeResponse_"];
                     /** @example id,name,description */
                     "text/csv": string;
@@ -12453,8 +12588,14 @@ export interface operations {
             query?: {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "name" | "description")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -12472,6 +12613,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_LinkedResourceTypeResponse_"];
                     /** @example id,name,description */
                     "text/csv": string;
@@ -12615,8 +12757,14 @@ export interface operations {
                 sortby?: ("name" | "-name" | "+name")[];
                 /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
                 q?: string | null;
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -12632,6 +12780,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_MethodTypeResponse_"];
                     /** @example id,name,description */
                     "text/csv": string;
@@ -12713,8 +12862,14 @@ export interface operations {
             query?: {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "name" | "description")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -12732,6 +12887,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_MethodTypeResponse_"];
                     /** @example id,name,description */
                     "text/csv": string;
@@ -12887,8 +13043,14 @@ export interface operations {
                 sensorModel?: (string | "null")[];
                 /** @description Methods with this sensor manufacturer. `null` matches methods without one. */
                 sensorModelManufacturer?: (string | "null")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -12904,6 +13066,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_MethodResponse_"];
                     /** @example id,name,code,type,description,definition,sensorModel,sensorModelManufacturer,sensorModelDefinition,workspaceId */
                     "text/csv": string;
@@ -12996,8 +13159,14 @@ export interface operations {
                 properties?: ("id" | "workspaceId" | "name" | "code" | "type" | "description" | "definition" | "sensorModel" | "sensorModelManufacturer" | "sensorModelDefinition")[];
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("workspace" | "workspace.owner" | "type")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -13015,6 +13184,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_MethodResponse_"];
                     /** @example id,name,code,type,description,definition,sensorModel,sensorModelManufacturer,sensorModelDefinition,workspaceId */
                     "text/csv": string;
@@ -13173,8 +13343,14 @@ export interface operations {
                 taskId?: string[];
                 /** @description Rules of monitoring tasks in this workspace. Matches `id` in `workspaces`. */
                 workspaceId?: string[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -13190,6 +13366,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_MonitoringRuleResponse_"];
                     /** @example id,minValue,maxValue,windowInterval,windowIntervalUnits,taskId,datastreamId,ruleType,lastCheckedAt */
                     "text/csv": string;
@@ -13300,8 +13477,14 @@ export interface operations {
                 properties?: ("id" | "taskId" | "datastreamId" | "ruleType" | "lastCheckedAt" | "minValue" | "maxValue" | "windowInterval" | "windowIntervalUnits")[];
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("datastream" | "datastream.workspace" | "datastream.workspace.owner" | "datastream.monitoringSite" | "datastream.monitoringSite.workspace" | "datastream.monitoringSite.type" | "datastream.method" | "datastream.method.workspace" | "datastream.method.type" | "datastream.observedProperty" | "datastream.observedProperty.workspace" | "datastream.observedProperty.type" | "datastream.processingLevel" | "datastream.processingLevel.workspace" | "datastream.unit" | "datastream.unit.workspace" | "datastream.unit.type" | "datastream.zUnit" | "datastream.zUnit.workspace" | "datastream.zUnit.type" | "datastream.zReference" | "datastream.sampledMedium" | "datastream.aggregationStatistic" | "datastream.status")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -13319,6 +13502,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_MonitoringRuleResponse_"];
                     /** @example id,minValue,maxValue,windowInterval,windowIntervalUnits,taskId,datastreamId,ruleType,lastCheckedAt */
                     "text/csv": string;
@@ -13489,8 +13673,14 @@ export interface operations {
                 sortby?: ("name" | "-name" | "+name")[];
                 /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
                 q?: string | null;
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -13506,6 +13696,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_MonitoringSiteTypeResponse_"];
                     /** @example id,name,description */
                     "text/csv": string;
@@ -13587,8 +13778,14 @@ export interface operations {
             query?: {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "name" | "description")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -13606,6 +13803,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_MonitoringSiteTypeResponse_"];
                     /** @example id,name,description */
                     "text/csv": string;
@@ -13763,8 +13961,15 @@ export interface operations {
                 tag?: string[];
                 /** @description `false` returns only monitoring sites that are public, in public workspaces. `true` returns only private monitoring sites in private workspaces. */
                 isPrivate?: boolean | null;
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "geojson" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `geojson` (`application/geo+json`): GeoJSON features, with each item's geometry.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "geojson" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -13780,6 +13985,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/geo+json": components["schemas"]["GeoJSONFeatureCollection_MonitoringSiteProperties_"];
                     "application/json": components["schemas"]["PaginatedResponse_MonitoringSiteResponse_"];
                     /** @example id,latitude,longitude,name,description,code,type,elevationM,elevationDatum,adminArea1,adminArea2,country,dataDisclaimer,isPrivate,workspaceId,tags,linkedResources */
@@ -13855,8 +14061,15 @@ export interface operations {
                 properties?: ("id" | "workspaceId" | "latitude" | "longitude" | "name" | "description" | "code" | "type" | "elevationM" | "elevationDatum" | "adminArea1" | "adminArea2" | "country" | "dataDisclaimer" | "isPrivate" | "tags" | "linkedResources")[];
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("workspace" | "workspace.owner" | "type")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "geojson" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `geojson` (`application/geo+json`): GeoJSON features, with each item's geometry.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "geojson" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -13874,6 +14087,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/geo+json": components["schemas"]["GeoJSONFeatureDocument_MonitoringSiteProperties_"];
                     "application/json": components["schemas"]["ItemResponse_MonitoringSiteResponse_"];
                     /** @example id,latitude,longitude,name,description,code,type,elevationM,elevationDatum,adminArea1,adminArea2,country,dataDisclaimer,isPrivate,workspaceId,tags,linkedResources */
@@ -14506,8 +14720,14 @@ export interface operations {
                 datastreamId?: string[];
                 /** @description Monitoring tasks with a rule of this type: `range`, `rate_of_change`, `persistence`, or `missing_data`. */
                 ruleType?: string[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -14523,6 +14743,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_MonitoringTaskResponse_"];
                     /** @example id,name,description,status,workspaceId,monitoringSiteId,schedule,latestRun,ruleTypeCounts,recipients */
                     "text/csv": string;
@@ -14615,8 +14836,14 @@ export interface operations {
                 properties?: ("id" | "workspaceId" | "monitoringSiteId" | "schedule" | "status" | "latestRun" | "ruleTypeCounts" | "recipients" | "name" | "description")[];
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -14634,6 +14861,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_MonitoringTaskResponse_"];
                     /** @example id,name,description,status,workspaceId,monitoringSiteId,schedule,latestRun,ruleTypeCounts,recipients */
                     "text/csv": string;
@@ -15084,8 +15312,15 @@ export interface operations {
                 minZ?: number | null;
                 /** @description Observations with a z at or below this value. */
                 maxZ?: number | null;
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "geojson" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `geojson` (`application/geo+json`): GeoJSON features, with each item's geometry.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "geojson" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/observations/row: Observations as rows grouped by datastream (json); https://hydroserver.org/profiles/observations/column: Observations as columns grouped by datastream (json); https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: ("https://hydroserver.org/profiles/observations/row" | "https://hydroserver.org/profiles/observations/column" | "https://hydroserver.org/profiles/csv/annotated")[];
             };
@@ -15101,6 +15336,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/geo+json": components["schemas"]["GeoJSONFeatureCollection_ObservationProperties_"];
                     "application/json": components["schemas"]["PaginatedResponse_ObservationResponse_"] | components["schemas"]["PaginatedResponse_ObservationRowResponse_"] | components["schemas"]["PaginatedResponse_ObservationColumnResponse_"];
                     /** @example id,phenomenonTime,z,result,resultQualifiers,workspaceId,datastreamId */
@@ -15203,8 +15439,15 @@ export interface operations {
                 properties?: ("id" | "workspaceId" | "datastreamId" | "phenomenonTime" | "z" | "result" | "resultQualifiers")[];
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("datastream" | "datastream.workspace" | "datastream.workspace.owner" | "datastream.monitoringSite" | "datastream.monitoringSite.workspace" | "datastream.monitoringSite.type" | "datastream.method" | "datastream.method.workspace" | "datastream.method.type" | "datastream.observedProperty" | "datastream.observedProperty.workspace" | "datastream.observedProperty.type" | "datastream.processingLevel" | "datastream.processingLevel.workspace" | "datastream.unit" | "datastream.unit.workspace" | "datastream.unit.type" | "datastream.zUnit" | "datastream.zUnit.workspace" | "datastream.zUnit.type" | "datastream.zReference" | "datastream.sampledMedium" | "datastream.aggregationStatistic" | "datastream.status" | "workspace" | "workspace.owner" | "resultQualifiers" | "resultQualifiers.workspace" | "resultQualifiers.workspace.owner")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "geojson" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `geojson` (`application/geo+json`): GeoJSON features, with each item's geometry.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "geojson" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -15222,6 +15465,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/geo+json": components["schemas"]["GeoJSONFeatureDocument_ObservationProperties_"];
                     "application/json": components["schemas"]["ItemResponse_ObservationResponse_"];
                     /** @example id,phenomenonTime,z,result,resultQualifiers,workspaceId,datastreamId */
@@ -15322,8 +15566,14 @@ export interface operations {
                 datastreamId?: (string | "null")[];
                 /** @description Observed properties of this type. Matches `name` in `observed-property-types`. */
                 type?: string[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -15339,6 +15589,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_ObservedPropertyResponse_"];
                     /** @example id,name,definition,description,type,code,workspaceId */
                     "text/csv": string;
@@ -15431,8 +15682,14 @@ export interface operations {
                 properties?: ("id" | "workspaceId" | "name" | "definition" | "description" | "type" | "code")[];
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("workspace" | "workspace.owner" | "type")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -15450,6 +15707,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_ObservedPropertyResponse_"];
                     /** @example id,name,definition,description,type,code,workspaceId */
                     "text/csv": string;
@@ -15602,8 +15860,14 @@ export interface operations {
                 sortby?: ("name" | "-name" | "+name")[];
                 /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
                 q?: string | null;
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -15619,6 +15883,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_ObservedPropertyTypeResponse_"];
                     /** @example id,name,description */
                     "text/csv": string;
@@ -15700,8 +15965,14 @@ export interface operations {
             query?: {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "name" | "description")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -15719,6 +15990,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_ObservedPropertyTypeResponse_"];
                     /** @example id,name,description */
                     "text/csv": string;
@@ -15868,8 +16140,14 @@ export interface operations {
                 monitoringSiteId?: (string | "null")[];
                 /** @description Processing levels used by this datastream. Matches `id` in `datastreams`. `null` matches processing levels that no datastream uses. */
                 datastreamId?: (string | "null")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -15885,6 +16163,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_ProcessingLevelResponse_"];
                     /** @example id,code,name,description,definition,workspaceId */
                     "text/csv": string;
@@ -15977,8 +16256,14 @@ export interface operations {
                 properties?: ("id" | "workspaceId" | "code" | "name" | "description" | "definition")[];
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("workspace" | "workspace.owner")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -15996,6 +16281,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_ProcessingLevelResponse_"];
                     /** @example id,code,name,description,definition,workspaceId */
                     "text/csv": string;
@@ -16150,8 +16436,14 @@ export interface operations {
                 managedDatastreamId?: string[];
                 /** @description Histories whose source datastream is this datastream. Matches `id` in `datastreams`. `null` matches histories without a source datastream. */
                 sourceDatastreamId?: (string | "null")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -16167,6 +16459,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_QualityControlHistoryResponse_"];
                     /** @example id,managedDatastreamId,sourceDatastreamId,createdAt,phenomenonTimeStart,phenomenonTimeEnd,sourceChecksum,managedChecksum */
                     "text/csv": string;
@@ -16268,8 +16561,14 @@ export interface operations {
                 properties?: ("id" | "managedDatastreamId" | "sourceDatastreamId" | "createdAt" | "phenomenonTimeStart" | "phenomenonTimeEnd" | "sourceChecksum" | "managedChecksum")[];
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("managedDatastream" | "managedDatastream.workspace" | "managedDatastream.workspace.owner" | "managedDatastream.monitoringSite" | "managedDatastream.monitoringSite.workspace" | "managedDatastream.monitoringSite.type" | "managedDatastream.method" | "managedDatastream.method.workspace" | "managedDatastream.method.type" | "managedDatastream.observedProperty" | "managedDatastream.observedProperty.workspace" | "managedDatastream.observedProperty.type" | "managedDatastream.processingLevel" | "managedDatastream.processingLevel.workspace" | "managedDatastream.unit" | "managedDatastream.unit.workspace" | "managedDatastream.unit.type" | "managedDatastream.zUnit" | "managedDatastream.zUnit.workspace" | "managedDatastream.zUnit.type" | "managedDatastream.zReference" | "managedDatastream.sampledMedium" | "managedDatastream.aggregationStatistic" | "managedDatastream.status" | "sourceDatastream" | "sourceDatastream.workspace" | "sourceDatastream.workspace.owner" | "sourceDatastream.monitoringSite" | "sourceDatastream.monitoringSite.workspace" | "sourceDatastream.monitoringSite.type" | "sourceDatastream.method" | "sourceDatastream.method.workspace" | "sourceDatastream.method.type" | "sourceDatastream.observedProperty" | "sourceDatastream.observedProperty.workspace" | "sourceDatastream.observedProperty.type" | "sourceDatastream.processingLevel" | "sourceDatastream.processingLevel.workspace" | "sourceDatastream.unit" | "sourceDatastream.unit.workspace" | "sourceDatastream.unit.type" | "sourceDatastream.zUnit" | "sourceDatastream.zUnit.workspace" | "sourceDatastream.zUnit.type" | "sourceDatastream.zReference" | "sourceDatastream.sampledMedium" | "sourceDatastream.aggregationStatistic" | "sourceDatastream.status")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -16287,6 +16586,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_QualityControlHistoryResponse_"];
                     /** @example id,managedDatastreamId,sourceDatastreamId,createdAt,phenomenonTimeStart,phenomenonTimeEnd,sourceChecksum,managedChecksum */
                     "text/csv": string;
@@ -17067,8 +17367,14 @@ export interface operations {
                 q?: string | null;
                 /** @description Result qualifiers that belong to this workspace. Matches `id` in `workspaces`. `null` matches result qualifiers shared by every workspace. */
                 workspaceId?: (string | "null")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -17084,6 +17390,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_ResultQualifierResponse_"];
                     /** @example id,name,description,workspaceId */
                     "text/csv": string;
@@ -17167,8 +17474,14 @@ export interface operations {
                 properties?: ("id" | "workspaceId" | "name" | "description")[];
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("workspace" | "workspace.owner")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -17186,6 +17499,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_ResultQualifierResponse_"];
                     /** @example id,name,description,workspaceId */
                     "text/csv": string;
@@ -17329,8 +17643,14 @@ export interface operations {
                 sortby?: ("name" | "-name" | "+name")[];
                 /** @description Roles that belong to this workspace. Matches `id` in `workspaces`. `null` matches HydroServer's built-in roles, which are available in every workspace. */
                 workspaceId?: (string | "null")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -17346,6 +17666,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_RoleResponse_"];
                     /** @example id,name,description,workspaceId,permissions */
                     "text/csv": string;
@@ -17369,8 +17690,14 @@ export interface operations {
                 properties?: ("id" | "workspaceId" | "name" | "description" | "permissions")[];
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("workspace" | "workspace.owner")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -17388,6 +17715,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_RoleResponse_"];
                     /** @example id,name,description,workspaceId,permissions */
                     "text/csv": string;
@@ -17432,8 +17760,14 @@ export interface operations {
                 sortby?: ("name" | "-name" | "+name")[];
                 /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
                 q?: string | null;
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -17449,6 +17783,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_SampledMediumResponse_"];
                     /** @example id,name,description */
                     "text/csv": string;
@@ -17530,8 +17865,14 @@ export interface operations {
             query?: {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "name" | "description")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -17549,6 +17890,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_SampledMediumResponse_"];
                     /** @example id,name,description */
                     "text/csv": string;
@@ -17692,8 +18034,14 @@ export interface operations {
                 sortby?: ("name" | "-name" | "+name")[];
                 /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
                 q?: string | null;
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -17709,6 +18057,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_UnitTypeResponse_"];
                     /** @example id,name,description */
                     "text/csv": string;
@@ -17790,8 +18139,14 @@ export interface operations {
             query?: {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "name" | "description")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -17809,6 +18164,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_UnitTypeResponse_"];
                     /** @example id,name,description */
                     "text/csv": string;
@@ -17960,8 +18316,14 @@ export interface operations {
                 datastreamId?: (string | "null")[];
                 /** @description Units of this type. Matches `name` in `unit-types`. */
                 type?: string[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -17977,6 +18339,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_UnitResponse_"];
                     /** @example id,name,symbol,definition,type,workspaceId */
                     "text/csv": string;
@@ -18060,8 +18423,14 @@ export interface operations {
                 properties?: ("id" | "workspaceId" | "name" | "symbol" | "definition" | "type")[];
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("workspace" | "workspace.owner" | "type")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -18079,6 +18448,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_UnitResponse_"];
                     /** @example id,name,symbol,definition,type,workspaceId */
                     "text/csv": string;
@@ -18235,8 +18605,15 @@ export interface operations {
                 isAssociated?: boolean | null;
                 /** @description `true` returns only private workspaces, and `false` only public ones. */
                 isPrivate?: boolean | null;
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "geojson" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `geojson` (`application/geo+json`): GeoJSON features, with each item's geometry.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "geojson" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -18252,6 +18629,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/geo+json": components["schemas"]["GeoJSONFeatureCollection_WorkspaceProperties_"];
                     "application/json": components["schemas"]["PaginatedResponse_WorkspaceResponse_"];
                     /** @example id,name,isPrivate,ownerEmail,pendingTransferToEmail,collaboratorRoleId */
@@ -18336,8 +18714,15 @@ export interface operations {
                 properties?: ("id" | "ownerEmail" | "pendingTransferToEmail" | "collaboratorRoleId" | "name" | "isPrivate")[];
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: ("owner" | "pendingTransferTo" | "collaboratorRole")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "geojson" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `geojson` (`application/geo+json`): GeoJSON features, with each item's geometry.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "geojson" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -18355,6 +18740,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/geo+json": components["schemas"]["GeoJSONFeatureDocument_WorkspaceProperties_"];
                     "application/json": components["schemas"]["ItemResponse_WorkspaceResponse_"];
                     /** @example id,name,isPrivate,ownerEmail,pendingTransferToEmail,collaboratorRoleId */
@@ -19141,8 +19527,14 @@ export interface operations {
                 sortby?: ("name" | "-name" | "+name")[];
                 /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
                 q?: string | null;
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -19158,6 +19550,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["PaginatedResponse_ZReferenceResponse_"];
                     /** @example id,name,description */
                     "text/csv": string;
@@ -19239,8 +19632,14 @@ export interface operations {
             query?: {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "name" | "description")[];
-                /** @description Response format. Overrides the Accept header. */
-                f?: "json" | "csv";
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "csv" | "csvw";
                 /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
                 profile?: "https://hydroserver.org/profiles/csv/annotated"[];
             };
@@ -19258,6 +19657,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/csvm+json": Record<string, never>;
                     "application/json": components["schemas"]["ItemResponse_ZReferenceResponse_"];
                     /** @example id,name,description */
                     "text/csv": string;

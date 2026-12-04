@@ -29,6 +29,7 @@ class CSVFormat(Format):
 
     key = "csv"
     media_type = "text/csv"
+    description = "CSV, one row per item. Links are in the Link header."
     links_in_body = False
     includes_profile = "annotated"
 
@@ -86,13 +87,20 @@ class CSVFormat(Format):
 
 
 @cache
+def item_json_schema(item_schema: str) -> dict:
+    """The JSON schema of a collection's items as responses serialize them, with properties by their API names."""
+
+    return import_string(item_schema).model_json_schema(mode="serialization", by_alias=True)
+
+
+@cache
 def item_columns(item_schema: str) -> dict[str, str]:
     """
     The CSV columns of a collection's items: its item schema's properties by their API names, id first, with the
     titles that head them in annotated CSV.
     """
 
-    properties = import_string(item_schema).model_json_schema(mode="serialization", by_alias=True)["properties"]
+    properties = item_json_schema(item_schema)["properties"]
 
     return {name: properties[name]["title"] for name in ("id", *(name for name in properties if name != "id"))}
 

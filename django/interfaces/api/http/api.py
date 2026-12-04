@@ -169,15 +169,22 @@ class HydroServerNinjaAPI(NinjaAPI):
 
 
 def format_parameter(collection: CollectionDefinition) -> dict:
-    """The OpenAPI Parameter Object for the f parameter of a collection's item GET operations."""
+    """
+    The OpenAPI Parameter Object for the f parameter of a collection's item GET operations. OpenAPI has no place for
+    a description of each enum value, so the description lists them.
+    """
 
-    keys = [fmt.key for fmt in collection_formats(collection)]
+    formats = collection_formats(collection)
+    keys = [fmt.key for fmt in formats]
+    values = "\n".join(
+        f"- `{fmt.key}` (`{fmt.media_type}`)" + (f": {fmt.description}" if fmt.description else "") for fmt in formats
+    )
 
     return {
         "name": FORMAT_PARAM,
         "in": "query",
         "required": False,
-        "description": "Response format. Overrides the Accept header.",
+        "description": f"Response format. Overrides the Accept header.\n\n{values}",
         "schema": {"type": "string", "enum": keys, "default": keys[0]},
     }
 

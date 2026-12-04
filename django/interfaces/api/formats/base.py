@@ -28,13 +28,21 @@ class Format:
 
     key: str
     media_type: str
+    description: str = ""
     links_in_body: bool = True
     includes_profile: Optional[str] = None
     conformance: tuple[str, ...] = ()
+    describes: Optional[str] = None
 
     @property
     def content_type(self) -> str:
         return f"{self.media_type}; charset=utf-8"
+
+    @property
+    def representation(self) -> bool:
+        """Whether the format represents the items, rather than describing another format's documents (describes)."""
+
+        return self.describes is None
 
     def required_fields(self, collection: CollectionDefinition) -> frozenset[str]:
         """

@@ -59,7 +59,7 @@ def test_accept_selects_csv_for_an_item(client):
     assert response["Content-Disposition"] == f'inline; filename="units-{unit.id}.csv"'
     assert comments == []
     assert rows[1][:2] == [str(unit.id), 'Liter, "US"\nliquid']
-    assert set(_links(response)) == {"self", "alternate", "collection"}
+    assert set(_links(response)) == {"self", "alternate", "describedby", "collection"}
 
 
 def test_pages_link_in_the_header_and_properties_narrow_the_columns(client):
@@ -72,7 +72,7 @@ def test_pages_link_in_the_header_and_properties_narrow_the_columns(client):
     assert response["Content-Disposition"] == 'inline; filename="units.csv"'
     assert response.content == b'name\r\n"#3 Well"\r\n'
     links = _links(response)
-    assert set(links) == {"self", "alternate", "next"}
+    assert set(links) == {"self", "alternate", "describedby", "next"}
     assert query_values(links["next"])["f"] == "csv"
     assert query_values(links["alternate"])["f"] == "json"
 

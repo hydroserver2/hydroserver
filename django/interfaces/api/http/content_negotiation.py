@@ -18,6 +18,7 @@ from interfaces.api.http.errors import BadRequestError, NotAcceptableError
 FORMAT_PARAM = "f"
 PROFILE_PARAM = "profile"
 INCLUDE_PARAM = "include"
+LIMIT_PARAM = "limit"
 ITEMS_PATH = re.compile(r"(?:^|/)collections/(?P<collection_id>[^/]+)/items(?P<item>/[^/]+)?/?$")
 
 
@@ -104,6 +105,18 @@ def negotiate_profile(
     return next((profile for profile in selected if profile in supported), None)
 
 
+def is_valid_limit(value: Optional[str]) -> bool:
+    """Whether a limit parameter value is absent or a non-negative integer, as the views accept."""
+
+    if value is None:
+        return True
+
+    try:
+        return int(value) >= 0
+    except ValueError:
+        return False
+
+
 def negotiate_format(run: Callable[..., HttpResponseBase]) -> Callable[..., HttpResponseBase]:
     """
     Ninja view-mode decorator that negotiates the response format of GET requests to collection items, and the
@@ -112,7 +125,8 @@ def negotiate_format(run: Callable[..., HttpResponseBase]) -> Callable[..., Http
     collection the request is for, and the query parameters negotiation read are stored too (response_collection,
     negotiated_params), so the rest of the request doesn't look them up again. A format that writes included
     resources only under one profile (Format.includes_profile) has the include parameter dropped otherwise, so the
-    view resolves nothing it won't write.
+    view resolves nothing it won't write. A format that describes another format's documents rather than representing
+    the items (Format.describes) needs none of them: include is dropped, and limit is set to 0 for a page of items.
 
     Registered after reject_unknown_query_params, so it runs first, and a bad format is reported before
     authentication or query parameter validation.
@@ -151,6 +165,14 @@ def negotiate_format(run: Callable[..., HttpResponseBase]) -> Callable[..., Http
         if includes_profile is not None and getattr(request.response_profile, "key", None) != includes_profile:
             request.GET = request.GET.copy()
             request.GET.pop(INCLUDE_PARAM, None)
+
+        if not request.response_format.representation:
+            # The view still runs, so authentication and parameter validation work as they do for the described
+            # format. An invalid limit is left for the view to reject.
+            request.GET = request.GET.copy()
+            request.GET.pop(INCLUDE_PARAM, None)
+            if not route.is_item and is_valid_limit(request.GET.get(LIMIT_PARAM)):
+                request.GET[LIMIT_PARAM] = "0"
 
         return run(request, **kwargs)
 

@@ -56,7 +56,7 @@ def test_unsupported_f_returns_400(client):
     response = _get(client, UNITS_URL, f="xml")
 
     assert response.status_code == 400
-    assert response.json()["message"] == "Unsupported format 'xml'. Allowed: json, csv."
+    assert response.json()["message"] == "Unsupported format 'xml'. Allowed: json, csv, csvw."
 
 
 def test_unmatched_accept_returns_406(client):
@@ -159,7 +159,7 @@ def test_openapi_documents_f_on_collection_item_gets_only(client):
     items_path = next(path for path in paths if path.endswith("/collections/units/items"))
     item_path = next(path for path in paths if path.endswith("/collections/units/items/{unit_id}"))
 
-    assert query_param(items_path, "get")["schema"] == {"type": "string", "enum": ["json", "csv"], "default": "json"}
+    assert query_param(items_path, "get")["schema"] == {"type": "string", "enum": ["json", "csv", "csvw"], "default": "json"}
     assert query_param(item_path, "get") is not None
     assert query_param(items_path, "post") is None
     assert query_param(next(path for path in paths if path.endswith("/collections")), "get") is None

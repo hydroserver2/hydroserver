@@ -179,7 +179,7 @@ def build_items_links(collection: CollectionDefinition, collection_url: str) -> 
             rel="items",
             type=fmt.media_type,
         )
-        for index, fmt in enumerate(collection_formats(collection))
+        for index, fmt in enumerate(fmt for fmt in collection_formats(collection) if fmt.representation)
     ]
 
 

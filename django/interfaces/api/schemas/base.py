@@ -33,6 +33,7 @@ from interfaces.api.http.links import (
     Link,
     build_alternate_links,
     build_collection_link,
+    build_describedby_link,
     build_page_links,
     build_profile_link,
     build_self_link,
@@ -546,6 +547,7 @@ class ItemResponse(Schema, Generic[T]):
                 build_self_link(request),
                 *build_alternate_links(request),
                 build_profile_link(request),
+                build_describedby_link(request),
                 build_collection_link(request),
             ]
             data["links"] = [link.model_dump(exclude_none=True) for link in links if link is not None]

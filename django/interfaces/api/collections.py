@@ -47,7 +47,9 @@ class CollectionDefinition:
     router: str
     item_schema: str
     feature: Optional[FeatureType] = None
-    formats: Mapping[str, tuple[str, ...]] = field(default_factory=lambda: {"json": (), "csv": ("annotated",)})
+    formats: Mapping[str, tuple[str, ...]] = field(
+        default_factory=lambda: {"json": (), "csv": ("annotated",), "csvw": ()}
+    )
     subresource_tags: tuple[dict, ...] = ()
 
     @property
@@ -90,7 +92,7 @@ COLLECTIONS: tuple[CollectionDefinition, ...] = (
             ),
         ),
         feature=FeatureType(f"{SCHEMAS}.iam.workspace.WorkspaceProperties", geometry=SiteExtent()),
-        formats={"json": (), "geojson": (), "csv": ("annotated",)},
+        formats={"json": (), "geojson": (), "csv": ("annotated",), "csvw": ()},
     ),
     CollectionDefinition(
         id="roles",
@@ -109,7 +111,7 @@ COLLECTIONS: tuple[CollectionDefinition, ...] = (
         router=f"{VIEWS}.sta.monitoring_site.monitoring_site_router",
         item_schema=f"{SCHEMAS}.sta.monitoring_site.MonitoringSiteResponse",
         feature=FeatureType(f"{SCHEMAS}.sta.monitoring_site.MonitoringSiteProperties", geometry=PointGeometry()),
-        formats={"json": (), "geojson": (), "csv": ("annotated",)},
+        formats={"json": (), "geojson": (), "csv": ("annotated",), "csvw": ()},
     ),
     CollectionDefinition(
         id="monitoring-site-types",
@@ -136,7 +138,7 @@ COLLECTIONS: tuple[CollectionDefinition, ...] = (
         router=f"{VIEWS}.sta.datastream.datastream_router",
         item_schema=f"{SCHEMAS}.sta.datastream.DatastreamResponse",
         feature=FeatureType(f"{SCHEMAS}.sta.datastream.DatastreamProperties", geometry=SiteLocation()),
-        formats={"json": (), "geojson": (), "csv": ("annotated",)},
+        formats={"json": (), "geojson": (), "csv": ("annotated",), "csvw": ()},
     ),
     CollectionDefinition(
         id="datastream-statuses",
@@ -173,7 +175,7 @@ COLLECTIONS: tuple[CollectionDefinition, ...] = (
             f"{SCHEMAS}.sta.observation.ObservationProperties",
             geometry=SiteLocation("datastreamId", site_lookup="datastreams__id"),
         ),
-        formats={"json": ("row", "column"), "geojson": (), "csv": ("annotated",)},
+        formats={"json": ("row", "column"), "geojson": (), "csv": ("annotated",), "csvw": ()},
     ),
     CollectionDefinition(
         id="observed-properties",

@@ -171,17 +171,17 @@ def test_openapi_documents_geojson_responses(client):
             continue
         get = path_item["get"]
         content = get["responses"]["200"]["content"]
-        assert set(content) == {"application/json", GEOJSON, "text/csv"}
+        assert set(content) == {"application/json", GEOJSON, "text/csv", "application/csvm+json"}
         assert content[GEOJSON]["schema"]["$ref"].removeprefix("#/components/schemas/") in components
         (f,) = [param for param in get["parameters"] if param["name"] == "f"]
-        assert f["schema"]["enum"] == ["json", "geojson", "csv"]
+        assert f["schema"]["enum"] == ["json", "geojson", "csv", "csvw"]
 
     properties = components["MonitoringSiteProperties"]["properties"]
     assert {"id", "latitude", "longitude"}.isdisjoint(properties)
     assert "elevationM" in properties
 
     units_get = next(item["get"] for path, item in paths.items() if path.endswith("/units/items"))
-    assert set(units_get["responses"]["200"]["content"]) == {"application/json", "text/csv"}
+    assert set(units_get["responses"]["200"]["content"]) == {"application/json", "text/csv", "application/csvm+json"}
 
 
 def _resolve(components, schema):
