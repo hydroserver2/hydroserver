@@ -118,7 +118,6 @@ import {
 } from '@/bootstrap/appInitialization'
 import { useWorkspacePermissions } from '@/composables/useWorkspacePermissions'
 import { useMonitoringSiteStore } from '@/store/monitoringSite'
-import { usePhotosStore } from '@/store/photos'
 import { Snackbar } from '@/utils/notifications'
 
 const desktopMapFitPadding: [number, number, number, number] = [44, 88, 96, 400]
@@ -128,7 +127,6 @@ const workspaceStore = useWorkspaceStore()
 const { workspaces, selectedWorkspace, associatedWorkspaces } =
   storeToRefs(workspaceStore)
 const { monitoringSite: storedMonitoringSite } = storeToRefs(useMonitoringSiteStore())
-const { photos, newPhotos, photosToDelete } = storeToRefs(usePhotosStore())
 const { setWorkspaces } = workspaceStore
 const { hasPermission } = useWorkspacePermissions()
 
@@ -259,9 +257,6 @@ const closeSiteRegistration = async () => {
 
 const resetSiteFormContext = () => {
   storedMonitoringSite.value = undefined
-  photos.value = []
-  newPhotos.value = []
-  photosToDelete.value = []
 }
 
 const fetchSite = async (site: MonitoringSiteMapSummary) => {
@@ -280,17 +275,13 @@ const openSiteEditor = async (site: MonitoringSiteMapSummary) => {
   if (!hasSitePermission(site, PermissionAction.Edit)) return
 
   try {
-    const [monitoringSite, linkedResourceResponse] = await Promise.all([
-      hs.monitoringSites.getItem(site.id),
-      hs.monitoringSites.getLinkedResources(site.id),
-    ])
-    if (!monitoringSite || !linkedResourceResponse.ok) {
+    const monitoringSite = await hs.monitoringSites.getItem(site.id)
+    if (!monitoringSite) {
       throw new Error('The site editing context could not be loaded.')
     }
 
     resetSiteFormContext()
     storedMonitoringSite.value = monitoringSite
-    photos.value = linkedResourceResponse.data.filter((linkedResource) => linkedResource.type === 'Photo')
     editingSite.value = site
     showEditSiteForm.value = true
   } catch (error) {
