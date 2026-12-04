@@ -3,6 +3,7 @@ import uuid
 from collections import defaultdict
 from typing import Optional, Literal, Sequence, get_args
 from django.contrib.auth import get_user_model
+from django.contrib.postgres.search import SearchVector
 from django.db import IntegrityError, transaction
 from django.db.models import Min, Max, Count, Exists, OuterRef
 from django.db.models.functions import Coalesce
@@ -200,7 +201,19 @@ class DatastreamAPIService(APIService):
             queryset, datetime_interval, "phenomenon_begin_time", "phenomenon_end_time"
         )
         queryset = self.apply_tag_filter(queryset, filtering.get("tag"))
-        queryset, has_search = self.apply_search(queryset, filtering.get("q"))
+        search = filtering.get("q")
+        metadata_vectors = {}
+        if search and search.strip() and filtering.get("monitoring_site_id"):
+            # Site lists also search the current names of their linked metadata.
+            # Keep catalog-wide searches on the indexed datastream vector.
+            metadata_vectors = {
+                f"{relation}_name_search": SearchVector(f"{relation}__name", config="simple")
+                for relation in ("method", "observed_property", "processing_level", "unit")
+            }
+            queryset = queryset.alias(**metadata_vectors)
+        queryset, has_search = self.apply_search(
+            queryset, search, additional_fields=tuple(metadata_vectors)
+        )
         if any(field.lstrip("-") == "valueCount" for field in (sortby or [])):
             # Streams without observation statistics display as zero observations.
             queryset = queryset.annotate(observation_sort_count=Coalesce("value_count", 0))

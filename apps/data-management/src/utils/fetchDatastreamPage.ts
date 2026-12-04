@@ -12,7 +12,7 @@ const filterFields = [
 
 type Query = Pick<
   NonNullable<Parameters<typeof hs.datastreams.list>[0]>,
-  'q' | 'sortby' | (typeof filterFields)[number]
+  'q' | 'sortby' | 'include' | (typeof filterFields)[number]
 >
 
 /** Preserve UUID search, which is not part of the server's full-text index. */
@@ -22,7 +22,10 @@ export async function fetchDatastreamPage(
 ): Promise<ApiResponse<Datastream[]>> {
   if (!query.q || !UUID.test(query.q))
     return hs.datastreams.list({ ...query, ...range })
-  const response = await hs.datastreams.get(query.q)
+  const response = await hs.datastreams.get(
+    query.q,
+    query.include?.length ? { include: query.include.join(',') } : undefined
+  )
   if (!response.ok && response.status !== 404) throw new Error(response.message)
   const rows =
     response.ok &&
@@ -38,5 +41,6 @@ export async function fetchDatastreamPage(
     status: 200,
     data: rows,
     meta: { numberMatched: rows.length },
+    included: response.ok ? response.included : undefined,
   }
 }
