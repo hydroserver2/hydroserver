@@ -93,7 +93,7 @@ class CollaboratorAPIService(APIService):
             ],
             "meta": meta,
             "included": self.resolve_includes(
-                collaborators, requested_includes, self.INCLUDE_RELATIONS
+                collaborators, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

@@ -100,7 +100,7 @@ class ServiceAccountAPIService(APIService):
             ],
             "meta": meta,
             "included": self.resolve_includes(
-                service_accounts, requested_includes, self.INCLUDE_RELATIONS
+                service_accounts, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -126,7 +126,7 @@ class ServiceAccountAPIService(APIService):
         return {
             "data": ServiceAccountResponse.model_validate(service_account),
             "included": self.resolve_includes(
-                [service_account], requested_includes, self.INCLUDE_RELATIONS
+                [service_account], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

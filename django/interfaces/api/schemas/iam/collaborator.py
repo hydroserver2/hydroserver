@@ -6,6 +6,7 @@ from pydantic.alias_generators import to_camel
 from ninja import Schema, Query
 
 from interfaces.api.schemas import (
+    IncludePaths,
     BaseGetResponse,
     BasePostBody,
     CollectionQueryParameters,
@@ -33,6 +34,7 @@ COLLABORATOR_INCLUDE_RELATIONS = {
         "path": "role",
         "bucket": "roles",
         "response_schema": RoleResponse,
+        "includes": "interfaces.api.schemas.iam.role.ROLE_INCLUDE_RELATIONS",
     },
     "user": {
         "path": "user",
@@ -43,9 +45,9 @@ COLLABORATOR_INCLUDE_RELATIONS = {
         "path": "service_account",
         "bucket": "serviceAccounts",
         "response_schema": ServiceAccountContactResponse,
+        "includes": "interfaces.api.schemas.iam.service_account.SERVICE_ACCOUNT_INCLUDE_RELATIONS",
     },
 }
-CollaboratorIncludeRelation = Literal[*COLLABORATOR_INCLUDE_RELATIONS.keys()]
 
 _property_fields = ("roleId", "userEmail", "serviceAccountEmail")
 CollaboratorPropertyName = Literal[*_property_fields]
@@ -65,9 +67,9 @@ class CollaboratorFilterFields(Schema):
         "All properties are returned if omitted.",
     )
     include: Annotated[
-        Optional[list[CollaboratorIncludeRelation]],
+        Optional[list[str]],
         BeforeValidator(split_comma_separated),
-        WithJsonSchema(comma_array_schema(CollaboratorIncludeRelation)),
+        IncludePaths(COLLABORATOR_INCLUDE_RELATIONS),
     ] = Query(
         None,
         description="Comma-separated list of related resources to include in the response.",

@@ -1526,7 +1526,7 @@ test.describe('sites and workspaces', () => {
     await details.getByTestId(`datastream-actions-${id}`).click()
     await expect(page.getByTestId(`visualize-datastream-${id}`)).toBeVisible()
     await page.getByTestId(`download-datastream-${id}`).click()
-    expect((await download).suggestedFilename()).toBe(`datastream_${id}.csv`)
+    expect((await download).suggestedFilename()).toBe(`${name} at ${fixtures.monitoringSites.public.name}.csv`)
 
     await details.getByRole('heading', { name }).focus()
     await page.keyboard.press('Escape')

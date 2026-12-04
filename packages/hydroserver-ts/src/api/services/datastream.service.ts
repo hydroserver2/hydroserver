@@ -266,12 +266,32 @@ export class DatastreamService extends HydroServerBaseService<typeof C, M> {
 
   /* ============================== CSV =============================== */
 
-  /** Fetch CSV as a Blob for a single datastream. */
+  /**
+   * Fetch a datastream's observations as one annotated CSV file. Every page
+   * repeats the comment block and header row, so later pages keep only rows.
+   */
   async fetchCsvBlob(id: string): Promise<ApiResponse<Blob>> {
-    const url = `${this._route}/${encodeURIComponent(id)}/csv`
-    return apiMethods.fetch<Blob>(url, {
-      headers: { Accept: 'text/csv' },
+    const url = this.withQuery(`${this._client.baseRoute}/collections/observations/items`, {
+      datastreamId: id,
+      f: 'csv',
+      profile: 'https://hydroserver.org/profiles/csv/annotated',
+      include:
+        'datastream.monitoringSite,datastream.method,datastream.observedProperty,' +
+        'datastream.unit,datastream.processingLevel,workspace.owner',
+      properties: 'phenomenonTime,result,resultQualifiers',
+      limit: 100000,
     })
+    const res = await apiMethods.fetchLinkedPages<Blob>(url)
+    if (!res.ok) return res
+
+    const [first, ...rest] = res.data
+    const rows = await Promise.all(
+      rest.map(async (page) => {
+        const lines = (await page.text()).split('\n')
+        return lines.slice(lines.findIndex((line) => !line.startsWith('#')) + 1).join('\n')
+      })
+    )
+    return { ...res, data: new Blob([first, ...rows], { type: 'text/csv' }) }
   }
 
   /* ======================= Observation APIs ======================== */

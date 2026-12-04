@@ -50,6 +50,19 @@ def test_get_roles_includes_workspace_roles_for_workspace_owner(client):
     assert str(role.id) in [r["id"] for r in response.json()["data"]]
 
 
+def test_get_roles_include_workspace_sideloads_workspaces_of_workspace_roles(client):
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    RoleFactory(workspace=workspace)
+    RoleFactory(global_role=True)
+    client.force_login(owner)
+
+    response = client.get(ROLES_URL, {"include": "workspace"})
+
+    assert response.status_code == 200
+    assert [row["id"] for row in response.json()["included"]["workspaces"]] == [str(workspace.id)]
+
+
 # --- get_role ------------------------------------------------------------------
 
 

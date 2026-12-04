@@ -11,6 +11,7 @@ export async function login(page: Page, email: string, password: string) {
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Password').fill(password)
   await page.getByRole('button', { name: 'Sign In' }).click()
+  await page.waitForURL((url) => url.href.startsWith(`${APP_BASE_URL}/browse`))
 }
 
 export async function authenticateSession(

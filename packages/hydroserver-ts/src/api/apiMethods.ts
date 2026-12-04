@@ -5,6 +5,7 @@ import {
 } from './requestInterceptor'
 import { ApiResponse, responseInterceptor } from './responseInterceptor'
 import { createMergePatch } from './createMergePatch'
+import { normalizeLinkUrl } from './services/link-normalization'
 import pLimit from 'p-limit'
 
 const limit = pLimit(10)
@@ -130,6 +131,24 @@ export const apiMethods = {
       return { ok: false, status: res.status, message: `Missing ${name} header.` }
     }
     return { ok: true, status: res.status, data: value }
+  },
+
+  /**
+   * GET `endpoint` and each page its `Link: rel="next"` header names after it,
+   * returning the pages' bodies in order, or the first page that failed.
+   */
+  async fetchLinkedPages<T>(endpoint: string): Promise<ApiResponse<T[]>> {
+    const pages: T[] = []
+    let url: string | undefined = endpoint
+    while (url) {
+      const response = await limit(() => send(url!, { method: 'GET' }))
+      const res = await responseInterceptor<T>(response)
+      if (!res.ok) return res
+      pages.push(res.data)
+      const next = response.headers.get('Link')?.match(/<([^>]*)>[^<]*\brel="next"/)
+      url = next ? normalizeLinkUrl(next[1], endpoint) : undefined
+    }
+    return { ok: true, status: 200, data: pages }
   },
 
   async paginatedFetch<T>(base: string): Promise<ApiResponse<T>> {

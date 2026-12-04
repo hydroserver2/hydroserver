@@ -103,7 +103,7 @@ class ProcessingLevelAPIService(APIService):
             ],
             "meta": meta,
             "included": self.resolve_includes(
-                processing_levels, requested_includes, self.INCLUDE_RELATIONS
+                processing_levels, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -124,7 +124,7 @@ class ProcessingLevelAPIService(APIService):
         return {
             "data": ProcessingLevelResponse.model_validate(processing_level),
             "included": self.resolve_includes(
-                [processing_level], requested_includes, self.INCLUDE_RELATIONS
+                [processing_level], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

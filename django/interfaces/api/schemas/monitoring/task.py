@@ -7,6 +7,7 @@ from ninja import Query, Field, Schema
 
 from core.types import Unset
 from interfaces.api.schemas import (
+    IncludePaths,
     BaseGetResponse,
     BasePostBody,
     BasePatchBody,
@@ -40,9 +41,9 @@ MONITORING_TASK_INCLUDE_RELATIONS = {
         "path": "monitoring_site",
         "bucket": "monitoringSites",
         "response_schema": MonitoringSiteResponse,
+        "includes": "interfaces.api.schemas.sta.monitoring_site.MONITORING_SITE_INCLUDE_RELATIONS",
     },
 }
-MonitoringTaskIncludeRelation = Literal[*MONITORING_TASK_INCLUDE_RELATIONS.keys()]
 
 _sortby_fields = (
     "id",
@@ -85,9 +86,9 @@ class MonitoringTaskFilterFields(Schema):
         "All properties are returned if omitted.",
     )
     include: Annotated[
-        Optional[list[MonitoringTaskIncludeRelation]],
+        Optional[list[str]],
         BeforeValidator(split_comma_separated),
-        WithJsonSchema(comma_array_schema(MonitoringTaskIncludeRelation)),
+        IncludePaths(MONITORING_TASK_INCLUDE_RELATIONS),
     ] = Query(
         None,
         description="Comma-separated list of related resources to include in the response.",

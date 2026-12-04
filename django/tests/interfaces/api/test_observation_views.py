@@ -21,6 +21,8 @@ from tests.core.sta.factories import (
     ObservationFactory,
     MonitoringSiteFactory,
     ResultQualifierFactory,
+    SampledMediumFactory,
+    UnitFactory,
 )
 
 pytestmark = pytest.mark.django_db
@@ -303,19 +305,38 @@ def test_get_observations_default_order_groups_by_datastream_then_time(client):
 # --- get_observations / include, properties -------------------------------------------
 
 
-def test_get_observations_include_sideloads_datastream_and_workspace(client):
+def test_get_observations_include_sideloads_paths_with_their_intermediate_resources(client):
     owner = UserFactory()
     workspace = WorkspaceFactory(owner=owner)
-    datastream = _make_datastream(workspace)
+    sampled_medium = SampledMediumFactory()
+    datastream = _make_datastream(workspace, sampled_medium=sampled_medium.name)
     ObservationFactory(datastream=datastream)
     client.force_login(owner)
 
-    response = client.get(_observations_url(include="datastream,workspace"))
+    response = client.get(_observations_url(
+        include="datastream.unit,datastream.monitoringSite.workspace,datastream.sampledMedium,workspace.owner"
+    ))
 
     assert response.status_code == 200
     included = response.json()["included"]
-    assert {row["id"] for row in included["datastreams"]} == {str(datastream.id)}
-    assert {row["id"] for row in included["workspaces"]} == {str(workspace.id)}
+    assert [row["id"] for row in included["datastreams"]] == [str(datastream.id)]
+    assert [row["id"] for row in included["units"]] == [str(datastream.unit_id)]
+    assert [row["id"] for row in included["monitoringSites"]] == [str(datastream.monitoring_site_id)]
+    assert [row["id"] for row in included["sampledMediums"]] == [str(sampled_medium.id)]
+
+
+def test_get_observations_include_leaves_out_nested_resources_the_principal_cannot_view(client):
+    private_workspace = WorkspaceFactory(is_private=True)
+    datastream = _make_datastream(WorkspaceFactory(), unit=UnitFactory(workspace=private_workspace))
+    ObservationFactory(datastream=datastream)
+
+    response = client.get(_observations_url(include="datastream.unit.workspace"))
+
+    assert response.status_code == 200
+    included = response.json()["included"]
+    assert [row["id"] for row in included["datastreams"]] == [str(datastream.id)]
+    assert "units" not in included
+    assert "workspaces" not in included
 
 
 def test_get_observations_include_result_qualifiers_resolves_workspace_scoped_match(client):
@@ -404,13 +425,40 @@ def test_get_observations_without_include_omits_included_bucket(client):
     assert not response.json().get("included")
 
 
-def test_get_observations_include_rejects_unknown_relation(client):
+@pytest.mark.parametrize("include", ["bogus", "datastream.bogus", "datastream.monitoringSite.workspace.owner"])
+def test_get_observations_include_rejects_unknown_or_too_deep_paths(client, include):
     owner = UserFactory()
     client.force_login(owner)
 
-    response = client.get(_observations_url(include="bogus"))
+    response = client.get(_observations_url(include=include))
 
     assert response.status_code == 400
+
+
+def test_get_observations_include_on_mixed_page_matches_data_without_include(client):
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    datastream_a = _make_datastream(workspace)
+    datastream_b = _make_datastream(workspace)
+    ice = ResultQualifierFactory(workspace=workspace, name="ICE")
+    pf = ResultQualifierFactory(global_=True, name="PF")
+    start = timezone.now() - timedelta(days=1)
+    ObservationFactory(datastream=datastream_a, phenomenon_time=start, result_qualifiers=["ICE"], z=1.5)
+    ObservationFactory(datastream=datastream_a, phenomenon_time=start + timedelta(hours=1), result_qualifiers=[])
+    ObservationFactory(datastream=datastream_b, phenomenon_time=start, result_qualifiers=["PF", "ICE"])
+    ObservationFactory(datastream=datastream_b, phenomenon_time=start + timedelta(hours=1), result_qualifiers=["PF"])
+    client.force_login(owner)
+
+    plain = client.get(_observations_url()).json()
+    response = client.get(_observations_url(include="datastream,resultQualifiers"))
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["data"] == plain["data"]
+    included = body["included"]
+    first, second = sorted([datastream_a, datastream_b], key=lambda datastream: str(datastream.id))
+    assert [row["id"] for row in included["datastreams"]] == [str(first.id), str(second.id)]
+    assert {row["id"] for row in included["resultQualifiers"]} == {str(ice.id), str(pf.id)}
 
 
 def test_get_observations_include_does_not_scale_queries_with_observation_count(client):
@@ -422,14 +470,16 @@ def test_get_observations_include_does_not_scale_queries_with_observation_count(
     ObservationFactory.create_batch(2, datastream=datastream_b)
     client.force_login(owner)
 
+    include = "datastream.unit,datastream.monitoringSite.workspace,workspace.owner"
+
     with CaptureQueriesContext(connection) as small:
-        client.get(_observations_url(include="datastream,workspace"))
+        client.get(_observations_url(include=include))
 
     ObservationFactory.create_batch(10, datastream=datastream_a)
     ObservationFactory.create_batch(10, datastream=datastream_b)
 
     with CaptureQueriesContext(connection) as large:
-        client.get(_observations_url(include="datastream,workspace"))
+        client.get(_observations_url(include=include))
 
     assert len(large.captured_queries) == len(small.captured_queries)
 
@@ -452,7 +502,7 @@ def test_get_observations_properties_filters_response_fields(client):
 
 
 @override_settings(CORS_ALLOW_ALL_ORIGINS=True)
-def test_get_observations_checksum_header_is_readable_cross_origin(client):
+def test_get_observations_checksum_and_link_headers_are_readable_cross_origin(client):
     datastream = _make_datastream(WorkspaceFactory())
     ObservationFactory(datastream=datastream)
 
@@ -463,7 +513,7 @@ def test_get_observations_checksum_header_is_readable_cross_origin(client):
     assert response.status_code == 200
     assert response["X-Checksum"]
     exposed = response["Access-Control-Expose-Headers"].lower().split(", ")
-    assert "x-checksum" in exposed
+    assert {"x-checksum", "link"} <= set(exposed)
 
 
 def test_create_observation_succeeds_for_workspace_owner(client):

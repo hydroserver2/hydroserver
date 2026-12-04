@@ -1,16 +1,24 @@
 import copy
 import uuid
 
-from typing import Optional, Any, Union, Annotated, Generic, Literal, TypeVar, get_args, get_origin
+from functools import cached_property
+from typing import Optional, Any, Union, Annotated, Generic, Iterator, Literal, TypeVar, get_args, get_origin
+from django.utils.module_loading import import_string
 from ninja import Schema, Query
-from pydantic.alias_generators import to_camel
+from ninja.schema import DjangoGetter
+from pydantic.alias_generators import to_camel, to_snake
+from pydantic_core import core_schema
 from pydantic import (
     AfterValidator,
     AliasGenerator,
     AliasChoices,
+    BaseModel,
     BeforeValidator,
     ConfigDict,
     Field,
+    GetCoreSchemaHandler,
+    GetJsonSchemaHandler,
+    ModelWrapValidatorHandler,
     ValidationInfo,
     field_validator,
     model_serializer,
@@ -25,7 +33,9 @@ from interfaces.api.http.links import (
     Link,
     build_alternate_links,
     build_collection_link,
+    build_describedby_link,
     build_page_links,
+    build_profile_link,
     build_self_link,
     get_request,
 )
@@ -34,6 +44,22 @@ MAX_LIMIT = 100000
 NULL_QUERY_VALUE = "null"
 
 T = TypeVar("T")
+
+TITLE_WORDS = {"id": "ID", "url": "URL", "etl": "ETL", "min": "Minimum", "max": "Maximum", "auth": "Authorization"}
+
+
+def human_title(name: str, *_: Any) -> str:
+    """
+    A readable title for a snake_case or camelCase name, e.g. noDataValue as No Data Value, and isPrivate as Private.
+    Response schemas use it as their field_title_generator, so fields without an explicit title get one.
+    """
+
+    words = to_snake(name).split("_")
+    if len(words) > 1 and words[0] == "is":
+        words = words[1:]
+
+    return " ".join(TITLE_WORDS.get(word, word.capitalize()) for word in words)
+
 
 base_alias_generator = AliasGenerator(
     serialization_alias=lambda field_name: to_camel(field_name),
@@ -126,6 +152,80 @@ def comma_array_schema(literal_type: Any) -> dict:
     }
 
 
+INCLUDE_MAX_DEPTH = 3
+INCLUDE_BUCKETS_KEY = "x-include-buckets"
+
+
+class IncludePaths:
+    """
+    Annotation for an include parameter: validates its relationship paths (JSON:API, e.g. datastream.unit) against a
+    collection's include relations, and documents them as the parameter's enum, with the buckets they return under
+    INCLUDE_BUCKETS_KEY for the response's included resources. A relation names the include
+    relations of the resources it returns by import path ("includes"), so the paths are generated on first use: up to
+    INCLUDE_MAX_DEPTH steps, leaving out steps back to a resource type already in the path, and relations marked
+    "nested": False after the first step.
+    """
+
+    registry: list["IncludePaths"] = []
+
+    def __init__(self, relations: dict):
+        self.relations = relations
+        IncludePaths.registry.append(self)
+
+    @cached_property
+    def paths(self) -> dict[str, dict]:
+        """The allowed paths, each with the relation it ends on."""
+
+        def walk(relations: dict, prefix: str, seen: tuple[dict, ...]) -> Iterator[tuple[str, dict]]:
+            for name, config in relations.items():
+                target = import_string(config["includes"]) if "includes" in config else None
+                if (prefix and config.get("nested") is False) or any(target is visited for visited in seen):
+                    continue
+
+                yield f"{prefix}{name}", config
+
+                if target is not None and prefix.count(".") + 1 < INCLUDE_MAX_DEPTH:
+                    yield from walk(target, f"{prefix}{name}.", (*seen, target))
+
+        return dict(walk(self.relations, "", (self.relations,)))
+
+    def __get_pydantic_core_schema__(self, source: Any, handler: GetCoreSchemaHandler) -> core_schema.CoreSchema:
+        def validate(value: Optional[list[str]]) -> Optional[list[str]]:
+            unknown = [path for path in value or () if path not in self.paths]
+            if unknown:
+                raise ValueError(f"Unsupported include paths: {', '.join(unknown)}.")
+
+            return value
+
+        return core_schema.no_info_after_validator_function(validate, handler(source))
+
+    @cached_property
+    def buckets(self) -> dict[str, str]:
+        """The buckets the paths return resources in, each with its response schema's import path."""
+
+        buckets = {}
+        for config in self.paths.values():
+            response_schema = config["response_schema"]
+            buckets[config["bucket"]] = (
+                response_schema
+                if isinstance(response_schema, str)
+                else f"{response_schema.__module__}.{response_schema.__qualname__}"
+            )
+
+        return buckets
+
+    @staticmethod
+    def bucket_schema(bucket: str) -> Optional[type[BaseModel]]:
+        """The response schema of a bucket's resources, from any include parameter that returns the bucket."""
+
+        import_path = next((paths.buckets[bucket] for paths in IncludePaths.registry if bucket in paths.buckets), None)
+
+        return import_string(import_path) if import_path else None
+
+    def __get_pydantic_json_schema__(self, schema: core_schema.CoreSchema, handler: GetJsonSchemaHandler) -> dict:
+        return {**comma_array_schema(Literal[*self.paths]), INCLUDE_BUCKETS_KEY: self.buckets}
+
+
 def sortby_array_schema(literal_type: Any) -> dict:
     """
     Generates the JSON schema for a comma-separated sortby parameter. The enum lists each field
@@ -177,7 +277,10 @@ def limit_query():
 
 class BaseQueryParameters(Schema):
     model_config = ConfigDict(
-        populate_by_name=True, str_strip_whitespace=True, alias_generator=to_camel
+        populate_by_name=True,
+        str_strip_whitespace=True,
+        alias_generator=to_camel,
+        field_title_generator=human_title,
     )
 
     @field_validator("*", mode="after")
@@ -226,7 +329,10 @@ class BasePostBody(Schema):
         return value
 
     model_config = ConfigDict(
-        populate_by_name=True, str_strip_whitespace=True, alias_generator=to_camel
+        populate_by_name=True,
+        str_strip_whitespace=True,
+        alias_generator=to_camel,
+        field_title_generator=human_title,
     )
 
 
@@ -276,7 +382,10 @@ class BasePatchBody(Schema, metaclass=PartialMetaclass):
         return value
 
     model_config = ConfigDict(
-        populate_by_name=True, str_strip_whitespace=True, alias_generator=to_camel
+        populate_by_name=True,
+        str_strip_whitespace=True,
+        alias_generator=to_camel,
+        field_title_generator=human_title,
     )
 
 
@@ -340,10 +449,49 @@ class NewItemId(Schema):
     id: Optional[uuid.UUID] = Field(None, description="The new item's identifier. Generated if omitted.")
 
 
+class AttributeGetter(DjangoGetter):
+    """
+    django-ninja's DjangoGetter without its fallback to Django's template Variable.resolve for an attribute the
+    object doesn't have. Response schemas try a field's camelCase alias before its name, so for a model instance the
+    alias misses on every field of every item, and the fallback calls dir() on each miss. Without dots in the key, the
+    fallback can only find a value by indexing, so it's kept for objects that support indexing, as are dicts and
+    resolvers.
+    """
+
+    __slots__ = ()
+
+    def __getattr__(self, key: str) -> Any:
+        obj = self._obj
+        if key in self._schema_cls._ninja_resolvers or isinstance(obj, dict) or hasattr(type(obj), "__getitem__"):
+            return super().__getattr__(key)
+
+        return self._convert_result(getattr(obj, key))
+
+
 class BaseGetResponse(Schema):
     model_config = ConfigDict(
-        populate_by_name=True, str_strip_whitespace=True, alias_generator=to_camel
+        populate_by_name=True,
+        str_strip_whitespace=True,
+        alias_generator=to_camel,
+        field_title_generator=human_title,
     )
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def _run_root_validator(cls, values: Any, handler: ModelWrapValidatorHandler, info: ValidationInfo) -> Any:
+        """
+        Overrides django-ninja's root validator. A value that is already an instance of the schema, such as a service
+        that returns XResponse.model_validate(obj), is returned as it is: wrapped in a getter, pydantic wouldn't
+        recognise it and would validate it in full again. Other values are read through AttributeGetter.
+        """
+
+        if isinstance(values, cls):
+            return values
+
+        if cls.model_config.get("extra") == "forbid" or cls.model_config.get("validate_assignment", False):
+            handler(values)
+
+        return handler(AttributeGetter(values, cls, info.context))
 
 
 class CreatedResponse(ItemId):
@@ -395,7 +543,13 @@ class ItemResponse(Schema, Generic[T]):
 
         request = get_request(info)
         if request is not None:
-            links = [build_self_link(request), *build_alternate_links(request), build_collection_link(request)]
+            links = [
+                build_self_link(request),
+                *build_alternate_links(request),
+                build_profile_link(request),
+                build_describedby_link(request),
+                build_collection_link(request),
+            ]
             data["links"] = [link.model_dump(exclude_none=True) for link in links if link is not None]
 
         return data

@@ -225,36 +225,19 @@ class ObservationAPIService(APIService):
             default_sortby=("datastream_id", "phenomenon_time", "z"),
         )
 
-        select_paths = ["datastream__monitoring_site"]
-        if requested_includes:
-            select_paths.extend(self._include_query_hints(requested_includes))
-
-        queryset = queryset.select_related(*select_paths)
         queryset, meta = self.apply_pagination(queryset, offset, limit, count=count)
         response["X-Checksum"] = self.generate_checksum(checksum_uuid, meta.number_matched)
 
         if profile in ("row", "column"):
-            return self.grouped_values(queryset, meta, profile, properties, requested_includes)
+            return self.grouped_values(queryset, meta, profile, properties, include, principal)
 
-        if requested_includes:
-            observations = list(queryset.all())
-            return {
-                "data": [
-                    ObservationResponse.model_validate(observation)
-                    for observation in observations
-                ],
-                "meta": meta,
-                "included": self.resolve_includes(
-                    observations, requested_includes, self.INCLUDE_RELATIONS
-                ),
-            }
-
-        # Plain alias-keyed dicts from one values_list query. Validating model instances here is far slower:
-        # the response schemas look up camelCase aliases first, and django-ninja falls back to Django's
-        # template Variable.resolve, which calls dir(), for every attribute a model instance doesn't have.
-        rows = queryset.values_list(
-            "id", "phenomenon_time", "z", "result", "result_qualifiers", "datastream_id",
-            OBSERVATION_GROUP_WORKSPACE_FIELD,
+        # Plain alias-keyed dicts from one values_list query. Validating model instances here is far slower, and
+        # included resources depend only on each row's datastream and result qualifiers (see included_from_rows).
+        rows = list(
+            queryset.values_list(
+                "id", "phenomenon_time", "z", "result", "result_qualifiers", "datastream_id",
+                OBSERVATION_GROUP_WORKSPACE_FIELD,
+            )
         )
         return {
             "data": [
@@ -270,8 +253,47 @@ class ObservationAPIService(APIService):
                 for observation_id, phenomenon_time, z, result, result_qualifiers, datastream_id, workspace_id in rows
             ],
             "meta": meta,
-            "included": None,
+            "included": self.included_from_rows(
+                ((row[5], row[4]) for row in rows), include, requested_includes, principal
+            ),
         }
+
+    def included_from_rows(
+        self,
+        rows,
+        include: Optional[list[str]],
+        requested_includes: set[str],
+        principal: User | ServiceAccount | AnonymousPrincipal,
+    ) -> Optional[dict]:
+        """
+        Resolves a page's included resources from its (datastream ID, result qualifiers) rows, without loading its
+        observations. Every observation include (datastream.*, workspace.*, resultQualifiers.*) depends only on those
+        two values, so they're resolved from one unsaved stand-in observation per distinct pair, attached to the
+        page's datastreams, which are loaded once with the include joins.
+        """
+
+        if not requested_includes:
+            return None
+
+        pairs = dict.fromkeys((datastream_id, tuple(qualifiers or ())) for datastream_id, qualifiers in rows)
+        if not pairs:
+            return {}
+
+        select_paths = {
+            path.removeprefix("datastream__")
+            for path in ["datastream__monitoring_site", *self._include_query_hints(requested_includes)]
+            if path.startswith("datastream__")
+        }
+        datastreams = Datastream.objects.select_related(*select_paths).in_bulk(
+            {datastream_id for datastream_id, _ in pairs}
+        )
+        stand_ins = [
+            Observation(datastream=datastreams[datastream_id], result_qualifiers=list(qualifiers))
+            for datastream_id, qualifiers in pairs
+            if datastream_id in datastreams
+        ]
+
+        return self.resolve_includes(stand_ins, include, self.INCLUDE_RELATIONS, principal)
 
     def grouped_values(
         self,
@@ -279,41 +301,44 @@ class ObservationAPIService(APIService):
         meta,
         profile: Literal["row", "column"],
         properties: Optional[list[str]],
-        requested_includes: set[str],
+        include: Optional[list[str]],
+        principal: User | ServiceAccount | AnonymousPrincipal,
     ):
         """
         A page of observations as groups of their selected property values per datastream, in the order each
-        datastream first appears on the page, with each group's values in page order. Without included resources,
-        only the selected properties are read; with them, the observations are read to resolve what they include.
+        datastream first appears on the page, with each group's values in page order. Only the selected properties are
+        read, and with included resources each observation's result qualifiers, to resolve what they include.
         """
 
         selected = [name for name in OBSERVATION_GROUP_FIELDS if properties is None or name in properties]
         z_position = selected.index("z") if "z" in selected else None
         with_workspace = properties is None or "workspaceId" in properties
-        included = None
+        lookups = [
+            "datastream_id",
+            *([OBSERVATION_GROUP_WORKSPACE_FIELD] if with_workspace else []),
+            *(OBSERVATION_GROUP_FIELDS[name] for name in selected),
+        ]
+        offset = 2 if with_workspace else 1
+        qualifiers_position = None
+        if include:
+            qualifiers_position = len(lookups)
+            lookups.append("result_qualifiers")
 
-        if requested_includes:
-            observations = list(queryset)
-            entries = (
-                (
-                    observation.datastream_id,
-                    observation.datastream.monitoring_site.workspace_id if with_workspace else None,
-                    [getattr(observation, OBSERVATION_GROUP_FIELDS[name]) for name in selected],
-                )
-                for observation in observations
+        rows = list(queryset.values_list(*lookups))
+        entries = (
+            (row[0], row[1] if with_workspace else None, list(row[offset:qualifiers_position]))
+            for row in rows
+        )
+        included = (
+            self.included_from_rows(
+                ((row[0], row[qualifiers_position]) for row in rows),
+                include,
+                self.resolve_include_set(include),
+                principal,
             )
-            included = self.resolve_includes(observations, requested_includes, self.INCLUDE_RELATIONS)
-        else:
-            lookups = [
-                "datastream_id",
-                *([OBSERVATION_GROUP_WORKSPACE_FIELD] if with_workspace else []),
-                *(OBSERVATION_GROUP_FIELDS[name] for name in selected),
-            ]
-            offset = 2 if with_workspace else 1
-            entries = (
-                (row[0], row[1] if with_workspace else None, list(row[offset:]))
-                for row in queryset.values_list(*lookups)
-            )
+            if include
+            else None
+        )
 
         groups: dict[uuid.UUID, tuple[Optional[uuid.UUID], list[list]]] = {}
         for datastream_id, workspace_id, values in entries:
@@ -366,7 +391,7 @@ class ObservationAPIService(APIService):
         return {
             "data": ObservationResponse.model_validate(observation),
             "included": self.resolve_includes(
-                [observation], requested_includes, self.INCLUDE_RELATIONS
+                [observation], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

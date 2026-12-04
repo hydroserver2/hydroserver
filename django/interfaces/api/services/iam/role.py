@@ -7,6 +7,7 @@ from core.iam.models import ServiceAccount, Role
 from core.iam.permissions.anonymous import AnonymousPrincipal
 from interfaces.api.http.errors import NotFoundError, PermissionDeniedError
 from interfaces.api.schemas import RoleSortByFields, RoleResponse
+from interfaces.api.schemas.iam.role import ROLE_INCLUDE_RELATIONS
 from interfaces.api.service import APIService
 
 User = get_user_model()
@@ -44,6 +45,7 @@ class RoleAPIService(APIService):
         limit: Optional[int] = None,
         sortby: Optional[list[str]] = None,
         filtering: Optional[dict] = None,
+        include: Optional[list[str]] = None,
     ):
         queryset = Role.objects
 
@@ -61,22 +63,31 @@ class RoleAPIService(APIService):
 
         queryset = (
             principal.filter_by_permission(queryset, "can_view")
+            .select_related(
+                *self.resolve_select_related_paths(self.resolve_include_set(include), ROLE_INCLUDE_RELATIONS)
+            )
             .prefetch_related("permissions")
             .distinct()
         )
 
         queryset, meta = self.apply_pagination(queryset, offset, limit)
+        roles = list(queryset)
 
         return {
-            "data": [RoleResponse.model_validate(role) for role in queryset.all()],
+            "data": [RoleResponse.model_validate(role) for role in roles],
             "meta": meta,
+            "included": self.resolve_includes(roles, include, ROLE_INCLUDE_RELATIONS, principal),
         }
 
     def get(
         self,
         principal: User | ServiceAccount | AnonymousPrincipal,
         uid: uuid.UUID,
+        include: Optional[list[str]] = None,
     ):
         role = self.get_role_for_action(principal=principal, uid=uid, action="view")
 
-        return {"data": RoleResponse.model_validate(role), "included": {}}
+        return {
+            "data": RoleResponse.model_validate(role),
+            "included": self.resolve_includes([role], include, ROLE_INCLUDE_RELATIONS, principal),
+        }

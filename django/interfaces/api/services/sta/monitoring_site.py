@@ -406,7 +406,7 @@ class MonitoringSiteAPIService(APIService):
             ],
             "meta": meta,
             "included": self.resolve_includes(
-                monitoring_sites, requested_includes, self.INCLUDE_RELATIONS
+                monitoring_sites, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -436,7 +436,7 @@ class MonitoringSiteAPIService(APIService):
                 monitoring_site, context={"include_linked_resources": include_resources}
             ),
             "included": self.resolve_includes(
-                [monitoring_site], requested_includes, self.INCLUDE_RELATIONS
+                [monitoring_site], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

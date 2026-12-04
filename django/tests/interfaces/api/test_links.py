@@ -66,6 +66,11 @@ def test_item_links_to_itself_and_its_collection(client):
             "type": "application/json",
         },
         {
+            "href": f"{BASE_URL}{UNITS_PATH}/{unit.id}?properties=name&f=csv",
+            "rel": "alternate",
+            "type": "text/csv",
+        },
+        {
             "href": f"{BASE_URL}/api/ogc/collections/units",
             "rel": "collection",
             "type": "application/json",
@@ -108,7 +113,7 @@ def test_full_first_page_links_next_but_not_prev(client):
 
     links = links_by_rel(client.get(UNITS_PATH, {"limit": 2}))
 
-    assert set(links) == {"self", "next"}
+    assert set(links) == {"self", "alternate", "next"}
     assert query_params(links["next"]["href"]) == {"limit": ["2"], "offset": ["2"]}
     assert links["next"]["type"] == "application/json"
 
@@ -118,7 +123,7 @@ def test_middle_page_links_next_and_prev(client):
 
     links = links_by_rel(client.get(UNITS_PATH, {"limit": 2, "offset": 2}))
 
-    assert set(links) == {"self", "next", "prev"}
+    assert set(links) == {"self", "alternate", "next", "prev"}
     assert query_params(links["next"]["href"])["offset"] == ["4"]
     assert query_params(links["prev"]["href"])["offset"] == ["0"]
 
@@ -128,7 +133,7 @@ def test_partial_last_page_links_prev_but_not_next(client):
 
     links = links_by_rel(client.get(UNITS_PATH, {"limit": 2, "offset": 2}))
 
-    assert set(links) == {"self", "prev"}
+    assert set(links) == {"self", "alternate", "prev"}
 
 
 def test_prev_link_does_not_go_below_offset_zero(client):
@@ -144,7 +149,7 @@ def test_zero_limit_links_only_self(client):
 
     links = links_by_rel(client.get(UNITS_PATH, {"limit": 0}))
 
-    assert set(links) == {"self"}
+    assert set(links) == {"self", "alternate"}
 
 
 def test_page_links_use_the_limit_that_was_applied(client, max_limit_of_two):
