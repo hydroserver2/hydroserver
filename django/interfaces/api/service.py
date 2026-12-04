@@ -350,9 +350,10 @@ class APIService:
         """
         Resolves include relationship paths (JSON:API, e.g. datastream.unit) into the objects' related resources,
         by bucket. A path's first step is read from the objects, which are loaded with it. Each later step is read in
-        one query per relation, filtered by what the principal can view, with the related resources' own relations
-        selected and the relation's prefetch_related prefetched, so they serialize without further queries. A path
-        returns its intermediate resources too, and paths into the same bucket are merged by primary key.
+        one query per relation, with the related resources' own relations selected and the relation's
+        prefetch_related prefetched, so they serialize without further queries. Every step is filtered by what the
+        principal can view, except relations marked "filtered": False, such as the caller's own collaborator role. A
+        path returns its intermediate resources too, and paths into the same bucket are merged by primary key.
         """
 
         nested = buckets is not None
@@ -370,14 +371,10 @@ class APIService:
                 for step in config["path"].split("__"):
                     target = target._meta.get_field(step).related_model
 
+                relations = import_string(config["includes"]) if "includes" in config else {}
                 queryset = target.objects.filter(
                     pk__in=model.objects.filter(pk__in=[obj.pk for obj in objects]).values(config["path"])
-                )
-                if hasattr(target, "resource_type"):
-                    queryset = principal.filter_by_permission(queryset, "can_view")
-
-                relations = import_string(config["includes"]) if "includes" in config else {}
-                queryset = queryset.select_related(
+                ).select_related(
                     *(
                         relation["path"]
                         for relation in relations.values()
@@ -386,7 +383,19 @@ class APIService:
                 ).prefetch_related(*config.get("prefetch_related", ()))
                 related_by_pk = {related.pk: related for related in queryset}
             else:
-                related_by_pk = APIService.resolve_relation_include(objects, config)
+                related_by_pk = {
+                    related.pk: related
+                    for obj in objects
+                    if (related := APIService.walk_attribute_path(obj, config["path"])) is not None
+                }
+
+            target = type(next(iter(related_by_pk.values()), None))
+            if getattr(target, "workspace_field", None) is not None and config.get("filtered", True):
+                viewable = set(
+                    principal.filter_by_permission(target.objects.filter(pk__in=related_by_pk), "can_view")
+                    .values_list("pk", flat=True)
+                )
+                related_by_pk = {pk: related for pk, related in related_by_pk.items() if pk in viewable}
 
             if not related_by_pk:
                 continue
@@ -418,16 +427,6 @@ class APIService:
                 break
 
         return resolved
-
-    @staticmethod
-    def resolve_relation_include(objects: list, config: dict) -> dict:
-        related_by_pk = {}
-        for obj in objects:
-            related = APIService.walk_attribute_path(obj, config["path"])
-            if related is not None:
-                related_by_pk[related.pk] = related
-
-        return related_by_pk
 
     @staticmethod
     def resolve_vocabulary_include(objects: list, config: dict) -> dict:

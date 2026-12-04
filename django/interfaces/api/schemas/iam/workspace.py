@@ -46,6 +46,7 @@ WORKSPACE_INCLUDE_RELATIONS = {
         "bucket": "collaboratorRoles",
         "response_schema": RoleResponse,
         "nested": False,
+        "filtered": False,
     },
 }
 

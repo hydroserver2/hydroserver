@@ -1,6 +1,7 @@
 import pytest
 
 from tests.core.iam.factories import (
+    CollaboratorFactory,
     PermissionFactory,
     RoleFactory,
     UserFactory,
@@ -61,6 +62,19 @@ def test_get_roles_include_workspace_sideloads_workspaces_of_workspace_roles(cli
 
     assert response.status_code == 200
     assert [row["id"] for row in response.json()["included"]["workspaces"]] == [str(workspace.id)]
+
+
+def test_get_roles_include_workspace_leaves_out_workspace_the_collaborator_cannot_view(client):
+    workspace = WorkspaceFactory(private=True)
+    role = RoleFactory(workspace=workspace)
+    PermissionFactory(role=role, resource_type="Role", can_view=True)
+    collaborator = CollaboratorFactory(workspace=workspace, role=role)
+    client.force_login(collaborator.user)
+
+    for url in (ROLES_URL, _detail_url(role.id)):
+        response = client.get(url, {"include": "workspace"})
+        assert response.status_code == 200
+        assert not response.json().get("included")
 
 
 # --- get_role ------------------------------------------------------------------
