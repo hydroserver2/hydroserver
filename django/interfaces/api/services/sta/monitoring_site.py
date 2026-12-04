@@ -54,15 +54,12 @@ class MonitoringSiteAPIService(APIService):
         uid: uuid.UUID,
         action: Literal["view", "edit", "delete"],
         select_related: Optional[list[str]] = None,
-        prefetch_related: Optional[list[str]] = None,
     ):
         queryset = MonitoringSite.objects.filter(pk=uid).prefetch_related(
             "monitoring_site_linked_resources"
         )
         if select_related:
             queryset = queryset.select_related(*select_related)
-        if prefetch_related:
-            queryset = queryset.prefetch_related(*prefetch_related)
 
         queryset = principal.annotate_permissions(queryset)
 
@@ -78,19 +75,6 @@ class MonitoringSiteAPIService(APIService):
             raise PermissionDeniedError(f"You do not have permission to {action} this MonitoringSite")
 
         return monitoring_site
-
-    @classmethod
-    def _include_query_hints(
-        cls, requested_includes: set[str]
-    ) -> tuple[list[str], list[str]]:
-        select_paths = cls.resolve_select_related_paths(
-            requested_includes, cls.INCLUDE_RELATIONS
-        )
-
-        if "workspace" in requested_includes:
-            select_paths.append("workspace__owner")
-
-        return select_paths, []
 
     @staticmethod
     def apply_tag_filter(queryset, tags: list[str]):
@@ -392,10 +376,9 @@ class MonitoringSiteAPIService(APIService):
         queryset = queryset.prefetch_related("monitoring_site_linked_resources")
 
         if requested_includes:
-            select_paths, prefetch_paths = self._include_query_hints(requested_includes)
-            queryset = queryset.select_related(*select_paths)
-            if prefetch_paths:
-                queryset = queryset.prefetch_related(*prefetch_paths)
+            queryset = queryset.select_related(
+                *self.resolve_select_related_paths(requested_includes, self.INCLUDE_RELATIONS)
+            )
 
         queryset = principal.filter_by_permission(queryset, "can_view").distinct()
         queryset, meta = self.apply_pagination(queryset, offset, limit)
@@ -417,15 +400,13 @@ class MonitoringSiteAPIService(APIService):
         uid: uuid.UUID,
         include: Optional[list[str]] = None,
     ):
-        requested_includes = self.resolve_include_set(include)
-        select_paths, prefetch_paths = self._include_query_hints(requested_includes)
-
         monitoring_site = self.get_monitoring_site_for_action(
             principal=principal,
             uid=uid,
             action="view",
-            select_related=select_paths,
-            prefetch_related=prefetch_paths,
+            select_related=self.resolve_select_related_paths(
+                self.resolve_include_set(include), self.INCLUDE_RELATIONS
+            ),
         )
 
         return {

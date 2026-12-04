@@ -1,5 +1,8 @@
 import pytest
 
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
+
 from tests.core.iam.factories import (
     CollaboratorFactory,
     PermissionFactory,
@@ -75,6 +78,22 @@ def test_get_roles_include_workspace_leaves_out_workspace_the_collaborator_canno
         response = client.get(url, {"include": "workspace"})
         assert response.status_code == 200
         assert not response.json().get("included")
+
+
+def test_get_roles_include_workspace_owner_does_not_scale_queries_with_workspace_count(client):
+    client.force_login(UserFactory(superuser=True))
+    RoleFactory()
+
+    with CaptureQueriesContext(connection) as small:
+        client.get(ROLES_URL, {"include": "workspace.owner"})
+
+    for _ in range(4):
+        RoleFactory()
+
+    with CaptureQueriesContext(connection) as large:
+        client.get(ROLES_URL, {"include": "workspace.owner"})
+
+    assert len(large.captured_queries) == len(small.captured_queries)
 
 
 # --- get_role ------------------------------------------------------------------

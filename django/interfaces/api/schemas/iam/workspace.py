@@ -34,6 +34,7 @@ WORKSPACE_INCLUDE_RELATIONS = {
         "path": "owner",
         "bucket": "owners",
         "response_schema": UserContactResponse,
+        "serialized": True,
     },
     "pendingTransferTo": {
         "path": "pending_transfer_to",

@@ -84,9 +84,7 @@ class ServiceAccountAPIService(APIService):
         )
 
         if requested_includes:
-            select_paths = [
-                self.INCLUDE_RELATIONS[name]["path"] for name in requested_includes
-            ]
+            select_paths = self.resolve_select_related_paths(requested_includes, self.INCLUDE_RELATIONS)
             queryset = queryset.select_related(*select_paths)
 
         queryset = principal.filter_by_permission(queryset, "can_view").distinct()
@@ -112,9 +110,7 @@ class ServiceAccountAPIService(APIService):
         include: Optional[list[str]] = None,
     ):
         requested_includes = self.resolve_include_set(include)
-        select_paths = [
-            self.INCLUDE_RELATIONS[name]["path"] for name in requested_includes
-        ]
+        select_paths = self.resolve_select_related_paths(requested_includes, self.INCLUDE_RELATIONS)
         service_account = self.get_service_account_for_action(
             principal=principal,
             workspace_id=workspace_id,

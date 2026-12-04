@@ -481,11 +481,18 @@ class APIService:
 
     @staticmethod
     def resolve_select_related_paths(requested: set[str], registry: dict) -> list[str]:
+        """
+        The select_related paths that load the requested include relations' first step, with the relations their
+        response reads (marked "serialized": True in the target's include relations), such as a workspace's owner.
+        """
+
         paths = []
         for name in requested:
             config = registry[name]
             if "path" in config:
+                relations = import_string(config["includes"]) if "includes" in config else {}
                 paths.append(config["path"])
+                paths += [f"{config['path']}__{rel['path']}" for rel in relations.values() if rel.get("serialized")]
             elif "workspace_path" in config:
                 prefix = "__".join(config["workspace_path"].split("__")[:-1])
                 if prefix:

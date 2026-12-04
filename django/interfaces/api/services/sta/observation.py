@@ -74,16 +74,6 @@ class ObservationAPIService(APIService):
 
         return observation
 
-    @classmethod
-    def _include_query_hints(cls, requested_includes: set[str]) -> list[str]:
-        select_paths = cls.resolve_select_related_paths(
-            requested_includes, cls.INCLUDE_RELATIONS
-        )
-        if "workspace" in requested_includes:
-            select_paths.append("datastream__monitoring_site__workspace__owner")
-
-        return select_paths
-
     def _resolve_datastream_and_workspace(
         self,
         principal: User | ServiceAccount | AnonymousPrincipal,
@@ -225,11 +215,10 @@ class ObservationAPIService(APIService):
             default_sortby=("datastream_id", "phenomenon_time", "z"),
         )
 
-        select_paths = ["datastream__monitoring_site"]
-        if requested_includes:
-            select_paths.extend(self._include_query_hints(requested_includes))
-
-        queryset = queryset.select_related(*select_paths)
+        queryset = queryset.select_related(
+            "datastream__monitoring_site",
+            *self.resolve_select_related_paths(requested_includes, self.INCLUDE_RELATIONS),
+        )
         queryset, meta = self.apply_pagination(queryset, offset, limit, count=count)
         response["X-Checksum"] = self.generate_checksum(checksum_uuid, meta.number_matched)
 
@@ -349,19 +338,12 @@ class ObservationAPIService(APIService):
         datastream_id: Optional[uuid.UUID] = None,
         include: Optional[list[str]] = None,
     ):
-        requested_includes = self.resolve_include_set(include)
-        select_related = (
-            self._include_query_hints(requested_includes)
-            if requested_includes
-            else None
-        )
-
         observation = self.get_observation_for_action(
             principal=principal,
             uid=uid,
             action="view",
             datastream_id=datastream_id,
-            select_related=select_related,
+            select_related=self.resolve_select_related_paths(self.resolve_include_set(include), self.INCLUDE_RELATIONS),
         )
 
         return {
