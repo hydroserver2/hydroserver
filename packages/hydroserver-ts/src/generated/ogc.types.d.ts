@@ -4452,6 +4452,19 @@ export interface components {
              */
             links: components["schemas"]["Link"][];
         };
+        /** ItemResponse[MonitoringSiteLinkedResourceGetResponse] */
+        ItemResponse_MonitoringSiteLinkedResourceGetResponse_: {
+            data: components["schemas"]["MonitoringSiteLinkedResourceGetResponse"];
+            /** Included */
+            included?: {
+                [key: string]: unknown[];
+            } | null;
+            /**
+             * Links
+             * @default []
+             */
+            links: components["schemas"]["Link"][];
+        };
         /** ItemResponse[MonitoringSiteResponse] */
         ItemResponse_MonitoringSiteResponse_: {
             data: components["schemas"]["MonitoringSiteResponse"];
@@ -5243,6 +5256,71 @@ export interface components {
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
              */
             properties?: ("id" | "workspaceId" | "latitude" | "longitude" | "name" | "description" | "code" | "type" | "elevationM" | "elevationDatum" | "adminArea1" | "adminArea2" | "country" | "dataDisclaimer" | "isPrivate" | "tags" | "linkedResources")[];
+        };
+        /** MonitoringSiteLinkedResourceGetResponse */
+        MonitoringSiteLinkedResourceGetResponse: {
+            /** Description */
+            description?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description The item's unique identifier.
+             */
+            id: string;
+            /** Link */
+            link: string;
+            /** Name */
+            name: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "file" | "link";
+            /** Type */
+            type: string;
+        };
+        /** MonitoringSiteLinkedResourceQueryParameters */
+        MonitoringSiteLinkedResourceQueryParameters: {
+            /**
+             * Limit
+             * @description The maximum number of items to return. (default: 100, maximum: 100000)
+             * @default 100
+             */
+            limit: number;
+            /**
+             * Offset
+             * @description Number of items to skip.
+             * @default 0
+             */
+            offset: number | null;
+            /**
+             * Properties
+             * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
+             */
+            properties?: string | null;
+            /**
+             * Q
+             * @description Search resource names and descriptions.
+             */
+            q?: string | null;
+            /**
+             * Sortby
+             * @description Select one or more fields to sort the response by.
+             * @default []
+             */
+            sortby: ("name" | "-name" | "type" | "-type" | "+name" | "+type")[];
+            /**
+             * Source
+             * @description Filter by uploaded files or external links.
+             * @default []
+             */
+            source: ("file" | "link")[];
+            /**
+             * Type
+             * @description Linked resources of this type. Matches `name` in `linked-resource-types`.
+             * @default []
+             */
+            type: string[];
         };
         /** MonitoringSiteMapSummaryQueryParameters */
         MonitoringSiteMapSummaryQueryParameters: {
@@ -6536,6 +6614,21 @@ export interface components {
                 units?: components["schemas"]["UnitResponse"][];
                 workspaces?: components["schemas"]["WorkspaceResponse"][];
                 zReferences?: components["schemas"]["VocabularyResponse"][];
+            } | null;
+            /**
+             * Links
+             * @default []
+             */
+            links: components["schemas"]["Link"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        /** PaginatedResponse[MonitoringSiteLinkedResourceGetResponse] */
+        PaginatedResponse_MonitoringSiteLinkedResourceGetResponse_: {
+            /** Data */
+            data: components["schemas"]["MonitoringSiteLinkedResourceGetResponse"][];
+            /** Included */
+            included?: {
+                [key: string]: unknown[];
             } | null;
             /**
              * Links
@@ -13639,6 +13732,12 @@ export interface operations {
                 limit?: number;
                 /** @description Linked resources of this type. Matches `name` in `linked-resource-types`. */
                 type?: string[];
+                /** @description Search resource names and descriptions. */
+                q?: string | null;
+                /** @description Filter by uploaded files or external links. */
+                source?: ("file" | "link")[];
+                /** @description Select one or more fields to sort the response by. */
+                sortby?: ("name" | "-name" | "type" | "-type" | "+name" | "+type")[];
             };
             header?: never;
             path: {
@@ -13654,7 +13753,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedResponse_LinkedResourceGetResponse_"];
+                    "application/json": components["schemas"]["PaginatedResponse_MonitoringSiteLinkedResourceGetResponse_"];
                 };
             };
             /** @description Unauthorized */
@@ -13777,7 +13876,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ItemResponse_LinkedResourceGetResponse_"];
+                    "application/json": components["schemas"]["ItemResponse_MonitoringSiteLinkedResourceGetResponse_"];
                 };
             };
             /** @description Unauthorized */

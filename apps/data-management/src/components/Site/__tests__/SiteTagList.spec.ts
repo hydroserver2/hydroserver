@@ -1,7 +1,26 @@
-import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import vuetify from '@hydroserver/design-system/vue/vuetify'
 import SiteTagList from '../SiteTagList.vue'
+
+const { setTagMock, deleteTagMock, getTagKeysMock } = vi.hoisted(() => ({
+  setTagMock: vi.fn(),
+  deleteTagMock: vi.fn(),
+  getTagKeysMock: vi.fn(),
+}))
+
+vi.mock('@hydroserver/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@hydroserver/client')>()),
+  default: {
+    monitoringSites: {
+      setTag: setTagMock,
+      deleteTag: deleteTagMock,
+      getTagKeys: getTagKeysMock,
+    },
+  },
+}))
+
+vi.mock('@/utils/notifications', () => ({ Snackbar: { error: vi.fn() } }))
 
 describe('SiteTagList', () => {
   it('shows each tag as a key with its value and links URLs', () => {
@@ -81,5 +100,126 @@ describe('SiteTagList', () => {
     expect(wrapper.find('[data-testid="edit-site-tags-button"]').exists()).toBe(
       true
     )
+  })
+})
+
+describe('SiteTagList editing', () => {
+  const tags = { watershed: 'Logan River', network: 'LRO' }
+
+  const mounted: ReturnType<typeof mount>[] = []
+
+  beforeEach(() => {
+    // Vuetify's combobox and dialog measure themselves; jsdom has no layout.
+    vi.stubGlobal('visualViewport', {
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      }
+    )
+    setTagMock.mockReset()
+    deleteTagMock.mockReset()
+    getTagKeysMock.mockReset()
+    getTagKeysMock.mockResolvedValue({ ok: true, data: {} })
+  })
+
+  afterEach(() => {
+    mounted.splice(0).forEach((wrapper) => wrapper.unmount())
+    vi.unstubAllGlobals()
+    document.body.innerHTML = ''
+  })
+
+  function mountEditable() {
+    const wrapper = mount(SiteTagList, {
+      props: {
+        tags,
+        canEdit: true,
+        monitoringSiteId: 'site-1',
+        workspaceId: 'ws-1',
+      },
+      global: { plugins: [vuetify] },
+      attachTo: document.body,
+    })
+    mounted.push(wrapper)
+    return wrapper
+  }
+
+  it('shows row actions only after Edit tags, and hides them on Done', async () => {
+    const wrapper = mountEditable()
+    expect(wrapper.find('[aria-label="Edit tag watershed"]').exists()).toBe(
+      false
+    )
+
+    await wrapper.get('[data-testid="edit-site-tags-button"]').trigger('click')
+    expect(wrapper.find('[aria-label="Edit tag watershed"]').exists()).toBe(
+      true
+    )
+    expect(wrapper.find('[aria-label="Delete tag network"]').exists()).toBe(
+      true
+    )
+
+    await wrapper.get('[data-testid="done-site-tags-button"]').trigger('click')
+    expect(wrapper.find('[aria-label="Edit tag watershed"]').exists()).toBe(
+      false
+    )
+  })
+
+  it('saves one edited tag and reports the updated site', async () => {
+    const updated = { id: 'site-1', tags: { ...tags, watershed: 'Bear River' } }
+    setTagMock.mockResolvedValue({ ok: true, data: updated })
+    const wrapper = mountEditable()
+
+    await wrapper.get('[data-testid="edit-site-tags-button"]').trigger('click')
+    await wrapper.get('[aria-label="Edit tag watershed"]').trigger('click')
+    const form = wrapper.get('[data-testid="site-tag-form"]')
+    const inputs = form.findAll('input')
+    expect((inputs[0].element as HTMLInputElement).readOnly).toBe(true)
+    await inputs[1].setValue('Bear River')
+    await form.trigger('submit')
+    await flushPromises()
+
+    expect(setTagMock).toHaveBeenCalledWith('site-1', 'watershed', 'Bear River')
+    expect(wrapper.emitted('updated')).toEqual([[updated]])
+    expect(wrapper.find('[data-testid="site-tag-form"]').exists()).toBe(false)
+  })
+
+  it('will not add a key the site already has', async () => {
+    const wrapper = mountEditable()
+
+    await wrapper.get('[data-testid="edit-site-tags-button"]').trigger('click')
+    await wrapper.get('[data-testid="add-site-tag-button"]').trigger('click')
+    const form = wrapper.get('[data-testid="site-tag-form"]')
+    const inputs = form.findAll('input')
+    await inputs[0].setValue('network')
+    await inputs[1].setValue('Something else')
+    await form.trigger('submit')
+    await flushPromises()
+
+    expect(setTagMock).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('This site already has that key.')
+  })
+
+  it('deletes a tag after confirmation', async () => {
+    const updated = { id: 'site-1', tags: { watershed: 'Logan River' } }
+    deleteTagMock.mockResolvedValue({ ok: true, data: updated })
+    const wrapper = mountEditable()
+
+    await wrapper.get('[data-testid="edit-site-tags-button"]').trigger('click')
+    await wrapper.get('[aria-label="Delete tag network"]').trigger('click')
+    await flushPromises()
+    const confirm = document.body.querySelector(
+      '[data-testid="confirm-delete-site-tag"]'
+    ) as HTMLButtonElement
+    expect(confirm).not.toBeNull()
+    confirm.click()
+    await flushPromises()
+
+    expect(deleteTagMock).toHaveBeenCalledWith('site-1', 'network')
+    expect(wrapper.emitted('updated')).toEqual([[updated]])
   })
 })

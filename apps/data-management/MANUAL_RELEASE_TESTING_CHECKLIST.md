@@ -66,9 +66,9 @@ Work through this list before production release alongside CI.
 - [ ] **Collaborator access verification** — after adding or changing a
       collaborator role, log in as that collaborator and confirm the resulting
       access matches the assigned role.
-- [ ] **Site photo drag-and-drop** — create or edit a site using drag-and-drop
-      photo upload and confirm the image is persisted and visible on the site
-      details page.
+- [ ] **Site photo drag-and-drop** — as an editor, drag JPEG or PNG images onto
+      a site's Linked resources tab and confirm they are saved as Photo
+      resources and appear in the Photos card on the site details page.
 
 ---
 
@@ -82,17 +82,46 @@ Work through this list before production release alongside CI.
 - [ ] **Load Template button** — on the "Add datastream" form, click "Load
       Template", select an existing orchestration template, and confirm the form
       pre-fills with the template's field values.
-- [ ] **Rating curve manager CRUD** — on a site details page, open "Manage rating
-      curves", add a CSV-backed rating curve, confirm its preview/details render,
+- [ ] **Rating curve manager CRUD** — on a site details page, open the Rating
+      curves tab, add a CSV-backed rating curve, confirm its preview/details render,
       update its description or file, download it, and delete it successfully.
 - [ ] **Rating curve delete guard** — attach a site rating curve to an
-      orchestration task, then return to the site's rating curve manager and
+      orchestration task, then return to the site's Rating curves tab and
       confirm deletion is blocked with links to the referencing task(s).
+- [ ] **Site tags** — click Edit tags on the Tags card, add, edit, and delete
+      a tag, and confirm each change saves on its own and URL values are
+      clickable. With more than six tags, confirm the filter box finds tags by
+      key or value.
+- [ ] **Site linked resources** — on the Linked resources tab, add an uploaded
+      file and an external link, then confirm search, the Type and Source
+      filters, sorting, Display more, download, edit, and delete all work.
+- [ ] **Datastream details view** — click View full metadata on a datastream
+      card and confirm the details replace the list without moving the page,
+      the Metadata tab lists every datastream field followed by the observed
+      property, method, unit, and processing level, and the arrows step through
+      the list in its current search, filter, and sort order.
+- [ ] **Datastream details Back and Forward** — open a datastream from the
+      list, press the browser's Back button, and confirm the list returns to the
+      same scroll position; press Forward and confirm the details reopen. Paste a
+      details link into a new tab, click Back to datastreams, then press Back
+      and confirm the details reopen.
+- [ ] **Unavailable datastream link** — open a details link for a deleted or
+      private datastream and confirm a message explains it isn't available and
+      the list is shown.
+- [ ] **Datastream tags and linked resources** — as an editor, add, edit, and
+      delete a tag and a linked resource from a datastream's Tags and Linked
+      resources tabs, and confirm the tab counts update. As a visitor, confirm
+      both tabs are read-only.
+- [ ] **Datastream edit errors** — make a datastream edit the server rejects
+      (e.g. by going offline before saving) and confirm the form stays open with
+      an error and the datastream is unchanged.
 - [ ] **Datastream form auto-fill controls** — verify any auto-fill controls on
       the datastream form populate fields with the expected values.
 - [ ] **Sparkline color coding** — for a datastream with recent data confirm the
-      sparkline displays in green (or the active color); for a datastream with only
-      old data confirm the sparkline displays in grey (or the stale color).
+      sparkline displays in green (or the active color); for a datastream whose
+      latest value is bad (e.g. the no-data value) confirm it displays in red;
+      for a datastream with only old data confirm the sparkline displays in grey
+      (or the stale color).
 - [ ] **Sparkline data point density** — sub-daily datastreams should render
       approximately 200 points; daily datastreams should render approximately 50
       points. Visually verify both cases.

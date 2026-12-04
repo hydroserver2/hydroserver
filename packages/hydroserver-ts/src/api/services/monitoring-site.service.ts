@@ -17,7 +17,8 @@ import {
   normalizeLinkRecord,
 } from './link-normalization'
 
-type LinkedResourceResponse = Data.components['schemas']['LinkedResourceGetResponse']
+type LinkedResourceResponse = Data.components['schemas']['MonitoringSiteLinkedResourceGetResponse']
+type LinkedResourceQuery = Data.components['schemas']['MonitoringSiteLinkedResourceQueryParameters']
 
 export class MonitoringSiteService extends HydroServerBaseService<typeof C, MonitoringSite> {
   static route = C.route
@@ -80,9 +81,14 @@ export class MonitoringSiteService extends HydroServerBaseService<typeof C, Moni
 
   /* ------------------ Sub-resources: Linked Resources ------------------ */
 
-  async getLinkedResources(monitoringSiteId: string) {
-    const url = `${this._route}/${monitoringSiteId}/linked-resources`
-    const res = await apiMethods.paginatedFetch<LinkedResourceResponse[]>(url)
+  async getLinkedResources(
+    monitoringSiteId: string,
+    params?: Partial<LinkedResourceQuery>
+  ) {
+    const url = this.withQuery(`${this._route}/${monitoringSiteId}/linked-resources`, params)
+    const res = params
+      ? await apiMethods.fetch<LinkedResourceResponse[]>(url)
+      : await apiMethods.paginatedFetch<LinkedResourceResponse[]>(url)
     if (!res.ok) return res
     return {
       ...res,

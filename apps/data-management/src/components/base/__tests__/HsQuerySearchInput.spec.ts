@@ -7,6 +7,15 @@ import { HsQuerySearchInput } from '@hydroserver/design-system/vue'
 import { parseDatastreamQuery } from '@/utils/datastreamSearch'
 
 describe('HsQuerySearchInput', () => {
+  const global = {
+    stubs: {
+      'v-icon': true,
+      VOverlay: {
+        props: { modelValue: Boolean },
+        template: '<div v-if="modelValue"><slot /></div>',
+      },
+    },
+  }
   const qualifiers = [
     { key: 'site', label: 'Sites', values: ['Logan River', 'Bear River'] },
     { key: 'unit', label: 'Units', values: ['Feet'] },
@@ -22,7 +31,7 @@ describe('HsQuerySearchInput', () => {
         'onUpdate:modelValue': (value: string) =>
           wrapper.setProps({ modelValue: value }),
       },
-      global: { stubs: { 'v-icon': true } },
+      global,
     })
     return wrapper
   }
@@ -123,11 +132,7 @@ describe('HsQuerySearchInput', () => {
           { key: 'type', label: 'Task type', values: ['Aggregation'] },
         ],
       },
-      global: {
-        stubs: {
-          'v-icon': true,
-        },
-      },
+      global,
     })
 
     const overlay = wrapper.get('.hs-query-search__highlight').element
@@ -145,11 +150,7 @@ describe('HsQuerySearchInput', () => {
         placeholder: 'Search tasks…',
         qualifiers: [{ key: 'status', label: 'Status', values: ['Failed'] }],
       },
-      global: {
-        stubs: {
-          'v-icon': true,
-        },
-      },
+      global,
     })
 
     await wrapper

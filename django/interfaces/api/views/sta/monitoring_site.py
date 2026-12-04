@@ -22,12 +22,14 @@ from interfaces.api.schemas import (
     MonitoringSitePatchBody,
     MonitoringSiteQueryParameters,
     MonitoringSiteItemQueryParameters,
-    LinkedResourceQueryParameters,
-    LinkedResourceGetResponse,
     LinkedResourcePostBody,
     PaginatedResponse,
     ItemResponse,
     CreatedResponse,
+)
+from interfaces.api.schemas.sta.linked_resource import (
+    MonitoringSiteLinkedResourceGetResponse,
+    MonitoringSiteLinkedResourceQueryParameters,
 )
 
 monitoring_site_router = Router(tags=["Monitoring Sites"])
@@ -218,7 +220,8 @@ def get_monitoring_site(
     """
 
     return 200, monitoring_site_service.get(
-        principal=request.principal, uid=monitoring_site_id, include=query.include
+        principal=request.principal, uid=monitoring_site_id,
+        include=query.include, properties=query.properties,
     )
 
 
@@ -275,7 +278,7 @@ def delete_monitoring_site(request: HydroServerHttpRequest, monitoring_site_id: 
     "/items/{monitoring_site_id}/linked-resources",
     auth=[session_auth, oidc_data_read_auth, apikey_auth, basic_auth, anonymous_auth],
     response={
-        200: PaginatedResponse[LinkedResourceGetResponse],
+        200: PaginatedResponse[MonitoringSiteLinkedResourceGetResponse],
         401: str,
         403: str,
     },
@@ -284,7 +287,7 @@ def delete_monitoring_site(request: HydroServerHttpRequest, monitoring_site_id: 
 def get_monitoring_site_linked_resources(
     request: HydroServerHttpRequest,
     monitoring_site_id: Path[uuid.UUID],
-    query: Query[LinkedResourceQueryParameters],
+    query: Query[MonitoringSiteLinkedResourceQueryParameters],
 ):
     """
     Get the files and links attached to a monitoring site.
@@ -342,7 +345,7 @@ def add_monitoring_site_linked_resource(
     "/items/{monitoring_site_id}/linked-resources/{linked_resource_id}",
     auth=[session_auth, oidc_data_read_auth, apikey_auth, basic_auth, anonymous_auth],
     response={
-        200: ItemResponse[LinkedResourceGetResponse],
+        200: ItemResponse[MonitoringSiteLinkedResourceGetResponse],
         401: str,
         403: str,
         404: str,

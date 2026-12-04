@@ -10,7 +10,8 @@ export function usePagedList<T, Q>(
     query: Q,
     page: { offset: number; limit: number }
   ) => Promise<ApiResponse<T[]>>,
-  active: () => boolean = () => true
+  active: () => boolean = () => true,
+  pageSize = PAGE_SIZE
 ) {
   const items = ref([]) as Ref<T[]>
   const total = ref<number | null>(null)
@@ -50,7 +51,7 @@ export function usePagedList<T, Q>(
     try {
       const res = await fetchPage(query(), {
         offset: items.value.length,
-        limit: PAGE_SIZE,
+        limit: pageSize,
       })
       if (current !== generation) return
       if (!res.ok) throw new Error(res.message || 'Unable to load rows.')
@@ -61,7 +62,7 @@ export function usePagedList<T, Q>(
         ? items.value.length
         : typeof matched === 'number'
           ? matched
-          : res.data.length < PAGE_SIZE
+          : res.data.length < pageSize
             ? items.value.length
             : null
     } catch (e) {

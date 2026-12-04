@@ -4,9 +4,9 @@ v1Notice: true
 
 # Part 2: Creating Your First Datastream
 
-Now that your site is created, we'll next define a new datastream to specify what kind of data we'll be loading in the next step. If you're not already on the site details page of your new site, open **Browse monitoring sites**, select your site in the panel, and click **View details**.
+Now that your site is created, we'll next define a new datastream to specify what kind of data we'll be loading in the next step. If you're not already on the site details page of your new site, open **Monitoring Sites**, select your site in the panel, and click **View details**.
 
-Near the bottom of the site details page, there will be an empty datastreams table. Click 'Add datastream' to open the datastream creation modal.
+On the site details page, the **Datastreams** tab starts out empty. Click **Add datastream** to open the **Create datastream** form.
 
 <img src="/hydroserver-101/datastream-table.png" alt="datastream table" class="img-white-bg">
 
@@ -62,4 +62,8 @@ Enter `Air Temperature - Daily Max, RAW` as the datastream name. See [Naming Dat
 
 <img src="/hydroserver-101/new-datastream.png" alt="new datastream" class="img-white-bg">
 
-Your new datastream will appear on the site datastreams table. You've now finished creating the metadata for a datastream, and we're now ready to load some data into this datastream!
+Your new datastream will appear on the site's **Datastreams** tab. Click **View full metadata** on its card to see all of its metadata. You've now finished creating the metadata for a datastream, and we're now ready to load some data into this datastream!
+
+<img src="/hydroserver-101/datastream-created.png" alt="Site details page with the new datastream" class="img-white-bg">
+
+The plot and observation count in this screenshot come from the data you'll load in the next parts of the tutorial. Until then, your datastream's card will say it has no observations.
