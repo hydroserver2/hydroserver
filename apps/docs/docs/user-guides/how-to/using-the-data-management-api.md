@@ -1,5 +1,4 @@
 ---
-playgroundNotice: true
 v1Page: false
 ---
 
