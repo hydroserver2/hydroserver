@@ -235,13 +235,17 @@ def single_datastream(request):
 
 
 def describe_datastream(table: dict, columns: list[dict], datastream) -> None:
-    """Adds a datastream's description to the metadata of its observations, and its no-data value to results."""
+    """
+    Adds a datastream's description to the metadata of its observations, with its monitoring site, and its no-data
+    value to results.
+    """
 
     site = datastream.monitoring_site
     table["dc:title"] = datastream.name or table["dc:title"]
     if datastream.description:
         table["dc:description"] = datastream.description
     table["dc:publisher"] = site.workspace.name
+    table["dc:spatial"] = describe_site(site)
     if site.data_disclaimer:
         table["dc:rights"] = site.data_disclaimer
 
@@ -257,3 +261,27 @@ def describe_datastream(table: dict, columns: list[dict], datastream) -> None:
         result["schema:unitCode"] = {"@id": datastream.unit.definition}
     if datastream.observed_property.definition:
         result["schema:propertyID"] = {"@id": datastream.observed_property.definition}
+
+
+def describe_site(site) -> dict:
+    """A monitoring site as a schema.org place, identified by its item in the API."""
+
+    geo: dict[str, Any] = {
+        "@type": "schema:GeoCoordinates",
+        "schema:latitude": float(site.latitude),
+        "schema:longitude": float(site.longitude),
+    }
+    if site.elevation_m is not None:
+        geo["schema:elevation"] = float(site.elevation_m)
+
+    place: dict[str, Any] = {
+        "@id": items_url("monitoring-sites") + str(site.id),
+        "@type": "schema:Place",
+        "schema:name": site.name,
+        "schema:identifier": site.code,
+        "schema:geo": geo,
+    }
+    if site.description:
+        place["schema:description"] = site.description
+
+    return place

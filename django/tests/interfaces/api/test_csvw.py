@@ -212,6 +212,20 @@ def test_metadata_describes_a_single_datastream(client):
     assert metadata["dc:description"] == datastream.description
     assert metadata["dc:publisher"] == datastream.monitoring_site.workspace.name
     assert metadata["dc:rights"] == "Provisional data."
+    site = MonitoringSite.objects.get(pk=datastream.monitoring_site_id)
+    assert metadata["dc:spatial"] == {
+        "@id": f"{BASE_URL}{COLLECTIONS_PATH}/monitoring-sites/items/{site.id}",
+        "@type": "schema:Place",
+        "schema:name": site.name,
+        "schema:identifier": site.code,
+        **({"schema:description": site.description} if site.description else {}),
+        "schema:geo": {
+            "@type": "schema:GeoCoordinates",
+            "schema:latitude": float(site.latitude),
+            "schema:longitude": float(site.longitude),
+            **({"schema:elevation": float(site.elevation_m)} if site.elevation_m is not None else {}),
+        },
+    }
     assert result["null"] == ["", "-9999.0"]
     assert result["schema:unitCode"] == {"@id": "http://qudt.org/vocab/unit/M3-PER-SEC"}
     assert "required" not in result
