@@ -12,10 +12,8 @@ import { downloadBlob } from '@/utils/download'
  * call sites keep working.
  */
 export async function downloadDatastreamCsv(id: string) {
-  const [res, name] = await Promise.all([
-    hs.datastreams.fetchCsvBlob(id),
-    csvFilename(id),
-  ])
+  const { type, name } = await describeDatastream(id)
+  const res = await hs.datastreams.fetchCsvBlob(id, type)
   if (!res.ok) {
     throw new Error(res.message || 'Failed to fetch datastream CSV.')
   }
@@ -38,10 +36,8 @@ export async function downloadDatastreamsCsvZip(
     const chunk = ids.slice(i, i + CONCURRENCY)
     const chunkResults = await Promise.all(
       chunk.map(async (id) => {
-        const [res, name] = await Promise.all([
-          hs.datastreams.fetchCsvBlob(id),
-          csvFilename(id),
-        ])
+        const { type, name } = await describeDatastream(id)
+        const res = await hs.datastreams.fetchCsvBlob(id, type)
         if (!res.ok) {
           throw new Error(
             res.message || `Failed to fetch CSV for datastream ${id}.`
@@ -67,10 +63,11 @@ export async function downloadDatastreamsCsvZip(
 }
 
 /**
- * A datastream's CSV file name: the datastream as the apps display it, with
- * "at" for "@", and characters file systems and ZIP entries reject replaced.
+ * A datastream's type, which decides its CSV columns, and its CSV file name:
+ * the datastream as the apps display it, with "at" for "@", and characters
+ * file systems and ZIP entries reject replaced.
  */
-async function csvFilename(id: string) {
+async function describeDatastream(id: string) {
   const res = await hs.datastreams.get(id, { include: 'monitoringSite' })
   if (!res.ok) {
     throw new Error(res.message || `Failed to fetch datastream ${id}.`)
@@ -81,5 +78,8 @@ async function csvFilename(id: string) {
   const name = [res.data.name?.trim() || 'Unnamed datastream', site?.name]
     .filter(Boolean)
     .join(' at ')
-  return `${name.replace(/[/\\:*?"<>|\x00-\x1f]/g, '_').replace(/^[\s.]+|[\s.]+$/g, '')}.csv`
+  return {
+    type: res.data.type,
+    name: `${name.replace(/[/\\:*?"<>|\x00-\x1f]/g, '_').replace(/^[\s.]+|[\s.]+$/g, '')}.csv`,
+  }
 }

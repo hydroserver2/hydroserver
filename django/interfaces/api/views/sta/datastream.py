@@ -394,7 +394,7 @@ def get_datastream_csv(request: HydroServerHttpRequest, datastream_id: Path[uuid
             "f": "csv",
             "profile": PROFILES["annotated"].uri,
             "include": "datastream.monitoringSite,datastream.method,datastream.observedProperty,datastream.unit,"
-            "datastream.processingLevel,workspace.owner",
+            "datastream.processingLevel,datastream.zUnit,workspace.owner",
         },
         safe=",:/",
     )

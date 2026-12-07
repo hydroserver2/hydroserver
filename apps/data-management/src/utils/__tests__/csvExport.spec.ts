@@ -24,7 +24,7 @@ describe('csvExport', () => {
     vi.resetAllMocks()
     get.mockImplementation(async (id: string) => ({
       ok: true,
-      data: { id, name: datastreams[id].name },
+      data: { id, name: datastreams[id].name, type: 'timeSeriesCoverage' },
       included: { monitoringSites: [{ name: datastreams[id].site }] },
     }))
     fetchCsvBlob.mockImplementation(async (id: string) => ({
@@ -37,6 +37,7 @@ describe('csvExport', () => {
     await downloadDatastreamCsv('a')
 
     expect(get).toHaveBeenCalledWith('a', { include: 'monitoringSite' })
+    expect(fetchCsvBlob).toHaveBeenCalledWith('a', 'timeSeriesCoverage')
     expect(downloadBlob.mock.calls[0][1]).toBe('Discharge at Logan River.csv')
   })
 

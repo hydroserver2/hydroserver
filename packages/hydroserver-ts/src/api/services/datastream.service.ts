@@ -9,6 +9,7 @@ import type { ApiResponse } from '../responseInterceptor'
 import {
   Datastream as M,
   DatastreamExtended,
+  DatastreamType,
   MonitoringSite,
   Workspace,
   Method,
@@ -269,16 +270,28 @@ export class DatastreamService extends HydroServerBaseService<typeof C, M> {
   /**
    * Fetch a datastream's observations as one annotated CSV file. Every page
    * repeats the comment block and header row, so later pages keep only rows.
+   * Profile datastreams also get a z column and their z unit; pass the
+   * datastream's type if it's known, or it's looked up.
    */
-  async fetchCsvBlob(id: string): Promise<ApiResponse<Blob>> {
+  async fetchCsvBlob(id: string, type?: DatastreamType): Promise<ApiResponse<Blob>> {
+    if (type === undefined) {
+      const datastream = await this.get(id)
+      if (!datastream.ok) return datastream
+      type = datastream.data.type
+    }
+    const isProfile = type === 'profileCoverage'
+
     const url = this.withQuery(`${this._client.baseRoute}/collections/observations/items`, {
       datastreamId: id,
       f: 'csv',
       profile: 'https://hydroserver.org/profiles/csv/annotated',
       include:
         'datastream.monitoringSite,datastream.method,datastream.observedProperty,' +
-        'datastream.unit,datastream.processingLevel,workspace.owner',
-      properties: 'phenomenonTime,result,resultQualifiers',
+        'datastream.unit,datastream.processingLevel,workspace.owner' +
+        (isProfile ? ',datastream.zUnit' : ''),
+      properties: isProfile
+        ? 'phenomenonTime,z,result,resultQualifiers'
+        : 'phenomenonTime,result,resultQualifiers',
       limit: 100000,
     })
     const res = await apiMethods.fetchLinkedPages<Blob>(url)

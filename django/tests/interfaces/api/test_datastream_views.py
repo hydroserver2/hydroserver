@@ -919,6 +919,7 @@ def test_get_datastream_csv_returns_csv_with_observations(client):
     assert "# ResultType:" not in body
     successor = f"/api/ogc/collections/observations/items?datastreamId={datastream.id}&f=csv&profile="
     assert successor in response["Link"] and 'rel="successor-version"' in response["Link"]
+    assert "datastream.zUnit" in response["Link"]
 
 
 def test_get_datastream_csv_omits_observations_of_restricted_datastream_for_anonymous(client):

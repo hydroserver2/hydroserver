@@ -26,7 +26,7 @@ describe('DatastreamService', () => {
       const fetchMock = vi.fn().mockResolvedValue(csvPage(''))
       vi.stubGlobal('fetch', fetchMock)
 
-      await client.datastreams.fetchCsvBlob('ds-1')
+      await client.datastreams.fetchCsvBlob('ds-1', 'timeSeriesCoverage')
 
       const url = new URL(fetchMock.mock.calls[0][0])
       expect(url.pathname).toBe('/api/ogc/collections/observations/items')
@@ -42,10 +42,46 @@ describe('DatastreamService', () => {
       })
     })
 
+    it('requests z and the z unit of a profile datastream', async () => {
+      const fetchMock = vi.fn().mockResolvedValue(csvPage(''))
+      vi.stubGlobal('fetch', fetchMock)
+
+      await client.datastreams.fetchCsvBlob('ds-1', 'profileCoverage')
+
+      const params = new URL(fetchMock.mock.calls[0][0]).searchParams
+      expect(params.get('include')).toBe(
+        'datastream.monitoringSite,datastream.method,datastream.observedProperty,' +
+          'datastream.unit,datastream.processingLevel,workspace.owner,datastream.zUnit'
+      )
+      expect(params.get('properties')).toBe('phenomenonTime,z,result,resultQualifiers')
+    })
+
+    it('looks up the datastream\'s type if it isn\'t given', async () => {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(
+          new Response(JSON.stringify({ id: 'ds-1', type: 'profileCoverage' }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          })
+        )
+        .mockResolvedValueOnce(csvPage(''))
+      vi.stubGlobal('fetch', fetchMock)
+
+      await client.datastreams.fetchCsvBlob('ds-1')
+
+      expect(new URL(fetchMock.mock.calls[0][0]).pathname).toBe(
+        '/api/ogc/collections/datastreams/items/ds-1'
+      )
+      expect(new URL(fetchMock.mock.calls[1][0]).searchParams.get('properties')).toBe(
+        'phenomenonTime,z,result,resultQualifiers'
+      )
+    })
+
     it('returns one page as it is', async () => {
       vi.stubGlobal('fetch', vi.fn().mockResolvedValue(csvPage('2024-01-01T00:00:00Z,1,\r\n')))
 
-      const res = await client.datastreams.fetchCsvBlob('ds-1')
+      const res = await client.datastreams.fetchCsvBlob('ds-1', 'timeSeriesCoverage')
 
       expect(res.ok && (await res.data.text())).toBe(
         COMMENTS + HEADER + '2024-01-01T00:00:00Z,1,\r\n'
@@ -60,7 +96,7 @@ describe('DatastreamService', () => {
         .mockResolvedValueOnce(csvPage('t4,4,\r\n'))
       vi.stubGlobal('fetch', fetchMock)
 
-      const res = await client.datastreams.fetchCsvBlob('ds-1')
+      const res = await client.datastreams.fetchCsvBlob('ds-1', 'timeSeriesCoverage')
 
       expect(fetchMock.mock.calls.map(([url]) => url).slice(1)).toEqual([
         'https://hydro.example.com/api/ogc/next?offset=2',
@@ -74,7 +110,7 @@ describe('DatastreamService', () => {
     it('returns the comment block and header row for a datastream with no observations', async () => {
       vi.stubGlobal('fetch', vi.fn().mockResolvedValue(csvPage('')))
 
-      const res = await client.datastreams.fetchCsvBlob('ds-1')
+      const res = await client.datastreams.fetchCsvBlob('ds-1', 'timeSeriesCoverage')
 
       expect(res.ok && (await res.data.text())).toBe(COMMENTS + HEADER)
     })
@@ -93,7 +129,7 @@ describe('DatastreamService', () => {
           )
       )
 
-      const res = await client.datastreams.fetchCsvBlob('ds-1')
+      const res = await client.datastreams.fetchCsvBlob('ds-1', 'timeSeriesCoverage')
 
       expect(res).toMatchObject({ ok: false, status: 500, message: 'Boom' })
     })
