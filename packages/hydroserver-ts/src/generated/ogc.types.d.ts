@@ -752,6 +752,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ogc/collections/latest-observations/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Latest Observations
+         * @description Get the latest observation of each datastream: one for a time series datastream, and one per z at the latest
+         *     phenomenon time for a profile coverage datastream. Use `datastreamId` to get a single datastream's latest
+         *     observation(s). `datetime` matches datastreams whose latest observation falls in the interval.
+         */
+        get: operations["interfaces_api_views_sta_latest_observation_get_latest_observations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ogc/collections/latest-observations/items/{observation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Latest Observation
+         * @description Get a latest observation. Returns 404 once a newer observation replaces it as its datastream's latest.
+         */
+        get: operations["interfaces_api_views_sta_latest_observation_get_latest_observation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ogc/collections/linked-resource-types/items": {
         parameters: {
             query?: never;
@@ -4870,6 +4912,115 @@ export interface components {
             links: components["schemas"]["Link"][];
             /** Title */
             title: string;
+        };
+        /**
+         * LatestObservationQueryParameters
+         * @description The observations filters, plus filters on the datastream each latest observation belongs to. The inherited
+         *     datetime filter matches datastreams whose latest observation falls in the interval.
+         */
+        LatestObservationQueryParameters: {
+            /**
+             * Bbox
+             * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
+             */
+            bbox?: number[] & (unknown | unknown);
+            /**
+             * Datastream ID
+             * @description The latest observation(s) of this datastream. Matches `id` in `datastreams`.
+             * @default []
+             */
+            datastreamId: string[];
+            /**
+             * Datetime
+             * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
+             */
+            datetime?: string;
+            /**
+             * Include
+             * @description Comma-separated list of related resources to include in the response.
+             */
+            include?: ("datastream" | "datastream.workspace" | "datastream.workspace.owner" | "datastream.monitoringSite" | "datastream.monitoringSite.workspace" | "datastream.monitoringSite.type" | "datastream.method" | "datastream.method.workspace" | "datastream.method.type" | "datastream.observedProperty" | "datastream.observedProperty.workspace" | "datastream.observedProperty.type" | "datastream.processingLevel" | "datastream.processingLevel.workspace" | "datastream.unit" | "datastream.unit.workspace" | "datastream.unit.type" | "datastream.zUnit" | "datastream.zUnit.workspace" | "datastream.zUnit.type" | "datastream.zReference" | "datastream.sampledMedium" | "datastream.aggregationStatistic" | "datastream.status" | "workspace" | "workspace.owner" | "resultQualifiers" | "resultQualifiers.workspace" | "resultQualifiers.workspace.owner")[];
+            /**
+             * Limit
+             * @description The maximum number of items to return. (default: 100, maximum: 100000)
+             * @default 100
+             */
+            limit: number;
+            /**
+             * Maximum Z
+             * @description Observations with a z at or below this value.
+             */
+            maxZ?: number | null;
+            /**
+             * Method ID
+             * @description Latest observations of datastreams produced by this method. Matches `id` in `methods`.
+             * @default []
+             */
+            methodId: string[];
+            /**
+             * Minimum Z
+             * @description Observations with a z at or above this value.
+             */
+            minZ?: number | null;
+            /**
+             * Monitoring Site ID
+             * @description Latest observations of datastreams at this monitoring site. Matches `id` in `monitoring-sites`.
+             * @default []
+             */
+            monitoringSiteId: string[];
+            /**
+             * Observed Property ID
+             * @description Latest observations of datastreams that observe this observed property. Matches `id` in `observed-properties`.
+             * @default []
+             */
+            observedPropertyId: string[];
+            /**
+             * Offset
+             * @description Number of items to skip.
+             * @default 0
+             */
+            offset: number | null;
+            /**
+             * Processing Level ID
+             * @description Latest observations of datastreams at this processing level. Matches `id` in `processing-levels`.
+             * @default []
+             */
+            processingLevelId: string[];
+            /**
+             * Properties
+             * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
+             */
+            properties?: ("id" | "workspaceId" | "datastreamId" | "phenomenonTime" | "z" | "result" | "resultQualifiers")[];
+            /**
+             * Result Qualifiers
+             * @description Observations with this result qualifier. Matches `name` in `result-qualifiers`.
+             * @default []
+             */
+            resultQualifiers: string[];
+            /**
+             * Sortby
+             * @description Select one or more fields to sort the response by.
+             * @default []
+             */
+            sortby: ("phenomenonTime" | "z" | "datastreamId" | "-phenomenonTime" | "-z" | "-datastreamId" | "+phenomenonTime" | "+z" | "+datastreamId")[];
+            /**
+             * Type
+             * @description Latest observations of datastreams of this type.
+             * @default []
+             */
+            type: ("timeSeriesCoverage" | "profileCoverage")[];
+            /**
+             * Unit ID
+             * @description Latest observations of datastreams in this unit. Matches `id` in `units`.
+             * @default []
+             */
+            unitId: string[];
+            /**
+             * Workspace ID
+             * @description Latest observations of datastreams in this workspace. Matches `id` in `workspaces`.
+             * @default []
+             */
+            workspaceId: string[];
         };
         /** Link */
         Link: {
@@ -12455,6 +12606,174 @@ export interface operations {
             };
             /** @description Not Implemented */
             501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    interfaces_api_views_sta_latest_observation_get_latest_observations: {
+        parameters: {
+            query?: {
+                /** @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box. */
+                bbox?: number[] & (unknown | unknown);
+                /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
+                datetime?: string;
+                /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
+                properties?: ("id" | "workspaceId" | "datastreamId" | "phenomenonTime" | "z" | "result" | "resultQualifiers")[];
+                /** @description Comma-separated list of related resources to include in the response. */
+                include?: ("datastream" | "datastream.workspace" | "datastream.workspace.owner" | "datastream.monitoringSite" | "datastream.monitoringSite.workspace" | "datastream.monitoringSite.type" | "datastream.method" | "datastream.method.workspace" | "datastream.method.type" | "datastream.observedProperty" | "datastream.observedProperty.workspace" | "datastream.observedProperty.type" | "datastream.processingLevel" | "datastream.processingLevel.workspace" | "datastream.unit" | "datastream.unit.workspace" | "datastream.unit.type" | "datastream.zUnit" | "datastream.zUnit.workspace" | "datastream.zUnit.type" | "datastream.zReference" | "datastream.sampledMedium" | "datastream.aggregationStatistic" | "datastream.status" | "workspace" | "workspace.owner" | "resultQualifiers" | "resultQualifiers.workspace" | "resultQualifiers.workspace.owner")[];
+                /** @description Number of items to skip. */
+                offset?: number | null;
+                /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
+                limit?: number;
+                /** @description The latest observation(s) of this datastream. Matches `id` in `datastreams`. */
+                datastreamId?: string[];
+                /** @description Select one or more fields to sort the response by. */
+                sortby?: ("phenomenonTime" | "z" | "datastreamId" | "-phenomenonTime" | "-z" | "-datastreamId" | "+phenomenonTime" | "+z" | "+datastreamId")[];
+                /** @description Observations with this result qualifier. Matches `name` in `result-qualifiers`. */
+                resultQualifiers?: string[];
+                /** @description Observations with a z at or above this value. */
+                minZ?: number | null;
+                /** @description Observations with a z at or below this value. */
+                maxZ?: number | null;
+                /** @description Latest observations of datastreams in this workspace. Matches `id` in `workspaces`. */
+                workspaceId?: string[];
+                /** @description Latest observations of datastreams at this monitoring site. Matches `id` in `monitoring-sites`. */
+                monitoringSiteId?: string[];
+                /** @description Latest observations of datastreams that observe this observed property. Matches `id` in `observed-properties`. */
+                observedPropertyId?: string[];
+                /** @description Latest observations of datastreams at this processing level. Matches `id` in `processing-levels`. */
+                processingLevelId?: string[];
+                /** @description Latest observations of datastreams produced by this method. Matches `id` in `methods`. */
+                methodId?: string[];
+                /** @description Latest observations of datastreams in this unit. Matches `id` in `units`. */
+                unitId?: string[];
+                /** @description Latest observations of datastreams of this type. */
+                type?: ("timeSeriesCoverage" | "profileCoverage")[];
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `geojson` (`application/geo+json`): GeoJSON features, with each item's geometry.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "geojson" | "csv" | "csvw";
+                /** @description Profiles to represent the items in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/observations/row: Observations as rows grouped by datastream (json); https://hydroserver.org/profiles/observations/column: Observations as columns grouped by datastream (json); https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: ("https://hydroserver.org/profiles/observations/row" | "https://hydroserver.org/profiles/observations/column" | "https://hydroserver.org/profiles/csv/annotated")[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/csvm+json": Record<string, never>;
+                    "application/geo+json": components["schemas"]["GeoJSONFeatureCollection_ObservationProperties_"];
+                    "application/json": components["schemas"]["PaginatedResponse_ObservationResponse_"] | components["schemas"]["PaginatedResponse_ObservationRowResponse_"] | components["schemas"]["PaginatedResponse_ObservationColumnResponse_"];
+                    /** @example id,phenomenonTime,z,result,resultQualifiers,workspaceId,datastreamId */
+                    "text/csv": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    interfaces_api_views_sta_latest_observation_get_latest_observation: {
+        parameters: {
+            query?: {
+                /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
+                properties?: ("id" | "workspaceId" | "datastreamId" | "phenomenonTime" | "z" | "result" | "resultQualifiers")[];
+                /** @description Comma-separated list of related resources to include in the response. */
+                include?: ("datastream" | "datastream.workspace" | "datastream.workspace.owner" | "datastream.monitoringSite" | "datastream.monitoringSite.workspace" | "datastream.monitoringSite.type" | "datastream.method" | "datastream.method.workspace" | "datastream.method.type" | "datastream.observedProperty" | "datastream.observedProperty.workspace" | "datastream.observedProperty.type" | "datastream.processingLevel" | "datastream.processingLevel.workspace" | "datastream.unit" | "datastream.unit.workspace" | "datastream.unit.type" | "datastream.zUnit" | "datastream.zUnit.workspace" | "datastream.zUnit.type" | "datastream.zReference" | "datastream.sampledMedium" | "datastream.aggregationStatistic" | "datastream.status" | "workspace" | "workspace.owner" | "resultQualifiers" | "resultQualifiers.workspace" | "resultQualifiers.workspace.owner")[];
+                /**
+                 * @description Response format. Overrides the Accept header.
+                 *
+                 *     - `json` (`application/json`): JSON response documents.
+                 *     - `geojson` (`application/geo+json`): GeoJSON features, with each item's geometry.
+                 *     - `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.
+                 *     - `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.
+                 */
+                f?: "json" | "geojson" | "csv" | "csvw";
+                /** @description Profiles to represent the item in, by URI, in order of preference. Profiles the response format doesn't support are ignored, and without a supported profile the response is in the format's standard representation. Profiles: https://hydroserver.org/profiles/csv/annotated: CSV with # comment lines describing the included resources (csv). */
+                profile?: "https://hydroserver.org/profiles/csv/annotated"[];
+            };
+            header?: never;
+            path: {
+                observation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/csvm+json": Record<string, never>;
+                    "application/geo+json": components["schemas"]["GeoJSONFeatureDocument_ObservationProperties_"];
+                    "application/json": components["schemas"]["ItemResponse_ObservationResponse_"];
+                    /** @example id,phenomenonTime,z,result,resultQualifiers,workspaceId,datastreamId */
+                    "text/csv": string;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -45,6 +45,7 @@ COLLABORATOR_INCLUDE_RELATIONS = {
         "path": "service_account",
         "bucket": "serviceAccounts",
         "response_schema": ServiceAccountContactResponse,
+        "filtered": False,
         "includes": "interfaces.api.schemas.iam.service_account.SERVICE_ACCOUNT_INCLUDE_RELATIONS",
     },
 }
