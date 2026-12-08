@@ -4879,7 +4879,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: ("datastream" | "workspace" | "resultQualifiers")[];
+            include?: ("datastream" | "datastream.workspace" | "datastream.workspace.owner" | "datastream.monitoringSite" | "datastream.monitoringSite.workspace" | "datastream.monitoringSite.type" | "datastream.method" | "datastream.method.workspace" | "datastream.method.type" | "datastream.observedProperty" | "datastream.observedProperty.workspace" | "datastream.observedProperty.type" | "datastream.processingLevel" | "datastream.processingLevel.workspace" | "datastream.unit" | "datastream.unit.workspace" | "datastream.unit.type" | "datastream.zUnit" | "datastream.zUnit.workspace" | "datastream.zUnit.type" | "datastream.zReference" | "datastream.sampledMedium" | "datastream.aggregationStatistic" | "datastream.status" | "workspace" | "workspace.owner" | "resultQualifiers" | "resultQualifiers.workspace" | "resultQualifiers.workspace.owner")[];
             /**
              * Limit
              * @description The maximum number of items to return. (default: 100, maximum: 100000)
@@ -12270,7 +12270,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "workspaceId" | "datastreamId" | "phenomenonTime" | "z" | "result" | "resultQualifiers")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: ("datastream" | "workspace" | "resultQualifiers")[];
+                include?: ("datastream" | "datastream.workspace" | "datastream.workspace.owner" | "datastream.monitoringSite" | "datastream.monitoringSite.workspace" | "datastream.monitoringSite.type" | "datastream.method" | "datastream.method.workspace" | "datastream.method.type" | "datastream.observedProperty" | "datastream.observedProperty.workspace" | "datastream.observedProperty.type" | "datastream.processingLevel" | "datastream.processingLevel.workspace" | "datastream.unit" | "datastream.unit.workspace" | "datastream.unit.type" | "datastream.zUnit" | "datastream.zUnit.workspace" | "datastream.zUnit.type" | "datastream.zReference" | "datastream.sampledMedium" | "datastream.aggregationStatistic" | "datastream.status" | "workspace" | "workspace.owner" | "resultQualifiers" | "resultQualifiers.workspace" | "resultQualifiers.workspace.owner")[];
                 /** @description Number of items to skip. */
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
@@ -12355,7 +12355,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "workspaceId" | "datastreamId" | "phenomenonTime" | "z" | "result" | "resultQualifiers")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: ("datastream" | "workspace" | "resultQualifiers")[];
+                include?: ("datastream" | "datastream.workspace" | "datastream.workspace.owner" | "datastream.monitoringSite" | "datastream.monitoringSite.workspace" | "datastream.monitoringSite.type" | "datastream.method" | "datastream.method.workspace" | "datastream.method.type" | "datastream.observedProperty" | "datastream.observedProperty.workspace" | "datastream.observedProperty.type" | "datastream.processingLevel" | "datastream.processingLevel.workspace" | "datastream.unit" | "datastream.unit.workspace" | "datastream.unit.type" | "datastream.zUnit" | "datastream.zUnit.workspace" | "datastream.zUnit.type" | "datastream.zReference" | "datastream.sampledMedium" | "datastream.aggregationStatistic" | "datastream.status" | "workspace" | "workspace.owner" | "resultQualifiers" | "resultQualifiers.workspace" | "resultQualifiers.workspace.owner")[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json" | "geojson";
             };
