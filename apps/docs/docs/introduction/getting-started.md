@@ -1,3 +1,7 @@
+---
+v1Notice: true
+---
+
 # Getting Started
 
 ## Explore Our Playground Instance

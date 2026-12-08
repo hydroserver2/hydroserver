@@ -1,3 +1,7 @@
+---
+v1Notice: true
+---
+
 # Part 3: Setting up the Streaming Data Loader
 
 Now that we have a site and datastream created, we're just about ready to load some data. There are many ways to load data in HydroServer which range from simply POSTing data via the API to setting up automated workflows. For this tutorial, we'll set up a simple automated workflow. We'll download the Streaming Data Loader desktop application and use it to extract a CSV file off your computer and into HydroServer.
@@ -17,7 +21,7 @@ If you're going with user name and password, click 'confirm' on the form and fee
 
 ## Create a Service Account
 
-From the main navigation bar on playground.hydroserver.org, go back to 'Manage workspaces'. Select your workspace name and click the 'Service accounts' tab.
+From the main navigation bar on playground.hydroserver.org, go back to **Workspaces**. Select your workspace name and click the 'Service accounts' tab.
 
 <img src="/hydroserver-101/access-control.png" alt="access control" class="img-white-bg">
 

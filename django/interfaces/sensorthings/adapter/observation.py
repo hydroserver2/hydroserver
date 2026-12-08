@@ -30,7 +30,7 @@ class ObservationMixin(SensorThingsUtils):
         if orderby:
             observations = self.apply_order(observations, Observation, orderby)
         else:
-            observations = observations.order_by("datastream_id", "phenomenon_time")
+            observations = observations.order_by("datastream_id", "phenomenon_time", "z", "id")
 
         if needs_result_quality:
             observations = observations.annotate(
@@ -49,6 +49,7 @@ class ObservationMixin(SensorThingsUtils):
             observations = observations.filter(datastream_id__in=group_by[1])
             obs_counts = dict(
                 observations
+                .order_by()
                 .values(group_by[0])
                 .annotate(total=Count("id"))
                 .values_list(group_by[0], "total")

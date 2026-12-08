@@ -7,6 +7,7 @@ from ninja import Query, Field, Schema
 
 from core.types import Unset, ISODatetime
 from interfaces.api.schemas import (
+    IncludePaths,
     BaseGetResponse,
     BasePostBody,
     BasePatchBody,
@@ -27,6 +28,7 @@ from interfaces.api.schemas.orchestration.schedule import (
 )
 from interfaces.api.schemas.orchestration.run import TaskRunResponse, resolve_latest_run
 from interfaces.api.schemas.base import ItemId
+from processing.orchestration.status import TaskStatus
 
 
 class EtlTaskFields(Schema):
@@ -40,9 +42,9 @@ ETL_TASK_INCLUDE_RELATIONS = {
         "path": "data_connection",
         "bucket": "dataConnections",
         "response_schema": DataConnectionResponse,
+        "includes": "interfaces.api.schemas.etl.data_connection.DATA_CONNECTION_INCLUDE_RELATIONS",
     },
 }
-EtlTaskIncludeRelation = Literal[*ETL_TASK_INCLUDE_RELATIONS.keys()]
 
 _sortby_fields = (
     "id",
@@ -51,6 +53,7 @@ _sortby_fields = (
     "dataConnectionName",
     "workspaceId",
     "workspaceName",
+    "status",
     "latestRunStatus",
     "latestRunStartedAt",
     "latestRunFinishedAt",
@@ -62,6 +65,7 @@ _property_fields = (
     "workspaceId",
     "dataConnectionId",
     "schedule",
+    "status",
     "latestRun",
     "mappingCount",
     *(to_camel(name) for name in EtlTaskFields.model_fields),
@@ -80,9 +84,9 @@ class EtlTaskFilterFields(Schema):
         "All properties are returned if omitted.",
     )
     include: Annotated[
-        Optional[list[EtlTaskIncludeRelation]],
+        Optional[list[str]],
         BeforeValidator(split_comma_separated),
-        WithJsonSchema(comma_array_schema(EtlTaskIncludeRelation)),
+        IncludePaths(ETL_TASK_INCLUDE_RELATIONS),
     ] = Query(
         None,
         description="Comma-separated list of related resources to include in the response.",
@@ -115,26 +119,28 @@ class EtlTaskQueryParameters(EtlTaskFilterFields, CollectionQueryParameters, Ext
     data_connection_id: list[uuid.UUID] = Query(
         [], description="ETL tasks that use this data connection. Matches `id` in `etl-data-connections`."
     )
+    status: list[TaskStatus] = Query([], description="Tasks with this display status.")
     latest_run_status: list[str | Literal["null"]] = Query(
         [],
         description="ETL tasks whose latest run has this status: `PENDING`, `STARTED`, `SUCCESS`, or "
         "`FAILURE`. `null` matches tasks that have never run.",
     )
-    latest_run_started_at_min: ISODatetime | None = Query(
+    min_latest_run_started_at: ISODatetime | None = Query(
         None, description="ETL tasks whose latest run started at or after this RFC 3339 date-time."
     )
-    latest_run_started_at_max: ISODatetime | None = Query(
+    max_latest_run_started_at: ISODatetime | None = Query(
         None, description="ETL tasks whose latest run started at or before this RFC 3339 date-time."
     )
-    latest_run_finished_at_min: ISODatetime | None = Query(
+    min_latest_run_finished_at: ISODatetime | None = Query(
         None, description="ETL tasks whose latest run finished at or after this RFC 3339 date-time."
     )
-    latest_run_finished_at_max: ISODatetime | None = Query(
+    max_latest_run_finished_at: ISODatetime | None = Query(
         None, description="ETL tasks whose latest run finished at or before this RFC 3339 date-time."
     )
 
 
 class EtlTaskResponse(BaseGetResponse, EtlTaskFields, ItemId):
+    status: TaskStatus = "Unknown"
     workspace_id: uuid.UUID = Field(
         ..., validation_alias=AliasChoices("workspaceId", AliasPath("data_connection", "workspace_id"))
     )

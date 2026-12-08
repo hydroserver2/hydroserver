@@ -1,7 +1,7 @@
 <template>
   <v-card class="site-form-card">
     <v-card-title class="hs-subheading">
-      {{ monitoringSiteId ? 'Edit Site' : 'Create Site' }}
+      {{ monitoringSiteId ? 'Edit site' : 'Create site' }}
     </v-card-title>
     <v-form
       class="site-form"
@@ -36,67 +36,39 @@
         <v-card-text>
           <v-row>
             <v-col cols="12" md="6">
-              <h6 class="hs-text-md my-4">Site Information</h6>
+              <h6 class="hs-text-md my-4">Site information</h6>
               <v-row>
                 <v-col cols="12"
                   ><v-text-field
-                    label="Site Code *"
+                    label="Site code *"
                     v-model="monitoringSite.code"
                     :rules="rules.requiredCode"
                 /></v-col>
                 <v-col cols="12"
                   ><v-text-field
-                    label="Site Name *"
+                    label="Site name *"
                     v-model="monitoringSite.name"
                     :rules="rules.requiredAndMaxLength200"
                 /></v-col>
                 <v-col cols="12"
                   ><v-textarea
-                    label="Site Description *"
+                    label="Site description *"
+                    rows="7"
                     v-model="monitoringSite.description"
                     :rules="rules.requiredDescription"
                 /></v-col>
                 <v-col cols="12">
                   <v-combobox
-                    label="Select Site Type *"
+                    label="Select site type *"
                     :items="vocabularyStore.monitoringSiteTypes"
                     v-model="monitoringSite.type"
                     :rules="rules.required"
                   />
                 </v-col>
               </v-row>
-              <v-row no-gutters class="pt-2">
-                <v-col>
-                  <v-switch
-                    v-model="includeDataDisclaimer"
-                    color="primary"
-                    hide-details
-                    label="Include a data disclaimer for this site"
-                  ></v-switch>
-                </v-col>
-              </v-row>
-              <v-row v-if="includeDataDisclaimer" no-gutters>
-                <v-col>
-                  <v-textarea
-                    v-model="monitoringSite.dataDisclaimer"
-                    color="primary"
-                  ></v-textarea>
-                </v-col>
-              </v-row>
-
-              <v-row class="mt-2">
-                <v-col>
-                  <RatingCurveTable
-                    :monitoring-site-id="monitoringSiteId"
-                    :workspace-id="workspaceId"
-                    :can-edit="true"
-                    :defer-persist="true"
-                  />
-                </v-col>
-              </v-row>
             </v-col>
-            <v-col cols="12" md="6">
-              <h6 class="hs-text-md my-4">Site Location</h6>
+            <v-col cols="12" md="6" class="site-form-location">
+              <h6 class="hs-text-md my-4">Site location</h6>
               <v-row>
                 <v-col cols="12" sm="6">
                   <v-text-field
@@ -144,14 +116,14 @@
                 /></v-col>
                 <v-col cols="12" sm="6">
                   <v-text-field
-                    label="State/Province/Region"
+                    label="State/province/region"
                     v-model="monitoringSite.adminArea1"
                     :rules="monitoringSite.adminArea1 ? rules.name : []"
                   />
                 </v-col>
                 <v-col cols="12" sm="6">
                   <v-text-field
-                    label="County/District"
+                    label="County/district"
                     v-model="monitoringSite.adminArea2"
                     :rules="monitoringSite.adminArea2 ? rules.name : []"
                   />
@@ -171,16 +143,27 @@
                   >
                 </v-col>
               </v-row>
-
-              <v-row>
-                <v-col>
-                  <SiteTagManager :monitoring-site-id="monitoringSiteId" />
+              <v-row no-gutters class="pt-2">
+                <!-- The switch track overhangs its box by 4px; ps-1 lines it up with the fields. -->
+                <v-col class="ps-1">
+                  <v-switch
+                    v-model="includeDataDisclaimer"
+                    color="primary"
+                    hide-details
+                    label="Include a data disclaimer for this site"
+                  ></v-switch>
                 </v-col>
               </v-row>
-
-              <v-row>
+              <v-row
+                v-if="includeDataDisclaimer"
+                no-gutters
+                class="site-form-disclaimer"
+              >
                 <v-col>
-                  <SitePhotoManager :monitoring-site-id="monitoringSiteId" />
+                  <v-textarea
+                    v-model="monitoringSite.dataDisclaimer"
+                    color="primary"
+                  ></v-textarea>
                 </v-col>
               </v-row>
             </v-col>
@@ -188,28 +171,33 @@
         </v-card-text>
       </div>
       <v-card-actions class="site-form-actions">
+        <v-alert
+          v-if="saveError"
+          type="error"
+          variant="tonal"
+          density="compact"
+          role="alert"
+          class="site-form-error"
+        >
+          {{ saveError }}
+        </v-alert>
         <v-spacer></v-spacer>
-        <v-btn-cancel @click="closeDialog">Cancel</v-btn-cancel>
-        <v-btn-dialog-action @click="uploadMonitoringSite">Save</v-btn-dialog-action>
+        <v-btn-cancel :disabled="saving" @click="closeDialog">Cancel</v-btn-cancel>
+        <v-btn-dialog-action :loading="saving" @click="uploadMonitoringSite">
+          Save
+        </v-btn-dialog-action>
       </v-card-actions>
     </v-form>
   </v-card>
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { onMounted, reactive, ref, watch } from 'vue'
 import OpenLayersMap from '@/components/Maps/OpenLayersMap.vue'
 import { useMonitoringSiteStore } from '@/store/monitoringSite'
 import { VForm } from 'vuetify/components'
 import { rules } from '@/utils/rules'
 import { storeToRefs } from 'pinia'
-import SitePhotoManager from '@/components/Site/SitePhotoManager.vue'
-import SiteTagManager from '@/components/Site/SiteTagManager.vue'
-import RatingCurveTable from '@/components/Orchestration/data-products/RatingCurveTable.vue'
-import { usePhotosStore } from '@/store/photos'
-import { useRatingCurveStore } from '@/store/ratingCurves'
-import { useTagStore } from '@/store/tags'
-import { Snackbar } from '@/utils/notifications'
 import countryList from 'country-list'
 import { useVocabularyStore } from '@/composables/useVocabulary'
 import hs, { MonitoringSite } from '@hydroserver/client'
@@ -222,10 +210,6 @@ const countryTitle = (item: { name: string; code: string } | undefined) => {
 }
 
 const { monitoringSite: storedMonitoringSite } = storeToRefs(useMonitoringSiteStore())
-const { updatePhotos, resetPendingPhotos } = usePhotosStore()
-const { updateRatingCurves, resetRatingCurves } = useRatingCurveStore()
-const { tags, previewTags } = storeToRefs(useTagStore())
-const { updateTags } = useTagStore()
 const vocabularyStore = useVocabularyStore()
 
 const props = defineProps({
@@ -244,12 +228,6 @@ function cloneMonitoringSite(source?: MonitoringSite) {
   Object.assign(monitoringSite, new MonitoringSite(), clonedMonitoringSite)
 }
 
-function resetPendingSiteChanges() {
-  resetPendingPhotos()
-  resetRatingCurves()
-  previewTags.value = props.monitoringSiteId ? { ...tags.value } : {}
-}
-
 watch(
   () => includeDataDisclaimer.value,
   (newVal) => {
@@ -266,47 +244,46 @@ async function populateMonitoringSite() {
 }
 
 function closeDialog() {
+  saveError.value = ''
   if (props.monitoringSiteId) cloneMonitoringSite(storedMonitoringSite.value)
   else cloneMonitoringSite()
   includeDataDisclaimer.value = !!monitoringSite.dataDisclaimer
-  resetPendingSiteChanges()
   emit('close')
 }
 
+const saving = ref(false)
+const saveError = ref('')
+
+// Stays open when the server refuses, so the user can fix the problem or cancel.
 async function uploadMonitoringSite() {
+  if (saving.value) return
   await myForm.value?.validate()
   if (!valid.value) return
   if (!includeDataDisclaimer.value) monitoringSite.dataDisclaimer = ''
 
   monitoringSite.workspaceId = props.workspaceId
-  const monitoringSiteRes = props.monitoringSiteId
-    ? await hs.monitoringSites.updateItem(monitoringSite)
-    : await hs.monitoringSites.createItem(monitoringSite)
-
-  if (monitoringSiteRes) storedMonitoringSite.value = monitoringSiteRes
-
-  if (!props.monitoringSiteId) emit('site-created')
-
-  // Set the tag context to the current site so updateTags can compare
-  // against what we already have if anything.
-  tags.value = monitoringSiteRes?.tags ?? {}
-
-  await updateTags(storedMonitoringSite.value!.id)
-  if (storedMonitoringSite.value) storedMonitoringSite.value.tags = tags.value
-  await updatePhotos(storedMonitoringSite.value!.id)
-  const ratingCurveResult = await updateRatingCurves(storedMonitoringSite.value!.id)
-  if (!ratingCurveResult.ok) {
-    const firstFailure =
-      ratingCurveResult.message ||
-      ratingCurveResult.failedCreates[0]?.message ||
-      ratingCurveResult.failedMetadataUpdates[0]?.message ||
-      ratingCurveResult.failedReplaces[0]?.message ||
-      ratingCurveResult.failedDeletes[0]?.message ||
-      'Some rating curve changes could not be saved.'
-    Snackbar.error(firstFailure)
-    return
+  const action = props.monitoringSiteId ? 'update' : 'create'
+  saving.value = true
+  saveError.value = ''
+  try {
+    // Tags are edited one at a time on the site page, so the form leaves them out.
+    const { tags: _tags, ...siteFields } = monitoringSite
+    const response = props.monitoringSiteId
+      ? await hs.monitoringSites.update(siteFields)
+      : await hs.monitoringSites.create(monitoringSite)
+    if (!response.ok) {
+      saveError.value = response.message || `Unable to ${action} site.`
+      return
+    }
+    storedMonitoringSite.value = response.data
+    if (!props.monitoringSiteId) emit('site-created')
+    closeDialog()
+  } catch (error) {
+    console.error(`Error trying to ${action} site`, error)
+    saveError.value = `Unable to ${action} site.`
+  } finally {
+    saving.value = false
   }
-  closeDialog()
 }
 
 function onMapLocationClicked(locationData: MonitoringSite) {
@@ -319,7 +296,6 @@ function onMapLocationClicked(locationData: MonitoringSite) {
 }
 
 onMounted(async () => {
-  resetPendingSiteChanges()
   countries.value = countryList.getData()
   if (props.monitoringSiteId) {
     await populateMonitoringSite()
@@ -330,9 +306,6 @@ onMounted(async () => {
   }
 })
 
-onUnmounted(() => {
-  resetPendingSiteChanges()
-})
 </script>
 
 <style scoped>
@@ -358,9 +331,48 @@ onUnmounted(() => {
   overscroll-behavior: contain;
 }
 
+/* Side by side, the disclaimer box stretches to the bottom of the left
+   column so the two halves of the form end on the same line. */
+@media (min-width: 960px) {
+  .site-form-location {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* v-row grows by default; keep the location fields at their natural
+     spacing so only the disclaimer box stretches. */
+  .site-form-location > .v-row {
+    flex: 0 0 auto;
+  }
+
+  .site-form-location > .site-form-disclaimer {
+    flex: 1 1 auto;
+  }
+
+  .site-form-disclaimer > .v-col {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .site-form-disclaimer :deep(.v-textarea) {
+    flex: 1 1 auto;
+    grid-template-rows: 1fr auto;
+  }
+
+  .site-form-disclaimer :deep(.v-input__control),
+  .site-form-disclaimer :deep(.v-field) {
+    height: 100%;
+  }
+}
+
 .site-form-actions {
   border-top: 1px solid var(--hs-border);
   background: var(--hs-surface);
   padding: var(--hs-space-12) var(--hs-space-16);
+}
+
+.site-form-error {
+  flex: 1 1 auto;
+  margin-inline-end: var(--hs-space-8);
 }
 </style>

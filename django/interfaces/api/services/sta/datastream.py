@@ -3,8 +3,10 @@ import uuid
 from collections import defaultdict
 from typing import Optional, Literal, Sequence, get_args
 from django.contrib.auth import get_user_model
+from django.contrib.postgres.search import SearchVector
 from django.db import IntegrityError, transaction
 from django.db.models import Min, Max, Count, Exists, OuterRef
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.http import StreamingHttpResponse
 
@@ -102,8 +104,6 @@ class DatastreamAPIService(APIService):
         )
         prefetch_paths = []
 
-        if "workspace" in requested_includes:
-            select_paths.append("monitoring_site__workspace__owner")
         if "monitoringSite" in requested_includes:
             prefetch_paths.append("monitoring_site__monitoring_site_linked_resources")
 
@@ -199,11 +199,27 @@ class DatastreamAPIService(APIService):
             queryset, datetime_interval, "phenomenon_begin_time", "phenomenon_end_time"
         )
         queryset = self.apply_tag_filter(queryset, filtering.get("tag"))
-        queryset, has_search = self.apply_search(queryset, filtering.get("q"))
+        search = filtering.get("q")
+        metadata_vectors = {}
+        if search and search.strip() and filtering.get("monitoring_site_id"):
+            # Site lists also search the current names of their linked metadata.
+            # Keep catalog-wide searches on the indexed datastream vector.
+            metadata_vectors = {
+                f"{relation}_name_search": SearchVector(f"{relation}__name", config="simple")
+                for relation in ("method", "observed_property", "processing_level", "unit")
+            }
+            queryset = queryset.alias(**metadata_vectors)
+        queryset, has_search = self.apply_search(
+            queryset, search, additional_fields=tuple(metadata_vectors)
+        )
+        if any(field.lstrip("-") == "valueCount" for field in (sortby or [])):
+            # Streams without observation statistics display as zero observations.
+            queryset = queryset.annotate(observation_sort_count=Coalesce("value_count", 0))
         queryset = self.apply_sorting(
             queryset,
             sortby,
             list(get_args(DatastreamSortByFields)),
+            field_aliases={"valueCount": "observation_sort_count"},
             rank=has_search,
         )
 
@@ -225,7 +241,7 @@ class DatastreamAPIService(APIService):
             "data": [DatastreamResponse.model_validate(ds) for ds in datastreams],
             "meta": meta,
             "included": self.resolve_includes(
-                datastreams, requested_includes, self.INCLUDE_RELATIONS
+                datastreams, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -379,7 +395,7 @@ class DatastreamAPIService(APIService):
         return {
             "data": DatastreamResponse.model_validate(datastream),
             "included": self.resolve_includes(
-                [datastream], requested_includes, self.INCLUDE_RELATIONS
+                [datastream], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -761,4 +777,4 @@ class DatastreamAPIService(APIService):
         if "z_max" in fields:
             datastream.z_max = aggregate.get("z_max")
 
-        datastream.save()
+        datastream.save(update_fields=list(aggregations))

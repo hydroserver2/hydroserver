@@ -1,10 +1,14 @@
+---
+v1Notice: true
+---
+
 # Visualizing Data
 
 The Data Management Web App provides multiple tools for visualizing observational data that have been loaded.
 
 ## Dynamic Sparkline Plots
 
-The landing page for a monitoring site shows a list of datastreams measured or observed at that site. Each datastream has a sparkline plot that displays the most recent available data, including the timestamp and value of the last observation. Sparklines for datastreams with fresh data are shown in green and sparklines with older data are shown in grey.
+The landing page for a monitoring site shows a list of datastreams measured or observed at that site. Each datastream has a sparkline plot that displays the most recent available data, including the timestamp and value of the last observation. Sparklines for datastreams with fresh data are shown in green, and sparklines with no data in the last 72 hours are shown in grey. If the latest value is missing or matches the datastream's no data value, the sparkline and latest value are shown in red.
 
 <img src="/data-management-app/sparklines.png" alt="Sparkline plots" class="img-white-bg">
 

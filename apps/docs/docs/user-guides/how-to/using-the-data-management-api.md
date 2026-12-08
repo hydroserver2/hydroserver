@@ -1,3 +1,7 @@
+---
+v1Page: false
+---
+
 # Using the Data Management API
 
 The HydroServer Data Management API is HydroServer's primary API for creating, managing, and retrieving data and metadata. It implements [OGC API - Features](https://ogcapi.ogc.org/features/), so each type of resource (monitoring sites, datastreams, observations, units, tasks, and so on) is an OGC API collection of items. Every HydroServer instance serves it at `/api/ogc`, with interactive documentation of every endpoint at `/api/ogc/docs`.
@@ -153,7 +157,13 @@ curl "$HS/collections/datastreams/items?properties=id,name,monitoringSiteId,unit
 }
 ```
 
-Each collection's interactive documentation lists the relations it can include.
+To include records related to related records, give a path of relation names separated by dots, up to three steps. Each record along the path is returned too. For example, this returns a datastream's observations with the datastream, its unit, and its monitoring site:
+
+```sh
+curl "$HS/collections/observations/items?datastreamId={id}&include=datastream.unit,datastream.monitoringSite"
+```
+
+Each collection's interactive documentation lists the relations and paths it can include.
 
 ## Filtering
 

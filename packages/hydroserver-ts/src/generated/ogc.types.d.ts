@@ -2413,7 +2413,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: ("role" | "user" | "serviceAccount")[];
+            include?: ("role" | "role.workspace" | "role.workspace.owner" | "user" | "serviceAccount" | "serviceAccount.workspace" | "serviceAccount.workspace.owner")[];
             /**
              * Limit
              * @description The maximum number of items to return. (default: 100, maximum: 100000)
@@ -2509,7 +2509,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: "workspace"[];
+            include?: ("workspace" | "workspace.owner")[];
             /**
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
@@ -2581,7 +2581,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: "workspace"[];
+            include?: ("workspace" | "workspace.owner")[];
             /**
              * Limit
              * @description The maximum number of items to return. (default: 100, maximum: 100000)
@@ -2704,12 +2704,12 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: "monitoringSite"[];
+            include?: ("monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type")[];
             /**
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
              */
-            properties?: ("id" | "workspaceId" | "monitoringSiteId" | "schedule" | "latestRun" | "transformationTypes" | "name" | "description")[];
+            properties?: ("id" | "workspaceId" | "monitoringSiteId" | "schedule" | "status" | "latestRun" | "transformationTypes" | "name" | "description")[];
         };
         /** DataProductTaskPatchBody */
         DataProductTaskPatchBody: {
@@ -2748,7 +2748,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: "monitoringSite"[];
+            include?: ("monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type")[];
             /**
              * Inputdatastreamid
              * @description Data product tasks with a transformation that uses this datastream as an input. Matches `id` in `datastreams`.
@@ -2789,7 +2789,7 @@ export interface components {
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
              */
-            properties?: ("id" | "workspaceId" | "monitoringSiteId" | "schedule" | "latestRun" | "transformationTypes" | "name" | "description")[];
+            properties?: ("id" | "workspaceId" | "monitoringSiteId" | "schedule" | "status" | "latestRun" | "transformationTypes" | "name" | "description")[];
             /**
              * Q
              * @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.
@@ -2806,7 +2806,13 @@ export interface components {
              * @description Select one or more fields to sort the response by.
              * @default []
              */
-            sortby: ("id" | "name" | "monitoringSiteId" | "monitoringSiteName" | "workspaceId" | "workspaceName" | "latestRunStatus" | "latestRunStartedAt" | "latestRunFinishedAt" | "-id" | "-name" | "-monitoringSiteId" | "-monitoringSiteName" | "-workspaceId" | "-workspaceName" | "-latestRunStatus" | "-latestRunStartedAt" | "-latestRunFinishedAt" | "+id" | "+name" | "+monitoringSiteId" | "+monitoringSiteName" | "+workspaceId" | "+workspaceName" | "+latestRunStatus" | "+latestRunStartedAt" | "+latestRunFinishedAt")[];
+            sortby: ("id" | "name" | "monitoringSiteId" | "monitoringSiteName" | "workspaceId" | "workspaceName" | "status" | "latestRunStatus" | "latestRunStartedAt" | "latestRunFinishedAt" | "-id" | "-name" | "-monitoringSiteId" | "-monitoringSiteName" | "-workspaceId" | "-workspaceName" | "-status" | "-latestRunStatus" | "-latestRunStartedAt" | "-latestRunFinishedAt" | "+id" | "+name" | "+monitoringSiteId" | "+monitoringSiteName" | "+workspaceId" | "+workspaceName" | "+status" | "+latestRunStatus" | "+latestRunStartedAt" | "+latestRunFinishedAt")[];
+            /**
+             * Status
+             * @description Tasks with this display status.
+             * @default []
+             */
+            status: ("OK" | "Pending" | "Needs attention" | "Violations found" | "Behind schedule" | "Loading paused" | "Unknown")[];
             /**
              * Transformationtype
              * @description Data product tasks with a transformation of this type: `aggregation`, `derivation`, or `rating_curve`.
@@ -2840,6 +2846,12 @@ export interface components {
             name: string;
             schedule?: components["schemas"]["ScheduleResponse"] | null;
             /**
+             * Status
+             * @default Unknown
+             * @enum {string}
+             */
+            status: "OK" | "Pending" | "Needs attention" | "Violations found" | "Behind schedule" | "Loading paused" | "Unknown";
+            /**
              * Transformationtypes
              * @default []
              */
@@ -2856,7 +2868,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: ("outputDatastream" | "ratingCurve")[];
+            include?: ("outputDatastream" | "outputDatastream.workspace" | "outputDatastream.workspace.owner" | "outputDatastream.monitoringSite" | "outputDatastream.monitoringSite.workspace" | "outputDatastream.monitoringSite.type" | "outputDatastream.method" | "outputDatastream.method.workspace" | "outputDatastream.method.type" | "outputDatastream.observedProperty" | "outputDatastream.observedProperty.workspace" | "outputDatastream.observedProperty.type" | "outputDatastream.processingLevel" | "outputDatastream.processingLevel.workspace" | "outputDatastream.unit" | "outputDatastream.unit.workspace" | "outputDatastream.unit.type" | "outputDatastream.zUnit" | "outputDatastream.zUnit.workspace" | "outputDatastream.zUnit.type" | "outputDatastream.zReference" | "outputDatastream.sampledMedium" | "outputDatastream.aggregationStatistic" | "outputDatastream.status" | "ratingCurve" | "ratingCurve.monitoringSite" | "ratingCurve.monitoringSite.workspace" | "ratingCurve.monitoringSite.type")[];
             /**
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
@@ -2957,7 +2969,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: ("outputDatastream" | "ratingCurve")[];
+            include?: ("outputDatastream" | "outputDatastream.workspace" | "outputDatastream.workspace.owner" | "outputDatastream.monitoringSite" | "outputDatastream.monitoringSite.workspace" | "outputDatastream.monitoringSite.type" | "outputDatastream.method" | "outputDatastream.method.workspace" | "outputDatastream.method.type" | "outputDatastream.observedProperty" | "outputDatastream.observedProperty.workspace" | "outputDatastream.observedProperty.type" | "outputDatastream.processingLevel" | "outputDatastream.processingLevel.workspace" | "outputDatastream.unit" | "outputDatastream.unit.workspace" | "outputDatastream.unit.type" | "outputDatastream.zUnit" | "outputDatastream.zUnit.workspace" | "outputDatastream.zUnit.type" | "outputDatastream.zReference" | "outputDatastream.sampledMedium" | "outputDatastream.aggregationStatistic" | "outputDatastream.status" | "ratingCurve" | "ratingCurve.monitoringSite" | "ratingCurve.monitoringSite.workspace" | "ratingCurve.monitoringSite.type")[];
             /**
              * Inputdatastreamid
              * @description Transformations that use this datastream as an input. Matches `id` in `datastreams`.
@@ -3073,7 +3085,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: ("workspace" | "monitoringSite" | "method" | "observedProperty" | "processingLevel" | "unit" | "zUnit" | "zReference" | "sampledMedium" | "aggregationStatistic" | "status")[];
+            include?: ("workspace" | "workspace.owner" | "monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type" | "method" | "method.workspace" | "method.workspace.owner" | "method.type" | "observedProperty" | "observedProperty.workspace" | "observedProperty.workspace.owner" | "observedProperty.type" | "processingLevel" | "processingLevel.workspace" | "processingLevel.workspace.owner" | "unit" | "unit.workspace" | "unit.workspace.owner" | "unit.type" | "zUnit" | "zUnit.workspace" | "zUnit.workspace.owner" | "zUnit.type" | "zReference" | "sampledMedium" | "aggregationStatistic" | "status")[];
             /**
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
@@ -3340,7 +3352,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: ("workspace" | "monitoringSite" | "method" | "observedProperty" | "processingLevel" | "unit" | "zUnit" | "zReference" | "sampledMedium" | "aggregationStatistic" | "status")[];
+            include?: ("workspace" | "workspace.owner" | "monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type" | "method" | "method.workspace" | "method.workspace.owner" | "method.type" | "observedProperty" | "observedProperty.workspace" | "observedProperty.workspace.owner" | "observedProperty.type" | "processingLevel" | "processingLevel.workspace" | "processingLevel.workspace.owner" | "unit" | "unit.workspace" | "unit.workspace.owner" | "unit.type" | "zUnit" | "zUnit.workspace" | "zUnit.workspace.owner" | "zUnit.type" | "zReference" | "sampledMedium" | "aggregationStatistic" | "status")[];
             /**
              * Isprivate
              * @description `false` returns only datastreams that are public at every level: the datastream, its monitoring site, and its workspace. `true` returns only datastreams that are private at every level.
@@ -3353,11 +3365,21 @@ export interface components {
              */
             limit: number;
             /**
+             * Maxvaluecount
+             * @description Datastreams with at most this many observations.
+             */
+            maxValueCount?: number | null;
+            /**
              * Methodid
              * @description Datastreams produced by this method. Matches `id` in `methods`.
              * @default []
              */
             methodId: string[];
+            /**
+             * Minvaluecount
+             * @description Datastreams with at least this many observations.
+             */
+            minValueCount?: number | null;
             /**
              * Monitoringsiteid
              * @description Datastreams at this monitoring site. Matches `id` in `monitoring-sites`.
@@ -3434,16 +3456,6 @@ export interface components {
              * @default []
              */
             unitId: string[];
-            /**
-             * Valuecountmax
-             * @description Datastreams with at most this many observations.
-             */
-            valueCountMax?: number | null;
-            /**
-             * Valuecountmin
-             * @description Datastreams with at least this many observations.
-             */
-            valueCountMin?: number | null;
             /**
              * Workspaceid
              * @description Datastreams in this workspace. Matches `id` in `workspaces`.
@@ -3626,7 +3638,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: "targetDatastream"[];
+            include?: ("targetDatastream" | "targetDatastream.workspace" | "targetDatastream.workspace.owner" | "targetDatastream.monitoringSite" | "targetDatastream.monitoringSite.workspace" | "targetDatastream.monitoringSite.type" | "targetDatastream.method" | "targetDatastream.method.workspace" | "targetDatastream.method.type" | "targetDatastream.observedProperty" | "targetDatastream.observedProperty.workspace" | "targetDatastream.observedProperty.type" | "targetDatastream.processingLevel" | "targetDatastream.processingLevel.workspace" | "targetDatastream.unit" | "targetDatastream.unit.workspace" | "targetDatastream.unit.type" | "targetDatastream.zUnit" | "targetDatastream.zUnit.workspace" | "targetDatastream.zUnit.type" | "targetDatastream.zReference" | "targetDatastream.sampledMedium" | "targetDatastream.aggregationStatistic" | "targetDatastream.status")[];
             /**
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
@@ -3679,7 +3691,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: "targetDatastream"[];
+            include?: ("targetDatastream" | "targetDatastream.workspace" | "targetDatastream.workspace.owner" | "targetDatastream.monitoringSite" | "targetDatastream.monitoringSite.workspace" | "targetDatastream.monitoringSite.type" | "targetDatastream.method" | "targetDatastream.method.workspace" | "targetDatastream.method.type" | "targetDatastream.observedProperty" | "targetDatastream.observedProperty.workspace" | "targetDatastream.observedProperty.type" | "targetDatastream.processingLevel" | "targetDatastream.processingLevel.workspace" | "targetDatastream.unit" | "targetDatastream.unit.workspace" | "targetDatastream.unit.type" | "targetDatastream.zUnit" | "targetDatastream.zUnit.workspace" | "targetDatastream.zUnit.type" | "targetDatastream.zReference" | "targetDatastream.sampledMedium" | "targetDatastream.aggregationStatistic" | "targetDatastream.status")[];
             /**
              * Limit
              * @description The maximum number of items to return. (default: 100, maximum: 100000)
@@ -3749,12 +3761,12 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: "dataConnection"[];
+            include?: ("dataConnection" | "dataConnection.workspace" | "dataConnection.workspace.owner")[];
             /**
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
              */
-            properties?: ("id" | "workspaceId" | "dataConnectionId" | "schedule" | "latestRun" | "mappingCount" | "name" | "description" | "taskVariables")[];
+            properties?: ("id" | "workspaceId" | "dataConnectionId" | "schedule" | "status" | "latestRun" | "mappingCount" | "name" | "description" | "taskVariables")[];
         };
         /** EtlTaskPatchBody */
         EtlTaskPatchBody: {
@@ -3810,27 +3822,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: "dataConnection"[];
-            /**
-             * Latestrunfinishedatmax
-             * @description ETL tasks whose latest run finished at or before this RFC 3339 date-time.
-             */
-            latestRunFinishedAtMax?: string | null;
-            /**
-             * Latestrunfinishedatmin
-             * @description ETL tasks whose latest run finished at or after this RFC 3339 date-time.
-             */
-            latestRunFinishedAtMin?: string | null;
-            /**
-             * Latestrunstartedatmax
-             * @description ETL tasks whose latest run started at or before this RFC 3339 date-time.
-             */
-            latestRunStartedAtMax?: string | null;
-            /**
-             * Latestrunstartedatmin
-             * @description ETL tasks whose latest run started at or after this RFC 3339 date-time.
-             */
-            latestRunStartedAtMin?: string | null;
+            include?: ("dataConnection" | "dataConnection.workspace" | "dataConnection.workspace.owner")[];
             /**
              * Latestrunstatus
              * @description ETL tasks whose latest run has this status: `PENDING`, `STARTED`, `SUCCESS`, or `FAILURE`. `null` matches tasks that have never run.
@@ -3843,6 +3835,26 @@ export interface components {
              * @default 100
              */
             limit: number;
+            /**
+             * Maxlatestrunfinishedat
+             * @description ETL tasks whose latest run finished at or before this RFC 3339 date-time.
+             */
+            maxLatestRunFinishedAt?: string | null;
+            /**
+             * Maxlatestrunstartedat
+             * @description ETL tasks whose latest run started at or before this RFC 3339 date-time.
+             */
+            maxLatestRunStartedAt?: string | null;
+            /**
+             * Minlatestrunfinishedat
+             * @description ETL tasks whose latest run finished at or after this RFC 3339 date-time.
+             */
+            minLatestRunFinishedAt?: string | null;
+            /**
+             * Minlatestrunstartedat
+             * @description ETL tasks whose latest run started at or after this RFC 3339 date-time.
+             */
+            minLatestRunStartedAt?: string | null;
             /**
              * Monitoringsiteid
              * @description ETL tasks with a mapping that loads data into a datastream at this monitoring site. Matches `id` in `monitoring-sites`.
@@ -3859,7 +3871,7 @@ export interface components {
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
              */
-            properties?: ("id" | "workspaceId" | "dataConnectionId" | "schedule" | "latestRun" | "mappingCount" | "name" | "description" | "taskVariables")[];
+            properties?: ("id" | "workspaceId" | "dataConnectionId" | "schedule" | "status" | "latestRun" | "mappingCount" | "name" | "description" | "taskVariables")[];
             /**
              * Q
              * @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.
@@ -3870,7 +3882,13 @@ export interface components {
              * @description Select one or more fields to sort the response by.
              * @default []
              */
-            sortby: ("id" | "name" | "dataConnectionId" | "dataConnectionName" | "workspaceId" | "workspaceName" | "latestRunStatus" | "latestRunStartedAt" | "latestRunFinishedAt" | "-id" | "-name" | "-dataConnectionId" | "-dataConnectionName" | "-workspaceId" | "-workspaceName" | "-latestRunStatus" | "-latestRunStartedAt" | "-latestRunFinishedAt" | "+id" | "+name" | "+dataConnectionId" | "+dataConnectionName" | "+workspaceId" | "+workspaceName" | "+latestRunStatus" | "+latestRunStartedAt" | "+latestRunFinishedAt")[];
+            sortby: ("id" | "name" | "dataConnectionId" | "dataConnectionName" | "workspaceId" | "workspaceName" | "status" | "latestRunStatus" | "latestRunStartedAt" | "latestRunFinishedAt" | "-id" | "-name" | "-dataConnectionId" | "-dataConnectionName" | "-workspaceId" | "-workspaceName" | "-status" | "-latestRunStatus" | "-latestRunStartedAt" | "-latestRunFinishedAt" | "+id" | "+name" | "+dataConnectionId" | "+dataConnectionName" | "+workspaceId" | "+workspaceName" | "+status" | "+latestRunStatus" | "+latestRunStartedAt" | "+latestRunFinishedAt")[];
+            /**
+             * Status
+             * @description Tasks with this display status.
+             * @default []
+             */
+            status: ("OK" | "Pending" | "Needs attention" | "Violations found" | "Behind schedule" | "Loading paused" | "Unknown")[];
             /**
              * Workspaceid
              * @description ETL tasks in this workspace. Matches `id` in `workspaces`.
@@ -3903,6 +3921,12 @@ export interface components {
             name: string;
             schedule?: components["schemas"]["ScheduleResponse"] | null;
             /**
+             * Status
+             * @default Unknown
+             * @enum {string}
+             */
+            status: "OK" | "Pending" | "Needs attention" | "Violations found" | "Behind schedule" | "Loading paused" | "Unknown";
+            /**
              * Taskvariables
              * @default {}
              */
@@ -3921,7 +3945,21 @@ export interface components {
             features: components["schemas"]["GeoJSONFeature_DatastreamProperties_"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /** Links */
             links: components["schemas"]["Link"][];
@@ -3941,7 +3979,9 @@ export interface components {
             features: components["schemas"]["GeoJSONFeature_MonitoringSiteProperties_"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /** Links */
             links: components["schemas"]["Link"][];
@@ -3961,7 +4001,23 @@ export interface components {
             features: components["schemas"]["GeoJSONFeature_ObservationProperties_"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                datastreams?: components["schemas"]["DatastreamResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                resultQualifiers?: components["schemas"]["ResultQualifierResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /** Links */
             links: components["schemas"]["Link"][];
@@ -3981,7 +4037,9 @@ export interface components {
             features: components["schemas"]["GeoJSONFeature_WorkspaceProperties_"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                collaboratorRoles?: components["schemas"]["RoleResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                pendingTransferRecipients?: components["schemas"]["UserContactResponse"][];
             } | null;
             /** Links */
             links: components["schemas"]["Link"][];
@@ -4005,7 +4063,21 @@ export interface components {
             id: string;
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /** Links */
             links: components["schemas"]["Link"][];
@@ -4026,7 +4098,9 @@ export interface components {
             id: string;
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /** Links */
             links: components["schemas"]["Link"][];
@@ -4047,7 +4121,23 @@ export interface components {
             id: string;
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                datastreams?: components["schemas"]["DatastreamResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                resultQualifiers?: components["schemas"]["ResultQualifierResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /** Links */
             links: components["schemas"]["Link"][];
@@ -4068,7 +4158,9 @@ export interface components {
             id: string;
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                collaboratorRoles?: components["schemas"]["RoleResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                pendingTransferRecipients?: components["schemas"]["UserContactResponse"][];
             } | null;
             /** Links */
             links: components["schemas"]["Link"][];
@@ -4183,7 +4275,8 @@ export interface components {
             data: components["schemas"]["DataConnectionResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4196,7 +4289,10 @@ export interface components {
             data: components["schemas"]["DataProductTaskResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4209,7 +4305,23 @@ export interface components {
             data: components["schemas"]["DataProductTransformationResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                outputDatastreams?: components["schemas"]["DatastreamResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                ratingCurves?: components["schemas"]["RatingCurveResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -4222,7 +4334,21 @@ export interface components {
             data: components["schemas"]["DatastreamResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -4248,7 +4374,22 @@ export interface components {
             data: components["schemas"]["EtlMappingResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                targetDatastreams?: components["schemas"]["DatastreamResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -4261,7 +4402,9 @@ export interface components {
             data: components["schemas"]["EtlTaskResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                dataConnections?: components["schemas"]["DataConnectionResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4300,7 +4443,9 @@ export interface components {
             data: components["schemas"]["MethodResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4326,6 +4471,34 @@ export interface components {
             data: components["schemas"]["MonitoringRuleResponse"];
             /** Included */
             included?: {
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                datastreams?: components["schemas"]["DatastreamResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
+            } | null;
+            /**
+             * Links
+             * @default []
+             */
+            links: components["schemas"]["Link"][];
+        };
+        /** ItemResponse[MonitoringSiteLinkedResourceGetResponse] */
+        ItemResponse_MonitoringSiteLinkedResourceGetResponse_: {
+            data: components["schemas"]["MonitoringSiteLinkedResourceGetResponse"];
+            /** Included */
+            included?: {
                 [key: string]: unknown[];
             } | null;
             /**
@@ -4339,7 +4512,9 @@ export interface components {
             data: components["schemas"]["MonitoringSiteResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4365,7 +4540,10 @@ export interface components {
             data: components["schemas"]["MonitoringTaskResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4378,7 +4556,23 @@ export interface components {
             data: components["schemas"]["ObservationResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                datastreams?: components["schemas"]["DatastreamResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                resultQualifiers?: components["schemas"]["ResultQualifierResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -4391,7 +4585,9 @@ export interface components {
             data: components["schemas"]["ObservedPropertyResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4417,7 +4613,8 @@ export interface components {
             data: components["schemas"]["ProcessingLevelResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4430,7 +4627,23 @@ export interface components {
             data: components["schemas"]["QualityControlHistoryResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                managedDatastreams?: components["schemas"]["DatastreamResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                sourceDatastreams?: components["schemas"]["DatastreamResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -4469,7 +4682,10 @@ export interface components {
             data: components["schemas"]["RatingCurveResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4482,7 +4698,8 @@ export interface components {
             data: components["schemas"]["ResultQualifierResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4495,7 +4712,8 @@ export interface components {
             data: components["schemas"]["RoleResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4521,7 +4739,8 @@ export interface components {
             data: components["schemas"]["ServiceAccountResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4547,7 +4766,9 @@ export interface components {
             data: components["schemas"]["UnitResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -4573,7 +4794,9 @@ export interface components {
             data: components["schemas"]["WorkspaceResponse"];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                collaboratorRoles?: components["schemas"]["RoleResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                pendingTransferRecipients?: components["schemas"]["UserContactResponse"][];
             } | null;
             /**
              * Links
@@ -4831,7 +5054,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: ("workspace" | "type")[];
+            include?: ("workspace" | "workspace.owner" | "type")[];
             /**
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
@@ -4899,7 +5122,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: ("workspace" | "type")[];
+            include?: ("workspace" | "workspace.owner" | "type")[];
             /**
              * Limit
              * @description The maximum number of items to return. (default: 100, maximum: 100000)
@@ -5024,7 +5247,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: "datastream"[];
+            include?: ("datastream" | "datastream.workspace" | "datastream.workspace.owner" | "datastream.monitoringSite" | "datastream.monitoringSite.workspace" | "datastream.monitoringSite.type" | "datastream.method" | "datastream.method.workspace" | "datastream.method.type" | "datastream.observedProperty" | "datastream.observedProperty.workspace" | "datastream.observedProperty.type" | "datastream.processingLevel" | "datastream.processingLevel.workspace" | "datastream.unit" | "datastream.unit.workspace" | "datastream.unit.type" | "datastream.zUnit" | "datastream.zUnit.workspace" | "datastream.zUnit.type" | "datastream.zReference" | "datastream.sampledMedium" | "datastream.aggregationStatistic" | "datastream.status")[];
             /**
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
@@ -5089,7 +5312,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: "datastream"[];
+            include?: ("datastream" | "datastream.workspace" | "datastream.workspace.owner" | "datastream.monitoringSite" | "datastream.monitoringSite.workspace" | "datastream.monitoringSite.type" | "datastream.method" | "datastream.method.workspace" | "datastream.method.type" | "datastream.observedProperty" | "datastream.observedProperty.workspace" | "datastream.observedProperty.type" | "datastream.processingLevel" | "datastream.processingLevel.workspace" | "datastream.unit" | "datastream.unit.workspace" | "datastream.unit.type" | "datastream.zUnit" | "datastream.zUnit.workspace" | "datastream.zUnit.type" | "datastream.zReference" | "datastream.sampledMedium" | "datastream.aggregationStatistic" | "datastream.status")[];
             /**
              * Limit
              * @description The maximum number of items to return. (default: 100, maximum: 100000)
@@ -5172,12 +5395,77 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: ("workspace" | "type")[];
+            include?: ("workspace" | "workspace.owner" | "type")[];
             /**
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
              */
             properties?: ("id" | "workspaceId" | "latitude" | "longitude" | "name" | "description" | "code" | "type" | "elevationM" | "elevationDatum" | "adminArea1" | "adminArea2" | "country" | "dataDisclaimer" | "isPrivate" | "tags" | "linkedResources")[];
+        };
+        /** MonitoringSiteLinkedResourceGetResponse */
+        MonitoringSiteLinkedResourceGetResponse: {
+            /** Description */
+            description?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description The item's unique identifier.
+             */
+            id: string;
+            /** Link */
+            link: string;
+            /** Name */
+            name: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "file" | "link";
+            /** Type */
+            type: string;
+        };
+        /** MonitoringSiteLinkedResourceQueryParameters */
+        MonitoringSiteLinkedResourceQueryParameters: {
+            /**
+             * Limit
+             * @description The maximum number of items to return. (default: 100, maximum: 100000)
+             * @default 100
+             */
+            limit: number;
+            /**
+             * Offset
+             * @description Number of items to skip.
+             * @default 0
+             */
+            offset: number | null;
+            /**
+             * Properties
+             * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
+             */
+            properties?: string | null;
+            /**
+             * Q
+             * @description Search resource names and descriptions.
+             */
+            q?: string | null;
+            /**
+             * Sortby
+             * @description Select one or more fields to sort the response by.
+             * @default []
+             */
+            sortby: ("name" | "-name" | "type" | "-type" | "+name" | "+type")[];
+            /**
+             * Source
+             * @description Filter by uploaded files or external links.
+             * @default []
+             */
+            source: ("file" | "link")[];
+            /**
+             * Type
+             * @description Linked resources of this type. Matches `name` in `linked-resource-types`.
+             * @default []
+             */
+            type: string[];
         };
         /** MonitoringSiteMapSummaryQueryParameters */
         MonitoringSiteMapSummaryQueryParameters: {
@@ -5411,7 +5699,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: ("workspace" | "type")[];
+            include?: ("workspace" | "workspace.owner" | "type")[];
             /**
              * Isprivate
              * @description `false` returns only monitoring sites that are public, in public workspaces. `true` returns only private monitoring sites in private workspaces.
@@ -5599,12 +5887,12 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: "monitoringSite"[];
+            include?: ("monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type")[];
             /**
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
              */
-            properties?: ("id" | "workspaceId" | "monitoringSiteId" | "schedule" | "latestRun" | "ruleTypeCounts" | "recipients" | "name" | "description")[];
+            properties?: ("id" | "workspaceId" | "monitoringSiteId" | "schedule" | "status" | "latestRun" | "ruleTypeCounts" | "recipients" | "name" | "description")[];
         };
         /** MonitoringTaskPatchBody */
         MonitoringTaskPatchBody: {
@@ -5656,7 +5944,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: "monitoringSite"[];
+            include?: ("monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type")[];
             /**
              * Latestrunstatus
              * @description Monitoring tasks whose latest run has this status: `PENDING`, `STARTED`, `SUCCESS`, or `FAILURE`. `null` matches tasks that have never run.
@@ -5685,7 +5973,7 @@ export interface components {
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
              */
-            properties?: ("id" | "workspaceId" | "monitoringSiteId" | "schedule" | "latestRun" | "ruleTypeCounts" | "recipients" | "name" | "description")[];
+            properties?: ("id" | "workspaceId" | "monitoringSiteId" | "schedule" | "status" | "latestRun" | "ruleTypeCounts" | "recipients" | "name" | "description")[];
             /**
              * Q
              * @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.
@@ -5702,7 +5990,13 @@ export interface components {
              * @description Select one or more fields to sort the response by.
              * @default []
              */
-            sortby: ("id" | "name" | "monitoringSiteId" | "monitoringSiteName" | "workspaceId" | "workspaceName" | "latestRunStatus" | "latestRunStartedAt" | "latestRunFinishedAt" | "-id" | "-name" | "-monitoringSiteId" | "-monitoringSiteName" | "-workspaceId" | "-workspaceName" | "-latestRunStatus" | "-latestRunStartedAt" | "-latestRunFinishedAt" | "+id" | "+name" | "+monitoringSiteId" | "+monitoringSiteName" | "+workspaceId" | "+workspaceName" | "+latestRunStatus" | "+latestRunStartedAt" | "+latestRunFinishedAt")[];
+            sortby: ("id" | "name" | "monitoringSiteId" | "monitoringSiteName" | "workspaceId" | "workspaceName" | "status" | "latestRunStatus" | "latestRunStartedAt" | "latestRunFinishedAt" | "-id" | "-name" | "-monitoringSiteId" | "-monitoringSiteName" | "-workspaceId" | "-workspaceName" | "-status" | "-latestRunStatus" | "-latestRunStartedAt" | "-latestRunFinishedAt" | "+id" | "+name" | "+monitoringSiteId" | "+monitoringSiteName" | "+workspaceId" | "+workspaceName" | "+status" | "+latestRunStatus" | "+latestRunStartedAt" | "+latestRunFinishedAt")[];
+            /**
+             * Status
+             * @description Tasks with this display status.
+             * @default []
+             */
+            status: ("OK" | "Pending" | "Needs attention" | "Violations found" | "Behind schedule" | "Loading paused" | "Unknown")[];
             /**
              * Workspaceid
              * @description Monitoring tasks in this workspace. Matches `id` in `workspaces`.
@@ -5741,6 +6035,12 @@ export interface components {
                 [key: string]: number;
             };
             schedule?: components["schemas"]["ScheduleResponse"] | null;
+            /**
+             * Status
+             * @default Unknown
+             * @enum {string}
+             */
+            status: "OK" | "Pending" | "Needs attention" | "Violations found" | "Behind schedule" | "Loading paused" | "Unknown";
             /**
              * Workspaceid
              * Format: uuid
@@ -5860,7 +6160,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: ("datastream" | "workspace" | "resultQualifiers")[];
+            include?: ("datastream" | "datastream.workspace" | "datastream.workspace.owner" | "datastream.monitoringSite" | "datastream.monitoringSite.workspace" | "datastream.monitoringSite.type" | "datastream.method" | "datastream.method.workspace" | "datastream.method.type" | "datastream.observedProperty" | "datastream.observedProperty.workspace" | "datastream.observedProperty.type" | "datastream.processingLevel" | "datastream.processingLevel.workspace" | "datastream.unit" | "datastream.unit.workspace" | "datastream.unit.type" | "datastream.zUnit" | "datastream.zUnit.workspace" | "datastream.zUnit.type" | "datastream.zReference" | "datastream.sampledMedium" | "datastream.aggregationStatistic" | "datastream.status" | "workspace" | "workspace.owner" | "resultQualifiers" | "resultQualifiers.workspace" | "resultQualifiers.workspace.owner")[];
             /**
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
@@ -5934,7 +6234,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: ("datastream" | "workspace" | "resultQualifiers")[];
+            include?: ("datastream" | "datastream.workspace" | "datastream.workspace.owner" | "datastream.monitoringSite" | "datastream.monitoringSite.workspace" | "datastream.monitoringSite.type" | "datastream.method" | "datastream.method.workspace" | "datastream.method.type" | "datastream.observedProperty" | "datastream.observedProperty.workspace" | "datastream.observedProperty.type" | "datastream.processingLevel" | "datastream.processingLevel.workspace" | "datastream.unit" | "datastream.unit.workspace" | "datastream.unit.type" | "datastream.zUnit" | "datastream.zUnit.workspace" | "datastream.zUnit.type" | "datastream.zReference" | "datastream.sampledMedium" | "datastream.aggregationStatistic" | "datastream.status" | "workspace" | "workspace.owner" | "resultQualifiers" | "resultQualifiers.workspace" | "resultQualifiers.workspace.owner")[];
             /**
              * Limit
              * @description The maximum number of items to return. (default: 100, maximum: 100000)
@@ -6028,7 +6328,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: ("workspace" | "type")[];
+            include?: ("workspace" | "workspace.owner" | "type")[];
             /**
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
@@ -6084,7 +6384,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: ("workspace" | "type")[];
+            include?: ("workspace" | "workspace.owner" | "type")[];
             /**
              * Limit
              * @description The maximum number of items to return. (default: 100, maximum: 100000)
@@ -6206,7 +6506,11 @@ export interface components {
             data: components["schemas"]["CollaboratorResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                roles?: components["schemas"]["RoleResponse"][];
+                serviceAccounts?: components["schemas"]["ServiceAccountContactResponse"][];
+                users?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6221,7 +6525,8 @@ export interface components {
             data: components["schemas"]["DataConnectionResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6236,7 +6541,10 @@ export interface components {
             data: components["schemas"]["DataProductTaskResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6251,7 +6559,23 @@ export interface components {
             data: components["schemas"]["DataProductTransformationResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                outputDatastreams?: components["schemas"]["DatastreamResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                ratingCurves?: components["schemas"]["RatingCurveResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -6266,7 +6590,21 @@ export interface components {
             data: components["schemas"]["DatastreamResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -6296,7 +6634,22 @@ export interface components {
             data: components["schemas"]["EtlMappingResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                targetDatastreams?: components["schemas"]["DatastreamResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -6311,7 +6664,9 @@ export interface components {
             data: components["schemas"]["EtlTaskResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                dataConnections?: components["schemas"]["DataConnectionResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6356,7 +6711,9 @@ export interface components {
             data: components["schemas"]["MethodResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6386,6 +6743,36 @@ export interface components {
             data: components["schemas"]["MonitoringRuleResponse"][];
             /** Included */
             included?: {
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                datastreams?: components["schemas"]["DatastreamResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
+            } | null;
+            /**
+             * Links
+             * @default []
+             */
+            links: components["schemas"]["Link"][];
+            meta: components["schemas"]["PaginationMeta"];
+        };
+        /** PaginatedResponse[MonitoringSiteLinkedResourceGetResponse] */
+        PaginatedResponse_MonitoringSiteLinkedResourceGetResponse_: {
+            /** Data */
+            data: components["schemas"]["MonitoringSiteLinkedResourceGetResponse"][];
+            /** Included */
+            included?: {
                 [key: string]: unknown[];
             } | null;
             /**
@@ -6401,7 +6788,9 @@ export interface components {
             data: components["schemas"]["MonitoringSiteResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6431,7 +6820,10 @@ export interface components {
             data: components["schemas"]["MonitoringTaskResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6446,7 +6838,23 @@ export interface components {
             data: components["schemas"]["ObservationColumnResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                datastreams?: components["schemas"]["DatastreamResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                resultQualifiers?: components["schemas"]["ResultQualifierResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -6461,7 +6869,23 @@ export interface components {
             data: components["schemas"]["ObservationResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                datastreams?: components["schemas"]["DatastreamResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                resultQualifiers?: components["schemas"]["ResultQualifierResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -6476,7 +6900,23 @@ export interface components {
             data: components["schemas"]["ObservationRowResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                datastreams?: components["schemas"]["DatastreamResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                resultQualifiers?: components["schemas"]["ResultQualifierResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -6491,7 +6931,9 @@ export interface components {
             data: components["schemas"]["ObservedPropertyResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6521,7 +6963,8 @@ export interface components {
             data: components["schemas"]["ProcessingLevelResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6536,7 +6979,23 @@ export interface components {
             data: components["schemas"]["QualityControlHistoryResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                aggregationStatistics?: components["schemas"]["VocabularyResponse"][];
+                datastreamStatuses?: components["schemas"]["VocabularyResponse"][];
+                managedDatastreams?: components["schemas"]["DatastreamResponse"][];
+                methodTypes?: components["schemas"]["VocabularyResponse"][];
+                methods?: components["schemas"]["MethodResponse"][];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                observedProperties?: components["schemas"]["ObservedPropertyResponse"][];
+                observedPropertyTypes?: components["schemas"]["VocabularyResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                processingLevels?: components["schemas"]["ProcessingLevelResponse"][];
+                sampledMediums?: components["schemas"]["VocabularyResponse"][];
+                sourceDatastreams?: components["schemas"]["DatastreamResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                units?: components["schemas"]["UnitResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
+                zReferences?: components["schemas"]["VocabularyResponse"][];
             } | null;
             /**
              * Links
@@ -6581,7 +7040,10 @@ export interface components {
             data: components["schemas"]["RatingCurveResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                monitoringSiteTypes?: components["schemas"]["VocabularyResponse"][];
+                monitoringSites?: components["schemas"]["MonitoringSiteResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6596,7 +7058,8 @@ export interface components {
             data: components["schemas"]["ResultQualifierResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6611,7 +7074,8 @@ export interface components {
             data: components["schemas"]["RoleResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6641,7 +7105,8 @@ export interface components {
             data: components["schemas"]["ServiceAccountResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6671,7 +7136,9 @@ export interface components {
             data: components["schemas"]["UnitResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                owners?: components["schemas"]["UserContactResponse"][];
+                unitTypes?: components["schemas"]["VocabularyResponse"][];
+                workspaces?: components["schemas"]["WorkspaceResponse"][];
             } | null;
             /**
              * Links
@@ -6701,7 +7168,9 @@ export interface components {
             data: components["schemas"]["WorkspaceResponse"][];
             /** Included */
             included?: {
-                [key: string]: unknown[];
+                collaboratorRoles?: components["schemas"]["RoleResponse"][];
+                owners?: components["schemas"]["UserContactResponse"][];
+                pendingTransferRecipients?: components["schemas"]["UserContactResponse"][];
             } | null;
             /**
              * Links
@@ -6804,7 +7273,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: "workspace"[];
+            include?: ("workspace" | "workspace.owner")[];
             /**
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
@@ -6856,7 +7325,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: "workspace"[];
+            include?: ("workspace" | "workspace.owner")[];
             /**
              * Limit
              * @description The maximum number of items to return. (default: 100, maximum: 100000)
@@ -6923,7 +7392,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: ("managedDatastream" | "sourceDatastream")[];
+            include?: ("managedDatastream" | "managedDatastream.workspace" | "managedDatastream.workspace.owner" | "managedDatastream.monitoringSite" | "managedDatastream.monitoringSite.workspace" | "managedDatastream.monitoringSite.type" | "managedDatastream.method" | "managedDatastream.method.workspace" | "managedDatastream.method.type" | "managedDatastream.observedProperty" | "managedDatastream.observedProperty.workspace" | "managedDatastream.observedProperty.type" | "managedDatastream.processingLevel" | "managedDatastream.processingLevel.workspace" | "managedDatastream.unit" | "managedDatastream.unit.workspace" | "managedDatastream.unit.type" | "managedDatastream.zUnit" | "managedDatastream.zUnit.workspace" | "managedDatastream.zUnit.type" | "managedDatastream.zReference" | "managedDatastream.sampledMedium" | "managedDatastream.aggregationStatistic" | "managedDatastream.status" | "sourceDatastream" | "sourceDatastream.workspace" | "sourceDatastream.workspace.owner" | "sourceDatastream.monitoringSite" | "sourceDatastream.monitoringSite.workspace" | "sourceDatastream.monitoringSite.type" | "sourceDatastream.method" | "sourceDatastream.method.workspace" | "sourceDatastream.method.type" | "sourceDatastream.observedProperty" | "sourceDatastream.observedProperty.workspace" | "sourceDatastream.observedProperty.type" | "sourceDatastream.processingLevel" | "sourceDatastream.processingLevel.workspace" | "sourceDatastream.unit" | "sourceDatastream.unit.workspace" | "sourceDatastream.unit.type" | "sourceDatastream.zUnit" | "sourceDatastream.zUnit.workspace" | "sourceDatastream.zUnit.type" | "sourceDatastream.zReference" | "sourceDatastream.sampledMedium" | "sourceDatastream.aggregationStatistic" | "sourceDatastream.status")[];
             /**
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
@@ -6953,7 +7422,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: ("managedDatastream" | "sourceDatastream")[];
+            include?: ("managedDatastream" | "managedDatastream.workspace" | "managedDatastream.workspace.owner" | "managedDatastream.monitoringSite" | "managedDatastream.monitoringSite.workspace" | "managedDatastream.monitoringSite.type" | "managedDatastream.method" | "managedDatastream.method.workspace" | "managedDatastream.method.type" | "managedDatastream.observedProperty" | "managedDatastream.observedProperty.workspace" | "managedDatastream.observedProperty.type" | "managedDatastream.processingLevel" | "managedDatastream.processingLevel.workspace" | "managedDatastream.unit" | "managedDatastream.unit.workspace" | "managedDatastream.unit.type" | "managedDatastream.zUnit" | "managedDatastream.zUnit.workspace" | "managedDatastream.zUnit.type" | "managedDatastream.zReference" | "managedDatastream.sampledMedium" | "managedDatastream.aggregationStatistic" | "managedDatastream.status" | "sourceDatastream" | "sourceDatastream.workspace" | "sourceDatastream.workspace.owner" | "sourceDatastream.monitoringSite" | "sourceDatastream.monitoringSite.workspace" | "sourceDatastream.monitoringSite.type" | "sourceDatastream.method" | "sourceDatastream.method.workspace" | "sourceDatastream.method.type" | "sourceDatastream.observedProperty" | "sourceDatastream.observedProperty.workspace" | "sourceDatastream.observedProperty.type" | "sourceDatastream.processingLevel" | "sourceDatastream.processingLevel.workspace" | "sourceDatastream.unit" | "sourceDatastream.unit.workspace" | "sourceDatastream.unit.type" | "sourceDatastream.zUnit" | "sourceDatastream.zUnit.workspace" | "sourceDatastream.zUnit.type" | "sourceDatastream.zReference" | "sourceDatastream.sampledMedium" | "sourceDatastream.aggregationStatistic" | "sourceDatastream.status")[];
             /**
              * Limit
              * @description The maximum number of items to return. (default: 100, maximum: 100000)
@@ -7246,7 +7715,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: "monitoringSite"[];
+            include?: ("monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type")[];
             /**
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
@@ -7310,7 +7779,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: "monitoringSite"[];
+            include?: ("monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type")[];
             /**
              * Limit
              * @description The maximum number of items to return. (default: 100, maximum: 100000)
@@ -7389,7 +7858,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: "workspace"[];
+            include?: ("workspace" | "workspace.owner")[];
             /**
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
@@ -7427,7 +7896,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: "workspace"[];
+            include?: ("workspace" | "workspace.owner")[];
             /**
              * Limit
              * @description The maximum number of items to return. (default: 100, maximum: 100000)
@@ -7481,6 +7950,11 @@ export interface components {
         /** RoleItemQueryParameters */
         RoleItemQueryParameters: {
             /**
+             * Include
+             * @description Comma-separated list of related resources to include in the response.
+             */
+            include?: ("workspace" | "workspace.owner")[];
+            /**
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
              */
@@ -7496,7 +7970,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: string | null;
+            include?: ("workspace" | "workspace.owner")[];
             /**
              * Limit
              * @description The maximum number of items to return. (default: 100, maximum: 100000)
@@ -7620,6 +8094,19 @@ export interface components {
             /** Starttime */
             startTime?: string | null;
         };
+        /** ServiceAccountContactResponse */
+        ServiceAccountContactResponse: {
+            /** Email */
+            email: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description The item's unique identifier.
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
         /** ServiceAccountCreatedResponse */
         ServiceAccountCreatedResponse: {
             /**
@@ -7637,7 +8124,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: "workspace"[];
+            include?: ("workspace" | "workspace.owner")[];
             /**
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
@@ -7684,7 +8171,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: "workspace"[];
+            include?: ("workspace" | "workspace.owner")[];
             /**
              * Limit
              * @description The maximum number of items to return. (default: 100, maximum: 100000)
@@ -7750,16 +8237,6 @@ export interface components {
         /** TaskRunQueryParameters */
         TaskRunQueryParameters: {
             /**
-             * Finishedatmax
-             * @description Task runs that finished at or before this RFC 3339 date-time.
-             */
-            finishedAtMax?: string | null;
-            /**
-             * Finishedatmin
-             * @description Task runs that finished at or after this RFC 3339 date-time.
-             */
-            finishedAtMin?: string | null;
-            /**
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
@@ -7771,6 +8248,26 @@ export interface components {
              */
             limit: number;
             /**
+             * Maxfinishedat
+             * @description Task runs that finished at or before this RFC 3339 date-time.
+             */
+            maxFinishedAt?: string | null;
+            /**
+             * Maxstartedat
+             * @description Task runs that started at or before this RFC 3339 date-time.
+             */
+            maxStartedAt?: string | null;
+            /**
+             * Minfinishedat
+             * @description Task runs that finished at or after this RFC 3339 date-time.
+             */
+            minFinishedAt?: string | null;
+            /**
+             * Minstartedat
+             * @description Task runs that started at or after this RFC 3339 date-time.
+             */
+            minStartedAt?: string | null;
+            /**
              * Offset
              * @description Number of items to skip.
              * @default 0
@@ -7780,23 +8277,13 @@ export interface components {
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
              */
-            properties?: ("id" | "status" | "message" | "result" | "startedAt" | "finishedAt")[];
+            properties?: ("id" | "status" | "displayStatus" | "message" | "result" | "startedAt" | "finishedAt")[];
             /**
              * Sortby
              * @description Select one or more fields to sort the response by.
              * @default []
              */
             sortby: ("id" | "status" | "startedAt" | "finishedAt" | "-id" | "-status" | "-startedAt" | "-finishedAt" | "+id" | "+status" | "+startedAt" | "+finishedAt")[];
-            /**
-             * Startedatmax
-             * @description Task runs that started at or before this RFC 3339 date-time.
-             */
-            startedAtMax?: string | null;
-            /**
-             * Startedatmin
-             * @description Task runs that started at or after this RFC 3339 date-time.
-             */
-            startedAtMin?: string | null;
             /**
              * Status
              * @description Task runs with this status. `PENDING` and `STARTED` runs haven't finished yet.
@@ -7806,6 +8293,11 @@ export interface components {
         };
         /** TaskRunResponse */
         TaskRunResponse: {
+            /**
+             * Displaystatus
+             * @enum {string}
+             */
+            displayStatus: "OK" | "Pending" | "Needs attention" | "Violations found" | "Behind schedule" | "Loading paused" | "Unknown";
             /** Finishedat */
             finishedAt?: string | null;
             /**
@@ -7857,7 +8349,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: ("workspace" | "type")[];
+            include?: ("workspace" | "workspace.owner" | "type")[];
             /**
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
@@ -7909,7 +8401,7 @@ export interface components {
              * Include
              * @description Comma-separated list of related resources to include in the response.
              */
-            include?: ("workspace" | "type")[];
+            include?: ("workspace" | "workspace.owner" | "type")[];
             /**
              * Limit
              * @description The maximum number of items to return. (default: 100, maximum: 100000)
@@ -8191,6 +8683,19 @@ export interface components {
              * @default []
              */
             sortby: ("name" | "-name" | "+name")[];
+        };
+        /** VocabularyResponse */
+        VocabularyResponse: {
+            /** Description */
+            description?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description The item's unique identifier.
+             */
+            id: string;
+            /** Name */
+            name: string;
         };
         /** WorkspaceItemQueryParameters */
         WorkspaceItemQueryParameters: {
@@ -8657,7 +9162,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "monitoringSiteId" | "name" | "description" | "fittingMethod" | "points")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: "monitoringSite"[];
+                include?: ("monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type")[];
                 /** @description Number of items to skip. */
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
@@ -8774,7 +9279,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "monitoringSiteId" | "name" | "description" | "fittingMethod" | "points")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: "monitoringSite"[];
+                include?: ("monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type")[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -8949,21 +9454,23 @@ export interface operations {
                 /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
                 datetime?: string;
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
-                properties?: ("id" | "workspaceId" | "monitoringSiteId" | "schedule" | "latestRun" | "transformationTypes" | "name" | "description")[];
+                properties?: ("id" | "workspaceId" | "monitoringSiteId" | "schedule" | "status" | "latestRun" | "transformationTypes" | "name" | "description")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: "monitoringSite"[];
+                include?: ("monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type")[];
                 /** @description Number of items to skip. */
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
-                sortby?: ("id" | "name" | "monitoringSiteId" | "monitoringSiteName" | "workspaceId" | "workspaceName" | "latestRunStatus" | "latestRunStartedAt" | "latestRunFinishedAt" | "-id" | "-name" | "-monitoringSiteId" | "-monitoringSiteName" | "-workspaceId" | "-workspaceName" | "-latestRunStatus" | "-latestRunStartedAt" | "-latestRunFinishedAt" | "+id" | "+name" | "+monitoringSiteId" | "+monitoringSiteName" | "+workspaceId" | "+workspaceName" | "+latestRunStatus" | "+latestRunStartedAt" | "+latestRunFinishedAt")[];
+                sortby?: ("id" | "name" | "monitoringSiteId" | "monitoringSiteName" | "workspaceId" | "workspaceName" | "status" | "latestRunStatus" | "latestRunStartedAt" | "latestRunFinishedAt" | "-id" | "-name" | "-monitoringSiteId" | "-monitoringSiteName" | "-workspaceId" | "-workspaceName" | "-status" | "-latestRunStatus" | "-latestRunStartedAt" | "-latestRunFinishedAt" | "+id" | "+name" | "+monitoringSiteId" | "+monitoringSiteName" | "+workspaceId" | "+workspaceName" | "+status" | "+latestRunStatus" | "+latestRunStartedAt" | "+latestRunFinishedAt")[];
                 /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
                 q?: string | null;
                 /** @description Data product tasks for this monitoring site. Matches `id` in `monitoring-sites`. */
                 monitoringSiteId?: string[];
                 /** @description Data product tasks in this workspace. Matches `id` in `workspaces`. */
                 workspaceId?: string[];
+                /** @description Tasks with this display status. */
+                status?: ("OK" | "Pending" | "Needs attention" | "Violations found" | "Behind schedule" | "Loading paused" | "Unknown")[];
                 /** @description Data product tasks whose latest run has this status: `PENDING`, `STARTED`, `SUCCESS`, or `FAILURE`. `null` matches tasks that have never run. */
                 latestRunStatus?: (string | "null")[];
                 /** @description Data product tasks with a transformation of this type: `aggregation`, `derivation`, or `rating_curve`. */
@@ -9076,9 +9583,9 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
-                properties?: ("id" | "workspaceId" | "monitoringSiteId" | "schedule" | "latestRun" | "transformationTypes" | "name" | "description")[];
+                properties?: ("id" | "workspaceId" | "monitoringSiteId" | "schedule" | "status" | "latestRun" | "transformationTypes" | "name" | "description")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: "monitoringSite"[];
+                include?: ("monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type")[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -9240,7 +9747,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
-                properties?: ("id" | "status" | "message" | "result" | "startedAt" | "finishedAt")[];
+                properties?: ("id" | "status" | "displayStatus" | "message" | "result" | "startedAt" | "finishedAt")[];
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: string | null;
                 /** @description Number of items to skip. */
@@ -9252,13 +9759,13 @@ export interface operations {
                 /** @description Task runs with this status. `PENDING` and `STARTED` runs haven't finished yet. */
                 status?: ("PENDING" | "STARTED" | "SUCCESS" | "FAILURE")[];
                 /** @description Task runs that started at or before this RFC 3339 date-time. */
-                startedAtMax?: string | null;
+                maxStartedAt?: string | null;
                 /** @description Task runs that started at or after this RFC 3339 date-time. */
-                startedAtMin?: string | null;
+                minStartedAt?: string | null;
                 /** @description Task runs that finished at or before this RFC 3339 date-time. */
-                finishedAtMax?: string | null;
+                maxFinishedAt?: string | null;
                 /** @description Task runs that finished at or after this RFC 3339 date-time. */
-                finishedAtMin?: string | null;
+                minFinishedAt?: string | null;
             };
             header?: never;
             path: {
@@ -9424,7 +9931,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "taskId" | "transformationType" | "outputDatastreamId" | "inputDatastreams" | "ratingCurveId" | "formula" | "aggregationMethod" | "outputIntervalUnits" | "outputInterval" | "timezoneType" | "timezone" | "minValues" | "stopOnGaps" | "stopOnError")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: ("outputDatastream" | "ratingCurve")[];
+                include?: ("outputDatastream" | "outputDatastream.workspace" | "outputDatastream.workspace.owner" | "outputDatastream.monitoringSite" | "outputDatastream.monitoringSite.workspace" | "outputDatastream.monitoringSite.type" | "outputDatastream.method" | "outputDatastream.method.workspace" | "outputDatastream.method.type" | "outputDatastream.observedProperty" | "outputDatastream.observedProperty.workspace" | "outputDatastream.observedProperty.type" | "outputDatastream.processingLevel" | "outputDatastream.processingLevel.workspace" | "outputDatastream.unit" | "outputDatastream.unit.workspace" | "outputDatastream.unit.type" | "outputDatastream.zUnit" | "outputDatastream.zUnit.workspace" | "outputDatastream.zUnit.type" | "outputDatastream.zReference" | "outputDatastream.sampledMedium" | "outputDatastream.aggregationStatistic" | "outputDatastream.status" | "ratingCurve" | "ratingCurve.monitoringSite" | "ratingCurve.monitoringSite.workspace" | "ratingCurve.monitoringSite.type")[];
                 /** @description Number of items to skip. */
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
@@ -9563,7 +10070,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "taskId" | "transformationType" | "outputDatastreamId" | "inputDatastreams" | "ratingCurveId" | "formula" | "aggregationMethod" | "outputIntervalUnits" | "outputInterval" | "timezoneType" | "timezone" | "minValues" | "stopOnGaps" | "stopOnError")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: ("outputDatastream" | "ratingCurve")[];
+                include?: ("outputDatastream" | "outputDatastream.workspace" | "outputDatastream.workspace.owner" | "outputDatastream.monitoringSite" | "outputDatastream.monitoringSite.workspace" | "outputDatastream.monitoringSite.type" | "outputDatastream.method" | "outputDatastream.method.workspace" | "outputDatastream.method.type" | "outputDatastream.observedProperty" | "outputDatastream.observedProperty.workspace" | "outputDatastream.observedProperty.type" | "outputDatastream.processingLevel" | "outputDatastream.processingLevel.workspace" | "outputDatastream.unit" | "outputDatastream.unit.workspace" | "outputDatastream.unit.type" | "outputDatastream.zUnit" | "outputDatastream.zUnit.workspace" | "outputDatastream.zUnit.type" | "outputDatastream.zReference" | "outputDatastream.sampledMedium" | "outputDatastream.aggregationStatistic" | "outputDatastream.status" | "ratingCurve" | "ratingCurve.monitoringSite" | "ratingCurve.monitoringSite.workspace" | "ratingCurve.monitoringSite.type")[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -9992,7 +10499,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "workspaceId" | "name" | "description" | "type" | "zReference" | "sampledMedium" | "noDataValue" | "aggregationStatistic" | "timeAggregationInterval" | "status" | "isPrivate" | "isRestricted" | "timeAggregationIntervalUnit" | "intendedTimeSpacing" | "intendedTimeSpacingUnit" | "valueCount" | "phenomenonBeginTime" | "phenomenonEndTime" | "resultBeginTime" | "resultEndTime" | "zMin" | "zMax" | "monitoringSiteId" | "methodId" | "observedPropertyId" | "processingLevelId" | "unitId" | "zUnitId" | "tags" | "linkedResources")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: ("workspace" | "monitoringSite" | "method" | "observedProperty" | "processingLevel" | "unit" | "zUnit" | "zReference" | "sampledMedium" | "aggregationStatistic" | "status")[];
+                include?: ("workspace" | "workspace.owner" | "monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type" | "method" | "method.workspace" | "method.workspace.owner" | "method.type" | "observedProperty" | "observedProperty.workspace" | "observedProperty.workspace.owner" | "observedProperty.type" | "processingLevel" | "processingLevel.workspace" | "processingLevel.workspace.owner" | "unit" | "unit.workspace" | "unit.workspace.owner" | "unit.type" | "zUnit" | "zUnit.workspace" | "zUnit.workspace.owner" | "zUnit.type" | "zReference" | "sampledMedium" | "aggregationStatistic" | "status")[];
                 /** @description Number of items to skip. */
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
@@ -10030,9 +10537,9 @@ export interface operations {
                 /** @description `false` returns only datastreams that are public at every level: the datastream, its monitoring site, and its workspace. `true` returns only datastreams that are private at every level. */
                 isPrivate?: boolean | null;
                 /** @description Datastreams with at most this many observations. */
-                valueCountMax?: number | null;
+                maxValueCount?: number | null;
                 /** @description Datastreams with at least this many observations. */
-                valueCountMin?: number | null;
+                minValueCount?: number | null;
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json" | "geojson";
             };
@@ -10129,7 +10636,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "workspaceId" | "name" | "description" | "type" | "zReference" | "sampledMedium" | "noDataValue" | "aggregationStatistic" | "timeAggregationInterval" | "status" | "isPrivate" | "isRestricted" | "timeAggregationIntervalUnit" | "intendedTimeSpacing" | "intendedTimeSpacingUnit" | "valueCount" | "phenomenonBeginTime" | "phenomenonEndTime" | "resultBeginTime" | "resultEndTime" | "zMin" | "zMax" | "monitoringSiteId" | "methodId" | "observedPropertyId" | "processingLevelId" | "unitId" | "zUnitId" | "tags" | "linkedResources")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: ("workspace" | "monitoringSite" | "method" | "observedProperty" | "processingLevel" | "unit" | "zUnit" | "zReference" | "sampledMedium" | "aggregationStatistic" | "status")[];
+                include?: ("workspace" | "workspace.owner" | "monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type" | "method" | "method.workspace" | "method.workspace.owner" | "method.type" | "observedProperty" | "observedProperty.workspace" | "observedProperty.workspace.owner" | "observedProperty.type" | "processingLevel" | "processingLevel.workspace" | "processingLevel.workspace.owner" | "unit" | "unit.workspace" | "unit.workspace.owner" | "unit.type" | "zUnit" | "zUnit.workspace" | "zUnit.workspace.owner" | "zUnit.type" | "zReference" | "sampledMedium" | "aggregationStatistic" | "status")[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json" | "geojson";
             };
@@ -10696,7 +11203,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "name" | "description" | "sourceUrl" | "authHeaderName" | "authHeaderValue" | "timezoneType" | "timezone" | "workspaceId" | "payload" | "placeholderVariables" | "notification" | "taskCount" | "taskAttentionCount")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: "workspace"[];
+                include?: ("workspace" | "workspace.owner")[];
                 /** @description Number of items to skip. */
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
@@ -10804,7 +11311,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "name" | "description" | "sourceUrl" | "authHeaderName" | "authHeaderValue" | "timezoneType" | "timezone" | "workspaceId" | "payload" | "placeholderVariables" | "notification" | "taskCount" | "taskAttentionCount")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: "workspace"[];
+                include?: ("workspace" | "workspace.owner")[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -10972,7 +11479,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "etlTaskId" | "sourceIdentifier" | "targetDatastreamId")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: "targetDatastream"[];
+                include?: ("targetDatastream" | "targetDatastream.workspace" | "targetDatastream.workspace.owner" | "targetDatastream.monitoringSite" | "targetDatastream.monitoringSite.workspace" | "targetDatastream.monitoringSite.type" | "targetDatastream.method" | "targetDatastream.method.workspace" | "targetDatastream.method.type" | "targetDatastream.observedProperty" | "targetDatastream.observedProperty.workspace" | "targetDatastream.observedProperty.type" | "targetDatastream.processingLevel" | "targetDatastream.processingLevel.workspace" | "targetDatastream.unit" | "targetDatastream.unit.workspace" | "targetDatastream.unit.type" | "targetDatastream.zUnit" | "targetDatastream.zUnit.workspace" | "targetDatastream.zUnit.type" | "targetDatastream.zReference" | "targetDatastream.sampledMedium" | "targetDatastream.aggregationStatistic" | "targetDatastream.status")[];
                 /** @description Number of items to skip. */
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
@@ -11109,7 +11616,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "etlTaskId" | "sourceIdentifier" | "targetDatastreamId")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: "targetDatastream"[];
+                include?: ("targetDatastream" | "targetDatastream.workspace" | "targetDatastream.workspace.owner" | "targetDatastream.monitoringSite" | "targetDatastream.monitoringSite.workspace" | "targetDatastream.monitoringSite.type" | "targetDatastream.method" | "targetDatastream.method.workspace" | "targetDatastream.method.type" | "targetDatastream.observedProperty" | "targetDatastream.observedProperty.workspace" | "targetDatastream.observedProperty.type" | "targetDatastream.processingLevel" | "targetDatastream.processingLevel.workspace" | "targetDatastream.unit" | "targetDatastream.unit.workspace" | "targetDatastream.unit.type" | "targetDatastream.zUnit" | "targetDatastream.zUnit.workspace" | "targetDatastream.zUnit.type" | "targetDatastream.zReference" | "targetDatastream.sampledMedium" | "targetDatastream.aggregationStatistic" | "targetDatastream.status")[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -11284,15 +11791,15 @@ export interface operations {
                 /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
                 datetime?: string;
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
-                properties?: ("id" | "workspaceId" | "dataConnectionId" | "schedule" | "latestRun" | "mappingCount" | "name" | "description" | "taskVariables")[];
+                properties?: ("id" | "workspaceId" | "dataConnectionId" | "schedule" | "status" | "latestRun" | "mappingCount" | "name" | "description" | "taskVariables")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: "dataConnection"[];
+                include?: ("dataConnection" | "dataConnection.workspace" | "dataConnection.workspace.owner")[];
                 /** @description Number of items to skip. */
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
-                sortby?: ("id" | "name" | "dataConnectionId" | "dataConnectionName" | "workspaceId" | "workspaceName" | "latestRunStatus" | "latestRunStartedAt" | "latestRunFinishedAt" | "-id" | "-name" | "-dataConnectionId" | "-dataConnectionName" | "-workspaceId" | "-workspaceName" | "-latestRunStatus" | "-latestRunStartedAt" | "-latestRunFinishedAt" | "+id" | "+name" | "+dataConnectionId" | "+dataConnectionName" | "+workspaceId" | "+workspaceName" | "+latestRunStatus" | "+latestRunStartedAt" | "+latestRunFinishedAt")[];
+                sortby?: ("id" | "name" | "dataConnectionId" | "dataConnectionName" | "workspaceId" | "workspaceName" | "status" | "latestRunStatus" | "latestRunStartedAt" | "latestRunFinishedAt" | "-id" | "-name" | "-dataConnectionId" | "-dataConnectionName" | "-workspaceId" | "-workspaceName" | "-status" | "-latestRunStatus" | "-latestRunStartedAt" | "-latestRunFinishedAt" | "+id" | "+name" | "+dataConnectionId" | "+dataConnectionName" | "+workspaceId" | "+workspaceName" | "+status" | "+latestRunStatus" | "+latestRunStartedAt" | "+latestRunFinishedAt")[];
                 /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
                 q?: string | null;
                 /** @description ETL tasks with a mapping that loads data into a datastream at this monitoring site. Matches `id` in `monitoring-sites`. */
@@ -11301,16 +11808,18 @@ export interface operations {
                 workspaceId?: string[];
                 /** @description ETL tasks that use this data connection. Matches `id` in `etl-data-connections`. */
                 dataConnectionId?: string[];
+                /** @description Tasks with this display status. */
+                status?: ("OK" | "Pending" | "Needs attention" | "Violations found" | "Behind schedule" | "Loading paused" | "Unknown")[];
                 /** @description ETL tasks whose latest run has this status: `PENDING`, `STARTED`, `SUCCESS`, or `FAILURE`. `null` matches tasks that have never run. */
                 latestRunStatus?: (string | "null")[];
                 /** @description ETL tasks whose latest run started at or after this RFC 3339 date-time. */
-                latestRunStartedAtMin?: string | null;
+                minLatestRunStartedAt?: string | null;
                 /** @description ETL tasks whose latest run started at or before this RFC 3339 date-time. */
-                latestRunStartedAtMax?: string | null;
+                maxLatestRunStartedAt?: string | null;
                 /** @description ETL tasks whose latest run finished at or after this RFC 3339 date-time. */
-                latestRunFinishedAtMin?: string | null;
+                minLatestRunFinishedAt?: string | null;
                 /** @description ETL tasks whose latest run finished at or before this RFC 3339 date-time. */
-                latestRunFinishedAtMax?: string | null;
+                maxLatestRunFinishedAt?: string | null;
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -11413,9 +11922,9 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
-                properties?: ("id" | "workspaceId" | "dataConnectionId" | "schedule" | "latestRun" | "mappingCount" | "name" | "description" | "taskVariables")[];
+                properties?: ("id" | "workspaceId" | "dataConnectionId" | "schedule" | "status" | "latestRun" | "mappingCount" | "name" | "description" | "taskVariables")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: "dataConnection"[];
+                include?: ("dataConnection" | "dataConnection.workspace" | "dataConnection.workspace.owner")[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -11577,7 +12086,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
-                properties?: ("id" | "status" | "message" | "result" | "startedAt" | "finishedAt")[];
+                properties?: ("id" | "status" | "displayStatus" | "message" | "result" | "startedAt" | "finishedAt")[];
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: string | null;
                 /** @description Number of items to skip. */
@@ -11589,13 +12098,13 @@ export interface operations {
                 /** @description Task runs with this status. `PENDING` and `STARTED` runs haven't finished yet. */
                 status?: ("PENDING" | "STARTED" | "SUCCESS" | "FAILURE")[];
                 /** @description Task runs that started at or before this RFC 3339 date-time. */
-                startedAtMax?: string | null;
+                maxStartedAt?: string | null;
                 /** @description Task runs that started at or after this RFC 3339 date-time. */
-                startedAtMin?: string | null;
+                minStartedAt?: string | null;
                 /** @description Task runs that finished at or before this RFC 3339 date-time. */
-                finishedAtMax?: string | null;
+                maxFinishedAt?: string | null;
                 /** @description Task runs that finished at or after this RFC 3339 date-time. */
-                finishedAtMin?: string | null;
+                minFinishedAt?: string | null;
             };
             header?: never;
             path: {
@@ -12411,7 +12920,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "workspaceId" | "name" | "code" | "type" | "description" | "definition" | "sensorModel" | "sensorModelManufacturer" | "sensorModelDefinition")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: ("workspace" | "type")[];
+                include?: ("workspace" | "workspace.owner" | "type")[];
                 /** @description Number of items to skip. */
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
@@ -12536,7 +13045,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "workspaceId" | "name" | "code" | "type" | "description" | "definition" | "sensorModel" | "sensorModelManufacturer" | "sensorModelDefinition")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: ("workspace" | "type")[];
+                include?: ("workspace" | "workspace.owner" | "type")[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -12695,7 +13204,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "taskId" | "datastreamId" | "ruleType" | "lastCheckedAt" | "minValue" | "maxValue" | "windowInterval" | "windowIntervalUnits")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: "datastream"[];
+                include?: ("datastream" | "datastream.workspace" | "datastream.workspace.owner" | "datastream.monitoringSite" | "datastream.monitoringSite.workspace" | "datastream.monitoringSite.type" | "datastream.method" | "datastream.method.workspace" | "datastream.method.type" | "datastream.observedProperty" | "datastream.observedProperty.workspace" | "datastream.observedProperty.type" | "datastream.processingLevel" | "datastream.processingLevel.workspace" | "datastream.unit" | "datastream.unit.workspace" | "datastream.unit.type" | "datastream.zUnit" | "datastream.zUnit.workspace" | "datastream.zUnit.type" | "datastream.zReference" | "datastream.sampledMedium" | "datastream.aggregationStatistic" | "datastream.status")[];
                 /** @description Number of items to skip. */
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
@@ -12832,7 +13341,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "taskId" | "datastreamId" | "ruleType" | "lastCheckedAt" | "minValue" | "maxValue" | "windowInterval" | "windowIntervalUnits")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: "datastream"[];
+                include?: ("datastream" | "datastream.workspace" | "datastream.workspace.owner" | "datastream.monitoringSite" | "datastream.monitoringSite.workspace" | "datastream.monitoringSite.type" | "datastream.method" | "datastream.method.workspace" | "datastream.method.type" | "datastream.observedProperty" | "datastream.observedProperty.workspace" | "datastream.observedProperty.type" | "datastream.processingLevel" | "datastream.processingLevel.workspace" | "datastream.unit" | "datastream.unit.workspace" | "datastream.unit.type" | "datastream.zUnit" | "datastream.zUnit.workspace" | "datastream.zUnit.type" | "datastream.zReference" | "datastream.sampledMedium" | "datastream.aggregationStatistic" | "datastream.status")[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -13261,7 +13770,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "workspaceId" | "latitude" | "longitude" | "name" | "description" | "code" | "type" | "elevationM" | "elevationDatum" | "adminArea1" | "adminArea2" | "country" | "dataDisclaimer" | "isPrivate" | "tags" | "linkedResources")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: ("workspace" | "type")[];
+                include?: ("workspace" | "workspace.owner" | "type")[];
                 /** @description Number of items to skip. */
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
@@ -13371,7 +13880,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "workspaceId" | "latitude" | "longitude" | "name" | "description" | "code" | "type" | "elevationM" | "elevationDatum" | "adminArea1" | "adminArea2" | "country" | "dataDisclaimer" | "isPrivate" | "tags" | "linkedResources")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: ("workspace" | "type")[];
+                include?: ("workspace" | "workspace.owner" | "type")[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json" | "geojson";
             };
@@ -13514,6 +14023,12 @@ export interface operations {
                 limit?: number;
                 /** @description Linked resources of this type. Matches `name` in `linked-resource-types`. */
                 type?: string[];
+                /** @description Search resource names and descriptions. */
+                q?: string | null;
+                /** @description Filter by uploaded files or external links. */
+                source?: ("file" | "link")[];
+                /** @description Select one or more fields to sort the response by. */
+                sortby?: ("name" | "-name" | "type" | "-type" | "+name" | "+type")[];
             };
             header?: never;
             path: {
@@ -13529,7 +14044,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedResponse_LinkedResourceGetResponse_"];
+                    "application/json": components["schemas"]["PaginatedResponse_MonitoringSiteLinkedResourceGetResponse_"];
                 };
             };
             /** @description Unauthorized */
@@ -13652,7 +14167,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ItemResponse_LinkedResourceGetResponse_"];
+                    "application/json": components["schemas"]["ItemResponse_MonitoringSiteLinkedResourceGetResponse_"];
                 };
             };
             /** @description Unauthorized */
@@ -13990,21 +14505,23 @@ export interface operations {
                 /** @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime. */
                 datetime?: string;
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
-                properties?: ("id" | "workspaceId" | "monitoringSiteId" | "schedule" | "latestRun" | "ruleTypeCounts" | "recipients" | "name" | "description")[];
+                properties?: ("id" | "workspaceId" | "monitoringSiteId" | "schedule" | "status" | "latestRun" | "ruleTypeCounts" | "recipients" | "name" | "description")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: "monitoringSite"[];
+                include?: ("monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type")[];
                 /** @description Number of items to skip. */
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
-                sortby?: ("id" | "name" | "monitoringSiteId" | "monitoringSiteName" | "workspaceId" | "workspaceName" | "latestRunStatus" | "latestRunStartedAt" | "latestRunFinishedAt" | "-id" | "-name" | "-monitoringSiteId" | "-monitoringSiteName" | "-workspaceId" | "-workspaceName" | "-latestRunStatus" | "-latestRunStartedAt" | "-latestRunFinishedAt" | "+id" | "+name" | "+monitoringSiteId" | "+monitoringSiteName" | "+workspaceId" | "+workspaceName" | "+latestRunStatus" | "+latestRunStartedAt" | "+latestRunFinishedAt")[];
+                sortby?: ("id" | "name" | "monitoringSiteId" | "monitoringSiteName" | "workspaceId" | "workspaceName" | "status" | "latestRunStatus" | "latestRunStartedAt" | "latestRunFinishedAt" | "-id" | "-name" | "-monitoringSiteId" | "-monitoringSiteName" | "-workspaceId" | "-workspaceName" | "-status" | "-latestRunStatus" | "-latestRunStartedAt" | "-latestRunFinishedAt" | "+id" | "+name" | "+monitoringSiteId" | "+monitoringSiteName" | "+workspaceId" | "+workspaceName" | "+status" | "+latestRunStatus" | "+latestRunStartedAt" | "+latestRunFinishedAt")[];
                 /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
                 q?: string | null;
                 /** @description Monitoring tasks for this monitoring site. Matches `id` in `monitoring-sites`. */
                 monitoringSiteId?: string[];
                 /** @description Monitoring tasks in this workspace. Matches `id` in `workspaces`. */
                 workspaceId?: string[];
+                /** @description Tasks with this display status. */
+                status?: ("OK" | "Pending" | "Needs attention" | "Violations found" | "Behind schedule" | "Loading paused" | "Unknown")[];
                 /** @description Monitoring tasks whose latest run has this status: `PENDING`, `STARTED`, `SUCCESS`, or `FAILURE`. `null` matches tasks that have never run. */
                 latestRunStatus?: (string | "null")[];
                 /** @description Monitoring tasks with a rule that checks this datastream. Matches `id` in `datastreams`. */
@@ -14113,9 +14630,9 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
-                properties?: ("id" | "workspaceId" | "monitoringSiteId" | "schedule" | "latestRun" | "ruleTypeCounts" | "recipients" | "name" | "description")[];
+                properties?: ("id" | "workspaceId" | "monitoringSiteId" | "schedule" | "status" | "latestRun" | "ruleTypeCounts" | "recipients" | "name" | "description")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: "monitoringSite"[];
+                include?: ("monitoringSite" | "monitoringSite.workspace" | "monitoringSite.workspace.owner" | "monitoringSite.type")[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -14277,7 +14794,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
-                properties?: ("id" | "status" | "message" | "result" | "startedAt" | "finishedAt")[];
+                properties?: ("id" | "status" | "displayStatus" | "message" | "result" | "startedAt" | "finishedAt")[];
                 /** @description Comma-separated list of related resources to include in the response. */
                 include?: string | null;
                 /** @description Number of items to skip. */
@@ -14289,13 +14806,13 @@ export interface operations {
                 /** @description Task runs with this status. `PENDING` and `STARTED` runs haven't finished yet. */
                 status?: ("PENDING" | "STARTED" | "SUCCESS" | "FAILURE")[];
                 /** @description Task runs that started at or before this RFC 3339 date-time. */
-                startedAtMax?: string | null;
+                maxStartedAt?: string | null;
                 /** @description Task runs that started at or after this RFC 3339 date-time. */
-                startedAtMin?: string | null;
+                minStartedAt?: string | null;
                 /** @description Task runs that finished at or before this RFC 3339 date-time. */
-                finishedAtMax?: string | null;
+                maxFinishedAt?: string | null;
                 /** @description Task runs that finished at or after this RFC 3339 date-time. */
-                finishedAtMin?: string | null;
+                minFinishedAt?: string | null;
             };
             header?: never;
             path: {
@@ -14566,7 +15083,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "workspaceId" | "datastreamId" | "phenomenonTime" | "z" | "result" | "resultQualifiers")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: ("datastream" | "workspace" | "resultQualifiers")[];
+                include?: ("datastream" | "datastream.workspace" | "datastream.workspace.owner" | "datastream.monitoringSite" | "datastream.monitoringSite.workspace" | "datastream.monitoringSite.type" | "datastream.method" | "datastream.method.workspace" | "datastream.method.type" | "datastream.observedProperty" | "datastream.observedProperty.workspace" | "datastream.observedProperty.type" | "datastream.processingLevel" | "datastream.processingLevel.workspace" | "datastream.unit" | "datastream.unit.workspace" | "datastream.unit.type" | "datastream.zUnit" | "datastream.zUnit.workspace" | "datastream.zUnit.type" | "datastream.zReference" | "datastream.sampledMedium" | "datastream.aggregationStatistic" | "datastream.status" | "workspace" | "workspace.owner" | "resultQualifiers" | "resultQualifiers.workspace" | "resultQualifiers.workspace.owner")[];
                 /** @description Number of items to skip. */
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
@@ -14697,7 +15214,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "workspaceId" | "datastreamId" | "phenomenonTime" | "z" | "result" | "resultQualifiers")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: ("datastream" | "workspace" | "resultQualifiers")[];
+                include?: ("datastream" | "datastream.workspace" | "datastream.workspace.owner" | "datastream.monitoringSite" | "datastream.monitoringSite.workspace" | "datastream.monitoringSite.type" | "datastream.method" | "datastream.method.workspace" | "datastream.method.type" | "datastream.observedProperty" | "datastream.observedProperty.workspace" | "datastream.observedProperty.type" | "datastream.processingLevel" | "datastream.processingLevel.workspace" | "datastream.unit" | "datastream.unit.workspace" | "datastream.unit.type" | "datastream.zUnit" | "datastream.zUnit.workspace" | "datastream.zUnit.type" | "datastream.zReference" | "datastream.sampledMedium" | "datastream.aggregationStatistic" | "datastream.status" | "workspace" | "workspace.owner" | "resultQualifiers" | "resultQualifiers.workspace" | "resultQualifiers.workspace.owner")[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json" | "geojson";
             };
@@ -14796,7 +15313,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "workspaceId" | "name" | "definition" | "description" | "type" | "code")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: ("workspace" | "type")[];
+                include?: ("workspace" | "workspace.owner" | "type")[];
                 /** @description Number of items to skip. */
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
@@ -14917,7 +15434,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "workspaceId" | "name" | "definition" | "description" | "type" | "code")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: ("workspace" | "type")[];
+                include?: ("workspace" | "workspace.owner" | "type")[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -15328,7 +15845,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "workspaceId" | "code" | "name" | "description" | "definition")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: "workspace"[];
+                include?: ("workspace" | "workspace.owner")[];
                 /** @description Number of items to skip. */
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
@@ -15447,7 +15964,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "workspaceId" | "code" | "name" | "description" | "definition")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: "workspace"[];
+                include?: ("workspace" | "workspace.owner")[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -15606,7 +16123,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "managedDatastreamId" | "sourceDatastreamId" | "createdAt" | "phenomenonTimeStart" | "phenomenonTimeEnd" | "sourceChecksum" | "managedChecksum")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: ("managedDatastream" | "sourceDatastream")[];
+                include?: ("managedDatastream" | "managedDatastream.workspace" | "managedDatastream.workspace.owner" | "managedDatastream.monitoringSite" | "managedDatastream.monitoringSite.workspace" | "managedDatastream.monitoringSite.type" | "managedDatastream.method" | "managedDatastream.method.workspace" | "managedDatastream.method.type" | "managedDatastream.observedProperty" | "managedDatastream.observedProperty.workspace" | "managedDatastream.observedProperty.type" | "managedDatastream.processingLevel" | "managedDatastream.processingLevel.workspace" | "managedDatastream.unit" | "managedDatastream.unit.workspace" | "managedDatastream.unit.type" | "managedDatastream.zUnit" | "managedDatastream.zUnit.workspace" | "managedDatastream.zUnit.type" | "managedDatastream.zReference" | "managedDatastream.sampledMedium" | "managedDatastream.aggregationStatistic" | "managedDatastream.status" | "sourceDatastream" | "sourceDatastream.workspace" | "sourceDatastream.workspace.owner" | "sourceDatastream.monitoringSite" | "sourceDatastream.monitoringSite.workspace" | "sourceDatastream.monitoringSite.type" | "sourceDatastream.method" | "sourceDatastream.method.workspace" | "sourceDatastream.method.type" | "sourceDatastream.observedProperty" | "sourceDatastream.observedProperty.workspace" | "sourceDatastream.observedProperty.type" | "sourceDatastream.processingLevel" | "sourceDatastream.processingLevel.workspace" | "sourceDatastream.unit" | "sourceDatastream.unit.workspace" | "sourceDatastream.unit.type" | "sourceDatastream.zUnit" | "sourceDatastream.zUnit.workspace" | "sourceDatastream.zUnit.type" | "sourceDatastream.zReference" | "sourceDatastream.sampledMedium" | "sourceDatastream.aggregationStatistic" | "sourceDatastream.status")[];
                 /** @description Number of items to skip. */
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
@@ -15730,7 +16247,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "managedDatastreamId" | "sourceDatastreamId" | "createdAt" | "phenomenonTimeStart" | "phenomenonTimeEnd" | "sourceChecksum" | "managedChecksum")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: ("managedDatastream" | "sourceDatastream")[];
+                include?: ("managedDatastream" | "managedDatastream.workspace" | "managedDatastream.workspace.owner" | "managedDatastream.monitoringSite" | "managedDatastream.monitoringSite.workspace" | "managedDatastream.monitoringSite.type" | "managedDatastream.method" | "managedDatastream.method.workspace" | "managedDatastream.method.type" | "managedDatastream.observedProperty" | "managedDatastream.observedProperty.workspace" | "managedDatastream.observedProperty.type" | "managedDatastream.processingLevel" | "managedDatastream.processingLevel.workspace" | "managedDatastream.unit" | "managedDatastream.unit.workspace" | "managedDatastream.unit.type" | "managedDatastream.zUnit" | "managedDatastream.zUnit.workspace" | "managedDatastream.zUnit.type" | "managedDatastream.zReference" | "managedDatastream.sampledMedium" | "managedDatastream.aggregationStatistic" | "managedDatastream.status" | "sourceDatastream" | "sourceDatastream.workspace" | "sourceDatastream.workspace.owner" | "sourceDatastream.monitoringSite" | "sourceDatastream.monitoringSite.workspace" | "sourceDatastream.monitoringSite.type" | "sourceDatastream.method" | "sourceDatastream.method.workspace" | "sourceDatastream.method.type" | "sourceDatastream.observedProperty" | "sourceDatastream.observedProperty.workspace" | "sourceDatastream.observedProperty.type" | "sourceDatastream.processingLevel" | "sourceDatastream.processingLevel.workspace" | "sourceDatastream.unit" | "sourceDatastream.unit.workspace" | "sourceDatastream.unit.type" | "sourceDatastream.zUnit" | "sourceDatastream.zUnit.workspace" | "sourceDatastream.zUnit.type" | "sourceDatastream.zReference" | "sourceDatastream.sampledMedium" | "sourceDatastream.aggregationStatistic" | "sourceDatastream.status")[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -16515,7 +17032,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "workspaceId" | "name" | "description")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: "workspace"[];
+                include?: ("workspace" | "workspace.owner")[];
                 /** @description Number of items to skip. */
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
@@ -16621,7 +17138,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "workspaceId" | "name" | "description")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: "workspace"[];
+                include?: ("workspace" | "workspace.owner")[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -16771,7 +17288,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "workspaceId" | "name" | "description" | "permissions")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: string | null;
+                include?: ("workspace" | "workspace.owner")[];
                 /** @description Number of items to skip. */
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
@@ -16814,6 +17331,8 @@ export interface operations {
             query?: {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "workspaceId" | "name" | "description" | "permissions")[];
+                /** @description Comma-separated list of related resources to include in the response. */
+                include?: ("workspace" | "workspace.owner")[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -17368,7 +17887,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "workspaceId" | "name" | "symbol" | "definition" | "type")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: ("workspace" | "type")[];
+                include?: ("workspace" | "workspace.owner" | "type")[];
                 /** @description Number of items to skip. */
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
@@ -17480,7 +17999,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "workspaceId" | "name" | "symbol" | "definition" | "type")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: ("workspace" | "type")[];
+                include?: ("workspace" | "workspace.owner" | "type")[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -17904,7 +18423,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("roleId" | "userEmail" | "serviceAccountEmail")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: ("role" | "user" | "serviceAccount")[];
+                include?: ("role" | "role.workspace" | "role.workspace.owner" | "user" | "serviceAccount" | "serviceAccount.workspace" | "serviceAccount.workspace.owner")[];
                 /** @description Number of items to skip. */
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
@@ -18121,7 +18640,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "workspaceId" | "name" | "description" | "isActive" | "keyExpiresAt" | "email" | "createdAt" | "lastUsedAt")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: "workspace"[];
+                include?: ("workspace" | "workspace.owner")[];
                 /** @description Number of items to skip. */
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
@@ -18207,7 +18726,7 @@ export interface operations {
                 /** @description Comma-separated list of properties to include in the response. All properties are returned if omitted. */
                 properties?: ("id" | "workspaceId" | "name" | "description" | "isActive" | "keyExpiresAt" | "email" | "createdAt" | "lastUsedAt")[];
                 /** @description Comma-separated list of related resources to include in the response. */
-                include?: "workspace"[];
+                include?: ("workspace" | "workspace.owner")[];
             };
             header?: never;
             path: {

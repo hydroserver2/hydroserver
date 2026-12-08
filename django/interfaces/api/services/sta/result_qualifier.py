@@ -78,9 +78,7 @@ class ResultQualifierAPIService(APIService):
         )
 
         if requested_includes:
-            select_paths = [
-                self.INCLUDE_RELATIONS[name]["path"] for name in requested_includes
-            ]
+            select_paths = self.resolve_select_related_paths(requested_includes, self.INCLUDE_RELATIONS)
             queryset = queryset.select_related(*select_paths)
 
         queryset = principal.filter_by_permission(queryset, "can_view").distinct()
@@ -91,7 +89,7 @@ class ResultQualifierAPIService(APIService):
             "data": [self.response_schema.model_validate(term) for term in terms],
             "meta": meta,
             "included": self.resolve_includes(
-                terms, requested_includes, self.INCLUDE_RELATIONS
+                terms, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -102,9 +100,7 @@ class ResultQualifierAPIService(APIService):
         include: Optional[list[str]] = None,
     ):
         requested_includes = self.resolve_include_set(include)
-        select_paths = [
-            self.INCLUDE_RELATIONS[name]["path"] for name in requested_includes
-        ]
+        select_paths = self.resolve_select_related_paths(requested_includes, self.INCLUDE_RELATIONS)
         term = self.get_term_for_action(
             principal=principal, uid=uid, action="view", select_related=select_paths
         )
@@ -112,7 +108,7 @@ class ResultQualifierAPIService(APIService):
         return {
             "data": self.response_schema.model_validate(term),
             "included": self.resolve_includes(
-                [term], requested_includes, self.INCLUDE_RELATIONS
+                [term], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

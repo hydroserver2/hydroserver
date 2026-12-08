@@ -96,7 +96,7 @@ class UnitAPIService(APIService):
             "data": [UnitResponse.model_validate(unit) for unit in units],
             "meta": meta,
             "included": self.resolve_includes(
-                units, requested_includes, self.INCLUDE_RELATIONS
+                units, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -117,7 +117,7 @@ class UnitAPIService(APIService):
         return {
             "data": UnitResponse.model_validate(unit),
             "included": self.resolve_includes(
-                [unit], requested_includes, self.INCLUDE_RELATIONS
+                [unit], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

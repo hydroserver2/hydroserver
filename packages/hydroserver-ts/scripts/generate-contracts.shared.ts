@@ -163,8 +163,9 @@ function collectAllRefsDeep(
     collectAllRefsDeep(spec, s.additionalProperties, out, seen)
 
   if (s.properties && typeof s.properties === 'object') {
-    for (const v of Object.values<any>(s.properties)) {
-      collectAllRefsDeep(spec, v, out, seen)
+    // Included resources are other collections' types, never this one's.
+    for (const [key, v] of Object.entries<any>(s.properties)) {
+      if (key !== 'included') collectAllRefsDeep(spec, v, out, seen)
     }
   }
 

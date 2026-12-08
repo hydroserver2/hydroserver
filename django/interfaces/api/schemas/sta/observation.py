@@ -8,6 +8,7 @@ from ninja import Schema, Query, Field
 from core.types.iso_datetime import ISODatetime, validate_iso_datetime
 from core.sta.models import ResultQualifier
 from interfaces.api.schemas import (
+    IncludePaths,
     BaseGetResponse,
     BasePostBody,
     BaseQueryParameters,
@@ -37,21 +38,23 @@ OBSERVATION_INCLUDE_RELATIONS = {
         "path": "datastream",
         "bucket": "datastreams",
         "response_schema": DatastreamResponse,
+        "includes": "interfaces.api.schemas.sta.datastream.DATASTREAM_INCLUDE_RELATIONS",
     },
     "workspace": {
         "path": "datastream__monitoring_site__workspace",
         "bucket": "workspaces",
         "response_schema": WorkspaceResponse,
+        "includes": "interfaces.api.schemas.iam.workspace.WORKSPACE_INCLUDE_RELATIONS",
     },
     "resultQualifiers": {
         "bucket": "resultQualifiers",
         "response_schema": ResultQualifierResponse,
+        "includes": "interfaces.api.schemas.sta.result_qualifier.RESULT_QUALIFIER_INCLUDE_RELATIONS",
         "scoped_vocabulary_model": ResultQualifier,
         "value_field": "result_qualifiers",
         "workspace_path": "datastream__monitoring_site__workspace_id",
     },
 }
-ObservationIncludeRelation = Literal[*OBSERVATION_INCLUDE_RELATIONS.keys()]
 
 _sortby_fields = ("phenomenonTime", "z", "datastreamId")
 ObservationSortByFields = Literal[
@@ -78,9 +81,9 @@ class ObservationFilterFields(Schema):
         "All properties are returned if omitted.",
     )
     include: Annotated[
-        Optional[list[ObservationIncludeRelation]],
+        Optional[list[str]],
         BeforeValidator(split_comma_separated),
-        WithJsonSchema(comma_array_schema(ObservationIncludeRelation)),
+        IncludePaths(OBSERVATION_INCLUDE_RELATIONS),
     ] = Query(
         None,
         description="Comma-separated list of related resources to include in the response.",
@@ -262,7 +265,10 @@ class ObservationBulkPostBody(BasePostBody):
                 )
             for idx in number_idxs:
                 if row[idx] is not None:
-                    row[idx] = float(row[idx])
+                    try:
+                        row[idx] = float(row[idx])
+                    except OverflowError:
+                        raise ValueError(f"{self.fields[idx]} is too large")
 
         return self
 

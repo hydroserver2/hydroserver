@@ -16,7 +16,7 @@ from core.iam.models import ServiceAccount, Workspace
 from core.iam.permissions.anonymous import AnonymousPrincipal
 from interfaces.api.http.errors import BadRequestError, PermissionDeniedError, NotFoundError
 from interfaces.api.service import APIService
-from processing.orchestration.attention import attention_filter, latest_run_status_subquery
+from processing.orchestration.status import ISSUE_STATUSES, annotate_task_status
 from processing.orchestration.services import SchedulingService
 from processing.etl.models import (
     DataConnection, EtlTask, Payload, PlaceholderVariable,
@@ -39,10 +39,6 @@ class DataConnectionAPIService(SchedulingService, APIService):
 
     INCLUDE_RELATIONS = DATA_CONNECTION_INCLUDE_RELATIONS
 
-    @classmethod
-    def _include_query_hints(cls, requested_includes: set[str]) -> list[str]:
-        return [cls.INCLUDE_RELATIONS[name]["path"] for name in requested_includes]
-
     @staticmethod
     def annotate_task_counts(queryset: QuerySet) -> QuerySet:
         now = django_tz.now()
@@ -59,10 +55,10 @@ class DataConnectionAPIService(SchedulingService, APIService):
         )
         attention_count_subquery = Coalesce(
             Subquery(
-                EtlTask.objects
-                .filter(data_connection_id=OuterRef("pk"))
-                .annotate(latest_run_status=latest_run_status_subquery())
-                .filter(attention_filter(now))
+                annotate_task_status(
+                    EtlTask.objects.filter(data_connection_id=OuterRef("pk")), now=now
+                )
+                .filter(status__in=ISSUE_STATUSES)
                 .values("data_connection_id")
                 .annotate(count=Count("pk"))
                 .values("count"),
@@ -123,13 +119,15 @@ class DataConnectionAPIService(SchedulingService, APIService):
             DataConnection.objects.select_related("payload").prefetch_related("placeholder_variables")
         )
         if requested_includes:
-            queryset = queryset.select_related(*self._include_query_hints(requested_includes))
+            queryset = queryset.select_related(
+                *self.resolve_select_related_paths(requested_includes, self.INCLUDE_RELATIONS)
+            )
         data_connection = queryset.get(pk=data_connection.pk)
 
         return {
             "data": DataConnectionResponse.model_validate(data_connection),
             "included": self.resolve_includes(
-                [data_connection], requested_includes, self.INCLUDE_RELATIONS
+                [data_connection], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -164,7 +162,9 @@ class DataConnectionAPIService(SchedulingService, APIService):
 
         queryset = queryset.prefetch_related("placeholder_variables", "payload")
         if requested_includes:
-            queryset = queryset.select_related(*self._include_query_hints(requested_includes))
+            queryset = queryset.select_related(
+                *self.resolve_select_related_paths(requested_includes, self.INCLUDE_RELATIONS)
+            )
 
         queryset = principal.filter_by_permission(queryset, "can_view").distinct()
 
@@ -181,7 +181,7 @@ class DataConnectionAPIService(SchedulingService, APIService):
             "data": [DataConnectionResponse.model_validate(c) for c in connections],
             "meta": meta,
             "included": self.resolve_includes(
-                connections, requested_includes, self.INCLUDE_RELATIONS
+                connections, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

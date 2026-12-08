@@ -29,14 +29,16 @@ def test_full_clean_rejects_profile_missing_z_field(field):
         datastream.full_clean()
 
 
-@pytest.mark.parametrize("field", ["z_unit", "z_reference"])
-def test_full_clean_rejects_time_series_with_z_field(field):
+@pytest.mark.parametrize(
+    "field, value",
+    [("z_unit", None), ("z_reference", "Depth below surface"), ("z_reference", "")],
+    ids=["z_unit", "z_reference", "blank_z_reference"],
+)
+def test_full_clean_rejects_time_series_with_z_field(field, value):
     datastream = DatastreamFactory()
-    values = {
-        "z_unit": UnitFactory(workspace=datastream.monitoring_site.workspace),
-        "z_reference": "Depth below surface",
-    }
-    setattr(datastream, field, values[field])
+    if field == "z_unit":
+        value = UnitFactory(workspace=datastream.monitoring_site.workspace)
+    setattr(datastream, field, value)
 
     with pytest.raises(ValidationError, match="Only profile coverage datastreams"):
         datastream.full_clean()

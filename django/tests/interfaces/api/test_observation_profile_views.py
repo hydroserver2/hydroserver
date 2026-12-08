@@ -77,7 +77,7 @@ def test_create_observation_returns_400_for_z_on_time_series(client):
     assert not Observation.objects.exists()
 
 
-@pytest.mark.parametrize("z", [None, float("nan")], ids=["missing", "nan"])
+@pytest.mark.parametrize("z", [None, float("nan"), 10**400], ids=["missing", "nan", "huge-int"])
 def test_bulk_create_returns_400_for_profile_row_without_numeric_z(client, z):
     datastream = _owner_and_datastream(client, profile=True)
 

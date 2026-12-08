@@ -84,6 +84,20 @@ def test_get_observations_includes_restricted_datastream_observations_for_owner(
     assert response.json()["@iot.count"] == 2
 
 
+@pytest.mark.parametrize("params", [{}, {"$orderby": "result desc"}])
+def test_get_datastream_observations_count_includes_every_observation(client, params):
+    datastream = DatastreamFactory()
+    ObservationFactory.create_batch(3, datastream=datastream)
+
+    response = client.get(
+        f"/api/sensorthings/v1.1/Datastreams('{datastream.id}')/Observations",
+        {"$count": "true", **params},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["@iot.count"] == 3
+
+
 def test_get_observation_returns_404_for_restricted_datastream_observation_when_anonymous(client):
     restricted_observation, _ = _restricted_and_open_observations()
 
@@ -221,12 +235,14 @@ def test_post_observation_stores_parameters_z_on_profile(client):
     assert (datastream.z_min, datastream.z_max) == (Decimal("2.5"), Decimal("2.5"))
 
 
-def test_post_observation_returns_400_without_z_on_profile(client):
+@pytest.mark.parametrize("parameters", [None, {"z": 10**400}], ids=["missing", "huge-int"])
+def test_post_observation_returns_400_without_numeric_z_on_profile(client, parameters):
     datastream = _profile_datastream(client)
+    overrides = {"parameters": parameters} if parameters else {}
 
     response = client.post(
         OBSERVATIONS_URL,
-        data=_observation_post_body(datastream.id),
+        data=_observation_post_body(datastream.id, **overrides),
         content_type="application/json",
     )
 
@@ -241,3 +257,19 @@ def test_get_observation_returns_parameters_z_on_profile(client):
     response = client.get(_detail_url(observation.id))
 
     assert response.json()["parameters"] == {"z": 2.5}
+
+
+def test_get_observations_pages_profile_rows_sharing_a_phenomenon_time_in_z_order(client):
+    datastream = _profile_datastream(client)
+    phenomenon_time = timezone.now()
+    # Created out of z order, so pages come back in z order only if z breaks the phenomenon time tie.
+    for z in (5, 1, 4, 2, 3, 6):
+        ObservationFactory(datastream=datastream, phenomenon_time=phenomenon_time, z=Decimal(z))
+
+    seen = []
+    for skip in (0, 2, 4):
+        response = client.get(f"{OBSERVATIONS_URL}?$top=2&$skip={skip}")
+        assert response.status_code == 200
+        seen.extend(o["parameters"]["z"] for o in response.json()["value"])
+
+    assert seen == [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]

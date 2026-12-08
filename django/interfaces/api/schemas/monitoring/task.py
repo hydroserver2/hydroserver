@@ -7,6 +7,7 @@ from ninja import Query, Field, Schema
 
 from core.types import Unset
 from interfaces.api.schemas import (
+    IncludePaths,
     BaseGetResponse,
     BasePostBody,
     BasePatchBody,
@@ -27,6 +28,7 @@ from interfaces.api.schemas.orchestration.schedule import (
 )
 from interfaces.api.schemas.orchestration.run import TaskRunResponse, resolve_latest_run
 from interfaces.api.schemas.base import ItemId
+from processing.orchestration.status import TaskStatus
 
 
 class MonitoringTaskFields(Schema):
@@ -39,9 +41,9 @@ MONITORING_TASK_INCLUDE_RELATIONS = {
         "path": "monitoring_site",
         "bucket": "monitoringSites",
         "response_schema": MonitoringSiteResponse,
+        "includes": "interfaces.api.schemas.sta.monitoring_site.MONITORING_SITE_INCLUDE_RELATIONS",
     },
 }
-MonitoringTaskIncludeRelation = Literal[*MONITORING_TASK_INCLUDE_RELATIONS.keys()]
 
 _sortby_fields = (
     "id",
@@ -50,6 +52,7 @@ _sortby_fields = (
     "monitoringSiteName",
     "workspaceId",
     "workspaceName",
+    "status",
     "latestRunStatus",
     "latestRunStartedAt",
     "latestRunFinishedAt",
@@ -63,6 +66,7 @@ _property_fields = (
     "workspaceId",
     "monitoringSiteId",
     "schedule",
+    "status",
     "latestRun",
     "ruleTypeCounts",
     "recipients",
@@ -82,9 +86,9 @@ class MonitoringTaskFilterFields(Schema):
         "All properties are returned if omitted.",
     )
     include: Annotated[
-        Optional[list[MonitoringTaskIncludeRelation]],
+        Optional[list[str]],
         BeforeValidator(split_comma_separated),
-        WithJsonSchema(comma_array_schema(MonitoringTaskIncludeRelation)),
+        IncludePaths(MONITORING_TASK_INCLUDE_RELATIONS),
     ] = Query(
         None,
         description="Comma-separated list of related resources to include in the response.",
@@ -116,6 +120,7 @@ class MonitoringTaskQueryParameters(MonitoringTaskFilterFields, CollectionQueryP
         description="Monitoring tasks in this workspace. Matches `id` in `workspaces`.",
         alias="workspaceId",
     )
+    status: list[TaskStatus] = Query([], description="Tasks with this display status.")
     latest_run_status: list[str | Literal["null"]] = Query(
         [],
         description="Monitoring tasks whose latest run has this status: `PENDING`, `STARTED`, `SUCCESS`, or "
@@ -134,6 +139,7 @@ class MonitoringTaskQueryParameters(MonitoringTaskFilterFields, CollectionQueryP
 
 
 class MonitoringTaskResponse(BaseGetResponse, MonitoringTaskFields, ItemId):
+    status: TaskStatus = "Unknown"
     workspace_id: uuid.UUID = Field(
         ..., validation_alias=AliasChoices("workspaceId", AliasPath("monitoring_site", "workspace_id"))
     )

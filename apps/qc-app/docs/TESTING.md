@@ -4,7 +4,9 @@ How to run, write, and debug tests in `hydroserver-qc-app`.
 
 For _what is and isn't covered_ (and the rationale behind the
 exclusion list), see [QUALITY.md](./QUALITY.md). This document is
-the operator's manual; QUALITY.md is the policy.
+the operator's manual; QUALITY.md is the policy. For what each e2e spec
+checks, written for acceptance testers, see
+[E2E_COVERAGE.md](./E2E_COVERAGE.md).
 
 ---
 
@@ -12,8 +14,8 @@ the operator's manual; QUALITY.md is the policy.
 
 | Layer      | Runner                          | Where                        | Count    |
 | ---------- | ------------------------------- | ---------------------------- | -------- |
-| Unit       | Vitest                          | `src/**/__tests__/*.spec.ts` | 85 files |
-| End-to-end | Playwright (Chromium + Firefox) | `e2e/*.spec.ts`              | 38 files |
+| Unit       | Vitest                          | `src/**/__tests__/*.spec.ts` | 98 files  |
+| End-to-end | Playwright (Chromium + Firefox) | `e2e/*.spec.ts`              | 44 files  |
 
 There is no separate "integration" tier; component tests live in the
 unit tier and mount real Vue components with the Vue Test Utils
@@ -55,7 +57,7 @@ npx vitest run -t "createPlotlyOption"
 
 # E2E: file, project, repeat
 npx playwright test tooltip-threshold.spec.ts
-npx playwright test --project=firefox --workers=1 --headed
+npx playwright test --project=firefox-smoke --workers=1 --headed
 npx playwright test history.spec.ts --repeat-each=5 --retries=0
 ```
 
@@ -223,14 +225,16 @@ The CI gate prints uncovered line numbers per file. Common causes:
 [`playwright.config.ts`](../playwright.config.ts) sets the QC app profile:
 
 - `testDir: './e2e'`
-- `fullyParallel: true` with `workers: process.env.CI ? 1 : 2`.
-  The local default of 2 (instead of the Playwright default ~50%
-  of cores) is **deliberate**: more workers overwhelm the shared
-  Vite dev server and starve Firefox of CPU during boot: 12 of 24
-  specs used to time out on `waitForSelection` before this cap.
-- `retries: process.env.CI ? 2 : 1`: local runs allow one retry to
-  swallow the occasional dev-server cold-start flake.
-- `projects: chromium, firefox` only. WebKit is **excluded on
+- `fullyParallel: true` with `workers: 2`. The cap (instead of the
+  Playwright default ~50% of cores) is **deliberate**: more workers
+  overwhelm the shared Vite dev server and starve Firefox of CPU
+  during boot: 12 of 24 specs used to time out on `waitForSelection`
+  before this cap.
+- `retries: 1`: one retry swallows the occasional dev-server
+  cold-start flake.
+- `projects: chromium, firefox-smoke`. Chromium runs every spec;
+  `firefox-smoke` runs only `smoke`, `navigation`, `all-operations`
+  and `submit`. WebKit is **excluded on
   purpose**: `SharedArrayBuffer` + COOP/COEP behavior diverges in
   Safari and would need its own validation pass.
 - Firefox launches with `webgl.force-enabled`. The plots are WebGL, and
@@ -524,8 +528,10 @@ targeting `main`. The job:
 4. If you need a custom observation series, import
    `FIXTURE_OBS_START_MS` from `support/fixtures` and anchor your
    timestamps to it.
-5. Run `npx playwright test <file>` on both projects:
-   `--project=chromium` then `--project=firefox` (or both).
+5. Run `npx playwright test <file>` on Chromium, and on
+   `--project=firefox-smoke` too if you add the file to that project's
+   `testMatch`.
+6. Add what the spec checks to [E2E_COVERAGE.md](./E2E_COVERAGE.md).
 
 ### A new test hook
 
@@ -590,6 +596,8 @@ When coverage drops below threshold after a code change:
 ## See also
 
 - [QUALITY.md](./QUALITY.md): what is covered, what isn't, and why
+- [E2E_COVERAGE.md](./E2E_COVERAGE.md): what each e2e spec checks, for
+  acceptance testing
 - [ONBOARDING.md](./ONBOARDING.md): the wider learning path
 - [`vite.config.ts`](../vite.config.ts): source of truth on
   Vitest config and coverage policy

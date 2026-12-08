@@ -7,6 +7,7 @@ from ninja import Field, Query, Schema
 
 from core.types import Unset
 from interfaces.api.schemas import (
+    IncludePaths,
     BaseGetResponse,
     BasePostBody,
     BasePatchBody,
@@ -27,6 +28,7 @@ from interfaces.api.schemas.orchestration.schedule import (
 )
 from interfaces.api.schemas.orchestration.run import TaskRunResponse, resolve_latest_run
 from interfaces.api.schemas.base import ItemId
+from processing.orchestration.status import TaskStatus
 
 
 class DataProductTaskFields(Schema):
@@ -39,9 +41,9 @@ DATA_PRODUCT_TASK_INCLUDE_RELATIONS = {
         "path": "monitoring_site",
         "bucket": "monitoringSites",
         "response_schema": MonitoringSiteResponse,
+        "includes": "interfaces.api.schemas.sta.monitoring_site.MONITORING_SITE_INCLUDE_RELATIONS",
     },
 }
-DataProductTaskIncludeRelation = Literal[*DATA_PRODUCT_TASK_INCLUDE_RELATIONS.keys()]
 
 _sortby_fields = (
     "id",
@@ -50,6 +52,7 @@ _sortby_fields = (
     "monitoringSiteName",
     "workspaceId",
     "workspaceName",
+    "status",
     "latestRunStatus",
     "latestRunStartedAt",
     "latestRunFinishedAt",
@@ -63,6 +66,7 @@ _property_fields = (
     "workspaceId",
     "monitoringSiteId",
     "schedule",
+    "status",
     "latestRun",
     "transformationTypes",
     *(to_camel(name) for name in DataProductTaskFields.model_fields),
@@ -81,9 +85,9 @@ class DataProductTaskFilterFields(Schema):
         "All properties are returned if omitted.",
     )
     include: Annotated[
-        Optional[list[DataProductTaskIncludeRelation]],
+        Optional[list[str]],
         BeforeValidator(split_comma_separated),
-        WithJsonSchema(comma_array_schema(DataProductTaskIncludeRelation)),
+        IncludePaths(DATA_PRODUCT_TASK_INCLUDE_RELATIONS),
     ] = Query(
         None,
         description="Comma-separated list of related resources to include in the response.",
@@ -115,6 +119,7 @@ class DataProductTaskQueryParameters(DataProductTaskFilterFields, CollectionQuer
         description="Data product tasks in this workspace. Matches `id` in `workspaces`.",
         alias="workspaceId",
     )
+    status: list[TaskStatus] = Query([], description="Tasks with this display status.")
     latest_run_status: list[str | Literal["null"]] = Query(
         [],
         description="Data product tasks whose latest run has this status: `PENDING`, `STARTED`, `SUCCESS`, or "
@@ -147,6 +152,7 @@ class DataProductTaskQueryParameters(DataProductTaskFilterFields, CollectionQuer
 
 
 class DataProductTaskResponse(BaseGetResponse, DataProductTaskFields, ItemId):
+    status: TaskStatus = "Unknown"
     workspace_id: uuid.UUID = Field(
         ..., validation_alias=AliasChoices("workspaceId", AliasPath("monitoring_site", "workspace_id"))
     )

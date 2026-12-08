@@ -7,6 +7,7 @@ from ninja import Schema, Field, Query
 
 from core.types import ISODatetime
 from interfaces.api.schemas import (
+    IncludePaths,
     BaseGetResponse,
     BasePostBody,
     BasePatchBody,
@@ -80,36 +81,44 @@ DATASTREAM_INCLUDE_RELATIONS = {
         "path": "monitoring_site__workspace",
         "bucket": "workspaces",
         "response_schema": WorkspaceResponse,
+        "includes": "interfaces.api.schemas.iam.workspace.WORKSPACE_INCLUDE_RELATIONS",
     },
     "monitoringSite": {
         "path": "monitoring_site",
         "bucket": "monitoringSites",
         "response_schema": MonitoringSiteResponse,
+        "includes": "interfaces.api.schemas.sta.monitoring_site.MONITORING_SITE_INCLUDE_RELATIONS",
+        "prefetch_related": ["monitoring_site_linked_resources"],
     },
     "method": {
         "path": "method",
         "bucket": "methods",
         "response_schema": MethodResponse,
+        "includes": "interfaces.api.schemas.sta.method.METHOD_INCLUDE_RELATIONS",
     },
     "observedProperty": {
         "path": "observed_property",
         "bucket": "observedProperties",
         "response_schema": ObservedPropertyResponse,
+        "includes": "interfaces.api.schemas.sta.observed_property.OBSERVED_PROPERTY_INCLUDE_RELATIONS",
     },
     "processingLevel": {
         "path": "processing_level",
         "bucket": "processingLevels",
         "response_schema": ProcessingLevelResponse,
+        "includes": "interfaces.api.schemas.sta.processing_level.PROCESSING_LEVEL_INCLUDE_RELATIONS",
     },
     "unit": {
         "path": "unit",
         "bucket": "units",
         "response_schema": UnitResponse,
+        "includes": "interfaces.api.schemas.sta.unit.UNIT_INCLUDE_RELATIONS",
     },
     "zUnit": {
         "path": "z_unit",
         "bucket": "units",
         "response_schema": UnitResponse,
+        "includes": "interfaces.api.schemas.sta.unit.UNIT_INCLUDE_RELATIONS",
     },
     "zReference": {
         "bucket": "zReferences",
@@ -136,7 +145,6 @@ DATASTREAM_INCLUDE_RELATIONS = {
         "value_field": "status",
     },
 }
-DatastreamIncludeRelation = Literal[*DATASTREAM_INCLUDE_RELATIONS.keys()]
 
 _sortby_fields = (
     "name",
@@ -180,9 +188,9 @@ class DatastreamFilterFields(Schema):
         "All properties are returned if omitted.",
     )
     include: Annotated[
-        Optional[list[DatastreamIncludeRelation]],
+        Optional[list[str]],
         BeforeValidator(split_comma_separated),
-        WithJsonSchema(comma_array_schema(DatastreamIncludeRelation)),
+        IncludePaths(DATASTREAM_INCLUDE_RELATIONS),
     ] = Query(
         None,
         description="Comma-separated list of related resources to include in the response.",
@@ -256,12 +264,12 @@ class DatastreamQueryParameters(DatastreamFilterFields, CollectionQueryParameter
     value_count__lte: Optional[int] = Query(
         None,
         description="Datastreams with at most this many observations.",
-        alias="valueCountMax",
+        alias="maxValueCount",
     )
     value_count__gte: Optional[int] = Query(
         None,
         description="Datastreams with at least this many observations.",
-        alias="valueCountMin",
+        alias="minValueCount",
     )
 
 

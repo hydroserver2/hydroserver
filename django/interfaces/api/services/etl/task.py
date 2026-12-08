@@ -13,6 +13,7 @@ from interfaces.api.http.errors import PermissionDeniedError, NotFoundError
 from interfaces.api.service import APIService
 from interfaces.api.services.orchestration import require_orchestration_enabled
 from processing.orchestration.services import TaskService
+from processing.orchestration.status import annotate_task_status
 from processing.etl.models import EtlTask, DataConnection
 from interfaces.api.schemas.etl.task import (
     EtlTaskSortByFields,
@@ -58,7 +59,7 @@ class EtlTaskAPIService(TaskService[EtlTask], APIService):
         task = super().get(task=task, action=action, principal=principal)
 
         queryset = (
-            self.annotate_latest_run(self.task_model.objects)
+            annotate_task_status(self.annotate_latest_run(self.task_model.objects))
             .annotate(mapping_count=Count("etl_mappings", distinct=True))
             .select_related("periodic_task__crontab", "periodic_task__interval")
         )
@@ -81,7 +82,7 @@ class EtlTaskAPIService(TaskService[EtlTask], APIService):
         return {
             "data": EtlTaskResponse.model_validate(task),
             "included": self.resolve_includes(
-                [task], requested_includes, self.INCLUDE_RELATIONS
+                [task], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -102,9 +103,17 @@ class EtlTaskAPIService(TaskService[EtlTask], APIService):
 
         sortby = sortby or []
 
+        if (
+            properties is None or "status" in properties or "status" in filtering
+            or any(term.lstrip("-") == "status" for term in sortby)
+        ):
+            queryset = annotate_task_status(queryset)
+        if "status" in filtering:
+            queryset = self.apply_filters(queryset, "status", filtering["status"])
+
         latest_run_fields = [
-            "latest_run_status", "latest_run_started_at_min", "latest_run_started_at_max",
-            "latest_run_finished_at_min", "latest_run_finished_at_max",
+            "latest_run_status", "min_latest_run_started_at", "max_latest_run_started_at",
+            "min_latest_run_finished_at", "max_latest_run_finished_at",
         ]
         if any(field in filtering for field in latest_run_fields) or any(
             to_snake(term.lstrip("-")) in self.latest_run_filter_fields for term in sortby
@@ -127,17 +136,17 @@ class EtlTaskAPIService(TaskService[EtlTask], APIService):
         if "latest_run_status" in filtering:
             queryset = self.apply_filters(queryset, "latest_run_status", filtering["latest_run_status"])
 
-        if "latest_run_started_at_min" in filtering:
-            queryset = queryset.filter(latest_run_started_at__gte=filtering["latest_run_started_at_min"])
+        if "min_latest_run_started_at" in filtering:
+            queryset = queryset.filter(latest_run_started_at__gte=filtering["min_latest_run_started_at"])
 
-        if "latest_run_started_at_max" in filtering:
-            queryset = queryset.filter(latest_run_started_at__lte=filtering["latest_run_started_at_max"])
+        if "max_latest_run_started_at" in filtering:
+            queryset = queryset.filter(latest_run_started_at__lte=filtering["max_latest_run_started_at"])
 
-        if "latest_run_finished_at_min" in filtering:
-            queryset = queryset.filter(latest_run_finished_at__gte=filtering["latest_run_finished_at_min"])
+        if "min_latest_run_finished_at" in filtering:
+            queryset = queryset.filter(latest_run_finished_at__gte=filtering["min_latest_run_finished_at"])
 
-        if "latest_run_finished_at_max" in filtering:
-            queryset = queryset.filter(latest_run_finished_at__lte=filtering["latest_run_finished_at_max"])
+        if "max_latest_run_finished_at" in filtering:
+            queryset = queryset.filter(latest_run_finished_at__lte=filtering["max_latest_run_finished_at"])
 
         queryset, has_search = self.apply_search(queryset, filtering.get("q"))
         queryset = self.apply_sorting(
@@ -173,7 +182,7 @@ class EtlTaskAPIService(TaskService[EtlTask], APIService):
             "data": [EtlTaskResponse.model_validate(task) for task in tasks],
             "meta": meta,
             "included": self.resolve_includes(
-                tasks, requested_includes, self.INCLUDE_RELATIONS
+                tasks, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

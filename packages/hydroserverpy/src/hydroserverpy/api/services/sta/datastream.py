@@ -41,16 +41,19 @@ class DatastreamService(HydroServerBaseService):
         observed_property: Union["ObservedProperty", UUID, str] = ...,
         processing_level: Union["ProcessingLevel", UUID, str] = ...,
         unit: Union["Unit", UUID, str] = ...,
-        type: Literal["timeSeriesCoverage"] = ...,
+        type: Literal["timeSeriesCoverage", "profileCoverage"] = ...,
         sampled_medium: str = ...,
         status: Optional[str] = ...,
         tag: Tuple[str, str] = ...,
         is_private: bool = ...,
-        value_count_max: int = ...,
-        value_count_min: int = ...,
+        max_value_count: int = ...,
+        min_value_count: int = ...,
         phenomenon_time_max: datetime = ...,
         phenomenon_time_min: datetime = ...,
         fetch_all: bool = False,
+        *,
+        z_reference: str = ...,
+        z_unit: Union["Unit", UUID, str] = ...,
     ) -> HydroServerCollection:
         """
         Fetch a collection of HydroServer datastreams.
@@ -67,12 +70,14 @@ class DatastreamService(HydroServerBaseService):
             processing_level_id=normalize_uuid(processing_level),
             unit_id=normalize_uuid(unit),
             type=type,
+            z_reference=z_reference,
+            z_unit_id=normalize_uuid(z_unit),
             sampled_medium=sampled_medium,
             status=status,
             tag=[f"{tag[0]}:{tag[1]}"] if tag is not ... else tag,
             is_private=is_private,
-            value_count_max=value_count_max,
-            value_count_min=value_count_min,
+            max_value_count=max_value_count,
+            min_value_count=min_value_count,
             datetime=build_datetime_interval(phenomenon_time_min, phenomenon_time_max),
             fetch_all=False,
         )
@@ -112,11 +117,14 @@ class DatastreamService(HydroServerBaseService):
             Literal["seconds", "minutes", "hours", "days"]
         ] = None,
         status: Optional[str] = None,
-        type: Literal["timeSeriesCoverage"] = "timeSeriesCoverage",
+        type: Literal["timeSeriesCoverage", "profileCoverage"] = "timeSeriesCoverage",
         is_private: bool = False,
         is_restricted: bool = False,
         tags: Optional[Dict[str, str]] = None,
         uid: Optional[UUID] = None,
+        *,
+        z_reference: Optional[str] = None,
+        z_unit: Optional[Union["Unit", UUID, str]] = None,
     ) -> "Datastream":
         """Create a new datastream."""
 
@@ -130,6 +138,8 @@ class DatastreamService(HydroServerBaseService):
             "processingLevelId": normalize_uuid(processing_level),
             "unitId": normalize_uuid(unit),
             "type": type,
+            "zReference": z_reference,
+            "zUnitId": normalize_uuid(z_unit),
             "sampledMedium": sampled_medium,
             "noDataValue": no_data_value,
             "aggregationStatistic": aggregation_statistic,
@@ -160,7 +170,7 @@ class DatastreamService(HydroServerBaseService):
         processing_level_id: UUID = ...,
         unit: Union["Unit", UUID, str] = ...,
         unit_id: UUID = ...,
-        type: Literal["timeSeriesCoverage"] = ...,
+        type: Literal["timeSeriesCoverage", "profileCoverage"] = ...,
         sampled_medium: str = ...,
         no_data_value: float = ...,
         aggregation_statistic: str = ...,
@@ -176,6 +186,10 @@ class DatastreamService(HydroServerBaseService):
         is_private: bool = ...,
         is_restricted: bool = ...,
         tags: Dict[str, Optional[str]] = ...,
+        *,
+        z_reference: str = ...,
+        z_unit: Union["Unit", UUID, str] = ...,
+        z_unit_id: UUID = ...,
     ) -> "Datastream":
         """Update a datastream."""
 
@@ -192,6 +206,8 @@ class DatastreamService(HydroServerBaseService):
             ),
             "unitId": normalize_uuid(unit if unit is not ... else unit_id),
             "type": type,
+            "zReference": z_reference,
+            "zUnitId": normalize_uuid(z_unit if z_unit is not ... else z_unit_id),
             "sampledMedium": sampled_medium,
             "noDataValue": no_data_value,
             "aggregationStatistic": aggregation_statistic,

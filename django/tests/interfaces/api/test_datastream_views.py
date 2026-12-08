@@ -114,6 +114,69 @@ def test_get_datastreams_returns_400_for_malformed_tag(client):
     assert response.status_code == 400
 
 
+@pytest.mark.parametrize("sortby", ["valueCount", "-valueCount"])
+def test_get_datastreams_sorts_missing_counts_as_zero_across_pages(client, sortby):
+    workspace = WorkspaceFactory()
+    streams = [
+        _make_datastream(workspace, value_count=count)
+        for count in (None, 0, 2, 10, 100)
+    ]
+    reverse = sortby.startswith("-")
+    expected = sorted(
+        streams,
+        key=lambda ds: (
+            -(ds.value_count or 0) if reverse else (ds.value_count or 0),
+            ds.id,
+        ),
+    )
+    actual = []
+    for offset in range(0, len(streams), 2):
+        response = client.get(
+            DATASTREAMS_URL,
+            {
+                "workspaceId": str(workspace.id),
+                "sortby": sortby,
+                "offset": offset,
+                "limit": 2,
+            },
+        )
+        assert response.status_code == 200
+        actual.extend(row["id"] for row in response.json()["data"])
+    assert actual == [str(ds.id) for ds in expected]
+
+
+@pytest.mark.parametrize("sortby", ["phenomenonEndTime", "-phenomenonEndTime"])
+def test_get_datastreams_sorts_missing_end_times_last_across_pages(client, sortby):
+    workspace = WorkspaceFactory()
+    now = timezone.now()
+    with_times = [
+        _make_datastream(workspace, phenomenon_end_time=now - timedelta(days=days))
+        for days in (30, 1, 10)
+    ]
+    without_times = [
+        _make_datastream(workspace, phenomenon_end_time=None) for _ in range(2)
+    ]
+    expected = sorted(
+        with_times,
+        key=lambda ds: ds.phenomenon_end_time,
+        reverse=sortby.startswith("-"),
+    ) + sorted(without_times, key=lambda ds: ds.id)
+    actual = []
+    for offset in range(0, len(expected), 2):
+        response = client.get(
+            DATASTREAMS_URL,
+            {
+                "workspaceId": str(workspace.id),
+                "sortby": sortby,
+                "offset": offset,
+                "limit": 2,
+            },
+        )
+        assert response.status_code == 200
+        actual.extend(row["id"] for row in response.json()["data"])
+    assert actual == [str(ds.id) for ds in expected]
+
+
 # --- full-text search (q) ------------------------------------------------------------
 
 
@@ -126,6 +189,49 @@ def test_get_datastreams_q_matches_tag_value(client):
 
     assert response.status_code == 200
     assert {d["id"] for d in response.json()["data"]} == {str(match.id)}
+
+
+@pytest.mark.parametrize(
+    "q",
+    ["Optical Probe", "Dissolved Oxygen", "Provisional Review", "milligrams per liter"],
+)
+def test_get_site_datastreams_q_matches_related_metadata_names(client, q):
+    site = MonitoringSiteFactory()
+    match = DatastreamFactory(
+        monitoring_site=site,
+        method=MethodFactory(workspace=site.workspace, name="Optical Probe"),
+        observed_property=ObservedPropertyFactory(workspace=site.workspace, name="Dissolved Oxygen"),
+        processing_level=ProcessingLevelFactory(workspace=site.workspace, name="Provisional Review"),
+        unit=UnitFactory(workspace=site.workspace, name="Milligrams per liter"),
+    )
+    DatastreamFactory(monitoring_site=site)
+
+    response = client.get(DATASTREAMS_URL, {"monitoringSiteId": site.id, "q": q})
+
+    assert response.status_code == 200
+    assert [row["id"] for row in response.json()["data"]] == [str(match.id)]
+
+
+def test_get_site_datastreams_q_matches_renamed_metadata_before_paging(client):
+    site = MonitoringSiteFactory()
+    method = MethodFactory(workspace=site.workspace, name="Optical Probe")
+    DatastreamFactory(monitoring_site=site, method=method, name="A Lake Sensor", private=True)
+    DatastreamFactory(monitoring_site=site, name="B Lake Sensor", description="")
+    DatastreamFactory(monitoring_site=site, method=method, name="C Lake Sensor")
+    match = DatastreamFactory(monitoring_site=site, method=method, name="D Lake Sensor")
+    method.name = "Fluorescence Probe"
+    method.save(update_fields=["name"])
+
+    response = client.get(
+        DATASTREAMS_URL,
+        {"monitoringSiteId": site.id, "q": "fluoresc probe,unmatched", "sortby": "name",
+         "offset": 1, "limit": 1},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["meta"]["numberMatched"] == 2
+    assert [row["id"] for row in body["data"]] == [str(match.id)]
 
 
 # --- create_datastream ---------------------------------------------------------------

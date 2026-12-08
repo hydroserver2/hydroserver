@@ -40,6 +40,7 @@ def get_roles(
         limit=query.limit,
         sortby=query.sortby,
         filtering=query.dict(exclude_unset=True),
+        include=query.include,
     )
 
 
@@ -62,4 +63,4 @@ def get_role(
     Get a role.
     """
 
-    return 200, role_service.get(principal=request.principal, uid=role_id)
+    return 200, role_service.get(principal=request.principal, uid=role_id, include=query.include)

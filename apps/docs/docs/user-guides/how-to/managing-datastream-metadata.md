@@ -1,3 +1,7 @@
+---
+v1Notice: true
+---
+
 # Managing Datastream Metadata
 
 Datastreams represent time series of observations measured at or created at a monitoring site. You must first create the metadata for a datastream before loading observation values into that datastream.
@@ -82,17 +86,28 @@ To use this functionality, click the 'Add datastream' button on the site landing
 
 Choosing a template will copy all of the metadata elements for that datastream into the new datastream and then you can make any necessary edits like changing the name or the description.
 
+## Viewing Datastream Metadata
+
+To see everything about a datastream, click **View full metadata** on its card in the list of datastreams on the site landing page. The datastream's details replace the list, starting with a plot of recent observations and the latest value. The **Metadata** tab lists every field of the datastream, followed by its observed property, method, unit, and processing level. The **Linked resources** and **Tags** tabs hold the datastream's files, links, and tags.
+
+Use the arrows at the top of the details to step through the other datastreams in the list, in the list's current search, filter, and sort order. Click **Back to datastreams**, or use your browser's Back button, to return to the list where you left it. The address in your browser's address bar links straight to the open datastream, so you can share it or bookmark it.
+
 ## Editing Datastream Metadata
 
-Once a datastream is created, it can be edited by finding it in the list of datastreams on the site landing page, clicking on the Actions button (the three vertical dots) and selecting 'Edit datastream metadata'. This will launch the datastream's metadata into the same form you used to create the datastream and you can edit it there.
+Once a datastream is created, it can be edited by finding it in the list of datastreams on the site landing page, clicking on the Actions button (the three vertical dots) and selecting 'Edit datastream metadata'. You can also click **Edit** at the top of the datastream's details. This will launch the datastream's metadata into the same form you used to create the datastream and you can edit it there.
 
 ## Datastream Tags and Linked Resources
 
-Like monitoring sites, datastreams can have tags (custom key-value metadata) and linked resources (uploaded files or links to external URLs, such as a calibration report). The Data Management App does not edit these for datastreams yet. Use the Data Management API or a client package instead, for example `hs_api.datastreams.set_tag(...)` and `hs_api.datastreams.add_linked_resource(...)` in [hydroserverpy](/user-guides/how-to/using-the-python-client.md#tag-and-linked-resource-methods). See [Photos and Linked Resources](/user-guides/how-to/managing-site-metadata.md#photos-and-linked-resources) for more about linked resources.
+Like monitoring sites, datastreams can have tags (custom key-value metadata) and linked resources (uploaded files or links to external URLs, such as a calibration report). Open the datastream's details with **View full metadata**, then use its **Tags** and **Linked resources** tabs.
+
+- On the **Tags** tab, click **Add tag**, enter a key and a value, and click **Save tag**. The key and value fields suggest keys and values already used in the workspace. Use the buttons next to a tag to edit or delete it.
+- On the **Linked resources** tab, click **Add resource**, then enter a name, choose a resource type, and either upload a file or enter an external URL. Use the buttons next to a resource to download, edit, or delete it.
+
+You can also manage these with the Data Management API or a client package, for example `hs_api.datastreams.set_tag(...)` and `hs_api.datastreams.add_linked_resource(...)` in [hydroserverpy](/user-guides/how-to/using-the-python-client.md#tag-and-linked-resource-methods). See [Photos and Linked Resources](/user-guides/how-to/managing-site-metadata.md#photos-and-linked-resources) for more about linked resources.
 
 ## Deleting a Datastream
 
-You can delete the observation values from a datastream by locating the datastream in the list at the bottom of the site landing page, clicking on the Action button (the three vertical dots) and selecting 'Delete data from datastream'. This is useful if you want to clear any data you have loaded into a datastream and start over with loading data.
+You can delete the observation values from a datastream by locating the datastream in the list on the **Datastreams** tab of the site landing page, clicking on the Action button (the three vertical dots) and selecting 'Delete data from datastream'. This is useful if you want to clear any data you have loaded into a datastream and start over with loading data.
 
 You can delete an entire datastream by clicking on the Action button (the three vertical dots) and selecting 'Delete datastream'. This will open a dialog warning you that this action will delete the datastream and all associated observations for all users of HydroServer.
 
