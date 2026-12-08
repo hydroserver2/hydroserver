@@ -7,6 +7,7 @@ from ninja import Query, Field, Schema
 
 from core.types import Unset, ISODatetime
 from interfaces.api.schemas import (
+    IncludePaths,
     BaseGetResponse,
     BasePostBody,
     BasePatchBody,
@@ -41,9 +42,9 @@ ETL_TASK_INCLUDE_RELATIONS = {
         "path": "data_connection",
         "bucket": "dataConnections",
         "response_schema": DataConnectionResponse,
+        "includes": "interfaces.api.schemas.etl.data_connection.DATA_CONNECTION_INCLUDE_RELATIONS",
     },
 }
-EtlTaskIncludeRelation = Literal[*ETL_TASK_INCLUDE_RELATIONS.keys()]
 
 _sortby_fields = (
     "id",
@@ -83,9 +84,9 @@ class EtlTaskFilterFields(Schema):
         "All properties are returned if omitted.",
     )
     include: Annotated[
-        Optional[list[EtlTaskIncludeRelation]],
+        Optional[list[str]],
         BeforeValidator(split_comma_separated),
-        WithJsonSchema(comma_array_schema(EtlTaskIncludeRelation)),
+        IncludePaths(ETL_TASK_INCLUDE_RELATIONS),
     ] = Query(
         None,
         description="Comma-separated list of related resources to include in the response.",

@@ -170,7 +170,7 @@ class WorkspaceAPIService(APIService):
             "data": workspaces,
             "meta": meta,
             "included": self.resolve_includes(
-                workspaces, requested_includes, self.INCLUDE_RELATIONS
+                workspaces, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -195,7 +195,7 @@ class WorkspaceAPIService(APIService):
         return {
             "data": workspace,
             "included": self.resolve_includes(
-                [workspace], requested_includes, self.INCLUDE_RELATIONS
+                [workspace], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

@@ -100,7 +100,7 @@ class ObservedPropertyAPIService(APIService):
             ],
             "meta": meta,
             "included": self.resolve_includes(
-                observed_properties, requested_includes, self.INCLUDE_RELATIONS
+                observed_properties, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -121,7 +121,7 @@ class ObservedPropertyAPIService(APIService):
         return {
             "data": ObservedPropertyResponse.model_validate(observed_property),
             "included": self.resolve_includes(
-                [observed_property], requested_includes, self.INCLUDE_RELATIONS
+                [observed_property], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

@@ -78,19 +78,6 @@ class MonitoringSiteAPIService(APIService):
 
         return monitoring_site
 
-    @classmethod
-    def _include_query_hints(
-        cls, requested_includes: set[str]
-    ) -> tuple[list[str], list[str]]:
-        select_paths = cls.resolve_select_related_paths(
-            requested_includes, cls.INCLUDE_RELATIONS
-        )
-
-        if "workspace" in requested_includes:
-            select_paths.append("workspace__owner")
-
-        return select_paths, []
-
     @staticmethod
     def apply_tag_filter(queryset, tags: list[str]):
         if not tags:
@@ -391,10 +378,9 @@ class MonitoringSiteAPIService(APIService):
         queryset = queryset.prefetch_related("monitoring_site_linked_resources")
 
         if requested_includes:
-            select_paths, prefetch_paths = self._include_query_hints(requested_includes)
-            queryset = queryset.select_related(*select_paths)
-            if prefetch_paths:
-                queryset = queryset.prefetch_related(*prefetch_paths)
+            queryset = queryset.select_related(
+                *self.resolve_select_related_paths(requested_includes, self.INCLUDE_RELATIONS)
+            )
 
         queryset = principal.filter_by_permission(queryset, "can_view").distinct()
         queryset, meta = self.apply_pagination(queryset, offset, limit)
@@ -406,7 +392,7 @@ class MonitoringSiteAPIService(APIService):
             ],
             "meta": meta,
             "included": self.resolve_includes(
-                monitoring_sites, requested_includes, self.INCLUDE_RELATIONS
+                monitoring_sites, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -417,18 +403,15 @@ class MonitoringSiteAPIService(APIService):
         include: Optional[list[str]] = None,
         properties: Optional[list[str]] = None,
     ):
-        requested_includes = self.resolve_include_set(include)
-        select_paths, prefetch_paths = self._include_query_hints(requested_includes)
         include_resources = not properties or "linkedResources" in properties
-        if include_resources:
-            prefetch_paths = [*prefetch_paths, "monitoring_site_linked_resources"]
-
         monitoring_site = self.get_monitoring_site_for_action(
             principal=principal,
             uid=uid,
             action="view",
-            select_related=select_paths,
-            prefetch_related=prefetch_paths,
+            select_related=self.resolve_select_related_paths(
+                self.resolve_include_set(include), self.INCLUDE_RELATIONS
+            ),
+            prefetch_related=["monitoring_site_linked_resources"] if include_resources else None,
         )
 
         return {
@@ -436,7 +419,7 @@ class MonitoringSiteAPIService(APIService):
                 monitoring_site, context={"include_linked_resources": include_resources}
             ),
             "included": self.resolve_includes(
-                [monitoring_site], requested_includes, self.INCLUDE_RELATIONS
+                [monitoring_site], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

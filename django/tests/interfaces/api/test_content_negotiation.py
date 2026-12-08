@@ -164,3 +164,19 @@ def test_openapi_documents_f_on_collection_item_gets_only(client):
     assert query_param(item_path, "get") is not None
     assert query_param(items_path, "post") is None
     assert query_param(next(path for path in paths if path.endswith("/collections")), "get") is None
+
+
+def test_openapi_documents_included_resources_by_type(client):
+    document = client.get(OPENAPI_URL).json()
+    schemas = document["components"]["schemas"]
+
+    def included(name):
+        return schemas[name]["properties"]["included"]["anyOf"]
+
+    for name in ("PaginatedResponse_DatastreamResponse_", "GeoJSONFeatureCollection_DatastreamProperties_"):
+        assert included(name)[0]["properties"]["units"] == {
+            "type": "array", "items": {"$ref": "#/components/schemas/UnitResponse"}
+        }
+    assert {"type": "null"} in included("ItemResponse_DatastreamResponse_")
+    assert "properties" not in included("PaginatedResponse_UnitTypeResponse_")[0]
+    assert b"x-include-buckets" not in orjson.dumps(document)

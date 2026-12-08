@@ -110,7 +110,7 @@ class RatingCurveAPIService(APIService):
             ],
             "meta": meta,
             "included": self.resolve_includes(
-                rating_curves, requested_includes, self.INCLUDE_RELATIONS
+                rating_curves, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -140,7 +140,7 @@ class RatingCurveAPIService(APIService):
         return {
             "data": RatingCurveResponse.model_validate(rating_curve),
             "included": self.resolve_includes(
-                [rating_curve], requested_includes, self.INCLUDE_RELATIONS
+                [rating_curve], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
