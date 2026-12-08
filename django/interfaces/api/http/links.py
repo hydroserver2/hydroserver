@@ -1,5 +1,5 @@
-from typing import Optional
-from urllib.parse import quote
+from typing import Iterable, Optional
+from urllib.parse import quote, unquote_plus
 
 from django.conf import settings
 from django.http import HttpRequest
@@ -98,7 +98,7 @@ def build_alternate_links(request: HttpRequest) -> list[Link]:
 
     links = []
     for fmt in collection_formats(collection):
-        if fmt.key == response_format.key:
+        if fmt.key == response_format.key or not fmt.representation:
             continue
 
         query = request.GET.copy()
@@ -158,14 +158,68 @@ def build_profile_link(request: HttpRequest) -> Optional[Link]:
     return Link(href=response_profile.uri, rel="profile", title=response_profile.title)
 
 
-def build_page_links(request: HttpRequest, offset: int, limit: int, returned: int) -> list[Link]:
+def with_format(query_string: str, format_key: str, drop_profiles: Iterable[str] = ()) -> str:
     """
-    Returns the self-link, links to the page in other formats, the profile link, and next and prev links for a page
-    of results.
+    A raw query string with its f value set to format_key, added at the end if it has none, and the profile URIs in
+    drop_profiles removed. Every other parameter is kept byte for byte, so the result names exactly the document a
+    client fetching it would get; re-encoding the query (QueryDict.urlencode) could reorder or re-escape it.
     """
 
-    profile_link = build_profile_link(request)
-    links = [build_self_link(request), *build_alternate_links(request), *([profile_link] if profile_link else [])]
+    drop = set(drop_profiles)
+    parts, has_format = [], False
+    for part in (part for part in query_string.split("&") if part):
+        name, _, value = part.partition("=")
+
+        if unquote_plus(name) == FORMAT_PARAM:
+            parts.append(f"{name}={format_key}")
+            has_format = True
+        elif drop and unquote_plus(name) == PROFILE_PARAM:
+            values = [value.strip() for value in unquote_plus(value).split(",") if value.strip()]
+            kept = [value for value in values if value not in drop]
+            if len(kept) == len(values):
+                parts.append(part)
+            elif kept:
+                parts.append(f"{name}={quote(','.join(kept), safe=',')}")
+        else:
+            parts.append(part)
+
+    if not has_format:
+        parts.append(f"{FORMAT_PARAM}={format_key}")
+
+    return "&".join(parts)
+
+
+def build_describedby_link(request: HttpRequest) -> Optional[Link]:
+    """
+    Builds a link to the metadata that describes this response document, from a format of its collection that
+    describes the response format (Format.describes), such as CSVW metadata of plain CSV. A response in a profile
+    has none: the metadata describes the format's standard representation.
+    """
+
+    response_format = getattr(request, "response_format", None)
+    collection = getattr(request, "response_collection", None)
+    if response_format is None or collection is None or getattr(request, "response_profile", None) is not None:
+        return None
+
+    describer = next((fmt for fmt in collection_formats(collection) if fmt.describes == response_format.key), None)
+    if describer is None:
+        return None
+
+    query_string = with_format(request.META.get("QUERY_STRING", ""), describer.key)
+
+    return Link(
+        href=build_absolute_url(request.path_info, query_string), rel="describedby", type=describer.media_type
+    )
+
+
+def build_page_links(request: HttpRequest, offset: int, limit: int, returned: int) -> list[Link]:
+    """
+    Returns the self-link, links to the page in other formats, the profile link, the link to metadata describing
+    the page, and next and prev links for a page of results.
+    """
+
+    optional = (build_profile_link(request), build_describedby_link(request))
+    links = [build_self_link(request), *build_alternate_links(request), *(link for link in optional if link)]
 
     if limit <= 0:
         return links

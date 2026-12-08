@@ -1,11 +1,14 @@
 import uuid
 
 from typing import Optional
+from urllib.parse import urlencode
 from ninja import Router, Path, Query, File, Form
 from ninja.files import UploadedFile
 from django.db import transaction
 
 from interfaces.auth.security import session_auth, oidc_data_read_auth, oidc_data_write_auth, apikey_auth, basic_auth, anonymous_auth
+from interfaces.api.formats.profiles import PROFILES
+from interfaces.api.http.links import build_api_url, link_header
 from interfaces.api.http.request import HydroServerHttpRequest
 from interfaces.api.services.sta import DatastreamAPIService
 from interfaces.api.schemas import (
@@ -376,10 +379,26 @@ def remove_datastream_linked_resource(
     "/items/{datastream_id}/csv",
     auth=[session_auth, oidc_data_read_auth, apikey_auth, basic_auth, anonymous_auth],
     response={200: None, 403: str, 404: str},
+    deprecated=True,
 )
 def get_datastream_csv(request: HydroServerHttpRequest, datastream_id: Path[uuid.UUID]):
     """
-    Download a datastream's observations and metadata as a CSV file.
+    Download a datastream's observations and metadata as a CSV file. Deprecated: download the datastream's
+    observations with f=csv and the annotated profile instead.
     """
 
-    return datastream_service.get_csv(principal=request.principal, uid=datastream_id)
+    response = datastream_service.get_csv(principal=request.principal, uid=datastream_id)
+    query = urlencode(
+        {
+            "datastreamId": datastream_id,
+            "f": "csv",
+            "profile": PROFILES["annotated"].uri,
+            "include": "datastream.monitoringSite,datastream.method,datastream.observedProperty,datastream.unit,"
+            "datastream.processingLevel,datastream.zUnit,workspace.owner",
+        },
+        safe=",:/",
+    )
+    successor = build_api_url(f"collections/observations/items?{query}")
+    response["Link"] = link_header([{"href": successor, "rel": "successor-version", "type": "text/csv"}])
+
+    return response

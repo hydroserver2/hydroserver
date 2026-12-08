@@ -213,7 +213,7 @@ describe('DataVisDatasetsTable', () => {
     expect(listMock).toHaveBeenLastCalledWith(
       expect.objectContaining({
         monitoringSiteId: [site.id],
-        q: 'temperature',
+        q: ['temperature'],
         offset: 0,
       })
     )

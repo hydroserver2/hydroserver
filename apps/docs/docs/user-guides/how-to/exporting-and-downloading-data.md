@@ -18,7 +18,7 @@ On the 'Visualize data' page, you can select one or more datastreams in the tabl
 
 **NOTE**: HydroServer exports timestamps for data values in UTC. Users should localize the date/time values as needed for their analysis after downloading the data.
 
-The CSV download file is named with the UUID of the datastream (`datastream_<UUID>.csv`). It is formatted with a descriptive header at the top of the file containing the datastream's metadata. Each header line is prefixed with '#' as a quote character.
+The CSV download file is named with the names of the datastream and its monitoring site (`<datastream name> at <site name>.csv`). It is formatted with a descriptive header at the top of the file containing the datastream's metadata. Each header line is prefixed with '#' as a quote character.
 
 <img src="/data-management-app/downloaded-data-header.png" alt="Downloaded data header" class="img-white-bg">
 

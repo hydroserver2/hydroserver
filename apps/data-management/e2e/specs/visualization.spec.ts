@@ -1178,7 +1178,7 @@ test.describe("visualization", () => {
     await page.getByTestId("download-datastream-csv").click();
     const csvArtifact = await csvDownload;
     expect(csvArtifact.suggestedFilename()).toBe(
-      `datastream_${fixtures.datastreams.public.id}.csv`,
+      `${fixtures.datastreams.public.name} at ${fixtures.monitoringSites.public.name}.csv`,
     );
 
     await page.getByTestId("add-datastream-to-plot").click();

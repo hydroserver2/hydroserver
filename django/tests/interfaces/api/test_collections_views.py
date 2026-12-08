@@ -45,6 +45,7 @@ def test_collection_describes_the_registered_collection(client, collection):
     items_links = [{"href": items_href, "rel": "items", "type": "application/json"}]
     if collection.item_type == "feature":
         items_links.append({"href": f"{items_href}?f=geojson", "rel": "items", "type": "application/geo+json"})
+    items_links.append({"href": f"{items_href}?f=csv", "rel": "items", "type": "text/csv"})
     assert body["links"] == [
         {"href": f"{BASE_URL}{COLLECTIONS_PATH}/{collection.id}", "rel": "self", "type": "application/json"},
         *items_links,

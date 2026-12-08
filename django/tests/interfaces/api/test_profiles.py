@@ -15,7 +15,7 @@ from tests.core.sta.factories import (
     ObservationFactory,
     ResultQualifierFactory,
 )
-from tests.interfaces.api.helpers import links_by_rel, query_params
+from tests.interfaces.api.helpers import links_by_rel, links_with_rel, query_params
 
 pytestmark = pytest.mark.django_db
 
@@ -26,6 +26,7 @@ pytestmark = pytest.mark.django_db
 OBSERVATIONS_PATH = "/api/ogc/collections/observations/items"
 ROW = f"{PROFILE_URI_BASE}/observations/row"
 COLUMN = f"{PROFILE_URI_BASE}/observations/column"
+ANNOTATED = f"{PROFILE_URI_BASE}/csv/annotated"
 OBSERVATION_FIELDS = ["id", "phenomenonTime", "z", "result", "resultQualifiers"]
 
 
@@ -131,13 +132,14 @@ def test_formats_without_profiles_ignore_the_profile_parameter(client):
     assert "profile" not in links_by_rel(response)
 
 
-def test_profiles_apply_to_pages_of_observations_not_one_observation(client):
+def test_page_profiles_are_ignored_on_one_observation(client):
     (observation,) = _observations(_datastream(), 1)
 
     response = client.get(f"{OBSERVATIONS_PATH}/{observation.id}", {"profile": ROW})
 
-    assert response.status_code == 400
-    assert "profile" in response.json()["message"]
+    assert response.status_code == 200
+    assert response.json()["data"]["id"] == str(observation.id)
+    assert "profile" not in links_by_rel(response)
 
 
 def test_page_links_keep_the_profile_and_alternates_drop_it(client):
@@ -149,8 +151,9 @@ def test_page_links_keep_the_profile_and_alternates_drop_it(client):
     links = links_by_rel(response)
     assert query_params(links["next"]["href"])["profile"] == [COLUMN]
     assert query_params(links["self"]["href"])["profile"] == [COLUMN]
-    assert "profile" not in query_params(links["alternate"]["href"])
-    assert query_params(links["alternate"]["href"])["f"] == ["geojson"]
+    alternates = [query_params(link["href"]) for link in links_with_rel(response, "alternate")]
+    assert [alternate["f"] for alternate in alternates] == [["geojson"], ["csv"]]
+    assert all("profile" not in alternate for alternate in alternates)
 
 
 @pytest.mark.parametrize("profile", [ROW, COLUMN])
@@ -288,7 +291,7 @@ def test_an_empty_grouped_page_has_no_groups(client):
     assert links_by_rel(response)["profile"]["href"] == ROW
 
 
-def test_openapi_documents_profile_uris_on_observation_pages(client):
+def test_openapi_documents_profile_uris_on_pages_and_items(client):
     paths = client.get("/api/ogc/openapi.json").json()["paths"]
     observations = next(item for path, item in paths.items() if path.endswith("/observations/items"))
     observation = next(item for path, item in paths.items() if path.endswith("/observations/items/{observation_id}"))
@@ -296,9 +299,10 @@ def test_openapi_documents_profile_uris_on_observation_pages(client):
 
     (profile,) = [param for param in observations["get"]["parameters"] if param["name"] == "profile"]
     assert profile["style"] == "form" and profile["explode"] is False
-    assert profile["schema"]["items"]["enum"] == [ROW, COLUMN]
+    assert profile["schema"]["items"]["enum"] == [ROW, COLUMN, ANNOTATED]
     for operation in (observation["get"], units["get"]):
-        assert "profile" not in {param["name"] for param in operation.get("parameters", [])}
+        (profile,) = [param for param in operation["parameters"] if param["name"] == "profile"]
+        assert profile["schema"]["items"]["enum"] == [ANNOTATED]
 
 
 @pytest.mark.parametrize("profile", [ROW, COLUMN])

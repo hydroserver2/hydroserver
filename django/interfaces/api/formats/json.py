@@ -9,6 +9,7 @@ class JSONFormat(Format):
 
     key = "json"
     media_type = "application/json"
+    description = "JSON response documents."
     conformance = ("http://www.opengis.net/spec/ogcapi-common-1/1.0/conf/json",)
 
     _renderer = ORJSONRenderer()

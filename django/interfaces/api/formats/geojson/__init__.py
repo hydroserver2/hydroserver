@@ -14,6 +14,7 @@ class GeoJSONFormat(Format):
 
     key = "geojson"
     media_type = "application/geo+json"
+    description = "GeoJSON features, with each item's geometry."
     conformance = ("http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/geojson",)
 
     def required_fields(self, collection: CollectionDefinition) -> frozenset[str]:
