@@ -43,10 +43,10 @@ class MonitoringSiteAttributeFields(Schema):
     description: str
     code: str = Field(..., max_length=200)
     type: str = Field(..., max_length=200)
-    elevation_m: Optional[float] = Field(None, ge=-99999, le=99999)
+    elevation_m: Optional[float] = Field(None, ge=-99999, le=99999, title="Elevation (m)")
     elevation_datum: Optional[str] = Field(None, max_length=255)
-    admin_area_1: Optional[str] = Field(None, max_length=200)
-    admin_area_2: Optional[str] = Field(None, max_length=200)
+    admin_area_1: Optional[str] = Field(None, max_length=200, title="State/Province")
+    admin_area_2: Optional[str] = Field(None, max_length=200, title="County/District")
     country: Optional[str] = Field(None, max_length=2)
     data_disclaimer: Optional[str] = None
     is_private: bool
@@ -266,7 +266,7 @@ class MonitoringSitePostBody(BasePostBody, MonitoringSiteFields, NewItemId):
     tags: dict[str, str] = {}
     latitude: Decimal = Field(..., ge=-90, le=90)
     longitude: Decimal = Field(..., ge=-180, le=180)
-    elevation_m: Optional[Decimal] = Field(None, ge=-99999, le=99999)
+    elevation_m: Optional[Decimal] = Field(None, ge=-99999, le=99999, title="Elevation (m)")
 
     _validate_tags = field_validator("tags", mode="after")(reject_empty_tag_keys_and_values)
 
@@ -275,6 +275,6 @@ class MonitoringSitePatchBody(BasePatchBody, MonitoringSiteFields):
     tags: dict[str, str | None] = {}
     latitude: Decimal = Field(..., ge=-90, le=90)
     longitude: Decimal = Field(..., ge=-180, le=180)
-    elevation_m: Optional[Decimal] = Field(None, ge=-99999, le=99999)
+    elevation_m: Optional[Decimal] = Field(None, ge=-99999, le=99999, title="Elevation (m)")
 
     _validate_tags = field_validator("tags", mode="after")(reject_empty_tag_keys_and_values)

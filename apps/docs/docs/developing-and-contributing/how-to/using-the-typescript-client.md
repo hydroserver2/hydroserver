@@ -728,7 +728,7 @@ await hs.datastreams.deleteObservations(datastreamId);
 
 ### Example: Fetch observations as CSV
 
-`fetchCsvBlob` returns the server response without prescribing how an application saves or displays the file.
+`fetchCsvBlob` returns a datastream's observations as one annotated CSV file, joined from every page of the response, without prescribing how an application saves or displays the file.
 
 ```ts
 const csvRes = await hs.datastreams.fetchCsvBlob(

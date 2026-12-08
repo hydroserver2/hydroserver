@@ -118,7 +118,8 @@ def test_collection_links_to_its_items_in_every_format(client):
     assert listed["units"] == response.json()
 
 
-def test_single_format_responses_have_no_alternates(client):
+def test_single_format_responses_have_no_alternates(client, monkeypatch):
+    set_collection_formats(monkeypatch, ("units",), {"json": ()})
     UnitFactory(global_=True)
 
     assert links_with_rel(client.get(UNITS_PATH), "alternate") == []
