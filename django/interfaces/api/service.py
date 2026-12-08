@@ -24,8 +24,6 @@ User = get_user_model()
 
 
 class APIService:
-    SEARCH_CONFIG = "english"
-
     @staticmethod
     def apply_merge_patch(instance: Model, changes: dict) -> None:
         """Apply validated model fields, merging JSON values using RFC 7396.
@@ -291,6 +289,31 @@ class APIService:
 
         return queryset.order_by(*(order_expression(field) for field in sortby_fields))
 
+    @staticmethod
+    def build_search_query(q: str) -> Optional[SearchQuery]:
+        """
+        Builds the full-text query for `q`.
+
+        Commas separate terms, which are ORed. The words of a term match as a phrase:
+        together and in the order given. Each word is a case-insensitive prefix of a
+        word in the text, without stemming, so "level" matches "levels" but "levels"
+        doesn't match "level". Only letters and digits are kept, so punctuation splits
+        words and no tsquery syntax reaches the raw query. Returns None when no term has
+        a word.
+        """
+
+        search_query = None
+        for term in q.split(","):
+            words = re.findall(r"[^\W_]+", term)
+            if not words:
+                continue
+            term_query = SearchQuery(
+                " <-> ".join(f"{word}:*" for word in words), config="simple", search_type="raw"
+            )
+            search_query = term_query if search_query is None else search_query | term_query
+
+        return search_query
+
     @classmethod
     def apply_search(
         cls,
@@ -303,11 +326,9 @@ class APIService:
         """
         Filters a queryset by the `q` full-text search and annotates a `rank` for relevance.
 
-        Commas separate OR terms; words within a term are ANDed. Each word is a
-        case-insensitive prefix, matched both stemmed and unstemmed so stopword prefixes
-        still match (e.g. "a" matches "air"). A query without letters or digits matches
-        nothing. Additional vectors are searched independently so words from unrelated
-        fields cannot combine into a match.
+        See `build_search_query` for how `q` is parsed. A query without letters or digits
+        matches nothing. Additional vectors are searched independently so words from
+        unrelated fields cannot combine into a match.
 
         Returns the queryset and whether search was applied (for `apply_sorting`'s `rank`).
         """
@@ -315,21 +336,9 @@ class APIService:
         if not q or not q.strip():
             return queryset, False
 
-        # Keep only letters and digits so no tsquery syntax reaches the raw query.
-        groups = [re.findall(r"[^\W_]+", group) for group in q.split(",")]
-        groups = [words for words in groups if words]
-        if not groups:
+        search_query = cls.build_search_query(q)
+        if search_query is None:
             return queryset.none(), False
-
-        search_query = None
-        for words in groups:
-            group_query = None
-            for word in words:
-                word_query = SearchQuery(
-                    f"{word}:*", config=cls.SEARCH_CONFIG, search_type="raw"
-                ) | SearchQuery(f"{word}:*", config="simple", search_type="raw")
-                group_query = word_query if group_query is None else group_query & word_query
-            search_query = group_query if search_query is None else search_query | group_query
 
         matches = Q(**{field: search_query})
         ranks = [SearchRank(F(field), search_query)]

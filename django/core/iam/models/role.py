@@ -1,5 +1,7 @@
 import uuid
 
+from django.contrib.postgres.indexes import GinIndex
+from django.contrib.postgres.search import SearchVectorField
 from django.db import models
 from django.db.models import Q
 
@@ -12,6 +14,7 @@ class Role(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)
     name = models.CharField(max_length=255)
     description = models.TextField(null=True, blank=True)
+    search_vector = SearchVectorField(null=True, editable=False)
 
     workspace = models.ForeignKey(
         Workspace,
@@ -33,6 +36,9 @@ class Role(models.Model):
                 condition=Q(workspace__isnull=False),
                 name="unique_workspace_role_name",
             ),
+        ]
+        indexes = [
+            GinIndex(fields=["search_vector"], name="iam_role_search_gin"),
         ]
 
     def __str__(self):

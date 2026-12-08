@@ -171,14 +171,37 @@ def test_get_result_qualifiers_q_matches_word_prefixes(client):
         ("Na", ["Name 1"]),
         ("name 1", ["Name 1"]),
         ("nam,zzz", ["Name 1"]),
-        # "a" is an English stopword, but still matches as a prefix while typing.
+        # Single letters match as prefixes while typing.
         ("a", ["Air temperatures"]),
-        # Full words still match their stems ("temperature" -> "temperatur").
+        # A full word matches the longer words it starts, but there is no stemming, and
+        # words match only from their start.
         ("temperature", ["Air temperatures"]),
+        ("names", []),
+        ("roundwater", []),
     ]:
         response = client.get(RESULT_QUALIFIERS_URL, {"q": q})
         assert response.status_code == 200
         assert [item["name"] for item in response.json()["data"]] == expected, q
+
+
+def test_get_result_qualifiers_q_matches_phrases(client):
+    for name in ["Water Level", "Water levels", "Level of Water", "Level in Water",
+                 "Water temperature and level", "Ocean salinity"]:
+        ResultQualifierFactory(global_=True, name=name, description="")
+
+    for q, expected in [
+        # Words match as a phrase: together and in order.
+        ("water level", {"Water Level", "Water levels"}),
+        ("level of water", {"Level of Water"}),
+        ("wat lev", {"Water Level", "Water levels"}),
+        # Punctuation between words counts as a space.
+        ("water-level", {"Water Level", "Water levels"}),
+        # Commas separate terms, which are ORed.
+        ("ocean,water level", {"Ocean salinity", "Water Level", "Water levels"}),
+    ]:
+        response = client.get(RESULT_QUALIFIERS_URL, {"q": q})
+        assert response.status_code == 200
+        assert {item["name"] for item in response.json()["data"]} == expected, q
 
 
 def test_get_result_qualifiers_q_ignores_search_syntax(client):
