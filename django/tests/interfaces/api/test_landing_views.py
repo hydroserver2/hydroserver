@@ -24,6 +24,8 @@ FEATURES_GEOJSON = "http://www.opengis.net/spec/ogcapi-features-1/1.0/conf/geojs
 COMMON_PROFILE_PARAMETER = "http://www.opengis.net/spec/ogcapi-common-3/1.0/conf/profile-parameter"
 FEATURES_PROPERTIES = "http://www.opengis.net/spec/ogcapi-features-6/1.0/conf/properties"
 FEATURES_PROPERTIES_FEATURES = "http://www.opengis.net/spec/ogcapi-features-6/1.0/conf/properties-features"
+FEATURES_TEXT_SEARCH = "http://www.opengis.net/spec/ogcapi-features-9/1.0/conf/text-search"
+FEATURES_FEATURES_TEXT_SEARCH = "http://www.opengis.net/spec/ogcapi-features-9/1.0/conf/features-text-search"
 
 
 def test_landing_page_describes_the_api(client):
@@ -73,6 +75,8 @@ def test_conformance_declares_the_implemented_classes(client):
             COMMON_PROFILE_PARAMETER,
             FEATURES_PROPERTIES,
             FEATURES_PROPERTIES_FEATURES,
+            FEATURES_TEXT_SEARCH,
+            FEATURES_FEATURES_TEXT_SEARCH,
         ]
     }
 

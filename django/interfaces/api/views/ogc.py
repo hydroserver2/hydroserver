@@ -71,6 +71,11 @@ PROPERTY_SELECTION_CONFORMANCE_CLASSES = (
     "http://www.opengis.net/spec/ogcapi-features-6/1.0/conf/properties-features",
 )
 
+TEXT_SEARCH_CONFORMANCE_CLASSES = (
+    "http://www.opengis.net/spec/ogcapi-features-9/1.0/conf/text-search",
+    "http://www.opengis.net/spec/ogcapi-features-9/1.0/conf/features-text-search",
+)
+
 ogc_router = Router(tags=["Collections"])
 
 
@@ -142,6 +147,7 @@ def get_conformance(request: HydroServerHttpRequest):
         *formats_conformance(COLLECTIONS),
         *profiles_conformance(COLLECTIONS),
         *PROPERTY_SELECTION_CONFORMANCE_CLASSES,
+        *TEXT_SEARCH_CONFORMANCE_CLASSES,
     ]
 
     return 200, ConformanceResponse(conforms_to=conforms_to)
