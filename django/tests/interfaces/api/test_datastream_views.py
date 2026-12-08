@@ -193,26 +193,30 @@ def test_get_datastreams_q_matches_tag_value(client):
 
 @pytest.mark.parametrize(
     "q",
-    ["Optical Probe", "Dissolved Oxygen", "Provisional Review", "milligrams per liter"],
+    [
+        "Optical Probe", "Dissolved Oxygen", "Provisional Review", "milligrams per liter",
+        # Related records match on every searched field, not only the name.
+        "optode",
+    ],
 )
-def test_get_site_datastreams_q_matches_related_metadata_names(client, q):
+def test_get_datastreams_q_matches_related_metadata(client, q):
     site = MonitoringSiteFactory()
     match = DatastreamFactory(
         monitoring_site=site,
-        method=MethodFactory(workspace=site.workspace, name="Optical Probe"),
+        method=MethodFactory(workspace=site.workspace, name="Optical Probe", code="OPTODE-4"),
         observed_property=ObservedPropertyFactory(workspace=site.workspace, name="Dissolved Oxygen"),
         processing_level=ProcessingLevelFactory(workspace=site.workspace, name="Provisional Review"),
         unit=UnitFactory(workspace=site.workspace, name="Milligrams per liter"),
     )
     DatastreamFactory(monitoring_site=site)
 
-    response = client.get(DATASTREAMS_URL, {"monitoringSiteId": site.id, "q": q})
+    response = client.get(DATASTREAMS_URL, {"q": q})
 
     assert response.status_code == 200
     assert [row["id"] for row in response.json()["data"]] == [str(match.id)]
 
 
-def test_get_site_datastreams_q_matches_renamed_metadata_before_paging(client):
+def test_get_datastreams_q_matches_renamed_metadata_before_paging(client):
     site = MonitoringSiteFactory()
     method = MethodFactory(workspace=site.workspace, name="Optical Probe")
     DatastreamFactory(monitoring_site=site, method=method, name="A Lake Sensor", private=True)
@@ -224,14 +228,28 @@ def test_get_site_datastreams_q_matches_renamed_metadata_before_paging(client):
 
     response = client.get(
         DATASTREAMS_URL,
-        {"monitoringSiteId": site.id, "q": "fluoresc probe,unmatched", "sortby": "name",
-         "offset": 1, "limit": 1},
+        {"q": "fluoresc probe,unmatched", "sortby": "name", "offset": 1, "limit": 1},
     )
 
     assert response.status_code == 200
     body = response.json()
     assert body["meta"]["numberMatched"] == 2
     assert [row["id"] for row in body["data"]] == [str(match.id)]
+
+
+def test_get_datastreams_q_sorts_direct_matches_before_related_matches(client):
+    site = MonitoringSiteFactory()
+    related_match = DatastreamFactory(
+        monitoring_site=site, method=MethodFactory(workspace=site.workspace, name="Optical Probe")
+    )
+    direct_match = DatastreamFactory(monitoring_site=site, name="Optical Probe Buoy")
+
+    response = client.get(DATASTREAMS_URL, {"q": "optical probe"})
+
+    assert response.status_code == 200
+    assert [row["id"] for row in response.json()["data"]] == [
+        str(direct_match.id), str(related_match.id),
+    ]
 
 
 # --- create_datastream ---------------------------------------------------------------

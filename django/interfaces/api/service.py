@@ -10,7 +10,6 @@ from django.contrib.postgres.search import SearchQuery, SearchRank
 from django.core.exceptions import EmptyResultSet, FieldDoesNotExist
 from django.db import connection
 from django.db.models import QuerySet, Model, JSONField, Q, F, Exists, OuterRef
-from django.db.models.functions import Greatest
 
 from core.iam.models import Workspace, ServiceAccount
 from core.iam.permissions.anonymous import AnonymousPrincipal
@@ -321,14 +320,13 @@ class APIService:
         q: Optional[str],
         field: str = "search_vector",
         *,
-        additional_fields: tuple[str, ...] = (),
+        related: tuple[tuple[str, type[Model]], ...] = (),
     ) -> tuple[QuerySet, bool]:
         """
-        Filters a queryset by the `q` full-text search and annotates a `rank` for relevance.
+        Filters a queryset by `q` (see `build_search_query`) and annotates a `rank`.
 
-        See `build_search_query` for how `q` is parsed. A query without letters or digits
-        matches nothing. Additional vectors are searched independently so words from
-        unrelated fields cannot combine into a match.
+        `related` lists (foreign key, model) pairs whose search vectors also match. Only
+        the queryset's own vector is ranked, so related-only matches sort last.
 
         Returns the queryset and whether search was applied (for `apply_sorting`'s `rank`).
         """
@@ -341,12 +339,11 @@ class APIService:
             return queryset.none(), False
 
         matches = Q(**{field: search_query})
-        ranks = [SearchRank(F(field), search_query)]
-        for additional_field in additional_fields:
-            matches |= Q(**{additional_field: search_query})
-            ranks.append(SearchRank(F(additional_field), search_query))
-        rank = Greatest(*ranks) if additional_fields else ranks[0]
-        queryset = queryset.annotate(rank=rank).filter(matches)
+        for relation, model in related:
+            matches |= Q(**{
+                f"{relation}_id__in": model.objects.filter(search_vector=search_query).values("id")
+            })
+        queryset = queryset.annotate(rank=SearchRank(F(field), search_query)).filter(matches)
 
         return queryset, True
 
