@@ -833,6 +833,7 @@ onMounted(loadFallbackData)
 }
 .filter-count {
   min-width: var(--hs-space-16);
+  margin-inline-start: var(--hs-space-2);
   padding-inline: var(--hs-space-4);
   color: rgb(var(--v-theme-on-primary));
   font-size: var(--hs-font-2xs);

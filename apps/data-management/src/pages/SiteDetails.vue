@@ -8,12 +8,16 @@
         cols="12"
         class="d-flex align-center flex-wrap justify-space-between gap-2 max-[600px]:flex-col max-[600px]:items-start"
       >
-        <h1 class="hs-heading ma-0">{{ monitoringSite.name }}</h1>
+        <h1 class="site-details-title hs-heading ma-0">
+          {{ monitoringSite.name }}
+        </h1>
 
         <div
           class="flex items-center flex-wrap gap-2 max-[600px]:w-full max-[600px]:flex-col max-[600px]:items-stretch"
         >
-          <HydroShareArchivalButton v-if="canEditMonitoringSite && hydroShareConnected" />
+          <HydroShareArchivalButton
+            v-if="canEditMonitoringSite && hydroShareConnected"
+          />
 
           <v-btn
             v-if="canEditMonitoringSite"
@@ -72,7 +76,10 @@
 
           <v-btn
             v-if="
-              hasPermission(PermissionResource.MonitoringSite, PermissionAction.Delete)
+              hasPermission(
+                PermissionResource.MonitoringSite,
+                PermissionAction.Delete
+              )
             "
             color="red-darken-3"
             data-testid="delete-site-button"
@@ -82,7 +89,11 @@
           </v-btn>
         </div>
 
-        <v-dialog v-model="isDeleteModalOpen" v-if="monitoringSite" width="40rem">
+        <v-dialog
+          v-model="isDeleteModalOpen"
+          v-if="monitoringSite"
+          width="40rem"
+        >
           <SiteDeleteModal
             :monitoringSite="monitoringSite"
             @switch-to-access-control="switchToAccessControlModal"
@@ -107,128 +118,247 @@
       </v-col>
     </v-row>
 
-    <div class="site-details-content flex flex-col gap-2">
-      <v-row v-if="monitoringSite">
-        <v-col>
-          <div class="w-full">
-            <div class="h-88 w-full max-[960px]:h-72">
-              <OpenLayersMap
-                :monitoringSites="[monitoringSite]"
-                startInSatellite
-                class="h-full w-full"
-              >
-                <template #overlay>
-                  <v-card
-                    v-if="!isMobile"
-                    class="mb-2 ml-2 max-w-[18rem] bg-white/95 px-3 py-2"
-                    elevation="4"
-                  >
-                    <div class="hs-text-sm font-weight-medium mb-2">
-                      Location
-                    </div>
-                    <div class="grid gap-1">
-                      <div
-                        v-for="detail in locationDetails"
-                        :key="detail.label"
-                        class="flex flex-col"
-                      >
-                        <span class="hs-text-2xs text-medium-emphasis">
-                          {{ detail.label }}
-                        </span>
-                        <span class="hs-text-sm">{{ detail.value }}</span>
-                      </div>
-                    </div>
-                  </v-card>
-                </template>
-              </OpenLayersMap>
-            </div>
-            <v-card
-              v-if="isMobile"
-              class="mt-3 w-full bg-white/95 px-3 py-2"
-              elevation="4"
+    <div class="site-details-body">
+      <div v-if="monitoringSite" class="site-details-layout">
+        <section class="site-details-map" aria-label="Site location">
+          <div class="h-80 w-full max-[960px]:h-72">
+            <OpenLayersMap
+              :monitoringSites="[monitoringSite]"
+              startInSatellite
+              class="h-full w-full"
             >
-              <div class="hs-text-sm font-weight-medium mb-2">Location</div>
-              <div class="grid gap-1">
-                <div
-                  v-for="detail in locationDetails"
-                  :key="detail.label"
-                  class="flex flex-col"
+              <template #overlay>
+                <v-card
+                  v-if="!isMobile"
+                  class="mb-2 ml-2 max-w-[18rem] bg-white/95 px-3 py-2"
+                  elevation="4"
                 >
-                  <span class="hs-text-2xs text-medium-emphasis">
-                    {{ detail.label }}
-                  </span>
-                  <span class="hs-text-sm">{{ detail.value }}</span>
-                </div>
-              </div>
-            </v-card>
+                  <div class="hs-text-sm font-weight-medium mb-2">Location</div>
+                  <div class="grid gap-1">
+                    <div
+                      v-for="detail in locationDetails"
+                      :key="detail.label"
+                      class="flex flex-col"
+                    >
+                      <span class="hs-text-2xs text-medium-emphasis">
+                        {{ detail.label }}
+                      </span>
+                      <span class="hs-text-sm">{{ detail.value }}</span>
+                    </div>
+                  </div>
+                </v-card>
+              </template>
+            </OpenLayersMap>
           </div>
-        </v-col>
-      </v-row>
-
-      <v-row class="mb-0">
-        <v-col cols="12" md="8">
-          <SiteDetailsTable :rating-curve-count="ratingCurveCount" />
-        </v-col>
-
-        <v-col cols="12" md="4">
-          <div class="d-flex align-center justify-space-between mb-2">
-            <h5 class="hs-text-md mb-0">Site photos</h5>
-            <span v-if="hasPhotos" class="hs-text-2xs text-medium-emphasis">
-              {{ photos?.length }} photos
-            </span>
-          </div>
-          <div
-            v-if="hasPhotos"
-            class="grid grid-cols-[repeat(auto-fill,minmax(90px,1fr))] gap-2 min-[961px]:grid-cols-[repeat(auto-fit,85px)] min-[961px]:justify-start min-[961px]:max-h-48 min-[961px]:overflow-hidden"
-          >
-            <button
-              v-for="(photo, index) in visiblePhotos"
-              :key="photo.id"
-              class="relative block aspect-square cursor-pointer appearance-none overflow-hidden rounded-lg border border-black/10 bg-transparent p-0"
-              type="button"
-              @click="openPhoto(photo)"
-            >
-              <v-img :src="photo.link" cover class="h-full w-full" />
+          <div v-if="isMobile" class="px-3 py-2">
+            <div class="hs-text-sm font-weight-medium mb-2">Location</div>
+            <div class="grid gap-1">
               <div
-                v-if="index === visiblePhotos.length - 1 && extraPhotoCount > 0"
-                class="absolute inset-0 flex items-center justify-center bg-black/55 hs-subheading text-white"
+                v-for="detail in locationDetails"
+                :key="detail.label"
+                class="flex flex-col"
               >
-                +{{ extraPhotoCount }}
+                <span class="hs-text-2xs text-medium-emphasis">
+                  {{ detail.label }}
+                </span>
+                <span class="hs-text-sm">{{ detail.value }}</span>
               </div>
-            </button>
+            </div>
           </div>
-          <div v-else-if="loading" class="text-center">
-            <p>
-              Your photos are being uploaded. They will appear once the upload
-              is complete.
-            </p>
-            <v-progress-circular indeterminate color="primary" />
-          </div>
-          <div v-else class="text-medium-emphasis">
-            <small>No photos added yet.</small>
-          </div>
-        </v-col>
-      </v-row>
+        </section>
 
-      <DatastreamTable
-        v-if="monitoringSite && workspace"
-        :workspace="workspace"
-        :target-datastream-id="targetDatastreamId"
-      />
+        <aside class="site-details-aside" aria-label="About this site">
+          <SitePhotoCarousel
+            :photo="galleryPhoto"
+            :index="galleryIndex"
+            :total="galleryTotal"
+            @open="openGalleryPhoto"
+            @previous="stepPhotos(gallery, -1)"
+            @next="stepPhotos(gallery, 1)"
+            @view-all="showAllPhotos"
+          />
+
+          <v-card class="site-details-card" flat>
+            <h2 class="site-details-card__title hs-text-md">
+              Site information
+            </h2>
+            <dl class="site-details-facts hs-text-sm" data-testid="site-facts">
+              <div
+                class="site-details-facts__row site-details-facts__row--stacked"
+              >
+                <dt>Site UUID</dt>
+                <dd class="site-details-facts__uuid">
+                  <span class="hs-font-data">{{ monitoringSite.id }}</span>
+                  <HsCopyButton
+                    :value="monitoringSite.id"
+                    :label="monitoringSite.name"
+                    data-testid="copy-site-id"
+                    @copied="Snackbar.success('Site UUID copied to clipboard')"
+                    @error="Snackbar.error('Failed to copy site UUID')"
+                  />
+                </dd>
+              </div>
+              <div v-if="monitoringSite.code" class="site-details-facts__row">
+                <dt>Site code</dt>
+                <dd class="hs-font-data">{{ monitoringSite.code }}</dd>
+              </div>
+              <div v-if="monitoringSite.type" class="site-details-facts__row">
+                <dt>Site type</dt>
+                <dd>{{ monitoringSite.type }}</dd>
+              </div>
+              <div class="site-details-facts__row">
+                <dt>Privacy</dt>
+                <dd>
+                  <v-chip
+                    size="small"
+                    variant="tonal"
+                    :color="monitoringSite.isPrivate ? 'error' : 'success'"
+                    :prepend-icon="
+                      monitoringSite.isPrivate ? mdiLock : mdiLockOpenVariant
+                    "
+                    data-testid="site-privacy-chip"
+                  >
+                    {{ monitoringSite.isPrivate ? 'Private' : 'Public' }}
+                  </v-chip>
+                </dd>
+              </div>
+            </dl>
+            <SiteDescription :text="monitoringSite.description" />
+          </v-card>
+
+          <!-- Was above the datastream list; kept in the same warning color. -->
+          <v-card
+            v-if="monitoringSite.dataDisclaimer"
+            class="site-details-card"
+            flat
+            data-testid="site-data-disclaimer"
+          >
+            <h2 class="site-details-card__title hs-text-md">Data disclaimer</h2>
+            <p class="site-details-disclaimer hs-text-md">
+              {{ monitoringSite.dataDisclaimer }}
+            </p>
+          </v-card>
+
+          <SiteTagList
+            class="site-details-tags"
+            :tags="monitoringSite.tags"
+            :can-edit="canEditMonitoringSite"
+            :monitoring-site-id="monitoringSite.id"
+            :workspace-id="monitoringSite.workspaceId"
+            @updated="onTagsUpdated"
+          />
+        </aside>
+
+        <v-card class="site-details-tabs" flat>
+          <v-tabs
+            v-model="activeTab"
+            color="primary"
+            density="comfortable"
+            show-arrows
+            class="site-details-tabs__bar"
+          >
+            <v-tab value="datastreams" data-testid="site-tab-datastreams">
+              Datastreams
+              <v-chip
+                v-if="datastreamCount !== null"
+                size="x-small"
+                variant="tonal"
+                class="ml-2"
+              >
+                {{ datastreamCount }}
+              </v-chip>
+            </v-tab>
+            <v-tab
+              value="linked-resources"
+              data-testid="site-tab-linked-resources"
+            >
+              Linked resources
+              <v-chip
+                v-if="linkedResourceCount !== null"
+                size="x-small"
+                variant="tonal"
+                class="ml-2"
+              >
+                {{ linkedResourceCount }}
+              </v-chip>
+            </v-tab>
+            <v-tab value="rating-curves" data-testid="site-tab-rating-curves">
+              Rating curves
+              <v-chip
+                v-if="ratingCurveCount !== null"
+                size="x-small"
+                variant="tonal"
+                class="ml-2"
+              >
+                {{ ratingCurveCount }}
+              </v-chip>
+            </v-tab>
+          </v-tabs>
+
+          <v-window v-model="activeTab" :touch="false">
+            <v-window-item
+              value="datastreams"
+              :transition="false"
+              :reverse-transition="false"
+            >
+              <div class="site-details-tabs__panel">
+                <DatastreamTable
+                  v-if="workspace"
+                  :workspace="workspace"
+                  :target-datastream-id="targetDatastreamId"
+                  @datastream-count="datastreamCount = $event"
+                />
+              </div>
+            </v-window-item>
+            <v-window-item
+              value="linked-resources"
+              :transition="false"
+              :reverse-transition="false"
+            >
+              <div class="site-details-tabs__panel">
+                <SiteLinkedResourcesPanel
+                  :monitoring-site-id="monitoringSiteId"
+                  :can-edit="canEditMonitoringSite"
+                  :active="activeTab === 'linked-resources'"
+                  :show-photos-request="showPhotosRequest"
+                  @changed="refreshResourceSummary"
+                  @open-photo="openTablePhoto"
+                />
+              </div>
+            </v-window-item>
+            <v-window-item
+              value="rating-curves"
+              :transition="false"
+              :reverse-transition="false"
+            >
+              <div class="site-details-tabs__panel">
+                <RatingCurveTable
+                  :monitoring-site-id="monitoringSiteId"
+                  :workspace-id="monitoringSite.workspaceId"
+                  :can-edit="canEditMonitoringSite"
+                  @rating-curves-changed="ratingCurveCount = $event.length"
+                />
+              </div>
+            </v-window-item>
+          </v-window>
+        </v-card>
+      </div>
     </div>
 
     <v-dialog v-model="isPhotoViewerOpen" width="60rem">
-      <v-card v-if="selectedPhoto">
+      <v-card v-if="viewerPhoto">
         <div
           class="flex h-[32rem] w-full items-center justify-center bg-slate-900/90 max-[960px]:h-[24rem] max-[600px]:h-[18rem]"
         >
-          <v-img :src="selectedPhoto.link" contain class="h-full w-full" />
+          <v-img :src="viewerPhoto.link" contain class="h-full w-full" />
         </div>
         <v-card-text
-          v-if="selectedPhoto.name"
-          class="hs-text-2xs text-medium-emphasis"
+          class="hs-text-2xs text-medium-emphasis d-flex justify-space-between ga-4"
         >
-          {{ selectedPhoto.name }}
+          <span>{{ viewerPhoto.name }}</span>
+          <span v-if="viewerTotal" class="flex-shrink-0">
+            {{ viewerIndex + 1 }} of {{ viewerTotal }}
+          </span>
         </v-card-text>
         <v-card-actions
           class="flex flex-wrap items-center justify-center gap-2 px-4 pb-3 pt-1"
@@ -236,16 +366,16 @@
           <v-btn
             variant="outlined"
             :prepend-icon="mdiChevronLeft"
-            :disabled="!hasMultiplePhotos"
-            @click="showPrevPhoto"
+            :disabled="viewerTotal < 2"
+            @click="stepPhotos(viewer, -1)"
           >
             Previous
           </v-btn>
           <v-btn
             variant="outlined"
             :append-icon="mdiChevronRight"
-            :disabled="!hasMultiplePhotos"
-            @click="showNextPhoto"
+            :disabled="viewerTotal < 2"
+            @click="stepPhotos(viewer, 1)"
           >
             Next
           </v-btn>
@@ -266,25 +396,33 @@
 <script setup lang="ts">
 import { onMounted, computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { usePhotosStore } from '@/store/photos'
 import { useMonitoringSiteStore } from '@/store/monitoringSite'
-import { useTagStore } from '@/store/tags'
 import { storeToRefs } from 'pinia'
 import hs, {
   PermissionAction,
   PermissionResource,
   Workspace,
   LinkedResource,
+  type MonitoringSite,
 } from '@hydroserver/client'
 import router from '@/router/router'
 import OpenLayersMap from '@/components/Maps/OpenLayersMap.vue'
 import SiteForm from '@/components/Site/SiteForm.vue'
 import SiteAccessControl from '@/components/Site/SiteAccessControl.vue'
 import DatastreamTable from '@/components/Datastream/DatastreamTable.vue'
-import SiteDetailsTable from '@/components/Site/SiteDetailsTable.vue'
 import SiteDeleteModal from '@/components/Site/SiteDeleteModal.vue'
-import { HsFullScreenLoader as FullScreenLoader } from '@hydroserver/design-system/vue'
+import SitePhotoCarousel from '@/components/Site/SitePhotoCarousel.vue'
+import SiteLinkedResourcesPanel from '@/components/Site/SiteLinkedResourcesPanel.vue'
+import SiteTagList from '@/components/Site/SiteTagList.vue'
+import SiteDescription from '@/components/Site/SiteDescription.vue'
+import RatingCurveTable from '@/components/Orchestration/data-products/RatingCurveTable.vue'
+import {
+  HsCopyButton,
+  HsFullScreenLoader as FullScreenLoader,
+} from '@hydroserver/design-system/vue'
+import { Snackbar } from '@/utils/notifications'
 import { useWorkspacePermissions } from '@/composables/useWorkspacePermissions'
+import { usePhotoPager } from '@/composables/usePhotoPager'
 import { useHydroShare } from '@/composables/useHydroShare'
 import { useHydroShareStore } from '@/store/hydroShare'
 import HydroShareArchivalButton from '@/components/HydroShare/HydroShareArchivalButton.vue'
@@ -296,6 +434,8 @@ import {
   mdiChevronDown,
   mdiCogSyncOutline,
   mdiLanguagePython,
+  mdiLock,
+  mdiLockOpenVariant,
 } from '@mdi/js'
 import { useDisplay } from 'vuetify/lib/framework.mjs'
 
@@ -306,7 +446,32 @@ const route = useRoute()
 const monitoringSiteId = route.params.id.toString()
 const targetDatastreamId = computed(() => {
   const param = route.query.datastream
-  return Array.isArray(param) ? param[0] ?? '' : `${param ?? ''}`
+  return Array.isArray(param) ? (param[0] ?? '') : `${param ?? ''}`
+})
+
+const siteTabs = ['datastreams', 'linked-resources', 'rating-curves'] as const
+type SiteTab = (typeof siteTabs)[number]
+
+// The selected tab lives in the URL (?tab=linked-resources) so views can be
+// linked. Switching tabs replaces the URL rather than adding history, so Back
+// leaves the page. Old ?tab=photos links still work, and a ?datastream= deep
+// link always opens Datastreams.
+const activeTab = computed<SiteTab>({
+  get() {
+    if (targetDatastreamId.value) return 'datastreams'
+    const param = route.query.tab
+    const value = Array.isArray(param) ? param[0] : param
+    if (value === 'photos') return 'linked-resources'
+    return siteTabs.includes(value as SiteTab)
+      ? (value as SiteTab)
+      : 'datastreams'
+  },
+  set(tab) {
+    const { tab: _currentTab, datastream: _datastream, ...query } = route.query
+    void router.replace({
+      query: tab === 'datastreams' ? query : { ...query, tab },
+    })
+  },
 })
 const orchestrationIngestionRoute = computed(() => ({
   name: 'OrchestrationView',
@@ -316,44 +481,54 @@ const orchestrationIngestionRoute = computed(() => ({
     site_id: monitoringSiteId,
   },
 }))
-const { photos, loading } = storeToRefs(usePhotosStore())
+const linkedResourceCount = ref<number | null>(null)
+
+type LinkedResourceQuery = NonNullable<
+  Parameters<typeof hs.monitoringSites.getLinkedResources>[1]
+>
+const galleryQuery: LinkedResourceQuery = { type: ['Photo'], sortby: ['name'] }
+const fetchPhoto = (
+  query: LinkedResourceQuery,
+  page: { offset: number; limit: number }
+) =>
+  hs.monitoringSites.getLinkedResources(monitoringSiteId, { ...query, ...page })
+const gallery = usePhotoPager(fetchPhoto, galleryQuery)
+const viewer = usePhotoPager(fetchPhoto, galleryQuery)
+const {
+  photo: galleryPhoto,
+  index: galleryIndex,
+  total: galleryTotal,
+} = gallery
+const { photo: viewerPhoto, index: viewerIndex, total: viewerTotal } = viewer
+
+const showPhotosRequest = ref(0)
+let resourceSummaryRequest = 0
 const workspace = ref<Workspace>()
 
-const { isConnectionEnabled: hydroShareEnabled, isConnected: hydroShareConnected } =
-  useHydroShare()
+const {
+  isConnectionEnabled: hydroShareEnabled,
+  isConnected: hydroShareConnected,
+} = useHydroShare()
 const { hydroShareArchive } = storeToRefs(useHydroShareStore())
 
 const { hasPermission } = useWorkspacePermissions(workspace)
 const loaded = ref(false)
 const authorized = ref(true)
 const { monitoringSite } = storeToRefs(useMonitoringSiteStore())
-const { tags } = storeToRefs(useTagStore())
 const { xs } = useDisplay()
 const isMobile = computed(() => xs.value)
 const canEditMonitoringSite = computed(() =>
   hasPermission(PermissionResource.MonitoringSite, PermissionAction.Edit)
 )
 
-const hasPhotos = computed(() => !loading.value && photos.value?.length > 0)
-const maxPhotoThumbnails = 6
-const visiblePhotos = computed(() =>
-  photos.value ? photos.value.slice(0, maxPhotoThumbnails) : []
-)
-const extraPhotoCount = computed(() =>
-  Math.max(0, (photos.value?.length ?? 0) - maxPhotoThumbnails)
-)
-
 const isRegisterModalOpen = ref(false)
 const isDeleteModalOpen = ref(false)
 const isAccessControlModalOpen = ref(false)
-const ratingCurveCount = ref(0)
-const selectedPhotoIndex = ref<number | null>(null)
+// Fetched on load so the tab chip shows on every tab; DatastreamTable keeps it
+// current as datastreams are added or removed. null hides the chip until known.
+const datastreamCount = ref<number | null>(null)
+const ratingCurveCount = ref<number | null>(null)
 const isPhotoViewerOpen = ref(false)
-const hasMultiplePhotos = computed(() => (photos.value?.length ?? 0) > 1)
-const selectedPhoto = computed(() => {
-  if (selectedPhotoIndex.value === null) return null
-  return photos.value?.[selectedPhotoIndex.value] ?? null
-})
 
 const locationDetails = computed(() => {
   const location = monitoringSite.value
@@ -388,43 +563,78 @@ function switchToAccessControlModal() {
   isAccessControlModalOpen.value = true
 }
 
-async function loadMonitoringSitePhotos() {
-  const res = await hs.monitoringSites.getLinkedResources(monitoringSiteId)
-  if (!res.ok || !Array.isArray(res.data)) return
+async function refreshResourceSummary(photosChanged = true) {
+  if (photosChanged) void gallery.refresh()
+  const request = ++resourceSummaryRequest
+  const res = await hs.monitoringSites
+    .getLinkedResources(monitoringSiteId, { limit: 0 })
+    .catch(() => null)
+  const count = res?.ok ? res.meta?.numberMatched : undefined
+  if (request === resourceSummaryRequest && typeof count === 'number')
+    linkedResourceCount.value = count
+}
 
-  photos.value = res.data.filter(
-    (linkedResource: LinkedResource) => linkedResource.type === 'Photo'
-  )
+function showAllPhotos() {
+  showPhotosRequest.value++
+  activeTab.value = 'linked-resources'
+}
+
+// limit=0 asks only for the total (meta.numberMatched), not the rows.
+async function loadDatastreamCount() {
+  const res = await hs.datastreams.list({
+    monitoringSiteId: [monitoringSiteId],
+    limit: 0,
+  })
+  const count = res.ok ? res.meta?.numberMatched : undefined
+  // The table may have reported first; its count is just as current.
+  if (typeof count === 'number' && datastreamCount.value === null) {
+    datastreamCount.value = count
+  }
 }
 
 async function loadRatingCurveCount() {
-  const items = await hs.ratingCurves.listItemsForMonitoringSite(monitoringSiteId)
-  ratingCurveCount.value = items.length
+  const res = await hs.ratingCurves.listForMonitoringSite(monitoringSiteId, {
+    limit: 0,
+  })
+  const count = res.ok ? res.meta?.numberMatched : undefined
+  if (typeof count === 'number' && ratingCurveCount.value === null) {
+    ratingCurveCount.value = count
+  }
+}
+
+// Each tag saves on its own; keep the rest of the loaded site as it is.
+function onTagsUpdated(updated: MonitoringSite) {
+  if (monitoringSite.value) monitoringSite.value.tags = updated.tags ?? {}
 }
 
 function onSiteFormClosed() {
   isRegisterModalOpen.value = false
-  void loadMonitoringSitePhotos()
-  void loadRatingCurveCount()
 }
 
-function openPhoto(photo: LinkedResource) {
-  const index = photos.value?.findIndex((p) => p.id === photo.id) ?? -1
-  if (index < 0) return
-  selectedPhotoIndex.value = index
+async function stepPhotos(pager: typeof gallery, delta: number) {
+  await pager.step(delta)
+  if (pager.error.value) Snackbar.error('Unable to load photo.')
+}
+
+function openGalleryPhoto() {
+  if (!gallery.photo.value) return
+  void viewer.open(
+    galleryQuery,
+    gallery.index.value,
+    gallery.photo.value,
+    gallery.total.value
+  )
   isPhotoViewerOpen.value = true
 }
 
-function showPrevPhoto() {
-  if (!photos.value?.length || selectedPhotoIndex.value === null) return
-  const total = photos.value.length
-  selectedPhotoIndex.value = (selectedPhotoIndex.value - 1 + total) % total
-}
-
-function showNextPhoto() {
-  if (!photos.value?.length || selectedPhotoIndex.value === null) return
-  const total = photos.value.length
-  selectedPhotoIndex.value = (selectedPhotoIndex.value + 1) % total
+function openTablePhoto(
+  photo: LinkedResource,
+  position: number,
+  query: LinkedResourceQuery,
+  count?: number
+) {
+  void viewer.open(query, position, photo, count)
+  isPhotoViewerOpen.value = true
 }
 
 function formatCoordinate(value?: number | string | null) {
@@ -448,16 +658,37 @@ async function onDeleteMonitoringSite() {
 }
 
 onMounted(async () => {
-  photos.value = []
-  void loadMonitoringSitePhotos().catch((error) =>
-    console.error('Error fetching photos from DB', error)
-  )
   void loadRatingCurveCount().catch((error) =>
     console.error('Error fetching rating curves from DB', error)
   )
+  void refreshResourceSummary()
+  // The Datastreams tab reports its own count with its first page.
+  if (activeTab.value !== 'datastreams')
+    void loadDatastreamCount().catch((error) =>
+      console.error('Error fetching datastream count', error)
+    )
 
   const monitoringSiteResponse = await hs.monitoringSites
-    .getItem(monitoringSiteId)
+    .getItem(monitoringSiteId, {
+      properties: [
+        'id',
+        'workspaceId',
+        'name',
+        'description',
+        'type',
+        'code',
+        'tags',
+        'latitude',
+        'longitude',
+        'elevationM',
+        'elevationDatum',
+        'adminArea1',
+        'adminArea2',
+        'country',
+        'isPrivate',
+        'dataDisclaimer',
+      ].join(','),
+    })
     .catch((error: any) => {
       if (parseInt(error.status) === 403) authorized.value = false
       else console.error('Error fetching monitoringSite', error)
@@ -465,11 +696,11 @@ onMounted(async () => {
       return null
     })
 
-  tags.value = monitoringSiteResponse?.tags ?? {}
   monitoringSite.value = monitoringSiteResponse ?? undefined
   try {
     workspace.value =
-      (await hs.workspaces.getItem(monitoringSite.value!.workspaceId)) ?? undefined
+      (await hs.workspaces.getItem(monitoringSite.value!.workspaceId)) ??
+      undefined
   } catch (error) {
     console.error('Error fetching workspace', error)
   }
@@ -479,17 +710,22 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+/* Like Workspaces and Job Orchestration: the page fills the space under the
+   navbar and only the body scrolls, so the navbar and title stay full width
+   above the scroll bar. */
 .site-details-page {
   --site-details-page-gutter: var(--hs-space-24);
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--v-layout-top, 0px) - var(--v-layout-bottom, 0px));
+  overflow: hidden;
 }
 
 .site-details-header {
-  position: sticky;
-  top: var(--v-layout-top, 0);
-  z-index: 10;
+  /* .v-row defaults to flex: 1 1 auto, which would split the height with the body. */
+  flex: 0 0 auto;
   margin: 0;
-  padding: var(--hs-space-20) var(--site-details-page-gutter)
-    var(--hs-space-12);
+  padding: var(--hs-space-16) var(--site-details-page-gutter);
   background: var(--hs-surface);
   border-bottom: 1px solid var(--hs-border);
 }
@@ -498,18 +734,163 @@ onMounted(async () => {
   padding: 0;
 }
 
-.site-details-content {
-  margin: var(--hs-space-12) var(--site-details-page-gutter);
+.site-details-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
+/* Basis 0 so the stacked phone header (flex-direction: column) doesn't turn
+   the basis into a fixed height; min-width makes the buttons wrap on desktop. */
+.site-details-title {
+  flex: 1 1 0%;
+  min-width: min(100%, 20rem);
+  overflow-wrap: anywhere;
+}
+
+.site-details-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--hs-space-16);
+  margin: var(--hs-space-16) var(--site-details-page-gutter);
+}
+
+@media (width < 960px) {
+  .site-details-layout {
+    reading-flow: grid-rows;
+  }
+
+  .site-details-aside {
+    display: contents;
+  }
+
+  .site-details-tags {
+    order: 1;
+  }
+}
+
+/* Desktop keeps the site context together in the left column. */
+@media (min-width: 960px) {
+  .site-details-layout {
+    grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'aside map'
+      'aside tabs';
+    gap: var(--hs-space-16) var(--hs-space-24);
+  }
+
+  .site-details-aside {
+    grid-area: aside;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: var(--hs-space-16);
+    min-width: 0;
+  }
+
+  .site-details-map {
+    grid-area: map;
+  }
+
+  .site-details-tabs {
+    grid-area: tabs;
+  }
+}
+
+.site-details-map {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--hs-border);
+  border-radius: var(--hs-radius-md);
+}
+
+.site-details-tabs {
+  align-self: start;
+  min-width: 0;
+  border: 1px solid var(--hs-border);
+}
+
+.site-details-tabs__bar {
+  border-bottom: 1px solid var(--hs-border);
+}
+
+.site-details-tabs__panel {
+  padding: var(--hs-space-16);
+}
+
+.site-details-card {
+  border: 1px solid var(--hs-border);
+}
+
+.site-details-card__title {
+  margin: 0;
+  padding: var(--hs-space-10) var(--hs-space-16);
+  border-bottom: 1px solid var(--hs-border);
+}
+
+.site-details-disclaimer {
+  margin: 0;
+  padding: var(--hs-space-12) var(--hs-space-16);
+  color: var(--hs-error);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Label/value rows; the UUID gets its own full-width line so it never wraps. */
+.site-details-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--hs-space-8) var(--hs-space-16);
+  margin: 0;
+  padding: var(--hs-space-12) var(--hs-space-16);
+  border-bottom: 1px solid var(--hs-border);
+}
+
+.site-details-facts__row {
+  display: contents;
+}
+
+.site-details-facts__row dt {
+  color: var(--hs-text-secondary);
+}
+
+.site-details-facts__row dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.site-details-facts__row--stacked dt,
+.site-details-facts__row--stacked dd {
+  grid-column: 1 / -1;
+}
+
+.site-details-facts__row--stacked dd {
+  margin-top: calc(-1 * var(--hs-space-8));
+}
+
+.site-details-facts__uuid {
+  display: flex;
+  align-items: center;
+  gap: var(--hs-space-4);
+}
+
+/* Phones keep normal page scrolling: a pinned header would take too much of
+   the small screen. */
 @media (max-width: 700px) {
   .site-details-page {
     --site-details-page-gutter: var(--hs-space-16);
+    height: auto;
+    overflow: visible;
   }
 
   .site-details-header {
-    position: static;
     padding-block: var(--hs-space-12);
+  }
+
+  .site-details-body {
+    overflow: visible;
   }
 }
 </style>

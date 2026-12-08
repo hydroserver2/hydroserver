@@ -7,7 +7,8 @@ from django.test import override_settings
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
-from core.sta.models import Observation
+from core.sta.models import Datastream, Observation
+from interfaces.api.services.sta.datastream import DatastreamAPIService, OBSERVATION_STATISTICS_FIELDS
 from tests.core.iam.factories import (
     CollaboratorFactory,
     PermissionFactory,
@@ -869,7 +870,29 @@ def test_insert_observations_append_mode_succeeds(client):
     ).exists()
 
 
-def test_insert_observations_append_mode_returns_400_when_not_after_end_time(client):
+def test_insert_observations_append_mode_returns_400_before_end_time(client):
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    datastream = _make_datastream(workspace)
+    end_time = timezone.now()
+    ObservationFactory(datastream=datastream, phenomenon_time=end_time)
+    datastream.phenomenon_end_time = end_time
+    datastream.save(update_fields=["phenomenon_end_time"])
+    client.force_login(owner)
+
+    response = client.post(
+        f"{_BULK_CREATE_URL}?mode=append",
+        data=_with_datastream(
+            datastream.id,
+            {"fields": ["phenomenonTime", "result"], "data": [[_iso(end_time - timedelta(hours=1)), 2.0]]},
+        ),
+        content_type="application/json",
+    )
+
+    assert response.status_code == 400
+
+
+def test_insert_observations_append_mode_returns_409_at_end_time_for_time_series(client):
     owner = UserFactory()
     workspace = WorkspaceFactory(owner=owner)
     datastream = _make_datastream(workspace)
@@ -888,7 +911,7 @@ def test_insert_observations_append_mode_returns_400_when_not_after_end_time(cli
         content_type="application/json",
     )
 
-    assert response.status_code == 400
+    assert response.status_code == 409
 
 
 def test_insert_observations_backfill_mode_succeeds(client):
@@ -920,7 +943,7 @@ def test_insert_observations_backfill_mode_succeeds(client):
     ).exists()
 
 
-def test_insert_observations_backfill_mode_returns_400_when_not_before_begin_time(client):
+def test_insert_observations_backfill_mode_returns_409_at_begin_time_for_time_series(client):
     owner = UserFactory()
     workspace = WorkspaceFactory(owner=owner)
     datastream = _make_datastream(workspace)
@@ -942,7 +965,7 @@ def test_insert_observations_backfill_mode_returns_400_when_not_before_begin_tim
         content_type="application/json",
     )
 
-    assert response.status_code == 400
+    assert response.status_code == 409
 
 
 def test_insert_observations_replace_mode_succeeds(client):
@@ -1318,3 +1341,18 @@ def test_get_observations_returns_400_for_invalid_datetime(client):
     response = client.get(_observations_url(datetime="2024-01-01"))
 
     assert response.status_code == 400
+
+
+# --- update_observation_statistics -------------------------------------------------------
+
+
+def test_update_observation_statistics_keeps_concurrent_edits_to_other_fields():
+    datastream = DatastreamFactory(name="Original")
+    ObservationFactory(datastream=datastream)
+    Datastream.objects.filter(pk=datastream.pk).update(name="Renamed")
+
+    DatastreamAPIService().update_observation_statistics(datastream, OBSERVATION_STATISTICS_FIELDS)
+
+    datastream.refresh_from_db()
+    assert datastream.name == "Renamed"
+    assert datastream.value_count == 1

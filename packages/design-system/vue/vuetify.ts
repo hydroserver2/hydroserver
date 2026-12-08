@@ -59,7 +59,6 @@ const vuetify = createVuetify({
       ...menuDefaults,
     },
     VVirtualScroll: {
-      itemHeight: 64,
       bench: 12,
       height: 320,
     },

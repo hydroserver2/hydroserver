@@ -10,6 +10,7 @@ from django.contrib.postgres.search import SearchQuery, SearchRank
 from django.core.exceptions import EmptyResultSet, FieldDoesNotExist
 from django.db import connection
 from django.db.models import QuerySet, Model, JSONField, Q, F, Exists, OuterRef
+from django.db.models.functions import Greatest
 
 from core.iam.models import Workspace, ServiceAccount
 from core.iam.permissions.anonymous import AnonymousPrincipal
@@ -292,7 +293,12 @@ class APIService:
 
     @classmethod
     def apply_search(
-        cls, queryset: QuerySet, q: Optional[str], field: str = "search_vector"
+        cls,
+        queryset: QuerySet,
+        q: Optional[str],
+        field: str = "search_vector",
+        *,
+        additional_fields: tuple[str, ...] = (),
     ) -> tuple[QuerySet, bool]:
         """
         Filters a queryset by the `q` full-text search and annotates a `rank` for relevance.
@@ -300,7 +306,8 @@ class APIService:
         Commas separate OR terms; words within a term are ANDed. Each word is a
         case-insensitive prefix, matched both stemmed and unstemmed so stopword prefixes
         still match (e.g. "a" matches "air"). A query without letters or digits matches
-        nothing.
+        nothing. Additional vectors are searched independently so words from unrelated
+        fields cannot combine into a match.
 
         Returns the queryset and whether search was applied (for `apply_sorting`'s `rank`).
         """
@@ -324,9 +331,13 @@ class APIService:
                 group_query = word_query if group_query is None else group_query & word_query
             search_query = group_query if search_query is None else search_query | group_query
 
-        queryset = queryset.annotate(rank=SearchRank(F(field), search_query)).filter(
-            **{field: search_query}
-        )
+        matches = Q(**{field: search_query})
+        ranks = [SearchRank(F(field), search_query)]
+        for additional_field in additional_fields:
+            matches |= Q(**{additional_field: search_query})
+            ranks.append(SearchRank(F(additional_field), search_query))
+        rank = Greatest(*ranks) if additional_fields else ranks[0]
+        queryset = queryset.annotate(rank=rank).filter(matches)
 
         return queryset, True
 
@@ -343,7 +354,7 @@ class APIService:
         requested data is retrieved and transformed through the provided registry definitions.
         """
 
-        included = {}
+        buckets: dict[str, tuple[Any, dict]] = {}
 
         for name in requested:
             config = registry[name]
@@ -356,12 +367,12 @@ class APIService:
                 related_by_pk = APIService.resolve_relation_include(objects, config)
 
             if related_by_pk:
-                included[config["bucket"]] = [
-                    config["response_schema"].model_validate(related)
-                    for related in related_by_pk.values()
-                ]
+                buckets.setdefault(config["bucket"], (config["response_schema"], {}))[1].update(related_by_pk)
 
-        return included
+        return {
+            bucket: [response_schema.model_validate(related) for related in related_by_pk.values()]
+            for bucket, (response_schema, related_by_pk) in buckets.items()
+        }
 
     @staticmethod
     def walk_attribute_path(obj: object, path: str) -> Any:
@@ -594,7 +605,8 @@ class APIService:
         linked_resource.full_clean()
         linked_resource.save()
 
-        if stored_file:
+        # Storage may overwrite the old object when the replacement has the same key.
+        if stored_file and stored_file.name != linked_resource.file.name:
             stored_file.delete(save=False)
 
     @staticmethod

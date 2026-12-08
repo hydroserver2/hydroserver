@@ -1,7 +1,9 @@
 <template>
   <v-progress-linear v-if="loading" color="secondary" indeterminate />
   <div v-else-if="!loading && canShowSparkline" class="sparkline">
-    <div class="w-[300px] max-w-full max-[600px]:w-full">
+    <div
+      class="w-[300px] max-w-full max-[600px]:w-full"
+    >
       <div
         v-if="!compact"
         class="sparkline-subtitle mb-1 hs-text-sm font-weight-light opacity-70"
@@ -175,9 +177,6 @@ const buildSparklinePaths = (
     ((value - xMin) / (xMax - xMin)) * SPARKLINE_WIDTH
   const scaleY = (value: number) =>
     SPARKLINE_HEIGHT - ((value - yMin) / (yMax - yMin)) * SPARKLINE_HEIGHT
-  const clamp = (value: number, min: number, max: number) =>
-    Math.min(Math.max(value, min), max)
-  const zeroY = scaleY(clamp(0, yMin, yMax))
 
   const linePaths: string[] = []
   const areaPaths: string[] = []
@@ -205,7 +204,8 @@ const buildSparklinePaths = (
 
     const firstX = scaleX(segment[0].x)
     const lastX = scaleX(segment[segment.length - 1].x)
-    const area = line + ` L${lastX} ${zeroY}` + ` L${firstX} ${zeroY}` + ' Z'
+    // Always shade below the line, wherever zero falls.
+    const area = `${line} L${lastX} ${SPARKLINE_HEIGHT} L${firstX} ${SPARKLINE_HEIGHT} Z`
     areaPaths.push(area)
   })
 
@@ -288,11 +288,18 @@ const mostRecentDataValue = computed<LatestValuePayload>(() => {
   return { text: 'No observations', showUnit: false, isBad: false }
 })
 
-const sparklineColors = computed(() =>
-  isStale(props.datastream.phenomenonEndTime)
-    ? { line: '#9E9E9E', fill: '#EEEEEE', border: '#BDBDBD' }
-    : { line: '#4CAF50', fill: '#E8F5E9', border: '#BDBDBD' }
-)
+// Same order as the latest value's color: old data is gray even if it ended badly.
+const sparklineColors = computed(() => {
+  if (isStale(props.datastream.phenomenonEndTime))
+    return { line: '#9E9E9E', fill: '#EEEEEE', border: '#BDBDBD' }
+  if (mostRecentDataValue.value.isBad)
+    return {
+      line: 'var(--hs-error)',
+      fill: 'var(--hs-danger-bg)',
+      border: '#BDBDBD',
+    }
+  return { line: '#4CAF50', fill: '#E8F5E9', border: '#BDBDBD' }
+})
 
 const sparklineContainerStyle = computed(() => ({
   height: props.compact ? 'var(--hs-space-32)' : '100px',

@@ -159,9 +159,11 @@ export class DatastreamService extends HydroServerBaseService<typeof C, M> {
 
   get = async (
     id: string,
-    params?: { expand_related?: boolean }
+    params?: { expand_related?: boolean; include?: string }
   ): Promise<ApiResponse<M>> => {
     const url = this.withQuery(`${this._route}/${id}`, {
+      // Sideloads only these relations, returned unmerged in `included`.
+      ...(params?.include ? { include: params.include } : {}),
       ...(params?.expand_related ? { include: DATASTREAM_EXPAND_INCLUDE } : {}),
     })
     const res = await apiMethods.fetch<M>(url)

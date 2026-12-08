@@ -1,7 +1,10 @@
 from datetime import timezone as dt_timezone
+from decimal import Decimal
 
 import pytest
 from django.utils import timezone
+
+from core.sta.models import Observation
 
 from tests.core.iam.factories import UserFactory, WorkspaceFactory
 from tests.core.sta.factories import DatastreamFactory, ObservationFactory, MonitoringSiteFactory
@@ -205,3 +208,68 @@ def test_create_observations_succeeds_for_authenticated_owner(client):
     )
 
     assert response.status_code == 201
+
+
+# --- profile coverage datastreams --------------------------------------------------------
+
+
+def _profile_datastream(client):
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    client.force_login(owner)
+    return DatastreamFactory(monitoring_site=MonitoringSiteFactory(workspace=workspace), profile=True)
+
+
+def test_post_observation_stores_parameters_z_on_profile(client):
+    datastream = _profile_datastream(client)
+
+    response = client.post(
+        OBSERVATIONS_URL,
+        data=_observation_post_body(datastream.id, parameters={"z": 2.5}),
+        content_type="application/json",
+    )
+
+    assert response.status_code == 201
+    assert Observation.objects.get(datastream=datastream).z == Decimal("2.5")
+    datastream.refresh_from_db()
+    assert (datastream.z_min, datastream.z_max) == (Decimal("2.5"), Decimal("2.5"))
+
+
+@pytest.mark.parametrize("parameters", [None, {"z": 10**400}], ids=["missing", "huge-int"])
+def test_post_observation_returns_400_without_numeric_z_on_profile(client, parameters):
+    datastream = _profile_datastream(client)
+    overrides = {"parameters": parameters} if parameters else {}
+
+    response = client.post(
+        OBSERVATIONS_URL,
+        data=_observation_post_body(datastream.id, **overrides),
+        content_type="application/json",
+    )
+
+    assert response.status_code == 400
+    assert not Observation.objects.exists()
+
+
+def test_get_observation_returns_parameters_z_on_profile(client):
+    datastream = _profile_datastream(client)
+    observation = ObservationFactory(datastream=datastream, z=Decimal("2.5"))
+
+    response = client.get(_detail_url(observation.id))
+
+    assert response.json()["parameters"] == {"z": 2.5}
+
+
+def test_get_observations_pages_profile_rows_sharing_a_phenomenon_time_in_z_order(client):
+    datastream = _profile_datastream(client)
+    phenomenon_time = timezone.now()
+    # Created out of z order, so pages come back in z order only if z breaks the phenomenon time tie.
+    for z in (5, 1, 4, 2, 3, 6):
+        ObservationFactory(datastream=datastream, phenomenon_time=phenomenon_time, z=Decimal(z))
+
+    seen = []
+    for skip in (0, 2, 4):
+        response = client.get(f"{OBSERVATIONS_URL}?$top=2&$skip={skip}")
+        assert response.status_code == 200
+        seen.extend(o["parameters"]["z"] for o in response.json()["value"])
+
+    assert seen == [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]

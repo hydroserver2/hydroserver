@@ -1,6 +1,5 @@
 ---
 v1Notice: true
-playgroundNotice: true
 ---
 
 # Part 3: Setting up the Streaming Data Loader
@@ -22,7 +21,7 @@ If you're going with user name and password, click 'confirm' on the form and fee
 
 ## Create a Service Account
 
-From the main navigation bar on playground.hydroserver.org, go back to 'Manage workspaces'. Select your workspace name and click the 'Service accounts' tab.
+From the main navigation bar on playground.hydroserver.org, go back to **Workspaces**. Select your workspace name and click the 'Service accounts' tab.
 
 <img src="/hydroserver-101/access-control.png" alt="access control" class="img-white-bg">
 

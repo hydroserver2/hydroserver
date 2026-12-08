@@ -1,6 +1,5 @@
 ---
 v1Notice: true
-playgroundNotice: true
 ---
 
 # Part 1: Creating Your First Site
@@ -13,7 +12,7 @@ Click the 'Sign up' button on the top right of the page to create a user account
 
 ## Create a workspace
 
-After verifying your email address, open **Manage workspaces** from the main navigation.
+After verifying your email address, open **Workspaces** from the main navigation.
 
 Before creating your first site, you'll need to create a workspace for that site to go in. Most of HydroServer's access control happens at the workspace level, so resources like sites and datastreams belong to a workspace.
 
@@ -23,14 +22,14 @@ Click 'Add workspace' and give your workspace a name. Make it unique since every
 
 ## Create your site
 
-After the workspace is successfully created, open **Browse monitoring sites** from the main navigation. Expand the monitoring sites panel if it is collapsed, then click the **Create Site** button. Choose the workspace where the site should be registered.
+After the workspace is successfully created, open **Monitoring Sites** from the main navigation. Expand the monitoring sites panel if it is collapsed, then click the **Create site** button. Choose the workspace where the site should be registered.
 
-The button opens the Register/Edit a site modal window. Click anywhere on the map and it will create a new map marker and automatically populate the location form fields. You can also type values into the 'Site Location' fields if you know them already. Fill out the rest of the form with the metadata for your site and click save.
+The button opens the **Create site** form. Click anywhere on the map and it will create a new map marker and automatically populate the location form fields. You can also type values into the 'Site location' fields if you know them already. Fill out the rest of the form with the metadata for your site and click **Save**.
 
 <img src="/hydroserver-101/site-form.png" alt="Site form" class="img-white-bg">
 
 On the **Browse monitoring sites** page, your new site will appear on the map and in the sites panel. You can search by its name or site code, or filter the list by workspace, site type, and additional metadata.
 
-Select the new site in the panel, then click **View details**. The Site Details page is where you can edit the site's information and access control, delete it, or add new datastreams as you'll see in the next part of this tutorial.
+Select the new site in the panel, then click **View details**. The site details page is where you can edit the site's information and access control, delete it, or add new datastreams as you'll see in the next part of this tutorial. You can also add tags on the **Tags** card, and photos, documents, and links on the **Linked resources** tab. Photos appear in the **Photos** card at the top left of the page.
 
 <img src="/hydroserver-101/site-details.png" alt="site details page" class="img-white-bg">
