@@ -8,6 +8,7 @@ from ninja import Schema, Query, Field
 from core.types.iso_datetime import ISODatetime, validate_iso_datetime
 from core.sta.models import ResultQualifier
 from interfaces.api.schemas import (
+    IncludePaths,
     BaseGetResponse,
     BasePostBody,
     BaseQueryParameters,
@@ -20,6 +21,7 @@ from interfaces.api.schemas import (
     split_sortby,
     sortby_array_schema,
 )
+from interfaces.api.schemas.sta.datastream import DatastreamType
 from interfaces.api.schemas.sta.result_qualifier import ResultQualifierResponse
 from interfaces.api.schemas.base import ItemId, NewItemId, TextSearchQuery, text_search_query
 
@@ -36,21 +38,23 @@ OBSERVATION_INCLUDE_RELATIONS = {
         "path": "datastream",
         "bucket": "datastreams",
         "response_schema": DatastreamResponse,
+        "includes": "interfaces.api.schemas.sta.datastream.DATASTREAM_INCLUDE_RELATIONS",
     },
     "workspace": {
         "path": "datastream__monitoring_site__workspace",
         "bucket": "workspaces",
         "response_schema": WorkspaceResponse,
+        "includes": "interfaces.api.schemas.iam.workspace.WORKSPACE_INCLUDE_RELATIONS",
     },
     "resultQualifiers": {
         "bucket": "resultQualifiers",
         "response_schema": ResultQualifierResponse,
+        "includes": "interfaces.api.schemas.sta.result_qualifier.RESULT_QUALIFIER_INCLUDE_RELATIONS",
         "scoped_vocabulary_model": ResultQualifier,
         "value_field": "result_qualifiers",
         "workspace_path": "datastream__monitoring_site__workspace_id",
     },
 }
-ObservationIncludeRelation = Literal[*OBSERVATION_INCLUDE_RELATIONS.keys()]
 
 _sortby_fields = ("phenomenonTime", "z", "datastreamId")
 ObservationSortByFields = Literal[
@@ -77,9 +81,9 @@ class ObservationFilterFields(Schema):
         "All properties are returned if omitted.",
     )
     include: Annotated[
-        Optional[list[ObservationIncludeRelation]],
+        Optional[list[str]],
         BeforeValidator(split_comma_separated),
-        WithJsonSchema(comma_array_schema(ObservationIncludeRelation)),
+        IncludePaths(OBSERVATION_INCLUDE_RELATIONS),
     ] = Query(
         None,
         description="Comma-separated list of related resources to include in the response.",
@@ -105,6 +109,41 @@ class ObservationQueryParameters(ObservationFilterFields, CollectionQueryParamet
     )
     min_z: Optional[float] = Query(None, description="Observations with a z at or above this value.")
     max_z: Optional[float] = Query(None, description="Observations with a z at or below this value.")
+
+
+class LatestObservationQueryParameters(ObservationQueryParameters):
+    """
+    The observations filters, plus filters on the datastream each latest observation belongs to. The inherited
+    datetime filter matches datastreams whose latest observation falls in the interval.
+    """
+
+    datastream_id: list[uuid.UUID] = Query(
+        [], description="The latest observation(s) of this datastream. Matches `id` in `datastreams`."
+    )
+    workspace_id: list[uuid.UUID] = Query(
+        [], description="Latest observations of datastreams in this workspace. Matches `id` in `workspaces`."
+    )
+    monitoring_site_id: list[uuid.UUID] = Query(
+        [],
+        description="Latest observations of datastreams at this monitoring site. Matches `id` in `monitoring-sites`.",
+    )
+    observed_property_id: list[uuid.UUID] = Query(
+        [],
+        description="Latest observations of datastreams that observe this observed property. Matches `id` in "
+        "`observed-properties`.",
+    )
+    processing_level_id: list[uuid.UUID] = Query(
+        [],
+        description="Latest observations of datastreams at this processing level. Matches `id` in "
+        "`processing-levels`.",
+    )
+    method_id: list[uuid.UUID] = Query(
+        [], description="Latest observations of datastreams produced by this method. Matches `id` in `methods`."
+    )
+    unit_id: list[uuid.UUID] = Query(
+        [], description="Latest observations of datastreams in this unit. Matches `id` in `units`."
+    )
+    type: list[DatastreamType] = Query([], description="Latest observations of datastreams of this type.")
 
 
 class ObservationProperties(BaseGetResponse, ObservationFields):

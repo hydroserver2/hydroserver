@@ -6,6 +6,7 @@ from pydantic.alias_generators import to_camel
 from ninja import Schema, Field, Query
 
 from interfaces.api.schemas import (
+    IncludePaths,
     BaseGetResponse,
     BasePostBody,
     BasePatchBody,
@@ -36,9 +37,10 @@ RATING_CURVE_INCLUDE_RELATIONS = {
         "path": "monitoring_site",
         "bucket": "monitoringSites",
         "response_schema": MonitoringSiteResponse,
+        "includes": "interfaces.api.schemas.sta.monitoring_site.MONITORING_SITE_INCLUDE_RELATIONS",
+        "prefetch_related": ["monitoring_site_linked_resources"],
     },
 }
-RatingCurveIncludeRelation = Literal[*RATING_CURVE_INCLUDE_RELATIONS.keys()]
 
 _sortby_fields = (
     "id",
@@ -72,9 +74,9 @@ class RatingCurveFilterFields(Schema):
         "All properties are returned if omitted.",
     )
     include: Annotated[
-        Optional[list[RatingCurveIncludeRelation]],
+        Optional[list[str]],
         BeforeValidator(split_comma_separated),
-        WithJsonSchema(comma_array_schema(RatingCurveIncludeRelation)),
+        IncludePaths(RATING_CURVE_INCLUDE_RELATIONS),
     ] = Query(
         None,
         description="Comma-separated list of related resources to include in the response.",

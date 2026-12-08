@@ -1,6 +1,10 @@
 import pytest
 
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
+
 from tests.core.iam.factories import (
+    CollaboratorFactory,
     PermissionFactory,
     RoleFactory,
     UserFactory,
@@ -63,6 +67,48 @@ def test_get_roles_q_matches_name_and_description(client):
     assert {r["id"] for r in response.json()["data"]} == {
         str(name_match.id), str(description_match.id),
     }
+
+
+def test_get_roles_include_workspace_sideloads_workspaces_of_workspace_roles(client):
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    RoleFactory(workspace=workspace)
+    RoleFactory(global_role=True)
+    client.force_login(owner)
+
+    response = client.get(ROLES_URL, {"include": "workspace"})
+
+    assert response.status_code == 200
+    assert [row["id"] for row in response.json()["included"]["workspaces"]] == [str(workspace.id)]
+
+
+def test_get_roles_include_workspace_leaves_out_workspace_the_collaborator_cannot_view(client):
+    workspace = WorkspaceFactory(private=True)
+    role = RoleFactory(workspace=workspace)
+    PermissionFactory(role=role, resource_type="Role", can_view=True)
+    collaborator = CollaboratorFactory(workspace=workspace, role=role)
+    client.force_login(collaborator.user)
+
+    for url in (ROLES_URL, _detail_url(role.id)):
+        response = client.get(url, {"include": "workspace"})
+        assert response.status_code == 200
+        assert not response.json().get("included")
+
+
+def test_get_roles_include_workspace_owner_does_not_scale_queries_with_workspace_count(client):
+    client.force_login(UserFactory(superuser=True))
+    RoleFactory()
+
+    with CaptureQueriesContext(connection) as small:
+        client.get(ROLES_URL, {"include": "workspace.owner"})
+
+    for _ in range(4):
+        RoleFactory()
+
+    with CaptureQueriesContext(connection) as large:
+        client.get(ROLES_URL, {"include": "workspace.owner"})
+
+    assert len(large.captured_queries) == len(small.captured_queries)
 
 
 # --- get_role ------------------------------------------------------------------

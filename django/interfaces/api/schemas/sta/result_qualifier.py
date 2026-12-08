@@ -6,6 +6,7 @@ from pydantic.alias_generators import to_camel
 from ninja import Schema, Field, Query
 
 from interfaces.api.schemas import (
+    IncludePaths,
     BaseGetResponse,
     BasePostBody,
     BasePatchBody,
@@ -31,9 +32,9 @@ RESULT_QUALIFIER_INCLUDE_RELATIONS = {
         "path": "workspace",
         "bucket": "workspaces",
         "response_schema": WorkspaceResponse,
+        "includes": "interfaces.api.schemas.iam.workspace.WORKSPACE_INCLUDE_RELATIONS",
     },
 }
-ResultQualifierIncludeRelation = Literal[*RESULT_QUALIFIER_INCLUDE_RELATIONS.keys()]
 
 _sortby_fields = ("name",)
 ResultQualifierSortByFields = Literal[
@@ -59,9 +60,9 @@ class ResultQualifierFilterFields(Schema):
         "All properties are returned if omitted.",
     )
     include: Annotated[
-        Optional[list[ResultQualifierIncludeRelation]],
+        Optional[list[str]],
         BeforeValidator(split_comma_separated),
-        WithJsonSchema(comma_array_schema(ResultQualifierIncludeRelation)),
+        IncludePaths(RESULT_QUALIFIER_INCLUDE_RELATIONS),
     ] = Query(
         None,
         description="Comma-separated list of related resources to include in the response.",

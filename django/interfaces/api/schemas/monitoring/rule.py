@@ -6,6 +6,7 @@ from pydantic.alias_generators import to_camel
 from ninja import Schema, Query
 
 from interfaces.api.schemas import (
+    IncludePaths,
     BaseGetResponse,
     BasePostBody,
     BasePatchBody,
@@ -37,9 +38,9 @@ MONITORING_RULE_INCLUDE_RELATIONS = {
         "path": "datastream",
         "bucket": "datastreams",
         "response_schema": DatastreamResponse,
+        "includes": "interfaces.api.schemas.sta.datastream.DATASTREAM_INCLUDE_RELATIONS",
     },
 }
-MonitoringRuleIncludeRelation = Literal[*MONITORING_RULE_INCLUDE_RELATIONS.keys()]
 
 _sortby_fields = ("id", "ruleType", "datastreamId", "lastCheckedAt")
 MonitoringRuleSortByFields = Literal[
@@ -68,9 +69,9 @@ class MonitoringRuleFilterFields(Schema):
         "All properties are returned if omitted.",
     )
     include: Annotated[
-        Optional[list[MonitoringRuleIncludeRelation]],
+        Optional[list[str]],
         BeforeValidator(split_comma_separated),
-        WithJsonSchema(comma_array_schema(MonitoringRuleIncludeRelation)),
+        IncludePaths(MONITORING_RULE_INCLUDE_RELATIONS),
     ] = Query(
         None,
         description="Comma-separated list of related resources to include in the response.",

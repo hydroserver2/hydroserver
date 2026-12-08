@@ -39,10 +39,6 @@ class DataConnectionAPIService(SchedulingService, APIService):
 
     INCLUDE_RELATIONS = DATA_CONNECTION_INCLUDE_RELATIONS
 
-    @classmethod
-    def _include_query_hints(cls, requested_includes: set[str]) -> list[str]:
-        return [cls.INCLUDE_RELATIONS[name]["path"] for name in requested_includes]
-
     @staticmethod
     def annotate_task_counts(queryset: QuerySet) -> QuerySet:
         now = django_tz.now()
@@ -123,13 +119,15 @@ class DataConnectionAPIService(SchedulingService, APIService):
             DataConnection.objects.select_related("payload").prefetch_related("placeholder_variables")
         )
         if requested_includes:
-            queryset = queryset.select_related(*self._include_query_hints(requested_includes))
+            queryset = queryset.select_related(
+                *self.resolve_select_related_paths(requested_includes, self.INCLUDE_RELATIONS)
+            )
         data_connection = queryset.get(pk=data_connection.pk)
 
         return {
             "data": DataConnectionResponse.model_validate(data_connection),
             "included": self.resolve_includes(
-                [data_connection], requested_includes, self.INCLUDE_RELATIONS
+                [data_connection], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -164,7 +162,9 @@ class DataConnectionAPIService(SchedulingService, APIService):
 
         queryset = queryset.prefetch_related("placeholder_variables", "payload")
         if requested_includes:
-            queryset = queryset.select_related(*self._include_query_hints(requested_includes))
+            queryset = queryset.select_related(
+                *self.resolve_select_related_paths(requested_includes, self.INCLUDE_RELATIONS)
+            )
 
         queryset = principal.filter_by_permission(queryset, "can_view").distinct()
 
@@ -181,7 +181,7 @@ class DataConnectionAPIService(SchedulingService, APIService):
             "data": [DataConnectionResponse.model_validate(c) for c in connections],
             "meta": meta,
             "included": self.resolve_includes(
-                connections, requested_includes, self.INCLUDE_RELATIONS
+                connections, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

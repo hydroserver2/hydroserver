@@ -8,6 +8,7 @@ from ninja import Schema, Field, Query
 from core.iam.models.permission import PERMISSION_CHOICES
 from core.iam.permissions.registry import resource_types
 from interfaces.api.schemas import (
+    IncludePaths,
     BaseGetResponse,
     BaseQueryParameters,
     CollectionQueryParameters,
@@ -33,6 +34,15 @@ class PermissionResponse(BaseGetResponse):
     permission_type: PERMISSIONS = Field(..., alias="action")
 
 
+ROLE_INCLUDE_RELATIONS = {
+    "workspace": {
+        "path": "workspace",
+        "bucket": "workspaces",
+        "response_schema": "interfaces.api.schemas.iam.workspace.WorkspaceResponse",
+        "includes": "interfaces.api.schemas.iam.workspace.WORKSPACE_INCLUDE_RELATIONS",
+    },
+}
+
 _sortby_fields = ("name",)
 RoleSortByFields = Literal[*_sortby_fields, *[f"-{f}" for f in _sortby_fields]]
 
@@ -54,6 +64,14 @@ class RoleFilterFields(Schema):
         None,
         description="Comma-separated list of properties to include in the response. "
         "All properties are returned if omitted.",
+    )
+    include: Annotated[
+        Optional[list[str]],
+        BeforeValidator(split_comma_separated),
+        IncludePaths(ROLE_INCLUDE_RELATIONS),
+    ] = Query(
+        None,
+        description="Comma-separated list of related resources to include in the response.",
     )
 
 

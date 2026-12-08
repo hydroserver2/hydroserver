@@ -96,7 +96,7 @@ class DataProductTaskAPIService(TaskService[DataProductTask], APIService):
         return {
             "data": DataProductTaskResponse.model_validate(task),
             "included": self.resolve_includes(
-                [task], requested_includes, self.INCLUDE_RELATIONS
+                [task], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -217,7 +217,7 @@ class DataProductTaskAPIService(TaskService[DataProductTask], APIService):
             "data": [DataProductTaskResponse.model_validate(task) for task in tasks],
             "meta": meta,
             "included": self.resolve_includes(
-                tasks, requested_includes, self.INCLUDE_RELATIONS
+                tasks, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

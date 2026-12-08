@@ -104,7 +104,7 @@ class MonitoringRuleAPIService(APIService):
             "data": [MonitoringRuleResponse.model_validate(r) for r in rules],
             "meta": meta,
             "included": self.resolve_includes(
-                rules, requested_includes, self.INCLUDE_RELATIONS
+                rules, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -135,7 +135,7 @@ class MonitoringRuleAPIService(APIService):
         return {
             "data": MonitoringRuleResponse.model_validate(rule),
             "included": self.resolve_includes(
-                [rule], requested_includes, self.INCLUDE_RELATIONS
+                [rule], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

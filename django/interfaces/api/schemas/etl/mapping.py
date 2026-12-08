@@ -6,6 +6,7 @@ from pydantic import BeforeValidator, WithJsonSchema
 from pydantic.alias_generators import to_camel
 
 from interfaces.api.schemas import (
+    IncludePaths,
     BaseGetResponse,
     BasePostBody,
     BasePatchBody,
@@ -42,10 +43,9 @@ ETL_MAPPING_INCLUDE_RELATIONS = {
         "path": "target_datastream",
         "bucket": "targetDatastreams",
         "response_schema": DatastreamResponse,
+        "includes": "interfaces.api.schemas.sta.datastream.DATASTREAM_INCLUDE_RELATIONS",
     },
 }
-EtlMappingIncludeRelation = Literal[*ETL_MAPPING_INCLUDE_RELATIONS.keys()]
-
 
 class EtlMappingFilterFields(Schema):
     """
@@ -63,9 +63,9 @@ class EtlMappingFilterFields(Schema):
         "All properties are returned if omitted.",
     )
     include: Annotated[
-        Optional[list[EtlMappingIncludeRelation]],
+        Optional[list[str]],
         BeforeValidator(split_comma_separated),
-        WithJsonSchema(comma_array_schema(EtlMappingIncludeRelation)),
+        IncludePaths(ETL_MAPPING_INCLUDE_RELATIONS),
     ] = Query(
         None,
         description="Comma-separated list of related resources to include in the response.",

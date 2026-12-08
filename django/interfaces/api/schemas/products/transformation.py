@@ -6,6 +6,7 @@ from pydantic.alias_generators import to_camel
 from ninja import Schema, Query
 
 from interfaces.api.schemas import (
+    IncludePaths,
     BaseGetResponse,
     BasePostBody,
     BasePatchBody,
@@ -58,16 +59,15 @@ DATA_PRODUCT_TRANSFORMATION_INCLUDE_RELATIONS = {
         "path": "output_datastream",
         "bucket": "outputDatastreams",
         "response_schema": DatastreamResponse,
+        "includes": "interfaces.api.schemas.sta.datastream.DATASTREAM_INCLUDE_RELATIONS",
     },
     "ratingCurve": {
         "path": "rating_curve",
         "bucket": "ratingCurves",
         "response_schema": RatingCurveResponse,
+        "includes": "interfaces.api.schemas.products.rating_curve.RATING_CURVE_INCLUDE_RELATIONS",
     },
 }
-DataProductTransformationIncludeRelation = Literal[
-    *DATA_PRODUCT_TRANSFORMATION_INCLUDE_RELATIONS.keys()
-]
 
 _sortby_fields = ("id", "outputDatastreamId", "transformationType")
 DataProductTransformationSortByFields = Literal[
@@ -94,9 +94,9 @@ class DataProductTransformationFilterFields(Schema):
         "All properties are returned if omitted.",
     )
     include: Annotated[
-        Optional[list[DataProductTransformationIncludeRelation]],
+        Optional[list[str]],
         BeforeValidator(split_comma_separated),
-        WithJsonSchema(comma_array_schema(DataProductTransformationIncludeRelation)),
+        IncludePaths(DATA_PRODUCT_TRANSFORMATION_INCLUDE_RELATIONS),
     ] = Query(
         None,
         description="Comma-separated list of related resources to include in the response.",

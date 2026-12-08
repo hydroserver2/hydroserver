@@ -9,6 +9,7 @@ from pydantic.alias_generators import to_camel
 
 from core.sta.models import MonitoringSiteType
 from interfaces.api.schemas import (
+    IncludePaths,
     BaseGetResponse,
     BasePatchBody,
     BasePostBody,
@@ -68,6 +69,7 @@ MONITORING_SITE_INCLUDE_RELATIONS = {
         "path": "workspace",
         "bucket": "workspaces",
         "response_schema": WorkspaceResponse,
+        "includes": "interfaces.api.schemas.iam.workspace.WORKSPACE_INCLUDE_RELATIONS",
     },
     "type": {
         "bucket": "monitoringSiteTypes",
@@ -76,7 +78,6 @@ MONITORING_SITE_INCLUDE_RELATIONS = {
         "value_field": "type",
     },
 }
-MonitoringSiteIncludeRelation = Literal[*MONITORING_SITE_INCLUDE_RELATIONS.keys()]
 
 _sortby_fields = (
     "name",
@@ -119,9 +120,9 @@ class MonitoringSiteFilterFields(Schema):
         "All properties are returned if omitted.",
     )
     include: Annotated[
-        Optional[list[MonitoringSiteIncludeRelation]],
+        Optional[list[str]],
         BeforeValidator(split_comma_separated),
-        WithJsonSchema(comma_array_schema(MonitoringSiteIncludeRelation)),
+        IncludePaths(MONITORING_SITE_INCLUDE_RELATIONS),
     ] = Query(
         None,
         description="Comma-separated list of related resources to include in the response.",

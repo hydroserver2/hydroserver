@@ -126,7 +126,7 @@ class DataProductTransformationAPIService(APIService):
             ],
             "meta": meta,
             "included": self.resolve_includes(
-                transformations, requested_includes, self.INCLUDE_RELATIONS
+                transformations, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -150,7 +150,7 @@ class DataProductTransformationAPIService(APIService):
         return {
             "data": DataProductTransformationResponse.model_validate(transformation),
             "included": self.resolve_includes(
-                [transformation], requested_includes, self.INCLUDE_RELATIONS
+                [transformation], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 

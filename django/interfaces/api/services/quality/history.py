@@ -129,7 +129,7 @@ class QCHistoryAPIService(APIService):
             "data": [QualityControlHistoryResponse.model_validate(h) for h in histories],
             "meta": meta,
             "included": self.resolve_includes(
-                histories, requested_includes, self.INCLUDE_RELATIONS
+                histories, include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
@@ -153,7 +153,7 @@ class QCHistoryAPIService(APIService):
         return {
             "data": QualityControlHistoryResponse.model_validate(history),
             "included": self.resolve_includes(
-                [history], requested_includes, self.INCLUDE_RELATIONS
+                [history], include, self.INCLUDE_RELATIONS, principal
             ),
         }
 
