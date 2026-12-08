@@ -176,7 +176,7 @@ curl "$HS/collections/datastreams/items?monitoringSiteId=01a18907-0f06-72ae-8d9e
 - **Several values:** repeat a parameter to match any of its values, such as `?monitoringSiteId={id1}&monitoringSiteId={id2}`.
 - **Empty values:** where a field can be empty, the value `null` matches items without one, such as `?status=null`.
 - **Tags:** use **tag** with `{key}:{value}` to filter monitoring sites or datastreams by tag. Repeat it to require several tags.
-- **Text search:** use **q** to search names, descriptions, and other text fields. Words separated by spaces must all match, and comma-separated terms match any of them. For example, `?q=oxygen%20raw` matches items containing both words, and `?q=oxygen,temperature` matches items containing either.
+- **Text search:** use **q** to search names, descriptions, and other text fields. Comma-separated terms match any of them, and words separated by spaces match as a phrase, together and in order. Each word matches the start of a word, ignoring case. For example, `?q=oxygen,temperature` matches items containing either word, `?q=water%20level` matches "Water Level" but not "Level of Water", and `?q=temp` matches "Temperature". Datastreams also match the text of their method, observed property, processing level, and unit.
 
 The API rejects parameters it doesn't recognize instead of ignoring them, so a misspelled filter returns an error rather than unfiltered results:
 
