@@ -20,7 +20,7 @@ from interfaces.api.schemas import (
     sortby_array_schema,
     QueryBool,
 )
-from interfaces.api.schemas.base import ItemId, NewItemId
+from interfaces.api.schemas.base import ItemId, NewItemId, TextSearchQuery, text_search_query
 
 
 class WorkspaceFields(Schema):
@@ -95,11 +95,7 @@ class WorkspaceQueryParameters(WorkspaceFilterFields, CollectionQueryParameters,
         BeforeValidator(split_sortby),
         WithJsonSchema(sortby_array_schema(WorkspaceSortByFields)),
     ] = Query([], description="Select one or more fields to sort the response by.")
-    q: Optional[str] = Query(
-        None,
-        description="Full-text search query. Comma-separated terms are combined with OR; "
-        "whitespace-separated words within a term are combined with AND.",
-    )
+    q: TextSearchQuery = text_search_query()
     is_associated: Optional[QueryBool] = Query(
         None,
         description="`true` returns only the workspaces you own, collaborate on, or have a pending transfer "

@@ -177,7 +177,7 @@ export function useSiteDatastreams(
 
   const query = computed(() => ({
     monitoringSiteId: [siteId.value],
-    q: parsedSearch.value.text || undefined,
+    q: parsedSearch.value.text ? [parsedSearch.value.text] : undefined,
     sortby: [
       `${activeSort.value.order === 'desc' ? '-' : ''}${sortFields[activeSort.value.key]}` as const,
     ],

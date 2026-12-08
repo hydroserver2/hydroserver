@@ -27,7 +27,7 @@ from interfaces.api.schemas.orchestration.schedule import (
     SchedulePatchBody,
     resolve_schedule,
 )
-from interfaces.api.schemas.base import ItemId
+from interfaces.api.schemas.base import ItemId, TextSearchQuery, text_search_query
 
 
 DATA_CONNECTION_INCLUDE_RELATIONS = {
@@ -103,11 +103,7 @@ class DataConnectionQueryParameters(DataConnectionFilterFields, CollectionQueryP
         BeforeValidator(split_sortby),
         WithJsonSchema(sortby_array_schema(DataConnectionSortByFields)),
     ] = Query([], description="Select one or more fields to sort the response by.")
-    q: Optional[str] = Query(
-        None,
-        description="Full-text search query. Comma-separated terms are combined with OR; "
-        "whitespace-separated words within a term are combined with AND.",
-    )
+    q: TextSearchQuery = text_search_query()
     workspace: list[uuid.UUID] = Query(
         [],
         description="Data connections in this workspace. Matches `id` in `workspaces`.",

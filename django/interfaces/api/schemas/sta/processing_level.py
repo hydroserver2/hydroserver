@@ -18,7 +18,7 @@ from interfaces.api.schemas import (
     split_sortby,
     sortby_array_schema,
 )
-from interfaces.api.schemas.base import ItemId, NewItemId
+from interfaces.api.schemas.base import ItemId, NewItemId, TextSearchQuery, text_search_query
 
 
 class ProcessingLevelFields(Schema):
@@ -78,11 +78,7 @@ class ProcessingLevelQueryParameters(ProcessingLevelFilterFields, CollectionQuer
         BeforeValidator(split_sortby),
         WithJsonSchema(sortby_array_schema(ProcessingLevelSortByFields)),
     ] = Query([], description="Select one or more fields to sort the response by.")
-    q: Optional[str] = Query(
-        None,
-        description="Full-text search query. Comma-separated terms are combined with OR; "
-        "whitespace-separated words within a term are combined with AND.",
-    )
+    q: TextSearchQuery = text_search_query()
     workspace_id: list[uuid.UUID | Literal["null"]] = Query(
         [],
         description="Processing levels that belong to this workspace. Matches `id` in `workspaces`. `null` "

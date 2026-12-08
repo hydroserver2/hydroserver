@@ -142,6 +142,27 @@ def sortby_array_schema(literal_type: Any) -> dict:
     return schema
 
 
+TextSearchQuery = Annotated[
+    Optional[list[str]],
+    WithJsonSchema({
+        "type": "array",
+        "items": {"type": "string"},
+        "minItems": 1,
+        "style": "form",
+        "explode": False,
+    }),
+]
+
+
+def text_search_query():
+    return Query(
+        None,
+        description="Full-text search. Comma-separated terms are combined with OR. The "
+        "whitespace-separated words of a term match as a phrase: together and in the order "
+        "given. Matching is case-insensitive, and each word matches the start of a word.",
+    )
+
+
 QueryBool = Annotated[
     bool,
     BeforeValidator(parse_query_bool),

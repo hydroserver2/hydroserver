@@ -317,13 +317,14 @@ class APIService:
     def apply_search(
         cls,
         queryset: QuerySet,
-        q: Optional[str],
+        q: Optional[str | list[str]],
         field: str = "search_vector",
         *,
         related: tuple[tuple[str, type[Model]], ...] = (),
     ) -> tuple[QuerySet, bool]:
         """
-        Filters a queryset by `q` (see `build_search_query`) and annotates a `rank`.
+        Filters a queryset by `q` (see `build_search_query`) and annotates a `rank`. A list
+        of terms, from a repeated q parameter, is joined with commas.
 
         `related` lists (foreign key, model) pairs whose search vectors also match. Only
         the queryset's own vector is ranked, so related-only matches sort last.
@@ -331,6 +332,8 @@ class APIService:
         Returns the queryset and whether search was applied (for `apply_sorting`'s `rank`).
         """
 
+        if isinstance(q, list):
+            q = ",".join(q)
         if not q or not q.strip():
             return queryset, False
 

@@ -2565,9 +2565,9 @@ export interface components {
             properties?: ("id" | "name" | "description" | "sourceUrl" | "authHeaderName" | "authHeaderValue" | "timezoneType" | "timezone" | "workspaceId" | "payload" | "placeholderVariables" | "notification" | "taskCount" | "taskAttentionCount")[];
             /**
              * Q
-             * @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.
+             * @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.
              */
-            q?: string | null;
+            q?: string[];
             /**
              * Sortby
              * @description Select one or more fields to sort the response by.
@@ -2750,9 +2750,9 @@ export interface components {
             properties?: ("id" | "workspaceId" | "monitoringSiteId" | "schedule" | "status" | "latestRun" | "transformationTypes" | "name" | "description")[];
             /**
              * Q
-             * @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.
+             * @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.
              */
-            q?: string | null;
+            q?: string[];
             /**
              * Ratingcurveid
              * @description Data product tasks with a transformation that uses this rating curve. Matches `id` in `data-product-rating-curves`. `null` matches tasks with a transformation that doesn't use a rating curve, and tasks with no transformations.
@@ -3369,9 +3369,9 @@ export interface components {
             properties?: ("id" | "workspaceId" | "name" | "description" | "type" | "zReference" | "sampledMedium" | "noDataValue" | "aggregationStatistic" | "timeAggregationInterval" | "status" | "isPrivate" | "isRestricted" | "timeAggregationIntervalUnit" | "intendedTimeSpacing" | "intendedTimeSpacingUnit" | "valueCount" | "phenomenonBeginTime" | "phenomenonEndTime" | "resultBeginTime" | "resultEndTime" | "zMin" | "zMax" | "monitoringSiteId" | "methodId" | "observedPropertyId" | "processingLevelId" | "unitId" | "zUnitId" | "tags" | "linkedResources")[];
             /**
              * Q
-             * @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.
+             * @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.
              */
-            q?: string | null;
+            q?: string[];
             /**
              * Resultqualifier
              * @description Not supported yet. Any value returns no datastreams.
@@ -3832,9 +3832,9 @@ export interface components {
             properties?: ("id" | "workspaceId" | "dataConnectionId" | "schedule" | "status" | "latestRun" | "mappingCount" | "name" | "description" | "taskVariables")[];
             /**
              * Q
-             * @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.
+             * @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.
              */
-            q?: string | null;
+            q?: string[];
             /**
              * Sortby
              * @description Select one or more fields to sort the response by.
@@ -4817,9 +4817,9 @@ export interface components {
             properties?: ("id" | "workspaceId" | "name" | "code" | "type" | "description" | "definition" | "sensorModel" | "sensorModelManufacturer" | "sensorModelDefinition")[];
             /**
              * Q
-             * @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.
+             * @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.
              */
-            q?: string | null;
+            q?: string[];
             /**
              * Sensormodel
              * @description Methods with this sensor model. `null` matches methods without one.
@@ -5393,9 +5393,9 @@ export interface components {
             properties?: ("id" | "workspaceId" | "latitude" | "longitude" | "name" | "description" | "code" | "type" | "elevationM" | "elevationDatum" | "adminArea1" | "adminArea2" | "country" | "dataDisclaimer" | "isPrivate" | "tags" | "linkedResources")[];
             /**
              * Q
-             * @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.
+             * @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.
              */
-            q?: string | null;
+            q?: string[];
             /**
              * Sortby
              * @description Select one or more fields to sort the response by.
@@ -5645,9 +5645,9 @@ export interface components {
             properties?: ("id" | "workspaceId" | "monitoringSiteId" | "schedule" | "status" | "latestRun" | "ruleTypeCounts" | "recipients" | "name" | "description")[];
             /**
              * Q
-             * @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.
+             * @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.
              */
-            q?: string | null;
+            q?: string[];
             /**
              * Ruletype
              * @description Monitoring tasks with a rule of this type: `range`, `rate_of_change`, `persistence`, or `missing_data`.
@@ -6079,9 +6079,9 @@ export interface components {
             properties?: ("id" | "workspaceId" | "name" | "definition" | "description" | "type" | "code")[];
             /**
              * Q
-             * @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.
+             * @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.
              */
-            q?: string | null;
+            q?: string[];
             /**
              * Sortby
              * @description Select one or more fields to sort the response by.
@@ -6866,9 +6866,9 @@ export interface components {
             properties?: ("id" | "workspaceId" | "code" | "name" | "description" | "definition")[];
             /**
              * Q
-             * @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.
+             * @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.
              */
-            q?: string | null;
+            q?: string[];
             /**
              * Sortby
              * @description Select one or more fields to sort the response by.
@@ -7320,9 +7320,9 @@ export interface components {
             properties?: ("id" | "monitoringSiteId" | "name" | "description" | "fittingMethod" | "points")[];
             /**
              * Q
-             * @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.
+             * @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.
              */
-            q?: string | null;
+            q?: string[];
             /**
              * Sortby
              * @description Select one or more fields to sort the response by.
@@ -7431,9 +7431,9 @@ export interface components {
             properties?: ("id" | "workspaceId" | "name" | "description")[];
             /**
              * Q
-             * @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.
+             * @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.
              */
-            q?: string | null;
+            q?: string[];
             /**
              * Sortby
              * @description Select one or more fields to sort the response by.
@@ -7924,9 +7924,9 @@ export interface components {
             properties?: ("id" | "workspaceId" | "name" | "symbol" | "definition" | "type")[];
             /**
              * Q
-             * @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.
+             * @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.
              */
-            q?: string | null;
+            q?: string[];
             /**
              * Sortby
              * @description Select one or more fields to sort the response by.
@@ -8171,9 +8171,9 @@ export interface components {
             properties?: ("id" | "name" | "description")[];
             /**
              * Q
-             * @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.
+             * @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.
              */
-            q?: string | null;
+            q?: string[];
             /**
              * Sortby
              * @description Select one or more fields to sort the response by.
@@ -8266,9 +8266,9 @@ export interface components {
             properties?: ("id" | "ownerEmail" | "pendingTransferToEmail" | "collaboratorRoleId" | "name" | "isPrivate")[];
             /**
              * Q
-             * @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.
+             * @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.
              */
-            q?: string | null;
+            q?: string[];
             /**
              * Sortby
              * @description Select one or more fields to sort the response by.
@@ -8401,8 +8401,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("name" | "-name" | "+name")[];
-                /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
-                q?: string | null;
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -8653,8 +8653,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("id" | "name" | "monitoringSiteId" | "monitoringSiteName" | "workspaceId" | "workspaceName" | "fittingMethod" | "-id" | "-name" | "-monitoringSiteId" | "-monitoringSiteName" | "-workspaceId" | "-workspaceName" | "-fittingMethod" | "+id" | "+name" | "+monitoringSiteId" | "+monitoringSiteName" | "+workspaceId" | "+workspaceName" | "+fittingMethod")[];
-                /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
-                q?: string | null;
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description Rating curves that belong to this monitoring site. Matches `id` in `monitoring-sites`. */
                 monitoringSiteId?: string[];
                 /** @description Rating curves at monitoring sites in this workspace. Matches `id` in `workspaces`. */
@@ -8947,8 +8947,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("id" | "name" | "monitoringSiteId" | "monitoringSiteName" | "workspaceId" | "workspaceName" | "status" | "latestRunStatus" | "latestRunStartedAt" | "latestRunFinishedAt" | "-id" | "-name" | "-monitoringSiteId" | "-monitoringSiteName" | "-workspaceId" | "-workspaceName" | "-status" | "-latestRunStatus" | "-latestRunStartedAt" | "-latestRunFinishedAt" | "+id" | "+name" | "+monitoringSiteId" | "+monitoringSiteName" | "+workspaceId" | "+workspaceName" | "+status" | "+latestRunStatus" | "+latestRunStartedAt" | "+latestRunFinishedAt")[];
-                /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
-                q?: string | null;
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description Data product tasks for this monitoring site. Matches `id` in `monitoring-sites`. */
                 monitoringSiteId?: string[];
                 /** @description Data product tasks in this workspace. Matches `id` in `workspaces`. */
@@ -9738,8 +9738,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("name" | "-name" | "+name")[];
-                /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
-                q?: string | null;
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -9990,8 +9990,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("name" | "type" | "zReference" | "sampledMedium" | "status" | "isPrivate" | "isRestricted" | "aggregationStatistic" | "valueCount" | "phenomenonBeginTime" | "phenomenonEndTime" | "resultBeginTime" | "resultEndTime" | "-name" | "-type" | "-zReference" | "-sampledMedium" | "-status" | "-isPrivate" | "-isRestricted" | "-aggregationStatistic" | "-valueCount" | "-phenomenonBeginTime" | "-phenomenonEndTime" | "-resultBeginTime" | "-resultEndTime" | "+name" | "+type" | "+zReference" | "+sampledMedium" | "+status" | "+isPrivate" | "+isRestricted" | "+aggregationStatistic" | "+valueCount" | "+phenomenonBeginTime" | "+phenomenonEndTime" | "+resultBeginTime" | "+resultEndTime")[];
-                /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
-                q?: string | null;
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description Datastreams in this workspace. Matches `id` in `workspaces`. */
                 workspaceId?: string[];
                 /** @description Datastreams at this monitoring site. Matches `id` in `monitoring-sites`. */
@@ -10694,8 +10694,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("id" | "name" | "timestampKey" | "timestampFormat" | "timezoneType" | "timezone" | "workspaceId" | "workspaceName" | "-id" | "-name" | "-timestampKey" | "-timestampFormat" | "-timezoneType" | "-timezone" | "-workspaceId" | "-workspaceName" | "+id" | "+name" | "+timestampKey" | "+timestampFormat" | "+timezoneType" | "+timezone" | "+workspaceId" | "+workspaceName")[];
-                /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
-                q?: string | null;
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description Data connections in this workspace. Matches `id` in `workspaces`. */
                 workspaceId?: string[];
                 /** @description Data connections whose payload is in this format: `CSV` or `JSON`. */
@@ -11284,8 +11284,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("id" | "name" | "dataConnectionId" | "dataConnectionName" | "workspaceId" | "workspaceName" | "status" | "latestRunStatus" | "latestRunStartedAt" | "latestRunFinishedAt" | "-id" | "-name" | "-dataConnectionId" | "-dataConnectionName" | "-workspaceId" | "-workspaceName" | "-status" | "-latestRunStatus" | "-latestRunStartedAt" | "-latestRunFinishedAt" | "+id" | "+name" | "+dataConnectionId" | "+dataConnectionName" | "+workspaceId" | "+workspaceName" | "+status" | "+latestRunStatus" | "+latestRunStartedAt" | "+latestRunFinishedAt")[];
-                /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
-                q?: string | null;
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description ETL tasks with a mapping that loads data into a datastream at this monitoring site. Matches `id` in `monitoring-sites`. */
                 monitoringSiteId?: string[];
                 /** @description ETL tasks in this workspace. Matches `id` in `workspaces`. */
@@ -11761,8 +11761,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("name" | "-name" | "+name")[];
-                /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
-                q?: string | null;
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -12013,8 +12013,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("name" | "-name" | "+name")[];
-                /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
-                q?: string | null;
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -12265,8 +12265,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("name" | "code" | "type" | "sensorModel" | "sensorModelManufacturer" | "definition" | "sensorModelDefinition" | "-name" | "-code" | "-type" | "-sensorModel" | "-sensorModelManufacturer" | "-definition" | "-sensorModelDefinition" | "+name" | "+code" | "+type" | "+sensorModel" | "+sensorModelManufacturer" | "+definition" | "+sensorModelDefinition")[];
-                /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
-                q?: string | null;
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description Methods that belong to this workspace. Matches `id` in `workspaces`. `null` matches methods shared by every workspace. */
                 workspaceId?: (string | "null")[];
                 /** @description Methods used by datastreams at this monitoring site. Matches `id` in `monitoring-sites`. `null` matches methods that no datastream uses. */
@@ -12863,8 +12863,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("name" | "-name" | "+name")[];
-                /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
-                q?: string | null;
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -13115,8 +13115,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("name" | "code" | "type" | "isPrivate" | "latitude" | "longitude" | "elevationM" | "elevationDatum" | "adminArea1" | "adminArea2" | "country" | "-name" | "-code" | "-type" | "-isPrivate" | "-latitude" | "-longitude" | "-elevationM" | "-elevationDatum" | "-adminArea1" | "-adminArea2" | "-country" | "+name" | "+code" | "+type" | "+isPrivate" | "+latitude" | "+longitude" | "+elevationM" | "+elevationDatum" | "+adminArea1" | "+adminArea2" | "+country")[];
-                /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
-                q?: string | null;
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description Monitoring sites in this workspace. Matches `id` in `workspaces`. */
                 workspaceId?: string[];
                 /** @description Monitoring sites in this first-level administrative area, such as a state or province. `null` matches sites without one. */
@@ -13852,8 +13852,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("id" | "name" | "monitoringSiteId" | "monitoringSiteName" | "workspaceId" | "workspaceName" | "status" | "latestRunStatus" | "latestRunStartedAt" | "latestRunFinishedAt" | "-id" | "-name" | "-monitoringSiteId" | "-monitoringSiteName" | "-workspaceId" | "-workspaceName" | "-status" | "-latestRunStatus" | "-latestRunStartedAt" | "-latestRunFinishedAt" | "+id" | "+name" | "+monitoringSiteId" | "+monitoringSiteName" | "+workspaceId" | "+workspaceName" | "+status" | "+latestRunStatus" | "+latestRunStartedAt" | "+latestRunFinishedAt")[];
-                /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
-                q?: string | null;
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description Monitoring tasks for this monitoring site. Matches `id` in `monitoring-sites`. */
                 monitoringSiteId?: string[];
                 /** @description Monitoring tasks in this workspace. Matches `id` in `workspaces`. */
@@ -14658,8 +14658,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("name" | "type" | "code" | "-name" | "-type" | "-code" | "+name" | "+type" | "+code")[];
-                /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
-                q?: string | null;
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description Observed properties that belong to this workspace. Matches `id` in `workspaces`. `null` matches observed properties shared by every workspace. */
                 workspaceId?: (string | "null")[];
                 /** @description Observed properties used by datastreams at this monitoring site. Matches `id` in `monitoring-sites`. `null` matches observed properties that no datastream uses. */
@@ -14938,8 +14938,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("name" | "-name" | "+name")[];
-                /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
-                q?: string | null;
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -15190,8 +15190,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("code" | "name" | "-code" | "-name" | "+code" | "+name")[];
-                /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
-                q?: string | null;
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description Processing levels that belong to this workspace. Matches `id` in `workspaces`. `null` matches processing levels shared by every workspace. */
                 workspaceId?: (string | "null")[];
                 /** @description Processing levels used by datastreams at this monitoring site. Matches `id` in `monitoring-sites`. `null` matches processing levels that no datastream uses. */
@@ -16377,8 +16377,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("name" | "-name" | "+name")[];
-                /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
-                q?: string | null;
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description Result qualifiers that belong to this workspace. Matches `id` in `workspaces`. `null` matches result qualifiers shared by every workspace. */
                 workspaceId?: (string | "null")[];
                 /** @description Response format. Overrides the Accept header. */
@@ -16726,8 +16726,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("name" | "-name" | "+name")[];
-                /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
-                q?: string | null;
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -16978,8 +16978,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("name" | "-name" | "+name")[];
-                /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
-                q?: string | null;
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };
@@ -17230,8 +17230,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("name" | "symbol" | "type" | "-name" | "-symbol" | "-type" | "+name" | "+symbol" | "+type")[];
-                /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
-                q?: string | null;
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description Units that belong to this workspace. Matches `id` in `workspaces`. `null` matches units shared by every workspace. */
                 workspaceId?: (string | "null")[];
                 /** @description Units used by datastreams at this monitoring site. Matches `id` in `monitoring-sites`. `null` matches units that no datastream uses. */
@@ -17501,8 +17501,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("name" | "isPrivate" | "-name" | "-isPrivate" | "+name" | "+isPrivate")[];
-                /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
-                q?: string | null;
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description `true` returns only the workspaces you own, collaborate on, or have a pending transfer to. For a service account, that's its own workspace. `false` doesn't filter. */
                 isAssociated?: boolean | null;
                 /** @description `true` returns only private workspaces, and `false` only public ones. */
@@ -18403,8 +18403,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("name" | "-name" | "+name")[];
-                /** @description Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND. */
-                q?: string | null;
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description Response format. Overrides the Accept header. */
                 f?: "json";
             };

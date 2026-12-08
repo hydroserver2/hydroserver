@@ -20,10 +20,11 @@ export async function fetchDatastreamPage(
   query: Query,
   range: { offset: number; limit: number }
 ): Promise<ApiResponse<Datastream[]>> {
-  if (!query.q || !UUID.test(query.q))
+  const search = query.q?.join(',')
+  if (!search || !UUID.test(search))
     return hs.datastreams.list({ ...query, ...range })
   const response = await hs.datastreams.get(
-    query.q,
+    search,
     query.include?.length ? { include: query.include.join(',') } : undefined
   )
   if (!response.ok && response.status !== 404) throw new Error(response.message)

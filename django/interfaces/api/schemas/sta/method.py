@@ -20,7 +20,7 @@ from interfaces.api.schemas import (
     sortby_array_schema,
 )
 from interfaces.api.schemas.sta.vocabulary import VocabularyResponse
-from interfaces.api.schemas.base import ItemId, NewItemId
+from interfaces.api.schemas.base import ItemId, NewItemId, TextSearchQuery, text_search_query
 
 
 class MethodFields(Schema):
@@ -94,11 +94,7 @@ class MethodQueryParameters(MethodFilterFields, CollectionQueryParameters, Exten
         BeforeValidator(split_sortby),
         WithJsonSchema(sortby_array_schema(MethodSortByFields)),
     ] = Query([], description="Select one or more fields to sort the response by.")
-    q: Optional[str] = Query(
-        None,
-        description="Full-text search query. Comma-separated terms are combined with OR; "
-        "whitespace-separated words within a term are combined with AND.",
-    )
+    q: TextSearchQuery = text_search_query()
     workspace_id: list[uuid.UUID | Literal["null"]] = Query(
         [],
         description="Methods that belong to this workspace. Matches `id` in `workspaces`. `null` matches "

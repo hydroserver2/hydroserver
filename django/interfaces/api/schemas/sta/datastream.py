@@ -29,7 +29,7 @@ from interfaces.api.schemas.sta.linked_resource import LinkedResourceGetResponse
 from interfaces.api.schemas.sta.tags import reject_empty_tag_keys_and_values
 from interfaces.api.schemas.sta.vocabulary import VocabularyResponse
 from core.sta.models import SampledMedium, AggregationStatistic, DatastreamStatus, ZReference
-from interfaces.api.schemas.base import ItemId, NewItemId
+from interfaces.api.schemas.base import ItemId, NewItemId, TextSearchQuery, text_search_query
 
 
 DatastreamType = Literal["timeSeriesCoverage", "profileCoverage"]
@@ -199,11 +199,7 @@ class DatastreamQueryParameters(DatastreamFilterFields, CollectionQueryParameter
         BeforeValidator(split_sortby),
         WithJsonSchema(sortby_array_schema(DatastreamSortByFields)),
     ] = Query([], description="Select one or more fields to sort the response by.")
-    q: Optional[str] = Query(
-        None,
-        description="Full-text search query. Comma-separated terms are combined with OR; "
-        "whitespace-separated words within a term are combined with AND.",
-    )
+    q: TextSearchQuery = text_search_query()
     monitoring_site__workspace_id: list[uuid.UUID] = Query(
         [], description="Datastreams in this workspace. Matches `id` in `workspaces`.", alias="workspaceId"
     )
