@@ -2087,6 +2087,15 @@
             "title": "Properties",
             "type": "array"
           },
+          "q": {
+            "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
+            "type": "array"
+          },
           "sortby": {
             "default": [],
             "description": "Select one or more fields to sort the response by.",
@@ -3918,6 +3927,15 @@
               "type": "string"
             },
             "title": "Properties",
+            "type": "array"
+          },
+          "q": {
+            "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
             "type": "array"
           },
           "sortby": {
@@ -7859,6 +7877,15 @@
             "title": "Properties",
             "type": "array"
           },
+          "q": {
+            "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
+            "type": "array"
+          },
           "ruleType": {
             "default": [],
             "description": "Rules of this type: `range`, `rate_of_change`, `persistence`, or `missing_data`.",
@@ -10431,6 +10458,15 @@
               "type": "string"
             },
             "title": "Properties",
+            "type": "array"
+          },
+          "q": {
+            "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
             "type": "array"
           },
           "resultQualifiers": {
@@ -13412,6 +13448,15 @@
             "title": "Properties",
             "type": "array"
           },
+          "q": {
+            "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
+            "type": "array"
+          },
           "sortby": {
             "default": [],
             "description": "Select one or more fields to sort the response by.",
@@ -14874,6 +14919,15 @@
               "type": "string"
             },
             "title": "Properties",
+            "type": "array"
+          },
+          "q": {
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
             "type": "array"
           },
           "sortby": {
@@ -19994,6 +20048,23 @@
             }
           },
           {
+            "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+            "explode": false,
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
             "description": "Select one or more fields to sort the response by.",
             "explode": false,
             "in": "query",
@@ -23808,6 +23879,23 @@
               "title": "Limit",
               "type": "integer"
             }
+          },
+          {
+            "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+            "explode": false,
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Select one or more fields to sort the response by.",
@@ -27735,6 +27823,23 @@
               "title": "Limit",
               "type": "integer"
             }
+          },
+          {
+            "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+            "explode": false,
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Select one or more fields to sort the response by.",
@@ -32369,6 +32474,23 @@
             }
           },
           {
+            "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+            "explode": false,
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
             "description": "Observations in this datastream. Matches `id` in `datastreams`.",
             "in": "query",
             "name": "datastreamId",
@@ -34951,6 +35073,23 @@
               "title": "Limit",
               "type": "integer"
             }
+          },
+          {
+            "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+            "explode": false,
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Select one or more fields to sort the response by.",
@@ -37647,6 +37786,23 @@
                 "type": "string"
               },
               "title": "Sortby",
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
               "type": "array"
             },
             "style": "form"

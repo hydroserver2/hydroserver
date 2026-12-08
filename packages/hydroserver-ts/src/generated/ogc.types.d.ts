@@ -2958,6 +2958,11 @@ export interface components {
              */
             properties?: ("id" | "taskId" | "transformationType" | "outputDatastreamId" | "inputDatastreams" | "ratingCurveId" | "formula" | "aggregationMethod" | "outputIntervalUnits" | "outputInterval" | "timezoneType" | "timezone" | "minValues" | "stopOnGaps" | "stopOnError")[];
             /**
+             * Q
+             * @description Full-text search. This collection has no searchable text, so any search term matches nothing.
+             */
+            q?: string[];
+            /**
              * Sortby
              * @description Select one or more fields to sort the response by.
              * @default []
@@ -3667,6 +3672,11 @@ export interface components {
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
              */
             properties?: ("id" | "etlTaskId" | "sourceIdentifier" | "targetDatastreamId")[];
+            /**
+             * Q
+             * @description Full-text search. This collection has no searchable text, so any search term matches nothing.
+             */
+            q?: string[];
             /**
              * Sortby
              * @description Select one or more fields to sort the response by.
@@ -5000,6 +5010,11 @@ export interface components {
              */
             properties?: ("id" | "taskId" | "datastreamId" | "ruleType" | "lastCheckedAt" | "minValue" | "maxValue" | "windowInterval" | "windowIntervalUnits")[];
             /**
+             * Q
+             * @description Full-text search. This collection has no searchable text, so any search term matches nothing.
+             */
+            q?: string[];
+            /**
              * Ruletype
              * @description Rules of this type: `range`, `rate_of_change`, `persistence`, or `missing_data`.
              * @default []
@@ -5931,6 +5946,11 @@ export interface components {
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
              */
             properties?: ("id" | "workspaceId" | "datastreamId" | "phenomenonTime" | "z" | "result" | "resultQualifiers")[];
+            /**
+             * Q
+             * @description Full-text search. This collection has no searchable text, so any search term matches nothing.
+             */
+            q?: string[];
             /**
              * Resultqualifiers
              * @description Observations with this result qualifier. Matches `name` in `result-qualifiers`.
@@ -6962,6 +6982,11 @@ export interface components {
              */
             properties?: ("id" | "managedDatastreamId" | "sourceDatastreamId" | "createdAt" | "phenomenonTimeStart" | "phenomenonTimeEnd" | "sourceChecksum" | "managedChecksum")[];
             /**
+             * Q
+             * @description Full-text search. This collection has no searchable text, so any search term matches nothing.
+             */
+            q?: string[];
+            /**
              * Sortby
              * @description Select one or more fields to sort the response by.
              * @default []
@@ -7498,6 +7523,11 @@ export interface components {
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
              */
             properties?: ("id" | "workspaceId" | "name" | "description" | "permissions")[];
+            /**
+             * Q
+             * @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.
+             */
+            q?: string[];
             /**
              * Sortby
              * @description Select one or more fields to sort the response by.
@@ -9420,6 +9450,8 @@ export interface operations {
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
                 limit?: number;
+                /** @description Full-text search. This collection has no searchable text, so any search term matches nothing. */
+                q?: string[];
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("id" | "outputDatastreamId" | "transformationType" | "-id" | "-outputDatastreamId" | "-transformationType" | "+id" | "+outputDatastreamId" | "+transformationType")[];
                 /** @description Transformations of this type: `aggregation`, `derivation`, or `rating_curve`. */
@@ -10968,6 +11000,8 @@ export interface operations {
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
                 limit?: number;
+                /** @description Full-text search. This collection has no searchable text, so any search term matches nothing. */
+                q?: string[];
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("id" | "sourceIdentifier" | "targetDatastreamId" | "-id" | "-sourceIdentifier" | "-targetDatastreamId" | "+id" | "+sourceIdentifier" | "+targetDatastreamId")[];
                 /** @description Mappings for this source identifier, such as a CSV column name. Matches exactly, including case. */
@@ -12547,6 +12581,8 @@ export interface operations {
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
                 limit?: number;
+                /** @description Full-text search. This collection has no searchable text, so any search term matches nothing. */
+                q?: string[];
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("id" | "ruleType" | "datastreamId" | "lastCheckedAt" | "-id" | "-ruleType" | "-datastreamId" | "-lastCheckedAt" | "+id" | "+ruleType" | "+datastreamId" | "+lastCheckedAt")[];
                 /** @description Rules that check this datastream. Matches `id` in `datastreams`. */
@@ -14426,6 +14462,8 @@ export interface operations {
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
                 limit?: number;
+                /** @description Full-text search. This collection has no searchable text, so any search term matches nothing. */
+                q?: string[];
                 /** @description Observations in this datastream. Matches `id` in `datastreams`. */
                 datastreamId?: string[];
                 /** @description Select one or more fields to sort the response by. */
@@ -15466,6 +15504,8 @@ export interface operations {
                 offset?: number | null;
                 /** @description The maximum number of items to return. (default: 100, maximum: 100000) */
                 limit?: number;
+                /** @description Full-text search. This collection has no searchable text, so any search term matches nothing. */
+                q?: string[];
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("id" | "createdAt" | "phenomenonTimeStart" | "phenomenonTimeEnd" | "-id" | "-createdAt" | "-phenomenonTimeStart" | "-phenomenonTimeEnd" | "+id" | "+createdAt" | "+phenomenonTimeStart" | "+phenomenonTimeEnd")[];
                 /** @description The history whose managed datastream is this datastream. Matches `id` in `datastreams`. */
@@ -16633,6 +16673,8 @@ export interface operations {
                 limit?: number;
                 /** @description Select one or more fields to sort the response by. */
                 sortby?: ("name" | "-name" | "+name")[];
+                /** @description Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word. */
+                q?: string[];
                 /** @description Roles that belong to this workspace. Matches `id` in `workspaces`. `null` matches HydroServer's built-in roles, which are available in every workspace. */
                 workspaceId?: (string | "null")[];
                 /** @description Response format. Overrides the Accept header. */

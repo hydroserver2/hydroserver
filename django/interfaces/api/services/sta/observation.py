@@ -196,11 +196,16 @@ class ObservationAPIService(APIService):
                 ).values("id")
             )
 
+        queryset, _ = self.apply_search(queryset, filtering.get("q"), field=None)
+
         queryset = principal.filter_by_permission(queryset, "can_view")
 
         count = (
             self.resolve_count(queryset)
-            if datetime_interval is not None or filtering.get("result_qualifiers") or has_z_filter
+            if datetime_interval is not None
+            or filtering.get("result_qualifiers")
+            or has_z_filter
+            or queryset.query.is_empty()
             else self.sum_datastream_value_count(principal, datastream_ids, bbox)
         )
 

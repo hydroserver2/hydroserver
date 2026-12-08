@@ -50,6 +50,21 @@ def test_get_roles_includes_workspace_roles_for_workspace_owner(client):
     assert str(role.id) in [r["id"] for r in response.json()["data"]]
 
 
+def test_get_roles_q_matches_name_and_description(client):
+    name_match = RoleFactory(global_role=True, name="Field Technician", description="")
+    description_match = RoleFactory(
+        global_role=True, name="Visitor", description="Field technician with read access"
+    )
+    RoleFactory(global_role=True, name="Data Steward", description="")
+
+    response = client.get(ROLES_URL, {"q": "field technician"})
+
+    assert response.status_code == 200
+    assert {r["id"] for r in response.json()["data"]} == {
+        str(name_match.id), str(description_match.id),
+    }
+
+
 # --- get_role ------------------------------------------------------------------
 
 

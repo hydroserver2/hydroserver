@@ -99,6 +99,8 @@ class DataProductTransformationAPIService(APIService):
                 queryset, "task__monitoring_site__workspace_id", filtering["workspace_id"]
             )
 
+        queryset, _ = self.apply_search(queryset, filtering.get("q"), field=None)
+
         if sortby:
             queryset = self.apply_sorting(
                 queryset, sortby, list(get_args(DataProductTransformationSortByFields))

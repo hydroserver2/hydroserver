@@ -17,7 +17,7 @@ from interfaces.api.schemas import (
     split_sortby,
     sortby_array_schema,
 )
-from interfaces.api.schemas.base import ItemId
+from interfaces.api.schemas.base import ItemId, TextSearchQuery, text_search_query
 
 RESOURCE_TYPES = Literal["*", *resource_types]
 PERMISSIONS = Literal[*[choice[0] for choice in PERMISSION_CHOICES]]
@@ -67,6 +67,7 @@ class RoleQueryParameters(RoleFilterFields, CollectionQueryParameters, ExtentQue
         BeforeValidator(split_sortby),
         WithJsonSchema(sortby_array_schema(RoleSortByFields)),
     ] = Query([], description="Select one or more fields to sort the response by.")
+    q: TextSearchQuery = text_search_query()
     workspace_id: list[uuid.UUID | Literal["null"]] = Query(
         [],
         description="Roles that belong to this workspace. Matches `id` in `workspaces`. `null` matches "

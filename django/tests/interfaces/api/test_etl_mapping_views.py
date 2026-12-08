@@ -69,6 +69,18 @@ def test_get_etl_mappings_includes_mapping_for_workspace_owner(client):
     assert body["data"][0]["etlTaskId"] == str(task.id)
 
 
+def test_get_etl_mappings_q_matches_nothing(client):
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    mapping = _make_mapping(_make_task(workspace))
+    client.force_login(owner)
+
+    response = client.get(MAPPINGS_URL, {"q": mapping.source_identifier})
+
+    assert response.status_code == 200
+    assert response.json()["data"] == []
+
+
 def test_get_etl_mappings_filters_by_workspace_id(client):
     owner = UserFactory()
     workspace_a = WorkspaceFactory(owner=owner)

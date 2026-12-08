@@ -6,18 +6,23 @@ from tests.core.sta.factories import ResultQualifierFactory
 RESULT_QUALIFIERS_URL = "/api/ogc/collections/result-qualifiers/items"
 
 
-def test_every_collection_q_parameter_is_a_comma_separated_array():
+def test_every_collection_declares_q_as_a_comma_separated_array():
     # OGC API - Features - Part 9 Req 1 B.
     paths = api.get_openapi_schema(path_prefix="/api/ogc/")["paths"]
-    parameters = {
-        path: parameter
+    items_paths = {
+        path: path_item["get"]
         for path, path_item in paths.items()
         if path.endswith("/items") and "get" in path_item
-        for parameter in path_item["get"].get("parameters", [])
+    }
+    parameters = {
+        path: parameter
+        for path, operation in items_paths.items()
+        for parameter in operation.get("parameters", [])
         if parameter["name"] == "q"
     }
 
-    assert parameters
+    # Part 9 Req 3: every collection supports q.
+    assert items_paths and set(parameters) == set(items_paths)
     for path, parameter in parameters.items():
         assert (parameter["style"], parameter["explode"]) == ("form", False), path
         schema = {key: parameter["schema"].get(key) for key in ("type", "items", "minItems")}

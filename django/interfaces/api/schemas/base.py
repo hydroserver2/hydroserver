@@ -154,7 +154,14 @@ TextSearchQuery = Annotated[
 ]
 
 
-def text_search_query():
+def text_search_query(searchable: bool = True):
+    if not searchable:
+        return Query(
+            None,
+            description="Full-text search. This collection has no searchable text, so any "
+            "search term matches nothing.",
+        )
+
     return Query(
         None,
         description="Full-text search. Comma-separated terms are combined with OR. The "

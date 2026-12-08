@@ -17,7 +17,7 @@ from interfaces.api.schemas import (
     split_sortby,
     sortby_array_schema,
 )
-from interfaces.api.schemas.base import ItemId
+from interfaces.api.schemas.base import ItemId, TextSearchQuery, text_search_query
 
 
 QUALITY_CONTROL_HISTORY_INCLUDE_RELATIONS = {
@@ -83,6 +83,7 @@ class QualityControlHistoryItemQueryParameters(
 class QualityControlHistoryQueryParameters(
     QualityControlHistoryFilterFields, CollectionQueryParameters, ExtentQueryParameters
 ):
+    q: TextSearchQuery = text_search_query(searchable=False)
     sortby: Annotated[
         Optional[list[QualityControlHistorySortByFields]],
         BeforeValidator(split_sortby),

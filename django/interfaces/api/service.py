@@ -318,7 +318,7 @@ class APIService:
         cls,
         queryset: QuerySet,
         q: Optional[str | list[str]],
-        field: str = "search_vector",
+        field: Optional[str] = "search_vector",
         *,
         related: tuple[tuple[str, type[Model]], ...] = (),
     ) -> tuple[QuerySet, bool]:
@@ -327,7 +327,8 @@ class APIService:
         of terms, from a repeated q parameter, is joined with commas.
 
         `related` lists (foreign key, model) pairs whose search vectors also match. Only
-        the queryset's own vector is ranked, so related-only matches sort last.
+        the queryset's own vector is ranked, so related-only matches sort last. A `field`
+        of None marks a collection without searchable text: any search matches nothing.
 
         Returns the queryset and whether search was applied (for `apply_sorting`'s `rank`).
         """
@@ -338,7 +339,7 @@ class APIService:
             return queryset, False
 
         search_query = cls.build_search_query(q)
-        if search_query is None:
+        if search_query is None or field is None:
             return queryset.none(), False
 
         matches = Q(**{field: search_query})
