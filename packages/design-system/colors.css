@@ -26,3 +26,51 @@
   --hs-success: #66ae5c;
   --hs-warning: #ff9800;
 }
+
+/*
+ * Data visualization.
+ *
+ * Plot series only, never UI chrome. Reds and pinks are excluded because red
+ * is reserved for point selection. Not mapped to Vuetify theme roles; read
+ * via hsDataVizColors in vue/data-viz-colors.ts.
+ */
+:root {
+  /* Series fill. Slot 1 is the QC datastream. */
+  --hs-data-series-1: #3f3f3f;
+  --hs-data-series-2: #aec7e8;
+  --hs-data-series-3: #ffbb78;
+  --hs-data-series-4: #98df8a;
+  --hs-data-series-5: #c5b0d5;
+  --hs-data-series-6: #c49c94;
+  --hs-data-series-7: #c7c7c7;
+  --hs-data-series-8: #dbdb8d;
+  --hs-data-series-9: #9edae5;
+
+  /* Darker pair for text on the series colors. */
+  --hs-data-label-1: #3f3f3f;
+  --hs-data-label-2: #1f77b4;
+  --hs-data-label-3: #c06a00;
+  --hs-data-label-4: #208020;
+  --hs-data-label-5: #7a4da3;
+  --hs-data-label-6: #8c564b;
+  --hs-data-label-7: #707070;
+  --hs-data-label-8: #8a8c14;
+  --hs-data-label-9: #117a85;
+
+  /* Qualifier flag markers. */
+  --hs-data-qualifier-1: #ff7f0e;
+  --hs-data-qualifier-2: #2ca02c;
+  --hs-data-qualifier-3: #9467bd;
+  --hs-data-qualifier-4: #17becf;
+  --hs-data-qualifier-5: #bcbd22;
+  --hs-data-qualifier-6: #8c564b;
+  --hs-data-qualifier-7: #1f77b4;
+  --hs-data-qualifier-8: #7f7f7f;
+
+  /* Context (source) series behind the edit target. */
+  --hs-data-context: #cfcfcf;
+  --hs-data-context-label: #616161;
+
+  /* Selected points. Pure red so a selection stands out over any series. */
+  --hs-data-selection: #ff0000;
+}

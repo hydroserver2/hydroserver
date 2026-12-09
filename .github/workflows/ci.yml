@@ -124,6 +124,37 @@ jobs:
         working-directory: apps/data-management
         run: npm run build
 
+  design-system:
+    name: Design System
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: packages/design-system/test/package-lock.json
+
+      - name: Verify generated Vuetify colors
+        working-directory: packages/design-system
+        run: npm run check:vuetify-colors
+
+      - name: Install design system test dependencies
+        working-directory: packages/design-system/test
+        run: npm ci --workspaces=false
+
+      - name: Type check design system
+        working-directory: packages/design-system/test
+        run: npm run typecheck
+
+      - name: Run design system tests
+        working-directory: packages/design-system/test
+        run: npm test
+
   qc-app:
     name: QC App Coverage
     runs-on: ubuntu-latest
@@ -421,6 +452,7 @@ jobs:
         docs,
         hydroserver-ts,
         data-management,
+        design-system,
         qc-app,
         hydroserverpy,
         api,

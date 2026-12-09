@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "useDefineForClassFields": true,
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "lib": ["ESNext", "DOM"],
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["vite/client"],
+    "paths": {
+      "vue": ["./node_modules/vue"],
+      "vuetify": ["./node_modules/vuetify"],
+      "vuetify/styles": ["./node_modules/vuetify/lib/styles/styles.d.ts"],
+      "vuetify/*": ["./node_modules/vuetify/lib/*"],
+      "@mdi/js": ["./node_modules/@mdi/js"]
+    }
+  },
+  "include": ["*.ts", "../vue/**/*.ts", "../vue/**/*.vue"]
+}

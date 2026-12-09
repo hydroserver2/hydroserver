@@ -30,7 +30,12 @@ already has an answer. Check here first, then the organized token files,
   utility classes like `.text-primary`) or an `--hs-*` semantic CSS token.
 - Add a new color only in `colors.css` as a named semantic role — never as a
   raw value in a component, app, or Vuetify adapter. Regenerate
-  `vue/vuetify-colors.ts` after changing it.
+  `vue/vuetify-colors.ts` and `vue/data-viz-colors.ts` after changing it
+  (`npm run generate:vuetify-colors`).
+- `--hs-data-*` roles (series, label, qualifier, context, selection) are for
+  plots only, never UI chrome. They are not Vuetify theme roles; read them
+  from `hsDataVizColors` in `vue/data-viz-colors.ts`. Selected plot points use
+  `selection`, not the theme `error` color.
 
 ## Spacing & radius
 
@@ -76,6 +81,14 @@ already has an answer. Check here first, then the organized token files,
 - Before building a new empty state, nav rail, detail panel, stat
   card, or search input, check `vue/` and `components.css` — there is
   likely an `Hs*` component or `.hs-*` recipe already covering it.
+- Use `HsNavRail` items for sections (they can be `disabled` with a `tooltip`).
+  Put actions, such as a menu or dialog trigger, in the `#footer` slot as
+  `HsNavRailButton`, which forwards attrs so it can be a Vuetify activator.
+  A host that positions the rail itself (such as a Vuetify drawer) must switch
+  to a top row below `HS_NAV_RAIL_NARROW_MAX_WIDTH` rather than copying 700,
+  and size that drawer to its own rail content.
+- Pair `HsQuerySearchInput` with `parseQualifiedQuery` and
+  `serializeQualifiedQuery` rather than writing a per-app query parser.
 - Extend a shared component/recipe when the need is close but not
   exact, rather than forking a parallel implementation in one app.
 - Use `HsTableFilterMenu` for table filter dropdowns. Its title and search
