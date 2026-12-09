@@ -1238,6 +1238,7 @@ test.describe('sites and workspaces', () => {
       `${users.owner.email}:${users.owner.password}`
     ).toString('base64')
     const headers = { Authorization: `Basic ${credentials}` }
+    const longDescription = 'Downstream view of the site\n'.repeat(100)
     for (let i = 1; i <= 13; i++) {
       const response = await request.post(collection, {
         headers,
@@ -1245,6 +1246,8 @@ test.describe('sites and workspaces', () => {
           name: i === 13 ? 'A report' : `Photo ${String(i).padStart(2, '0')}`,
           type: i === 13 ? 'Report' : 'Photo',
           link: `https://example.com/${i}.png`,
+          ...(i === 11 && { description: 'Upstream view of the site' }),
+          ...(i === 12 && { description: longDescription }),
         },
       })
       expect(response.ok(), await response.text()).toBeTruthy()
@@ -1273,6 +1276,7 @@ test.describe('sites and workspaces', () => {
     const dialog = page.getByRole('dialog')
     await carousel.getByRole('button', { name: 'Open photo 12 of 12' }).click()
     await expect(dialog).toContainText('Photo 12')
+    await expect(dialog).toContainText('Downstream view of the site')
     expect(photoLimits).toEqual(['1', '1'])
     await dialog.getByRole('button', { name: 'Close' }).click()
 
@@ -1280,11 +1284,28 @@ test.describe('sites and workspaces', () => {
     await page.getByRole('tab', { name: 'Linked resources' }).click()
     await page.getByRole('button', { name: 'Preview Photo 11' }).click()
     await expect(dialog).toContainText('11 of 12')
+    await expect(dialog).toContainText('Upstream view of the site')
     expect(photoLimits).toEqual(['1', '1'])
     await dialog.getByRole('button', { name: 'Next' }).click()
     await expect(dialog).toContainText('Photo 12')
-    await dialog.getByRole('button', { name: 'Next' }).click()
+    await expect(dialog).toContainText('Downstream view of the site')
+    await expect(dialog).not.toContainText('Upstream view of the site')
+    const photoBody = dialog.getByRole('region', {
+      name: 'Photo and description',
+    })
+    const previousPhoto = dialog.getByRole('button', { name: 'Previous' })
+    const nextPhoto = dialog.getByRole('button', { name: 'Next' })
+    await expect(previousPhoto).toBeInViewport({ ratio: 1 })
+    await expect(nextPhoto).toBeInViewport({ ratio: 1 })
+    await photoBody.evaluate((body) => {
+      body.scrollTop = body.scrollHeight
+    })
+    await expect(photoBody).not.toHaveJSProperty('scrollTop', 0)
+    await expect(previousPhoto).toBeInViewport({ ratio: 1 })
+    await expect(nextPhoto).toBeInViewport({ ratio: 1 })
+    await nextPhoto.click()
     await expect(dialog).toContainText('Photo 01')
+    await expect(dialog).not.toContainText('Downstream view of the site')
     expect(photoLimits).toEqual(['1', '1', '1', '1'])
   })
 
