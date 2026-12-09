@@ -54,6 +54,15 @@ beforeEach(async () => {
 })
 
 describe('AddPoints', () => {
+  it('adds a row from the Row button in the form body', async () => {
+    const w = await mountPanel()
+    expect(w.findAll('.add-points__row')).toHaveLength(1)
+    expect(w.find('.v-card-title').exists()).toBe(false)
+
+    await w.find('[data-testid="add-points-row-btn"]').trigger('click')
+    expect(w.findAll('.add-points__row')).toHaveLength(2)
+  })
+
   it('proposes a free time after the last point when there is no intended spacing', async () => {
     const dispatch = vi.spyOn(selectedSeries.value!.data, 'dispatchAction')
     const w = await mountPanel()
@@ -78,5 +87,11 @@ describe('AddPoints', () => {
     expect(addButton(w).attributes('disabled')).toBeDefined()
     await addButton(w).trigger('click')
     expect(dispatch).not.toHaveBeenCalled()
+  })
+
+  it('names the datetime picker of a row', async () => {
+    const w = await mountPanel()
+    const picker = w.findComponent({ name: 'DatePickerField' })
+    expect(picker.props('label')).toBe('Datetime')
   })
 })

@@ -97,6 +97,8 @@ The select view is the default landing surface after picking a workspace.
 
 The filters sit in a **filter bar** between the datastreams table's title row and its column headers: **Site**, **Observed property** and **Processing level**, then a **Plotted only** toggle. Each filter opens a dropdown with its own search box. Sites read `CODE · Name`. A count badge on a filter shows how many values it holds. A dropdown lists only what the other two filters still leave, and the values you picked are pinned at the top under "Selected" so you can always remove them. The table updates live.
 
+![Filter bar with one site ticked](./images/filter-bar.png)
+
 The search box above the bar is the same filter state in text form: ticking a value writes `site:CODE`, `observed-property:Name` or `processing-level:Name` into it, and typing one ticks it. Type a qualifier name (or `site:`) to get suggestions. A value with spaces is quoted when you tick it, but a known name typed without quotes, such as `observed-property:Water Temperature flow`, still reads as that name followed by the search `flow`. Values match whatever their case: `site:strm-e2e` ticks `STRM-E2E` and stays as you typed it. Anything else you type searches the table. The box is never rewritten except when you tick or untick a value, and a value that matches nothing is kept as typed: the filter just shows no rows until you change it. The clear button empties the search and every filter.
 
 **Plotted only** narrows the table to the datastreams on the plot, so you can see what you have selected among many.
@@ -421,6 +423,8 @@ The `?` (help) menu in the plot toolbar carries a "Plot tips" card listing the h
 
 The ribbon spans the top of the Edit view. Its first row has one tab per operation group, and on the right an **Editing** tag with the datastream's name and site. Its second row has one button per operation in the selected tab: a colored icon and the operation's name. Hover a button to read what the operation does.
 
+![Operations ribbon with the Edit data tab open](./images/edit-ribbon.png)
+
 | Tab | Tint | Purpose |
 |-----|------|---------|
 | **Filter data** | Blue | Select points without changing values. The result is a selection on the plot. |
@@ -712,17 +716,19 @@ In the Edit history header, click the tray-arrow-down icon ("Save QC history"). 
 qc-history-<datastream-name>-<isoTimestamp>.json
 ```
 
-The file contains the session window and every operation in the history, in order, with its args and comments. A Snackbar confirms "QC history saved." The file is a record of the session; it can't be loaded back into the app.
+The file contains the session window and every operation in the history, in order, with its args and comments. A notification confirms "QC history saved." The file is a record of the session; it can't be loaded back into the app.
 
 ## Submit (Save / Commit / Close)
 
 When you're satisfied with the edits, hit one of the action buttons at the bottom of the Edit history panel:
 
-- **Save**: writes the session's operations to the backend as a draft and keeps you in the Edit view. Enabled only when there is something unsaved, including undoing an edit you already saved.
+- **Save**: writes the session's operations to the backend as a draft and keeps you in the Edit view, and a notification confirms it. Enabled only when there is something unsaved, including undoing an edit you already saved.
 - **Commit**: materializes the session into the managed datastream and locks it into the history.
 - **Discard**: drops every edit made since the last save, returning the session to its last saved state. Edits already saved to the session stay. Disabled when there is nothing unsaved, and it asks for confirmation first.
 - **New session**: replaces Save, Discard and Commit once the session is committed and none is in progress. Opens the session window step, starting from the state the last commit left behind.
 - **Close session** (top right of the session you are editing; **Close** beside **New session** when none is open): leaves the editor, after asking what should happen to the session. See "Leaving a session" below.
+
+![Notification after saving a draft](./images/toast.png)
 
 What you can do depends on your role in the workspace. Editing and saving
 need permission to edit datastreams. Commit also needs permission to create
@@ -737,8 +743,8 @@ Clicking Commit opens a confirmation dialog so a misclick won't push data to the
 The dialog lets you add an optional session description. Once you confirm:
 
 1. The app saves the session's operations, then POSTs the cleaned observations to the managed datastream in `replace` mode, overwriting its observations over the session's time range.
-2. The session is committed and becomes read-only. The Snackbar shows "Session committed." and the footer swaps Save and Commit for **New session**.
-3. On failure, the Snackbar shows the backend's error message verbatim. Show that to your administrator if you need help.
+2. The session is committed and becomes read-only. The notification shows "Session committed." and the footer swaps Save and Commit for **New session**.
+3. On failure, the notification shows the backend's error message verbatim. Show that to your administrator if you need help.
 
 ### When your login expires
 
@@ -802,7 +808,7 @@ shows the browser's own "leave site?" prompt, which the app cannot reword.
 
 For datastreams with hundreds of thousands of points:
 
-- The first **All**-range fetch takes a while (paginated at 50,000 obs per page). The Snackbar shows a per-stream loading indicator.
+- The first **All**-range fetch takes a while (paginated at 50,000 obs per page). The notification shows a per-stream loading indicator.
 - Long-running operations run on web workers when available, so the UI stays responsive. If your browser doesn't support
   `SharedArrayBuffer` (or the deployment dropped the COOP/COEP headers), operations run inline and a particularly large edit may freeze the UI for a moment. The result is identical either way.
 - The **Performance Calibration** dialog (stopwatch icon in the nav rail) shows the measured worker / inline throughput on your device and lets you re-benchmark on demand. If big edits feel slower than they used to (e.g., after you upgraded your OS), re-benchmark.
@@ -840,7 +846,7 @@ Click **Workspaces** in the nav rail and **Select** another, or **Continue** to 
 | The Select view shows an "Editing" panel | A session is open, or you just picked a datastream to edit. | That is expected: click **Open editor** to edit it, or **Close** on its row (or in the editor) to end it. |
 | I closed the editor and cannot find my session | It is still in progress, just not open. | Click the Edit button on that datastream's row to resume it. Sessions you discarded on the way out are gone for good. |
 | Big edits freeze the page | `SharedArrayBuffer` not available; running inline. | Have your admin re-enable COOP/COEP headers, or accept the slower fallback. |
-| Save fails with a backend error | Permissions / workspace issue / network. | The Snackbar shows the backend message verbatim. Share that with your admin. |
+| Save fails with a backend error | Permissions / workspace issue / network. | The notification shows the backend message verbatim. Share that with your admin. |
 | "Your login expired" notice | The server ended your login. | Click **Log in** to sign in again in a new tab, then save. Your edits stay in the editor. |
 | The history shows a red failed entry after Load | The QC history referenced something missing in this datastream. | The rest of the QC history still ran. Click the chevron on the row to see its arguments. |
 

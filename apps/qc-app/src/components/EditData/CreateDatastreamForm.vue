@@ -1,179 +1,181 @@
 <template>
-  <div class="qc-create-datastream-form pa-4">
-    <div class="hs-subheading mb-1">
-      Set up QC editing for "{{ source.name }}"
-    </div>
-    <div class="hs-text-sm text-medium-emphasis mb-3">
-      Creates an empty managed datastream from this source and links a QC
-      history to it.
-    </div>
-
-    <v-alert
-      v-if="permissionError"
-      data-testid="create-permission-error"
-      type="warning"
-      variant="tonal"
-      density="compact"
-      class="mb-3"
-      :text="permissionError"
-    />
-
-    <v-select
-      v-model="processingLevelId"
-      data-testid="create-processing-level"
-      :items="processingLevelItems"
-      item-title="title"
-      item-value="value"
-      label="New processing level"
-      density="compact"
-      :error-messages="processingLevelError"
-      hide-details="auto"
-      class="mb-2"
-    />
-
-    <div
-      v-if="onCreateProcessingLevel && !permissionError && !showAddLevel"
-      class="d-flex align-center ga-2 mb-3"
+  <div class="qc-create-datastream-form">
+    <DialogHeader
+      :icon="mdiDatabasePlusOutline"
+      subtitle="Creates an empty managed datastream from this source and links a QC history to it."
     >
-      <span
-        v-if="!processingLevels.length"
-        class="hs-text-sm text-medium-emphasis"
-      >
-        No processing levels in this workspace yet.
-      </span>
-      <v-spacer />
-      <v-btn
-        data-testid="add-level-toggle"
-        size="small"
-        variant="text"
-        color="primary"
-        :prepend-icon="mdiPlus"
-        @click="showAddLevel = true"
-      >
-        Add processing level
-      </v-btn>
-    </div>
+      <template #title>Set up QC editing for "{{ source.name }}"</template>
+    </DialogHeader>
 
-    <v-expand-transition>
-      <div v-if="showAddLevel" class="qc-add-level rounded border pa-3 mb-3">
-        <div class="hs-text-sm font-weight-medium mb-2">
-          New processing level
-        </div>
-        <v-text-field
-          v-model="newLevel.name"
-          data-testid="new-level-name"
-          label="Name *"
-          density="compact"
-          hide-details="auto"
-          class="mb-2"
-        />
-        <v-text-field
-          v-model="newLevel.code"
-          data-testid="new-level-code"
-          label="Code"
-          density="compact"
-          hide-details="auto"
-          class="mb-2"
-        />
-        <v-textarea
-          v-model="newLevel.description"
-          data-testid="new-level-description"
-          label="Description *"
-          rows="2"
-          auto-grow
-          density="compact"
-          hide-details="auto"
-          class="mb-3"
-        />
-        <div class="d-flex justify-end ga-2">
-          <v-btn-cancel
-            data-testid="new-level-cancel"
-            :disabled="addingLevel"
-            @click="cancelAddLevel"
-          >
-            Cancel
-          </v-btn-cancel>
-          <v-btn-dialog-action
-            data-testid="new-level-save"
-            :disabled="!newLevel.name.trim() || !newLevel.description.trim()"
-            :loading="addingLevel"
-            @click="onAddLevel"
-          >
-            Add
-          </v-btn-dialog-action>
-        </div>
+    <div class="px-6 pt-2 pb-4">
+      <v-alert
+        v-if="permissionError"
+        data-testid="create-permission-error"
+        type="warning"
+        variant="tonal"
+        density="compact"
+        class="mb-3"
+        :text="permissionError"
+      />
+
+      <v-select
+        v-model="processingLevelId"
+        data-testid="create-processing-level"
+        :items="processingLevelItems"
+        item-title="title"
+        item-value="value"
+        label="New processing level"
+        density="compact"
+        :error-messages="processingLevelError"
+        hide-details="auto"
+        class="mb-2"
+      />
+
+      <div
+        v-if="onCreateProcessingLevel && !permissionError && !showAddLevel"
+        class="d-flex align-center ga-2 mb-3"
+      >
+        <span
+          v-if="!processingLevels.length"
+          class="hs-text-sm text-medium-emphasis"
+        >
+          No processing levels in this workspace yet.
+        </span>
+        <v-spacer />
+        <v-btn
+          data-testid="add-level-toggle"
+          size="small"
+          variant="text"
+          color="primary"
+          :prepend-icon="mdiPlus"
+          @click="showAddLevel = true"
+        >
+          Add processing level
+        </v-btn>
       </div>
-    </v-expand-transition>
 
-    <v-text-field
-      v-model="name"
-      data-testid="create-name"
-      label="Name"
-      density="compact"
-      hide-details="auto"
-      class="mb-2"
-    />
+      <v-expand-transition>
+        <div v-if="showAddLevel" class="qc-add-level rounded border pa-3 mb-3">
+          <div class="hs-label mb-2">
+            New processing level
+          </div>
+          <v-text-field
+            v-model="newLevel.name"
+            data-testid="new-level-name"
+            label="Name *"
+            density="compact"
+            hide-details="auto"
+            class="mb-2"
+          />
+          <v-text-field
+            v-model="newLevel.code"
+            data-testid="new-level-code"
+            label="Code"
+            density="compact"
+            hide-details="auto"
+            class="mb-2"
+          />
+          <v-textarea
+            v-model="newLevel.description"
+            data-testid="new-level-description"
+            label="Description *"
+            rows="2"
+            auto-grow
+            density="compact"
+            hide-details="auto"
+            class="mb-3"
+          />
+          <div class="d-flex justify-end ga-2">
+            <v-btn-cancel
+              data-testid="new-level-cancel"
+              :disabled="addingLevel"
+              @click="cancelAddLevel"
+            >
+              Cancel
+            </v-btn-cancel>
+            <v-btn-dialog-action
+              data-testid="new-level-save"
+              :disabled="!newLevel.name.trim() || !newLevel.description.trim()"
+              :loading="addingLevel"
+              @click="onAddLevel"
+            >
+              Add
+            </v-btn-dialog-action>
+          </div>
+        </div>
+      </v-expand-transition>
 
-    <v-textarea
-      v-model="description"
-      data-testid="create-description"
-      label="Description"
-      rows="2"
-      auto-grow
-      density="compact"
-      :error-messages="descriptionError"
-      hide-details="auto"
-      class="mb-2"
-    />
+      <v-text-field
+        v-model="name"
+        data-testid="create-name"
+        label="Name"
+        density="compact"
+        hide-details="auto"
+        class="mb-2"
+      />
 
-    <v-select
-      v-model="status"
-      data-testid="create-status"
-      :items="statusItems"
-      label="Status"
-      density="compact"
-      clearable
-      hide-details="auto"
-      class="mb-2"
-    />
+      <v-textarea
+        v-model="description"
+        data-testid="create-description"
+        label="Description"
+        rows="2"
+        auto-grow
+        density="compact"
+        :error-messages="descriptionError"
+        hide-details="auto"
+        class="mb-2"
+      />
 
-    <v-select
-      v-model="methodId"
-      data-testid="create-method"
-      :items="methodItems"
-      item-title="title"
-      item-value="value"
-      label="Select method"
-      no-data-text="No available methods"
-      density="compact"
-      :error-messages="methodError"
-      hide-details="auto"
-      class="mb-3"
-    />
+      <v-select
+        v-model="status"
+        data-testid="create-status"
+        :items="statusItems"
+        label="Status"
+        density="compact"
+        clearable
+        hide-details="auto"
+        class="mb-2"
+      />
 
-    <div class="d-flex justify-end ga-2">
-      <v-btn-cancel
-        data-testid="create-cancel"
-        :disabled="loading"
-        @click="emit('cancel')"
-      >
-        Cancel
-      </v-btn-cancel>
-      <v-btn-dialog-action
-        data-testid="create-confirm"
-        :disabled="!isValid"
-        :loading="loading"
-        @click="onConfirm"
-      >
-        Create datastream
-      </v-btn-dialog-action>
+      <v-select
+        v-model="methodId"
+        data-testid="create-method"
+        :items="methodItems"
+        item-title="title"
+        item-value="value"
+        label="Select method"
+        no-data-text="No available methods"
+        density="compact"
+        :error-messages="methodError"
+        hide-details="auto"
+        class="mb-3"
+      />
+
+      <div class="d-flex justify-end ga-2">
+        <v-btn-cancel
+          data-testid="create-cancel"
+          :disabled="loading"
+          @click="emit('cancel')"
+        >
+          Cancel
+        </v-btn-cancel>
+        <v-btn-dialog-action
+          data-testid="create-confirm"
+          :disabled="!isValid"
+          :loading="loading"
+          @click="onConfirm"
+        >
+          Create datastream
+        </v-btn-dialog-action>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { mdiPlus } from '@mdi/js'
+import { mdiDatabasePlusOutline, mdiPlus } from '@mdi/js'
 import { computed, ref } from 'vue'
+import DialogHeader from '@/components/base/DialogHeader.vue'
 import type { Datastream } from '@hydroserver/client'
 import type { CreateManagedDatastreamSpec } from '@/composables/useCreateManagedDatastream'
 import type { NewProcessingLevelInput } from '@/composables/useProcessingLevels'

@@ -71,10 +71,9 @@
   </v-card>
 
   <v-dialog v-model="openNewQualifier" max-width="450">
-    <v-card>
-      <v-card-title>New qualifier</v-card-title>
-      <v-divider />
-      <v-card-text>
+    <v-card rounded="lg">
+      <DialogHeader :icon="mdiFlagOutline" title="New qualifier" />
+      <v-card-text class="px-6 pt-2 pb-0">
         <v-text-field
           v-model="newName"
           label="Name"
@@ -89,7 +88,8 @@
           variant="outlined"
         />
       </v-card-text>
-      <v-card-actions>
+      <v-divider />
+      <v-card-actions class="px-4 py-2">
         <v-spacer />
         <v-btn-cancel @click="closeNewQualifier">Cancel</v-btn-cancel>
         <v-btn-dialog-action
@@ -102,7 +102,7 @@
 </template>
 
 <script setup lang="ts">
-import { mdiPlus, mdiVectorSelection } from '@mdi/js'
+import { mdiFlagOutline, mdiPlus, mdiVectorSelection } from '@mdi/js'
 import { computed, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useDataVisStore } from '@/store/dataVisualization'
@@ -111,6 +111,7 @@ import { useQualifierStore } from '@/store/qualifiers'
 import { useUserStore } from '@/store/user'
 import { useDataSelection } from '@/composables/useDataSelection'
 import { handleNewPlot } from '@/utils/plotting/plotly'
+import DialogHeader from '@/components/base/DialogHeader.vue'
 
 const emit = defineEmits(['close'])
 

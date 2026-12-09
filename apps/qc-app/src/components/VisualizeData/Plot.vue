@@ -89,7 +89,7 @@
               />
             </template>
 
-            <v-card max-width="360" class="plot-help">
+            <v-card max-width="360" class="qc-popover plot-help">
               <v-card-title class="hs-subheading d-flex align-center ga-2">
                 Plot tips
               </v-card-title>
@@ -106,7 +106,12 @@
                   class="px-4"
                 >
                   <template v-slot:prepend>
-                    <v-icon :icon="g.icon" size="18" class="mr-2" />
+                    <v-icon
+                      :icon="g.icon"
+                      color="primary"
+                      size="18"
+                      class="mr-2"
+                    />
                   </template>
                   <v-list-item-title class="font-weight-medium">
                     {{ g.title }}
@@ -129,13 +134,12 @@
                   class="px-4"
                 >
                   <template v-slot:prepend>
-                    <v-icon :icon="k.icon" size="18" class="mr-2" />
+                    <kbd class="plot-help__kbd">{{ k.keys }}</kbd>
                   </template>
                   <v-list-item-title class="font-weight-medium">
                     {{ k.title }}
                   </v-list-item-title>
                   <v-list-item-subtitle class="hs-text-sm">
-                    <kbd class="plot-help__kbd">{{ k.keys }}</kbd>
                     {{ k.desc }}
                   </v-list-item-subtitle>
                 </v-list-item>
@@ -252,7 +256,7 @@
 </template>
 
 <script setup lang="ts">
-import { mdiArrowExpandVertical, mdiArrowUpDown, mdiChartAreaspline, mdiChartLine, mdiChevronDown, mdiChevronUp, mdiClose, mdiCursorDefaultClickOutline, mdiCursorMove, mdiHelpCircleOutline, mdiMouse, mdiRedoVariant, mdiSelectionDrag, mdiShareVariantOutline, mdiTable, mdiTriangleSmallDown, mdiUndoVariant } from '@mdi/js'
+import { mdiArrowExpandVertical, mdiArrowUpDown, mdiChartAreaspline, mdiChartLine, mdiChevronDown, mdiChevronUp, mdiClose, mdiCursorDefaultClickOutline, mdiCursorMove, mdiHelpCircleOutline, mdiMouse, mdiSelectionDrag, mdiShareVariantOutline, mdiTable, mdiTriangleSmallDown } from '@mdi/js'
 import { computed, nextTick, ref, onMounted, onBeforeUnmount, watch } from 'vue'
 
 import { usePlotlyStore } from '@/store/plotly'
@@ -472,13 +476,11 @@ const gestures = computed(() =>
 
 const keyboardShortcuts = [
   {
-    icon: mdiUndoVariant,
     title: 'Undo',
     keys: 'Ctrl+Z',
     desc: 'Reverts the last filter or edit.',
   },
   {
-    icon: mdiRedoVariant,
     title: 'Redo',
     keys: 'Ctrl+Y',
     desc: 'Re-applies the last undone step (Ctrl+Shift+Z also works).',
@@ -715,7 +717,7 @@ const onTabChange = async () => {
 }
 
 .plot-axis-chip__tri {
-  margin-top: -7px;
+  margin-top: calc(-1 * var(--hs-space-6));
   transform: translateX(calc(50% - 18px));
   color: inherit;
 }
@@ -767,9 +769,11 @@ const onTabChange = async () => {
 
 .plot-help__kbd {
   display: inline-block;
-  padding: 0 var(--hs-space-4);
-  margin-right: var(--hs-space-6);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  min-width: 4rem;
+  padding: var(--hs-space-2) var(--hs-space-6);
+  margin-right: var(--hs-space-12);
+  text-align: center;
+  font-family: var(--hs-font-data);
   font-size: 0.7rem;
   line-height: 1.4;
   border: 1px solid rgba(var(--v-theme-on-surface), 0.18);

@@ -16,13 +16,13 @@
       />
     </template>
 
-    <v-card width="380" data-testid="time-zone-menu">
+    <v-card width="380" class="qc-popover" data-testid="time-zone-menu">
       <v-card-title class="hs-subheading d-flex align-center ga-2">
-        <v-icon :icon="mdiEarth" size="20" />
+        <v-icon :icon="mdiEarth" color="primary" size="20" />
         Time zone
       </v-card-title>
-      <v-card-text class="pt-1">
-        <p class="hs-text-sm text-medium-emphasis mb-3">
+      <v-card-text class="pt-0">
+        <p class="hs-text-md text-medium-emphasis mb-4">
           Every date the app shows or takes is in this zone: the plot, the
           table and the date pickers. Observations are stored in UTC either
           way.
@@ -49,7 +49,7 @@
           density="compact"
           variant="outlined"
           hide-details
-          class="mt-3"
+          class="mt-4"
           data-testid="time-zone-offset"
           @update:model-value="onZoneChange"
         />
@@ -62,7 +62,7 @@
           density="compact"
           variant="outlined"
           hide-details
-          class="mt-3"
+          class="mt-4"
           data-testid="time-zone-iana"
           @update:model-value="onZoneChange"
         />
@@ -71,6 +71,7 @@
         <v-btn
           size="small"
           variant="text"
+          color="primary"
           :prepend-icon="mdiCrosshairsGps"
           :disabled="isBrowserZone"
           data-testid="time-zone-browser"

@@ -1,19 +1,19 @@
 <template>
   <v-form ref="form">
     <v-card>
-      <v-card-title class="d-flex align-center">
-        <span class="flex-grow-1">Add points</span>
-        <v-btn
-          variant="tonal"
-          color="primary"
-          :prepend-icon="mdiPlus"
-          @click="addRow"
-        >
-          Row
-        </v-btn>
-      </v-card-title>
-
       <v-card-text>
+        <div class="d-flex align-center mb-2">
+          <span class="hs-label text-medium-emphasis flex-grow-1">Points</span>
+          <v-btn
+            data-testid="add-points-row-btn"
+            variant="tonal"
+            color="primary"
+            :prepend-icon="mdiPlus"
+            @click="addRow"
+          >
+            Row
+          </v-btn>
+        </div>
         <div class="d-flex flex-column ga-3">
           <div
             v-for="(point, index) of dataPoints"
@@ -38,6 +38,7 @@
               <DatePickerField
                 :model-value="point.dt"
                 seconds
+                label="Datetime"
                 placeholder="Datetime"
                 @update:model-value="(d: Date) => (point.dt = d)"
               />

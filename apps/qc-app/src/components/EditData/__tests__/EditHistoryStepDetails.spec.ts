@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest'
 import { createTestVuetify } from '@/utils/test/vuetify'
 import EditHistoryStepDetails from '@/components/EditData/EditHistoryStepDetails.vue'
 import { formatDateTime } from '@/utils/time'
+import { accessibleName } from '@/utils/test/accessibleName'
 ;(globalThis as any).ResizeObserver ||= class {
   observe() {}
   unobserve() {}
@@ -12,13 +13,13 @@ import { formatDateTime } from '@/utils/time'
 const T0 = Date.UTC(2026, 2, 3, 12, 5)
 const MIN = 60_000
 
-const mountDetails = (entry: Record<string, unknown>) =>
+const mountDetails = (entry: Record<string, unknown>, readOnly = true) =>
   mount(EditHistoryStepDetails, {
     props: {
       entry: { args: [], execution: { startedAt: 0, inFlight: false }, ...entry } as any,
       index: 0,
       applied: true,
-      readOnly: true,
+      readOnly,
     },
     global: { plugins: [createTestVuetify()] },
   })
@@ -63,5 +64,11 @@ describe('EditHistoryStepDetails', () => {
   it('has no points list for a step that touched none', () => {
     const w = mountDetails({ method: 'FIND_GAPS', args: [15, 'MINUTE'] })
     expect(w.find('[data-testid="history-points-0"]').exists()).toBe(false)
+  })
+
+  it('names the comment box with its label', () => {
+    const w = mountDetails({ method: 'DELETE_POINTS' }, false)
+    const box = w.find('[data-testid="history-comment-0"] textarea')
+    expect(accessibleName(box.element)).toBe('Comment')
   })
 })

@@ -27,11 +27,9 @@ test.describe('edit: drift correction', () => {
       page.getByText(/\d+ consecutive group/i)
     ).toBeVisible({ timeout: 10_000 })
 
-    // Drift amount field is the first number input in the panel.
     const drift = page
       .getByTestId('operation-panel-driftCorrection')
-      .locator('input[type="number"]')
-      .first()
+      .getByLabel('Drift amount')
     await drift.fill('1')
     await page.getByRole('button', { name: 'Apply' }).click()
     await expectHistoryContains(page, 'Drift Correction')

@@ -32,4 +32,15 @@ test.describe('edit: add points', () => {
     await expectHistoryContains(page, 'Add Points')
     await expect(page.getByTestId('op-addPoints')).toBeVisible()
   })
+
+  test('the Row button adds a row and the form title is not repeated', async ({ page }) => {
+    await openOp(page, 'addPoints')
+    const panel = page.getByTestId('operation-panel-addPoints')
+    const rowBtn = panel.getByTestId('add-points-row-btn')
+    await expect(rowBtn).toBeVisible()
+    await expect(panel.locator('.v-card-title')).toBeHidden()
+    await expect(panel.getByRole('spinbutton', { name: 'Value' })).toHaveCount(1)
+    await rowBtn.click()
+    await expect(panel.getByRole('spinbutton', { name: 'Value' })).toHaveCount(2)
+  })
 })

@@ -1,18 +1,13 @@
 <template>
   <v-card rounded="lg" data-testid="plot-source-dialog">
-    <div class="px-4 pt-4 pb-2">
-      <div class="hs-subheading">
-        Plot "{{ source.name }}"
-      </div>
-      <div class="hs-text-sm text-medium-emphasis mt-1">
-        This datastream has quality-controlled versions. Pick which series to
-        plot.
-      </div>
-    </div>
+    <DialogHeader
+      :icon="mdiChartLine"
+      subtitle="This datastream has quality-controlled versions. Pick which series to plot."
+    >
+      <template #title>Plot "{{ source.name }}"</template>
+    </DialogHeader>
 
-    <v-divider />
-
-    <div class="plot-source__body pa-4">
+    <div class="plot-source__body px-6 pt-2 pb-4">
       <div v-if="loading" class="py-6 text-center">
         <v-progress-circular indeterminate color="primary" size="28" />
       </div>
@@ -22,6 +17,7 @@
           v-for="row in rows"
           :key="row.id"
           variant="outlined"
+          :color="checked.includes(row.id) ? 'primary' : undefined"
           class="mb-2"
           :class="{ 'plot-source__row--disabled': isDisabled(row.id) }"
         >
@@ -43,7 +39,7 @@
                   size="18"
                 />
                 <div class="d-flex flex-column" style="min-width: 0">
-                  <span class="font-weight-medium d-flex align-center ga-1">
+                  <span class="hs-title d-flex align-center ga-1">
                     {{ row.name }}
                     <v-chip
                       v-if="isEditing(row.id)"
@@ -101,6 +97,7 @@ import type { Datastream, DatastreamExtended } from '@hydroserver/client'
 import type { ManagedDatastreamOption } from '@/composables/useManagedDatastreams'
 import { datastreamSummary } from '@/utils/datastreamSummary'
 import { PLOT_CAP } from '@/utils/plotCap'
+import DialogHeader from '@/components/base/DialogHeader.vue'
 
 const props = defineProps<{
   source: Datastream & Partial<DatastreamExtended>

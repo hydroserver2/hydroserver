@@ -48,7 +48,7 @@
         size="x-small"
         variant="tonal"
         :color="entry.execution.mode === 'inline' ? 'success' : 'primary'"
-        class="edit-history-step-details__mode"
+        class="edit-history-step-details__mode hs-label text-uppercase"
         :title="
           entry.execution.mode === 'inline'
             ? 'Ran on the main thread (inline)'
@@ -67,28 +67,30 @@
       Applied by {{ entry.performedBy }}
     </div>
 
-    <div class="hs-text-sm text-medium-emphasis mt-3 mb-1">Comment</div>
     <v-textarea
       v-if="!readOnly"
       :model-value="entry.comment ?? ''"
       :data-testid="`history-comment-${index}`"
+      label="Comment"
       placeholder="Why was this operation applied?"
       variant="outlined"
       density="compact"
       rows="2"
       auto-grow
       hide-details
-      class="hs-text-sm"
+      class="hs-text-sm mt-3"
       @update:model-value="emit('update:comment', $event)"
     />
-    <div
-      v-else
-      class="hs-text-sm"
-      :class="{ 'text-medium-emphasis font-italic': !entry.comment }"
-      :data-testid="`history-comment-readonly-${index}`"
-    >
-      {{ entry.comment || 'No comment.' }}
-    </div>
+    <template v-else>
+      <div class="hs-text-sm text-medium-emphasis mt-3 mb-1">Comment</div>
+      <div
+        class="hs-text-sm"
+        :class="{ 'text-medium-emphasis font-italic': !entry.comment }"
+        :data-testid="`history-comment-readonly-${index}`"
+      >
+        {{ entry.comment || 'No comment.' }}
+      </div>
+    </template>
   </div>
 </template>
 
@@ -156,10 +158,7 @@ function formatArg(arg: unknown): string {
 }
 
 .edit-history-step-details__mode {
-  font-size: 0.625rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  height: 16px;
-  padding-inline: 6px;
+  height: var(--hs-space-16);
+  padding-inline: var(--hs-space-6);
 }
 </style>

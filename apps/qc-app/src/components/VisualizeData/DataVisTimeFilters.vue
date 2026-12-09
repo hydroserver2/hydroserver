@@ -1,7 +1,7 @@
 <template>
-  <div class="d-flex flex-column ga-2 w-100">
+  <div class="d-flex flex-column ga-3 w-100">
     <div>
-      <div class="hs-text-sm text-medium-emphasis">
+      <div class="hs-text-md text-medium-emphasis">
         <template v-if="description">{{ description }}</template>
         <template v-else>
           <strong>Loaded time window.</strong>
@@ -10,25 +10,21 @@
       </div>
     </div>
 
-    <div class="d-flex flex-column ga-1">
-      <div>
-        <div class="hs-text-sm text-medium-emphasis mb-1">From</div>
-        <DatePickerField
-          data-testid="date-range-from"
-          :model-value="beginDate"
-          placeholder="Start date"
-          @update:model-value="setDateRange({ begin: $event })"
-        />
-      </div>
-      <div>
-        <div class="hs-text-sm text-medium-emphasis mb-1">To</div>
-        <DatePickerField
-          data-testid="date-range-to"
-          :model-value="endDate"
-          placeholder="End date"
-          @update:model-value="setDateRange({ end: $event })"
-        />
-      </div>
+    <div class="d-flex flex-column ga-2">
+      <DatePickerField
+        data-testid="date-range-from"
+        :model-value="beginDate"
+        label="From"
+        placeholder="Start date"
+        @update:model-value="setDateRange({ begin: $event })"
+      />
+      <DatePickerField
+        data-testid="date-range-to"
+        :model-value="endDate"
+        label="To"
+        placeholder="End date"
+        @update:model-value="setDateRange({ end: $event })"
+      />
     </div>
 
     <div class="time-filters__presets">
@@ -39,6 +35,7 @@
         :color="shownId === option.id ? 'primary' : undefined"
         :variant="shownId === option.id ? 'tonal' : 'outlined'"
         size="small"
+        rounded="pill"
         :title="option.title"
         class="time-filters__preset-chip justify-center"
         @click="onDateBtnClick(option.id)"
@@ -51,6 +48,7 @@
         color="secondary"
         variant="tonal"
         size="small"
+        rounded="pill"
         class="time-filters__preset-chip justify-center"
         title="Date range set manually"
       >
@@ -91,14 +89,12 @@ const shownId = computed(() =>
 
 <style scoped>
 .time-filters__presets {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hs-space-6);
 }
 
 .time-filters__preset-chip {
-  min-width: 0;
-  font-size: 0.75rem !important;
-  height: 26px !important;
+  min-width: 2.5rem;
 }
 </style>

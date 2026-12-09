@@ -4,16 +4,12 @@
     class="operation-panel d-flex flex-column overflow-hidden bg-surface"
     :data-testid="`operation-panel-${op.id}`"
   >
-    <div class="operation-panel__header px-3 py-2 d-flex align-center ga-2">
-      <v-avatar
-        :color="op.requiresSelection ? 'warning' : 'primary'"
-        variant="flat"
-        size="24"
-      >
-        <v-icon :icon="op.icon" size="14" />
+    <div class="operation-panel__header d-flex align-center">
+      <v-avatar :color="colorForOperation(op)" variant="flat" size="28">
+        <v-icon :icon="op.icon" size="16" />
       </v-avatar>
-      <div class="d-flex flex-column flex-grow-1" style="min-width: 0">
-        <span class="font-weight-bold text-truncate">
+      <div class="operation-panel__heading d-flex flex-column flex-grow-1">
+        <span class="hs-title text-truncate">
           {{ op.title }}
         </span>
         <span class="hs-text-sm text-medium-emphasis text-truncate">
@@ -36,56 +32,40 @@
 
     <v-divider />
 
-    <div
+    <HsEmptyState
       v-if="editLock === 'readOnly'"
-      class="px-3 py-4 d-flex flex-column align-center text-center"
+      compact
       data-testid="operation-read-only-blocked"
-    >
-      <v-icon :icon="mdiLockOutline" size="28" color="primary" class="mb-2" />
-      <div class="hs-text-sm text-medium-emphasis">
-        This session is committed and read-only. Return to the current
-        session, or start a new one, to keep editing.
-      </div>
-    </div>
+      :icon="mdiLockOutline"
+      title="This session is committed and read-only. Return to the current session, or start a new one, to keep editing."
+    />
 
-    <div
+    <HsEmptyState
       v-else-if="editLock === 'preview'"
-      class="px-3 py-4 d-flex flex-column align-center text-center"
+      compact
       data-testid="operation-preview-blocked"
-    >
-      <v-icon :icon="mdiEyeOutline" size="28" color="primary" class="mb-2" />
-      <div class="hs-text-sm text-medium-emphasis">
-        An earlier history step is being previewed. Go back to the latest
-        step in the edit history to continue editing.
-      </div>
-    </div>
+      :icon="mdiEyeOutline"
+      title="An earlier history step is being previewed. Go back to the latest step in the edit history to continue editing."
+    />
 
-    <div
+    <HsEmptyState
       v-else-if="op.requiresSelection && !selectedData?.length"
-      class="px-3 py-4 d-flex flex-column align-center text-center"
+      compact
       data-testid="operation-needs-selection"
-    >
-      <v-icon
-        :icon="mdiSelectionEllipseArrowInside"
-        size="28"
-        color="warning"
-        class="mb-2"
-      />
-      <div class="hs-text-sm text-medium-emphasis">
-        Select points on the plot to continue.
-      </div>
-    </div>
+      :icon="mdiSelectionEllipseArrowInside"
+      title="Select points on the plot to continue."
+    />
 
     <div
       v-else
-      class="operation-panel__body flex-grow-1 overflow-y-auto pa-2"
+      class="operation-panel__body flex-grow-1 overflow-y-auto"
     >
       <section
         v-if="filterRangeToggleVisible"
-        class="operation-panel__section rounded border bg-surface overflow-hidden"
+        class="operation-panel__section operation-panel__section-card overflow-hidden"
       >
-        <div class="operation-panel__section-head d-flex align-center ga-1">
-          <h3 class="operation-panel__section-title flex-grow-1">Date range mask</h3>
+        <div class="operation-panel__section-head d-flex align-center">
+          <h3 class="operation-panel__section-title hs-label flex-grow-1">Date range mask</h3>
           <v-tooltip
             v-if="filterRangeActive"
             location="start"
@@ -105,8 +85,8 @@
           </v-tooltip>
         </div>
         <FilterRangePanel v-if="filterRangeActive" />
-        <div v-else class="d-flex flex-column align-start ga-1 px-3 pb-3">
-          <p class="hs-text-sm text-medium-emphasis mb-2">
+        <div v-else class="operation-panel__section-pad d-flex flex-column align-start">
+          <p class="hs-text-sm text-medium-emphasis">
             Run this operation against the full datastream, or apply a
             date range mask to restrict it to a datetime window.
           </p>
@@ -123,11 +103,11 @@
       </section>
       <section
         v-if="isFilter && (within || selectedCount)"
-        class="operation-panel__section rounded border bg-surface overflow-hidden"
+        class="operation-panel__section operation-panel__section-card overflow-hidden"
         data-testid="filter-within-section"
       >
-        <h3 class="operation-panel__section-title">Selected points</h3>
-        <div class="px-3 pb-2">
+        <h3 class="operation-panel__section-title hs-label">Selected points</h3>
+        <div class="operation-panel__section-pad">
           <v-switch
             v-model="within"
             color="primary"
@@ -136,7 +116,7 @@
             data-testid="filter-within-switch"
             :label="`Search only the ${(within ? baseCount : selectedCount).toLocaleString()} selected points`"
           />
-          <p class="hs-text-sm text-medium-emphasis mb-0">
+          <p class="hs-text-sm text-medium-emphasis">
             {{
               within
                 ? 'The filter keeps only matches among these points. Select other points on the plot to search those instead.'
@@ -145,7 +125,7 @@
           </p>
         </div>
       </section>
-      <section class="operation-panel__section operation-panel__section--op rounded border bg-surface overflow-hidden">
+      <section class="operation-panel__section operation-panel__section--op operation-panel__section-card overflow-hidden">
         <component :is="op.component" @close="close" />
       </section>
     </div>
@@ -158,7 +138,8 @@ import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useUIStore } from '@/store/userInterface'
 import { useDataVisStore } from '@/store/dataVisualization'
-import { operationsById } from './operations'
+import { colorForOperation, operationsById } from './operations'
+import { HsEmptyState } from '@hydroserver/design-system/vue'
 import FilterRangePanel from '@/components/FilterPoints/FilterRangePanel.vue'
 import { useEditLock } from '@/composables/useEditLock'
 import { useFilterWithinSelection } from '@/composables/useFilterWithinSelection'
@@ -193,29 +174,49 @@ function close() {
 }
 
 .operation-panel__header {
-  background-color: rgba(var(--v-theme-primary), 0.04);
-  min-height: 40px;
+  gap: var(--hs-space-8);
+  padding: var(--hs-space-8) var(--hs-space-12);
+  background: var(--hs-surface-muted);
+}
+
+.operation-panel__heading {
+  min-width: 0;
 }
 
 .operation-panel__body {
   min-height: 0;
+  padding: var(--hs-space-8);
+}
+
+.operation-panel__section-card {
+  background: var(--hs-surface);
+  border: 1px solid var(--hs-border);
+  border-radius: var(--hs-radius-md);
 }
 
 .operation-panel__section + .operation-panel__section {
-  margin-top: 12px;
+  margin-top: var(--hs-space-12);
 }
 
 .operation-panel__section-head {
-  padding: 4px 4px 0 0;
+  gap: var(--hs-space-4);
+  padding: var(--hs-space-4) var(--hs-space-4) 0 0;
 }
 
 .operation-panel__section-title {
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.4px;
+  color: var(--hs-text-secondary);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: rgba(var(--v-theme-on-surface), 0.7);
-  padding: 8px 12px 4px;
+  padding: var(--hs-space-8) var(--hs-space-12) var(--hs-space-4);
+  margin: 0;
+}
+
+.operation-panel__section-pad {
+  gap: var(--hs-space-4);
+  padding: 0 var(--hs-space-12) var(--hs-space-12);
+}
+
+.operation-panel__section-pad p {
   margin: 0;
 }
 
@@ -230,40 +231,29 @@ function close() {
   background: transparent !important;
 }
 
-.operation-panel__body :deep(.v-card-title) {
-  font-size: 0.875rem !important;
-  font-weight: 600 !important;
-  padding: 8px 12px !important;
-}
-
 .operation-panel__body :deep(.v-card-subtitle) {
-  padding: 0 12px 8px !important;
-  font-size: 0.75rem !important;
+  padding: 0 var(--hs-space-12) var(--hs-space-8) !important;
+  font-size: var(--hs-font-sm) !important;
 }
 
 .operation-panel__body :deep(.v-card-text) {
-  padding: 12px !important;
+  padding: var(--hs-space-12) !important;
   height: auto !important;
   resize: none !important;
 }
 
 .operation-panel__body :deep(.v-card-actions) {
-  padding: 8px 12px !important;
+  padding: var(--hs-space-8) var(--hs-space-12) !important;
   min-height: 0 !important;
 }
 
 /* The panel header already names the operation: hide the embedded
-   v-card-title (and the divider that followed it) to avoid duplication. */
-.operation-panel__section--op :deep(> .v-card > .v-card-title:first-child),
+   card title (and the divider that follows it) to avoid duplication. */
+.operation-panel__section--op :deep(> .v-card > .v-card-title),
+.operation-panel__section--op :deep(> .v-form > .v-card > .v-card-title),
+.operation-panel__section--op :deep(> .v-card > .v-card-title + .v-divider),
 .operation-panel__section--op
-  :deep(> .v-form > .v-card > .v-card-title:first-child) {
-  display: none !important;
-}
-
-.operation-panel__section--op
-  :deep(> .v-card > .v-card-title:first-child + .v-divider),
-.operation-panel__section--op
-  :deep(> .v-form > .v-card > .v-card-title:first-child + .v-divider) {
+  :deep(> .v-form > .v-card > .v-card-title + .v-divider) {
   display: none !important;
 }
 </style>

@@ -15,26 +15,25 @@
       />
     </template>
 
-    <v-card max-width="440" data-testid="calibration-menu">
+    <v-card max-width="440" class="qc-popover" data-testid="calibration-menu">
       <v-card-title class="hs-subheading d-flex align-center ga-2">
-        <v-icon :icon="mdiSpeedometer" size="20" />
+        <v-icon :icon="mdiSpeedometer" color="primary" size="20" />
         Performance calibration
       </v-card-title>
-      <v-divider />
 
-      <v-card-text>
-        <p class="text-medium-emphasis mb-3">
+      <v-card-text class="pt-0">
+        <p class="hs-text-md text-medium-emphasis mb-3">
           qc-utils decides per-operation whether to spawn web workers or run
           inline on the main thread. The crossover depends on your device:
           calibration measures it once and caches the result.
         </p>
 
-        <div class="d-flex align-center justify-space-between mb-2">
+        <div
+          class="calibration-status d-flex align-center justify-space-between ga-3"
+        >
           <div>
-            <div class="font-weight-medium">Last calibrated</div>
-            <div class="hs-text-sm text-medium-emphasis">
-              {{ lastCalibratedLabel }}
-            </div>
+            <div class="hs-text-sm text-medium-emphasis">Last calibrated</div>
+            <div class="font-weight-medium">{{ lastCalibratedLabel }}</div>
           </div>
           <v-btn
             variant="tonal"
@@ -52,7 +51,7 @@
           type="warning"
           variant="tonal"
           density="compact"
-          class="mt-2 hs-text-sm"
+          class="mt-3 hs-text-sm"
         >
           SharedArrayBuffer is unavailable in this context: all operations are
           forced inline. Enable COOP/COEP headers to restore workers.
@@ -255,6 +254,12 @@ function fmtSamples(arr: number[] | undefined): string {
 </script>
 
 <style scoped>
+.calibration-status {
+  padding: var(--hs-space-8) var(--hs-space-12);
+  border: 1px solid rgb(var(--v-theme-border));
+  border-radius: var(--hs-radius-md);
+}
+
 .calibration-table {
   width: 100%;
   border-collapse: collapse;
@@ -262,7 +267,7 @@ function fmtSamples(arr: number[] | undefined): string {
 
 .calibration-table td,
 .calibration-table th {
-  padding: 2px 4px;
+  padding: var(--hs-space-2) var(--hs-space-4);
   border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.08);
   vertical-align: middle;
 }
