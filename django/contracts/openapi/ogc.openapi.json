@@ -857,16 +857,13 @@
             "type": "array"
           },
           "q": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-            "title": "Q"
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
+            "type": "array"
           },
           "sortby": {
             "default": [],
@@ -1472,16 +1469,13 @@
             "type": "array"
           },
           "q": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-            "title": "Q"
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
+            "type": "array"
           },
           "ratingCurveId": {
             "default": [],
@@ -2172,6 +2166,15 @@
               "type": "string"
             },
             "title": "Properties",
+            "type": "array"
+          },
+          "q": {
+            "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
             "type": "array"
           },
           "sortby": {
@@ -3298,16 +3301,13 @@
             "type": "array"
           },
           "q": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-            "title": "Q"
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
+            "type": "array"
           },
           "resultQualifier": {
             "default": [],
@@ -4096,6 +4096,15 @@
             "title": "Properties",
             "type": "array"
           },
+          "q": {
+            "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
+            "type": "array"
+          },
           "sortby": {
             "default": [],
             "description": "Select one or more fields to sort the response by.",
@@ -4491,16 +4500,13 @@
             "type": "array"
           },
           "q": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-            "title": "Q"
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
+            "type": "array"
           },
           "sortby": {
             "default": [],
@@ -8348,6 +8354,15 @@
             "title": "Properties",
             "type": "array"
           },
+          "q": {
+            "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
+            "type": "array"
+          },
           "resultQualifiers": {
             "default": [],
             "description": "Observations with this result qualifier. Matches `name` in `result-qualifiers`.",
@@ -8982,16 +8997,13 @@
             "type": "array"
           },
           "q": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-            "title": "Q"
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
+            "type": "array"
           },
           "sensorModel": {
             "default": [],
@@ -9602,6 +9614,15 @@
               "type": "string"
             },
             "title": "Properties",
+            "type": "array"
+          },
+          "q": {
+            "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
             "type": "array"
           },
           "ruleType": {
@@ -10721,16 +10742,13 @@
             "type": "array"
           },
           "q": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-            "title": "Q"
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
+            "type": "array"
           },
           "sortby": {
             "default": [],
@@ -11373,16 +11391,13 @@
             "type": "array"
           },
           "q": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-            "title": "Q"
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
+            "type": "array"
           },
           "ruleType": {
             "default": [],
@@ -12257,6 +12272,15 @@
             "title": "Properties",
             "type": "array"
           },
+          "q": {
+            "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
+            "type": "array"
+          },
           "resultQualifiers": {
             "default": [],
             "description": "Observations with this result qualifier. Matches `name` in `result-qualifiers`.",
@@ -12666,16 +12690,13 @@
             "type": "array"
           },
           "q": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-            "title": "Q"
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
+            "type": "array"
           },
           "sortby": {
             "default": [],
@@ -16035,16 +16056,13 @@
             "type": "array"
           },
           "q": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-            "title": "Q"
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
+            "type": "array"
           },
           "sortby": {
             "default": [],
@@ -16381,6 +16399,15 @@
               "type": "string"
             },
             "title": "Properties",
+            "type": "array"
+          },
+          "q": {
+            "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
             "type": "array"
           },
           "sortby": {
@@ -17382,16 +17409,13 @@
             "type": "array"
           },
           "q": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-            "title": "Q"
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
+            "type": "array"
           },
           "sortby": {
             "default": [],
@@ -17682,16 +17706,13 @@
             "type": "array"
           },
           "q": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-            "title": "Q"
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
+            "type": "array"
           },
           "sortby": {
             "default": [],
@@ -17879,6 +17900,15 @@
               "type": "string"
             },
             "title": "Properties",
+            "type": "array"
+          },
+          "q": {
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
             "type": "array"
           },
           "sortby": {
@@ -19187,16 +19217,13 @@
             "type": "array"
           },
           "q": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-            "title": "Q"
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
+            "type": "array"
           },
           "sortby": {
             "default": [],
@@ -19856,16 +19883,13 @@
             "type": "array"
           },
           "q": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-            "title": "Q"
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
+            "type": "array"
           },
           "sortby": {
             "default": [],
@@ -20147,16 +20171,13 @@
             "type": "array"
           },
           "q": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-            "title": "Q"
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Q",
+            "type": "array"
           },
           "sortby": {
             "default": [],
@@ -20553,22 +20574,21 @@
             "style": "form"
           },
           {
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-              "title": "Q"
-            }
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Response format. Overrides the Accept header.\n\n- `json` (`application/json`): JSON response documents.\n- `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.\n- `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.",
@@ -21206,22 +21226,21 @@
             "style": "form"
           },
           {
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-              "title": "Q"
-            }
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Rating curves that belong to this monitoring site. Matches `id` in `monitoring-sites`.",
@@ -21972,22 +21991,21 @@
             "style": "form"
           },
           {
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-              "title": "Q"
-            }
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Data product tasks for this monitoring site. Matches `id` in `monitoring-sites`.",
@@ -23310,6 +23328,23 @@
             }
           },
           {
+            "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+            "explode": false,
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
             "description": "Select one or more fields to sort the response by.",
             "explode": false,
             "in": "query",
@@ -24151,22 +24186,21 @@
             "style": "form"
           },
           {
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-              "title": "Q"
-            }
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Response format. Overrides the Accept header.\n\n- `json` (`application/json`): JSON response documents.\n- `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.\n- `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.",
@@ -24872,22 +24906,21 @@
             "style": "form"
           },
           {
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-              "title": "Q"
-            }
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Datastreams in this workspace. Matches `id` in `workspaces`.",
@@ -26758,22 +26791,21 @@
             "style": "form"
           },
           {
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-              "title": "Q"
-            }
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Data connections in this workspace. Matches `id` in `workspaces`.",
@@ -27471,6 +27503,23 @@
               "title": "Limit",
               "type": "integer"
             }
+          },
+          {
+            "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+            "explode": false,
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Select one or more fields to sort the response by.",
@@ -28320,22 +28369,21 @@
             "style": "form"
           },
           {
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-              "title": "Q"
-            }
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "ETL tasks with a mapping that loads data into a datastream at this monitoring site. Matches `id` in `monitoring-sites`.",
@@ -29684,6 +29732,23 @@
             }
           },
           {
+            "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+            "explode": false,
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
             "description": "The latest observation(s) of this datastream. Matches `id` in `datastreams`.",
             "in": "query",
             "name": "datastreamId",
@@ -30365,22 +30430,21 @@
             "style": "form"
           },
           {
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-              "title": "Q"
-            }
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Response format. Overrides the Accept header.\n\n- `json` (`application/json`): JSON response documents.\n- `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.\n- `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.",
@@ -30993,22 +31057,21 @@
             "style": "form"
           },
           {
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-              "title": "Q"
-            }
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Response format. Overrides the Accept header.\n\n- `json` (`application/json`): JSON response documents.\n- `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.\n- `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.",
@@ -31649,22 +31712,21 @@
             "style": "form"
           },
           {
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-              "title": "Q"
-            }
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Methods that belong to this workspace. Matches `id` in `workspaces`. `null` matches methods shared by every workspace.",
@@ -32466,6 +32528,23 @@
               "title": "Limit",
               "type": "integer"
             }
+          },
+          {
+            "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+            "explode": false,
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Select one or more fields to sort the response by.",
@@ -33286,22 +33365,21 @@
             "style": "form"
           },
           {
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-              "title": "Q"
-            }
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Response format. Overrides the Accept header.\n\n- `json` (`application/json`): JSON response documents.\n- `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.\n- `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.",
@@ -33961,22 +34039,21 @@
             "style": "form"
           },
           {
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-              "title": "Q"
-            }
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Monitoring sites in this workspace. Matches `id` in `workspaces`.",
@@ -35902,22 +35979,21 @@
             "style": "form"
           },
           {
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-              "title": "Q"
-            }
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Monitoring tasks for this monitoring site. Matches `id` in `monitoring-sites`.",
@@ -37417,6 +37493,23 @@
             }
           },
           {
+            "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+            "explode": false,
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
             "description": "Observations in this datastream. Matches `id` in `datastreams`.",
             "in": "query",
             "name": "datastreamId",
@@ -38146,22 +38239,21 @@
             "style": "form"
           },
           {
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-              "title": "Q"
-            }
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Observed properties that belong to this workspace. Matches `id` in `workspaces`. `null` matches observed properties shared by every workspace.",
@@ -38908,22 +39000,21 @@
             "style": "form"
           },
           {
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-              "title": "Q"
-            }
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Response format. Overrides the Accept header.\n\n- `json` (`application/json`): JSON response documents.\n- `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.\n- `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.",
@@ -39544,22 +39635,21 @@
             "style": "form"
           },
           {
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-              "title": "Q"
-            }
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Processing levels that belong to this workspace. Matches `id` in `workspaces`. `null` matches processing levels shared by every workspace.",
@@ -40318,6 +40408,23 @@
               "title": "Limit",
               "type": "integer"
             }
+          },
+          {
+            "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+            "explode": false,
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "description": "Full-text search. This collection has no searchable text, so any search term matches nothing.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Select one or more fields to sort the response by.",
@@ -42521,22 +42628,21 @@
             "style": "form"
           },
           {
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-              "title": "Q"
-            }
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Result qualifiers that belong to this workspace. Matches `id` in `workspaces`. `null` matches result qualifiers shared by every workspace.",
@@ -43198,6 +43304,23 @@
             "style": "form"
           },
           {
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
             "description": "Roles that belong to this workspace. Matches `id` in `workspaces`. `null` matches HydroServer's built-in roles, which are available in every workspace.",
             "in": "query",
             "name": "workspaceId",
@@ -43606,22 +43729,21 @@
             "style": "form"
           },
           {
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-              "title": "Q"
-            }
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Response format. Overrides the Accept header.\n\n- `json` (`application/json`): JSON response documents.\n- `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.\n- `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.",
@@ -44234,22 +44356,21 @@
             "style": "form"
           },
           {
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-              "title": "Q"
-            }
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Response format. Overrides the Accept header.\n\n- `json` (`application/json`): JSON response documents.\n- `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.\n- `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.",
@@ -44874,22 +44995,21 @@
             "style": "form"
           },
           {
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-              "title": "Q"
-            }
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Units that belong to this workspace. Matches `id` in `workspaces`. `null` matches units shared by every workspace.",
@@ -45633,22 +45753,21 @@
             "style": "form"
           },
           {
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-              "title": "Q"
-            }
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "`true` returns only the workspaces you own, collaborate on, or have a pending transfer to. For a service account, that's its own workspace. `false` doesn't filter.",
@@ -47642,22 +47761,21 @@
             "style": "form"
           },
           {
-            "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
+            "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+            "explode": false,
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Full-text search query. Comma-separated terms are combined with OR; whitespace-separated words within a term are combined with AND.",
-              "title": "Q"
-            }
+              "description": "Full-text search. Comma-separated terms are combined with OR. The whitespace-separated words of a term match as a phrase: together and in the order given. Matching is case-insensitive, and each word matches the start of a word.",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "title": "Q",
+              "type": "array"
+            },
+            "style": "form"
           },
           {
             "description": "Response format. Overrides the Accept header.\n\n- `json` (`application/json`): JSON response documents.\n- `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.\n- `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.",

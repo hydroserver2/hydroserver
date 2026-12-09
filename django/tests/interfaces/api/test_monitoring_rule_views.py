@@ -82,6 +82,19 @@ def test_get_monitoring_rules_includes_rule_for_workspace_owner(client):
     assert str(rule.id) in [r["id"] for r in response.json()["data"]]
 
 
+def test_get_monitoring_rules_q_matches_nothing(client):
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    task, datastream = _make_task_with_datastream(workspace)
+    MonitoringRuleFactory(task=task, datastream=datastream)
+    client.force_login(owner)
+
+    response = client.get(RULES_URL, {"q": "rule"})
+
+    assert response.status_code == 200
+    assert response.json()["data"] == []
+
+
 def test_get_monitoring_rules_filters_by_workspace_id(client):
     owner = UserFactory()
     workspace_a = WorkspaceFactory(owner=owner)

@@ -564,7 +564,7 @@ const sortFields = {
 const { items, total, loading, error, hasMore, loadMore, retry } = usePagedList(
   () => ({
     ...datastreamFilters.value,
-    q: plainSearch.value || undefined,
+    q: plainSearch.value ? [plainSearch.value] : undefined,
     sortby: [
       `${activeSort.value.order === 'desc' ? '-' : ''}${sortFields[activeSort.value.key]}` as const,
     ],

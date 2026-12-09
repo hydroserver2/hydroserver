@@ -20,7 +20,7 @@ from interfaces.api.schemas import (
     sortby_array_schema,
 )
 from interfaces.api.schemas.products.rating_curve import RatingCurveResponse
-from interfaces.api.schemas.base import ItemId, NewItemId
+from interfaces.api.schemas.base import ItemId, NewItemId, TextSearchQuery, text_search_query
 
 
 TransformationType = Literal["rating_curve", "derivation", "aggregation"]
@@ -112,6 +112,7 @@ class DataProductTransformationItemQueryParameters(
 class DataProductTransformationQueryParameters(
     DataProductTransformationFilterFields, CollectionQueryParameters, ExtentQueryParameters
 ):
+    q: TextSearchQuery = text_search_query(searchable=False)
     sortby: Annotated[
         Optional[list[DataProductTransformationSortByFields]],
         BeforeValidator(split_sortby),

@@ -98,6 +98,19 @@ def test_get_observations_includes_public_observation_for_anonymous(client):
     assert str(observation.id) in [o["id"] for o in response.json()["data"]]
 
 
+def test_get_observations_q_matches_nothing(client):
+    workspace = WorkspaceFactory()
+    datastream = _make_datastream(workspace, value_count=1)
+    ObservationFactory(datastream=datastream)
+
+    response = client.get(_observations_url(datastream.id, q="observation"))
+
+    assert response.status_code == 200
+    assert response.json()["data"] == []
+    # Not the datastream's stored value count.
+    assert response.json()["meta"]["numberMatched"] == 0
+
+
 def test_get_observations_excludes_private_datastream_observation_when_outsider(client):
     """Filtering by a datastream_id the caller can't view now returns an
     empty page instead of 404, matching every other flat, filterable

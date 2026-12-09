@@ -27,7 +27,7 @@ from interfaces.api.schemas import (
 from interfaces.api.schemas.sta.linked_resource import LinkedResourceGetResponse
 from interfaces.api.schemas.sta.tags import reject_empty_tag_keys_and_values
 from interfaces.api.schemas.sta.vocabulary import VocabularyResponse
-from interfaces.api.schemas.base import ItemId, NewItemId
+from interfaces.api.schemas.base import ItemId, NewItemId, TextSearchQuery, text_search_query
 
 
 valid_country_codes = [code for code, _ in countries_for_language("en")]
@@ -139,11 +139,7 @@ class MonitoringSiteQueryParameters(MonitoringSiteFilterFields, CollectionQueryP
         BeforeValidator(split_sortby),
         WithJsonSchema(sortby_array_schema(MonitoringSiteSortByFields)),
     ] = Query([], description="Select one or more fields to sort the response by.")
-    q: Optional[str] = Query(
-        None,
-        description="Full-text search query. Comma-separated terms are combined with OR; "
-        "whitespace-separated words within a term are combined with AND.",
-    )
+    q: TextSearchQuery = text_search_query()
     workspace_id: list[uuid.UUID] = Query(
         [], description="Monitoring sites in this workspace. Matches `id` in `workspaces`."
     )

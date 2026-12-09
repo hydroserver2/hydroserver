@@ -208,10 +208,17 @@ class ObservationAPIService(APIService):
                 ).values("id")
             )
 
+        queryset, _ = self.apply_search(queryset, filtering.get("q"), field=None)
+
         queryset = principal.filter_by_permission(queryset, "can_view")
 
-        narrowed = latest or datetime_interval is not None or bool(filtering.get("result_qualifiers")) or (
-            filtering.get("min_z") is not None or filtering.get("max_z") is not None
+        narrowed = (
+            latest
+            or datetime_interval is not None
+            or bool(filtering.get("result_qualifiers"))
+            or filtering.get("min_z") is not None
+            or filtering.get("max_z") is not None
+            or queryset.query.is_empty()
         )
         count = (
             self.resolve_count(queryset)

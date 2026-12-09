@@ -52,6 +52,18 @@ def test_get_qc_histories_includes_history_for_workspace_owner(client):
     assert str(history.id) in [h["id"] for h in response.json()["data"]]
 
 
+def test_get_qc_histories_q_matches_nothing(client):
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    _make_history(workspace)
+    client.force_login(owner)
+
+    response = client.get(QC_HISTORIES_URL, {"q": "history"})
+
+    assert response.status_code == 200
+    assert response.json()["data"] == []
+
+
 def test_get_qc_histories_excludes_history_for_outsider(client):
     workspace = WorkspaceFactory()
     _make_history(workspace, managed_private=True)

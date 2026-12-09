@@ -19,7 +19,7 @@ from interfaces.api.schemas import (
     split_sortby,
     sortby_array_schema,
 )
-from interfaces.api.schemas.base import ItemId, NewItemId
+from interfaces.api.schemas.base import ItemId, NewItemId, TextSearchQuery, text_search_query
 
 
 class EtlMappingFields(Schema):
@@ -77,6 +77,7 @@ class EtlMappingItemQueryParameters(EtlMappingFilterFields, BaseQueryParameters)
 
 
 class EtlMappingQueryParameters(EtlMappingFilterFields, CollectionQueryParameters, ExtentQueryParameters):
+    q: TextSearchQuery = text_search_query(searchable=False)
     sortby: Annotated[
         Optional[list[EtlMappingSortByFields]],
         BeforeValidator(split_sortby),

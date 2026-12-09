@@ -10,7 +10,6 @@ from django.contrib.postgres.search import SearchQuery, SearchRank
 from django.core.exceptions import EmptyResultSet, FieldDoesNotExist
 from django.db import connection
 from django.db.models import QuerySet, Model, JSONField, Q, F, Exists, OuterRef
-from django.db.models.functions import Greatest
 from django.utils.module_loading import import_string
 
 from core.iam.models import Workspace, ServiceAccount
@@ -25,8 +24,6 @@ User = get_user_model()
 
 
 class APIService:
-    SEARCH_CONFIG = "english"
-
     @staticmethod
     def apply_merge_patch(instance: Model, changes: dict) -> None:
         """Apply validated model fields, merging JSON values using RFC 7396.
@@ -292,53 +289,66 @@ class APIService:
 
         return queryset.order_by(*(order_expression(field) for field in sortby_fields))
 
+    @staticmethod
+    def build_search_query(q: str) -> Optional[SearchQuery]:
+        """
+        Builds the full-text query for `q`.
+
+        Commas separate terms, which are ORed. The words of a term match as a phrase:
+        together and in the order given. Each word is a case-insensitive prefix of a
+        word in the text, without stemming, so "level" matches "levels" but "levels"
+        doesn't match "level". Only letters and digits are kept, so punctuation splits
+        words and no tsquery syntax reaches the raw query. Returns None when no term has
+        a word.
+        """
+
+        search_query = None
+        for term in q.split(","):
+            words = re.findall(r"[^\W_]+", term)
+            if not words:
+                continue
+            term_query = SearchQuery(
+                " <-> ".join(f"{word}:*" for word in words), config="simple", search_type="raw"
+            )
+            search_query = term_query if search_query is None else search_query | term_query
+
+        return search_query
+
     @classmethod
     def apply_search(
         cls,
         queryset: QuerySet,
-        q: Optional[str],
-        field: str = "search_vector",
+        q: Optional[str | list[str]],
+        field: Optional[str] = "search_vector",
         *,
-        additional_fields: tuple[str, ...] = (),
+        related: tuple[tuple[str, type[Model]], ...] = (),
     ) -> tuple[QuerySet, bool]:
         """
-        Filters a queryset by the `q` full-text search and annotates a `rank` for relevance.
+        Filters a queryset by `q` (see `build_search_query`) and annotates a `rank`. A list
+        of terms, from a repeated q parameter, is joined with commas.
 
-        Commas separate OR terms; words within a term are ANDed. Each word is a
-        case-insensitive prefix, matched both stemmed and unstemmed so stopword prefixes
-        still match (e.g. "a" matches "air"). A query without letters or digits matches
-        nothing. Additional vectors are searched independently so words from unrelated
-        fields cannot combine into a match.
+        `related` lists (foreign key, model) pairs whose search vectors also match. Only
+        the queryset's own vector is ranked, so related-only matches sort last. A `field`
+        of None marks a collection without searchable text: any search matches nothing.
 
         Returns the queryset and whether search was applied (for `apply_sorting`'s `rank`).
         """
 
+        if isinstance(q, list):
+            q = ",".join(q)
         if not q or not q.strip():
             return queryset, False
 
-        # Keep only letters and digits so no tsquery syntax reaches the raw query.
-        groups = [re.findall(r"[^\W_]+", group) for group in q.split(",")]
-        groups = [words for words in groups if words]
-        if not groups:
+        search_query = cls.build_search_query(q)
+        if search_query is None or field is None:
             return queryset.none(), False
 
-        search_query = None
-        for words in groups:
-            group_query = None
-            for word in words:
-                word_query = SearchQuery(
-                    f"{word}:*", config=cls.SEARCH_CONFIG, search_type="raw"
-                ) | SearchQuery(f"{word}:*", config="simple", search_type="raw")
-                group_query = word_query if group_query is None else group_query & word_query
-            search_query = group_query if search_query is None else search_query | group_query
-
         matches = Q(**{field: search_query})
-        ranks = [SearchRank(F(field), search_query)]
-        for additional_field in additional_fields:
-            matches |= Q(**{additional_field: search_query})
-            ranks.append(SearchRank(F(additional_field), search_query))
-        rank = Greatest(*ranks) if additional_fields else ranks[0]
-        queryset = queryset.annotate(rank=rank).filter(matches)
+        for relation, model in related:
+            matches |= Q(**{
+                f"{relation}_id__in": model.objects.filter(search_vector=search_query).values("id")
+            })
+        queryset = queryset.annotate(rank=SearchRank(F(field), search_query)).filter(matches)
 
         return queryset, True
 

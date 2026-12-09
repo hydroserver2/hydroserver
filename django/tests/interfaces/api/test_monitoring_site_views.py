@@ -324,10 +324,11 @@ def test_get_monitoring_sites_q_comma_separated_terms_are_or(client):
     assert {s["id"] for s in response.json()["data"]} == {str(site_a.id), str(site_b.id)}
 
 
-def test_get_monitoring_sites_q_whitespace_separated_terms_are_and(client):
+def test_get_monitoring_sites_q_whitespace_separated_words_match_as_phrase(client):
     workspace = WorkspaceFactory()
     match = MonitoringSiteFactory(workspace=workspace, name="Redfish Creek", type="Stream")
     MonitoringSiteFactory(workspace=workspace, name="Redfish Lake", type="Stream")
+    MonitoringSiteFactory(workspace=workspace, name="Creek near Redfish", type="Stream")
 
     response = client.get(MONITORING_SITES_URL, {"q": "Redfish Creek"})
 

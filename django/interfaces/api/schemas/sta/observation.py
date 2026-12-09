@@ -23,7 +23,7 @@ from interfaces.api.schemas import (
 )
 from interfaces.api.schemas.sta.datastream import DatastreamType
 from interfaces.api.schemas.sta.result_qualifier import ResultQualifierResponse
-from interfaces.api.schemas.base import ItemId, NewItemId
+from interfaces.api.schemas.base import ItemId, NewItemId, TextSearchQuery, text_search_query
 
 
 class ObservationFields(Schema):
@@ -95,6 +95,7 @@ class ObservationItemQueryParameters(ObservationFilterFields, BaseQueryParameter
 
 
 class ObservationQueryParameters(ObservationFilterFields, CollectionQueryParameters, ExtentQueryParameters):
+    q: TextSearchQuery = text_search_query(searchable=False)
     datastream_id: list[uuid.UUID] = Query(
         [], description="Observations in this datastream. Matches `id` in `datastreams`."
     )

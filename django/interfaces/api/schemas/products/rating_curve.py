@@ -19,7 +19,7 @@ from interfaces.api.schemas import (
     split_sortby,
     sortby_array_schema,
 )
-from interfaces.api.schemas.base import ItemId, NewItemId
+from interfaces.api.schemas.base import ItemId, NewItemId, TextSearchQuery, text_search_query
 
 
 FittingMethod = Literal["linear", "power_law"]
@@ -93,11 +93,7 @@ class RatingCurveQueryParameters(RatingCurveFilterFields, CollectionQueryParamet
         BeforeValidator(split_sortby),
         WithJsonSchema(sortby_array_schema(RatingCurveSortByFields)),
     ] = Query([], description="Select one or more fields to sort the response by.")
-    q: Optional[str] = Query(
-        None,
-        description="Full-text search query. Comma-separated terms are combined with OR; "
-        "whitespace-separated words within a term are combined with AND.",
-    )
+    q: TextSearchQuery = text_search_query()
     monitoring_site_id: list[uuid.UUID] = Query(
         [],
         description="Rating curves that belong to this monitoring site. Matches `id` in `monitoring-sites`.",

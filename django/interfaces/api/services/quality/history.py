@@ -99,6 +99,8 @@ class QCHistoryAPIService(APIService):
             queryset, datetime_interval, "phenomenon_time_start", "phenomenon_time_end"
         )
 
+        queryset, _ = self.apply_search(queryset, filtering.get("q"), field=None)
+
         queryset = self.apply_sorting(
             queryset,
             sortby,

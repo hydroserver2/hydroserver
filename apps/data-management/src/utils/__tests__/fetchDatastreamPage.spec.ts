@@ -13,7 +13,7 @@ describe('fetchDatastreamPage', () => {
 
   it('uses the list endpoint for server search, filters and paging', async () => {
     list.mockResolvedValue({ ok: true, data: [] })
-    const query = { q: 'temperature', monitoringSiteId: ['site'] }
+    const query = { q: ['temperature'], monitoringSiteId: ['site'] }
     await fetchDatastreamPage(query, range)
     expect(list).toHaveBeenCalledWith({ ...query, ...range })
     expect(get).not.toHaveBeenCalled()
@@ -23,15 +23,15 @@ describe('fetchDatastreamPage', () => {
     const row = { id, monitoringSiteId: 'site', unitId: 'celsius' }
     get.mockResolvedValue({ ok: true, data: row })
     expect(
-      (await fetchDatastreamPage({ q: id, monitoringSiteId: ['site'] }, range))
+      (await fetchDatastreamPage({ q: [id], monitoringSiteId: ['site'] }, range))
         .data
     ).toEqual([row])
     expect(
-      (await fetchDatastreamPage({ q: id, monitoringSiteId: ['other'] }, range))
+      (await fetchDatastreamPage({ q: [id], monitoringSiteId: ['other'] }, range))
         .data
     ).toEqual([])
     expect(
-      (await fetchDatastreamPage({ q: id, unitId: ['kelvin'] }, range)).data
+      (await fetchDatastreamPage({ q: [id], unitId: ['kelvin'] }, range)).data
     ).toEqual([])
     expect(list).not.toHaveBeenCalled()
   })
@@ -40,8 +40,8 @@ describe('fetchDatastreamPage', () => {
     get
       .mockResolvedValueOnce({ ok: false, status: 404, message: 'Missing' })
       .mockResolvedValueOnce({ ok: false, status: 503, message: 'Unavailable' })
-    expect((await fetchDatastreamPage({ q: id }, range)).data).toEqual([])
-    await expect(fetchDatastreamPage({ q: id }, range)).rejects.toThrow(
+    expect((await fetchDatastreamPage({ q: [id] }, range)).data).toEqual([])
+    await expect(fetchDatastreamPage({ q: [id] }, range)).rejects.toThrow(
       'Unavailable'
     )
   })

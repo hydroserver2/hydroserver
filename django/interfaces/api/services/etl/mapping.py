@@ -90,6 +90,8 @@ class EtlMappingAPIService(APIService):
                 queryset, "etl_task__data_connection__workspace_id", filtering["workspace_id"]
             )
 
+        queryset, _ = self.apply_search(queryset, filtering.get("q"), field=None)
+
         if sortby:
             queryset = self.apply_sorting(
                 queryset, sortby, list(get_args(EtlMappingSortByFields))

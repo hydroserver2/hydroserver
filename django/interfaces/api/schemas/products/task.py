@@ -27,7 +27,7 @@ from interfaces.api.schemas.orchestration.schedule import (
     resolve_schedule,
 )
 from interfaces.api.schemas.orchestration.run import TaskRunResponse, resolve_latest_run
-from interfaces.api.schemas.base import ItemId
+from interfaces.api.schemas.base import ItemId, TextSearchQuery, text_search_query
 from processing.orchestration.status import TaskStatus
 
 
@@ -104,11 +104,7 @@ class DataProductTaskQueryParameters(DataProductTaskFilterFields, CollectionQuer
         BeforeValidator(split_sortby),
         WithJsonSchema(sortby_array_schema(DataProductTaskSortByFields)),
     ] = Query([], description="Select one or more fields to sort the response by.")
-    q: Optional[str] = Query(
-        None,
-        description="Full-text search query. Comma-separated terms are combined with OR; "
-        "whitespace-separated words within a term are combined with AND.",
-    )
+    q: TextSearchQuery = text_search_query()
     monitoring_site: list[uuid.UUID] = Query(
         [],
         description="Data product tasks for this monitoring site. Matches `id` in `monitoring-sites`.",

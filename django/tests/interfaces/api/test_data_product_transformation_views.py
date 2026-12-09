@@ -135,6 +135,19 @@ def test_get_transformations_includes_transformation_for_workspace_owner(client)
     assert str(transformation.id) in [t["id"] for t in response.json()["data"]]
 
 
+def test_get_transformations_q_matches_nothing(client):
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    task, monitoring_site = _make_task_with_monitoring_site(workspace)
+    _make_rating_curve_transformation(task, monitoring_site)
+    client.force_login(owner)
+
+    response = client.get(TRANSFORMATIONS_URL, {"q": "rating"})
+
+    assert response.status_code == 200
+    assert response.json()["data"] == []
+
+
 def test_get_transformations_filters_by_workspace_id(client):
     owner = UserFactory()
     workspace_a = WorkspaceFactory(owner=owner)

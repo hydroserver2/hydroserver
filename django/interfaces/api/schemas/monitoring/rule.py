@@ -19,7 +19,7 @@ from interfaces.api.schemas import (
     split_sortby,
     sortby_array_schema,
 )
-from interfaces.api.schemas.base import ItemId, NewItemId
+from interfaces.api.schemas.base import ItemId, NewItemId, TextSearchQuery, text_search_query
 
 
 WindowIntervalUnits = Literal["minutes", "hours", "days"]
@@ -83,6 +83,7 @@ class MonitoringRuleItemQueryParameters(MonitoringRuleFilterFields, BaseQueryPar
 
 
 class MonitoringRuleQueryParameters(MonitoringRuleFilterFields, CollectionQueryParameters, ExtentQueryParameters):
+    q: TextSearchQuery = text_search_query(searchable=False)
     sortby: Annotated[
         Optional[list[MonitoringRuleSortByFields]],
         BeforeValidator(split_sortby),
