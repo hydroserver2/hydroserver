@@ -99,8 +99,9 @@ Live in `src/utils/test/`:
 - `pinia.ts`: `createTestPinia()` creates a fresh Pinia and calls
   `setActivePinia()`. No `pinia-plugin-persistedstate` is wired so
   unit tests don't read or write `localStorage`.
-- `vuetify.ts`: `createTestVuetify()` returns a default Vuetify
-  instance for `mount()` plugin lists.
+- `vuetify.ts`: `createTestVuetify()` returns the shared design-system
+  Vuetify instance (same theme, defaults and aliases as the app) for
+  `mount()` plugin lists.
 - `setup.ts`: the canvas stub described above.
 
 Use them in component specs:
@@ -166,6 +167,28 @@ undefined (reading 'value')` from inside a `setTimeout` (the
    `enableAutoUnmount(afterEach)`, or wrappers from earlier tests keep
    handling the events later tests dispatch.
 
+### Design system conventions guard
+
+`src/__tests__/designSystemConventions.spec.ts` scans every
+`src/**/*.{vue,ts,scss,css}` file (tests excluded) and fails on:
+
+- `mdi-*` icon strings. Icons are `@mdi/js` paths bound with `:icon`; the
+  Vuetify instance uses the `mdi-svg` iconset, so a string renders nothing.
+  Specs and e2e tests locate an icon by its path
+  (`path[d="${mdiCheck}"]`), not by a `.mdi-*` class.
+- Hex colors and `rgb()`/`rgba()` with numeric channels.
+- MD3 type classes (`text-body-medium` and the like).
+- `v-btn-primary`.
+- Palette color names: a quoted name such as `'grey'` or `"white"` in any
+  context, and `bg-*`/`text-*` palette classes.
+- CSS named colors after a property colon (`background-color: white;`)
+  and in inline SVG `stroke`/`fill`.
+- `border-radius` px literals. Use `--hs-radius-*`.
+
+It also checks the wiring: `main.ts` installs the shared Vuetify and the
+design system stylesheets, there is no local `plugins/vuetify.ts`, and
+`App.vue` uses the shared `HsFullScreenLoader`.
+
 ### Coverage thresholds
 
 Configured in [`vite.config.ts`](../vite.config.ts) (`test.coverage.thresholds`). The
@@ -189,13 +212,13 @@ read the inline comments before adding to it. The current shape:
   are excluded because mocking the v-component surface to mount
   them in jsdom costs more than the coverage delta is worth.
   Three SFCs (`EditHistory.vue`, `DataTable.vue`,
-  `DatastreamFilters.vue`) are unit-tested as exemplars.
+  `DatastreamFilterBar.vue`) are unit-tested as exemplars.
 - **DOM-staging seams** (`events.ts`, `interaction.ts`,
   `operations.ts`, `staging.ts`) are excluded because their work is
   mostly `Plotly.restyle` / `Plotly.relayout` calls + drag-gesture
   wiring that resists meaningful unit testing.
 - **Barrels and setup** (`main.ts`, `plotly.ts` re-export barrel,
-  `router/`, `plugins/`, `types/`, `config/`, `*.d.ts`).
+  `router/`, `types/`, `config/`, `*.d.ts`).
 
 When you add a new file that should be tested but isn't yet,
 **do not add it to the exclude list to keep coverage green**;

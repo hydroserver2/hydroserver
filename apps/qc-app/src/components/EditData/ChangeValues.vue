@@ -12,7 +12,7 @@
     </v-card-subtitle>
 
     <v-card-text>
-      <div class="text-body-small text-medium-emphasis mb-2">Operator</div>
+      <div class="hs-text-sm text-medium-emphasis mb-2">Operator</div>
       <v-btn-toggle
         v-model="selectedOperator"
         color="primary"
@@ -23,23 +23,23 @@
         class="mb-3 d-flex"
       >
         <v-btn title="Add" class="flex-grow-1" style="min-width: 0">
-          <v-icon color="green" :icon="mdiPlus" />
+          <v-icon color="success" :icon="mdiPlus" />
         </v-btn>
         <v-btn title="Subtract" class="flex-grow-1" style="min-width: 0">
-          <v-icon color="red" :icon="mdiMinus" />
+          <v-icon color="error" :icon="mdiMinus" />
         </v-btn>
         <v-btn title="Multiply" class="flex-grow-1" style="min-width: 0">
-          <v-icon color="blue" :icon="mdiMultiplication" />
+          <v-icon color="primary" :icon="mdiMultiplication" />
         </v-btn>
         <v-btn title="Divide" class="flex-grow-1" style="min-width: 0">
-          <v-icon color="orange" :icon="mdiDivision" />
+          <v-icon color="warning" :icon="mdiDivision" />
         </v-btn>
         <v-btn title="Assign" class="flex-grow-1" style="min-width: 0">
           <v-icon :icon="mdiEqual" />
         </v-btn>
       </v-btn-toggle>
 
-      <div class="text-body-small text-medium-emphasis mb-2">
+      <div class="hs-text-sm text-medium-emphasis mb-2">
         New value = old <b>{{ operators[selectedOperator] }}</b> input
       </div>
       <v-text-field
@@ -57,27 +57,18 @@
 
     <v-card-actions>
       <v-spacer />
-      <v-btn
-        color="primary"
-        variant="flat"
+      <v-btn-dialog-action
         :disabled="!canApply"
         @click="onChangeValues"
       >
         Apply
-      </v-btn>
+      </v-btn-dialog-action>
     </v-card-actions>
   </v-card>
 </template>
 
 <script setup lang="ts">
-import {
-  mdiDivision,
-  mdiEqual,
-  mdiMinus,
-  mdiMultiplication,
-  mdiPlus,
-  mdiVectorSelection,
-} from '@mdi/js'
+import { mdiDivision, mdiEqual, mdiMinus, mdiMultiplication, mdiPlus, mdiVectorSelection } from '@mdi/js'
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useDataVisStore } from '@/store/dataVisualization'

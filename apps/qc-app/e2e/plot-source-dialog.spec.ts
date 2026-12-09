@@ -8,7 +8,6 @@
  */
 
 import { expect, test } from '@playwright/test'
-import { mdiCheckboxIntermediate } from '@mdi/js'
 import { installMocks } from './support/mocks'
 import {
   seedWorkspaceSelection,
@@ -17,6 +16,7 @@ import {
 } from './support/app'
 import { traceIds } from './support/plot'
 import { DATASTREAM_ID, MANAGED_DATASTREAM_ID } from './support/fixtures'
+import { mdiCheckboxIntermediate } from '@mdi/js'
 
 test.describe('plot source chooser', () => {
   test.beforeEach(async ({ page }) => {
@@ -89,9 +89,7 @@ test.describe('plot source chooser', () => {
     // plotted, but not the raw datastream.
     const checkbox = page.getByTestId(`plot-checkbox-${DATASTREAM_ID}`)
     await expect(checkbox).toHaveAttribute('aria-pressed', 'true')
-    await expect(
-      checkbox.locator(`svg path[d="${mdiCheckboxIntermediate}"]`)
-    ).toBeVisible()
+    await expect(checkbox.locator(`path[d="${mdiCheckboxIntermediate}"]`)).toBeVisible()
   })
 
   test('reopens with the current selection and can clear it', async ({

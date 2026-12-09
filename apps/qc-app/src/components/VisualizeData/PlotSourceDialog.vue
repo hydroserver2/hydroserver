@@ -1,10 +1,10 @@
 <template>
   <v-card rounded="lg" data-testid="plot-source-dialog">
     <div class="px-4 pt-4 pb-2">
-      <div class="text-title-medium font-weight-bold">
+      <div class="hs-subheading">
         Plot "{{ source.name }}"
       </div>
-      <div class="text-body-small text-medium-emphasis mt-1">
+      <div class="hs-text-sm text-medium-emphasis mt-1">
         This datastream has quality-controlled versions. Pick which series to
         plot.
       </div>
@@ -43,7 +43,7 @@
                   size="18"
                 />
                 <div class="d-flex flex-column" style="min-width: 0">
-                  <span class="text-body-medium font-weight-medium d-flex align-center ga-1">
+                  <span class="font-weight-medium d-flex align-center ga-1">
                     {{ row.name }}
                     <v-chip
                       v-if="isEditing(row.id)"
@@ -57,7 +57,7 @@
                       Editing
                     </v-chip>
                   </span>
-                  <span class="text-body-small text-medium-emphasis">
+                  <span class="hs-text-sm text-medium-emphasis">
                     {{ row.summary }}
                   </span>
                 </div>
@@ -68,7 +68,7 @@
 
         <div
           v-if="!slotsLeftForNew"
-          class="text-body-small text-medium-emphasis"
+          class="hs-text-sm text-medium-emphasis"
           data-testid="plot-source-cap"
         >
           Maximum of {{ PLOT_CAP }} datastreams plotted; remove one to add
@@ -81,17 +81,15 @@
 
     <v-card-actions class="px-4 py-2">
       <v-spacer />
-      <v-btn variant="text" data-testid="plot-source-cancel" @click="emit('cancel')">
+      <v-btn-cancel data-testid="plot-source-cancel" @click="emit('cancel')">
         Cancel
-      </v-btn>
-      <v-btn
-        color="primary"
-        variant="flat"
+      </v-btn-cancel>
+      <v-btn-dialog-action
         data-testid="plot-source-apply"
         @click="emit('apply', checked)"
       >
         Apply
-      </v-btn>
+      </v-btn-dialog-action>
     </v-card-actions>
   </v-card>
 </template>

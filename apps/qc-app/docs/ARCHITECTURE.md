@@ -10,7 +10,7 @@ the end-user perspective, see [USER_GUIDE.md](./USER_GUIDE.md).
 | Layer            | Technology                                   | Why this choice                                                                 |
 |------------------|----------------------------------------------|---------------------------------------------------------------------------------|
 | UI framework     | Vue 3 (Composition API, `<script setup>`)    | Same framework as `hydroserver-data-management-app`; lets HydroServer maintainers move between apps without re-learning the runtime. Composition API + `<script setup>` keeps components small and testable. |
-| UI kit           | Vuetify 3 + MDI icons                        | Material Design, accessible primitives, theming, and a ready-made navigation drawer pattern. Cuts custom CSS to a minimum. |
+| UI kit           | Vuetify 4 + MDI SVG icons (shared design system) | Material Design, accessible primitives, theming, and a ready-made navigation drawer pattern. Cuts custom CSS to a minimum. |
 | State            | Pinia (+ `pinia-plugin-persistedstate`)      | Pinia is the official Vue 3 store; tree-shakeable, fully typed, no boilerplate. The persistence plugin handles `localStorage` rehydration for workspace + UI prefs. |
 | Routing          | vue-router 5                                 | Only two routes; vue-router is the standard.                                    |
 | Charting         | Plotly.js (`plotly.js-dist`)                 | Multi-axis synchronized plotting, lasso + box selection, programmatic restyle, mature in the science community. ECharts and uPlot were prototyped; Plotly's mature selection model was the deciding factor. |
@@ -90,16 +90,18 @@ writes the observations they produce to the managed datastream.
 
 ```
 src/
-├─ App.vue, main.ts             Entry point, plugin wiring (Vuetify, Pinia, router).
+├─ App.vue, main.ts             Entry point, plugin wiring (Pinia, router). Vuetify (theme, button role
+│                               aliases, mdi-svg icons) and the fonts and CSS tokens come from
+│                               @hydroserver/design-system; icons are @mdi/js paths bound with :icon.
 ├─ pages/                       Top-level routed views (Home, Workspaces).
 ├─ components/
-│  ├─ Navigation/               NavigationRail, SelectDrawer, EditDrawer, PerformanceCalibration.
-│  ├─ VisualizeData/            DataVisualization (Plotly host), data table, info card, filters.
+│  ├─ Navigation/               NavigationRail, EditDrawer, PerformanceCalibration.
+│  ├─ VisualizeData/            DataVisualization (Plotly host, empty states), PointsMenu (data points counter and menu), TimeRangeMenu, data table, filter bar, info card.
 │  ├─ FilterPoints/             One panel per filter op (ValueThreshold, GapFinder, Persistence, …).
 │  ├─ EditData/                 One panel per edit op (FillGaps, ChangeValues, Interpolate, …),
 │  │                            EditHistory and its session list, the Start editing chooser,
 │  │                            the session window and leave dialogs, and the operation registry.
-│  └─ base/                     Generic Vuetify wrappers (FullScreenLoader, Notifications,
+│  └─ base/                     Generic Vuetify wrappers (Notifications,
 │                               SessionExpiredNotice).
 ├─ composables/
 │  ├─ useDataSelection.ts       Bridges Plotly's selectedpoints into the Pinia store.
@@ -135,7 +137,6 @@ src/
 │  ├─ timeZone.ts               The chosen display time zone and wall-time conversion.
 │  └─ time.ts                   Date formatting in that zone.
 ├─ router/                      vue-router setup, auth + workspace guards.
-├─ plugins/vuetify.ts           Vuetify theme + icon set.
 ├─ models/, types/              TypeScript models and ambient declarations.
 └─ testHooks.ts                 `window.__vbwTestHooks` for Playwright (gated on VITE_APP_E2E_HOOKS).
 ```
@@ -248,6 +249,9 @@ Consequences of that split:
   The overview strip is the one piece kept to the Edit view.
   The flag only flips together with a rebuild (`setEditTarget` /
   `clearEditTarget`), so no extra redraw is needed for it.
+- `PointsMenu` (the data points counter and menu) and `TimeRangeMenu` render in
+  the Select view's card header (`VisualizeData.vue`) and, in the Edit view,
+  in the `Plot` toolbar. The plot toolbar never holds them in the Select view.
 
 ## Plotly integration
 
@@ -499,7 +503,14 @@ the editor's URL writer waits: a route replace then would cancel the
 navigation being answered for.
 
 The nav rail's "Edit" entry is enabled only while an edit target is set: it
-returns to the open editor and never picks one itself.
+returns to the open editor and never picks one itself. Its tooltip says so,
+and when the entry is disabled it says how to enable it.
+
+The rail is the design system's `HsNavRail` inside a permanent Vuetify
+drawer. Time zone, Performance, Workspaces and Log out are
+`HsNavRailButton`s in its footer slot; the first two are `v-menu` activators.
+At or under `HS_NAV_RAIL_NARROW_MAX_WIDTH` (700px) the rail becomes a row
+across the top of the page and the drawer moves to `location="top"`.
 
 ## Leaving a session
 
@@ -550,6 +561,33 @@ so older HydroServer deployments that don't yet serve CORP headers need
 `VITE_APP_DISABLE_COOP=1` to drop the headers. When SAB is unavailable
 the worker layer falls back to inline kernels, so the app keeps working
 either way (just slower on large edits).
+
+## Design system conventions
+
+The app follows `packages/design-system` (see its `CONVENTIONS.md`).
+`src/__tests__/designSystemConventions.spec.ts` enforces the rules below.
+
+- **Buttons** use a role alias: `v-btn-page-action` (green, the one action
+  that most advances the page: Commit, Open editor, New session),
+  `v-btn-dialog-action` (blue: Save, Apply, dialog submit),
+  `v-btn-destructive` (solid red: Discard, Delete), `v-btn-cancel` and
+  `v-btn-icon`. Roles set color, variant and shape, so do not repeat them. Set a `size`
+  where the layout needs one, as on `v-btn-icon` in dense rows. Any other button (toggles, row actions,
+  menu triggers) stays a plain `v-btn`. There is no `v-btn-primary`.
+- **Color** is a Vuetify theme role (`color="primary"`, `bg-surface-muted`)
+  or an `--hs-*` token. No hex or `rgb()`/`rgba()` literals (use `rgba(var(--v-theme-<role>), x)`;
+  Plotly gets `themeRgba`/`themeHex` from `utils/plotting/themeColor.ts`, which read the shared
+  Vuetify instance and throw on an unknown role) and no palette names such as `teal`, `grey` or
+  `white`. On a colored surface, let Vuetify pick the `on-<role>` color or name it. Selection
+  stays red (`error`).
+- **Plot colors** are not theme roles. `COLORS`, `LABEL_COLORS`,
+  `QUALIFIER_COLORS` and the source-context colors in
+  `utils/plotting/options.ts` read from `hsDataVizColors`.
+- **Type** uses the `typography.css` recipes: `hs-heading`, `hs-subheading`,
+  `hs-title`, `hs-label`, `hs-text-sm` and `hs-text-md`, plus `hs-font-data`
+  for IDs, timestamps and values. MD3 `text-*-*` classes are not used.
+- **Radius** comes from `--hs-radius-*` (`sm`, `md`, `lg`, `xl`, `pill`),
+  never a px literal. Spacing uses `--hs-space-*`.
 
 ## See also
 

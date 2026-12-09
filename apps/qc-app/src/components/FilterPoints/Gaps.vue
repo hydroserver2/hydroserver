@@ -1,6 +1,6 @@
 ﻿<template>
   <v-card>
-    <v-card-title class="text-body-large">Find time gaps</v-card-title>
+    <v-card-title class="hs-text-md">Find time gaps</v-card-title>
 
     <v-card-text>
       <GapFinder

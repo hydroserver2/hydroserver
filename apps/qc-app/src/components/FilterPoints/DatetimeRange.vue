@@ -1,6 +1,6 @@
 ﻿<template>
   <v-card>
-    <v-card-title class="text-body-large">Filter by datetime range</v-card-title>
+    <v-card-title class="hs-text-md">Filter by datetime range</v-card-title>
 
     <v-card-text>
       <RangeStager ref="stager" />
@@ -25,7 +25,7 @@
             indeterminate
             color="primary"
           />
-          <div class="text-body-small">
+          <div class="hs-text-sm">
             <template v-if="isComputing">Updating selection…</template>
             <template v-else-if="selectedCount > 0">
               <b>{{ selectedCount }}</b>

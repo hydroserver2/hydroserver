@@ -1,6 +1,6 @@
 <template>
   <div
-    class="editable-cell d-flex align-center w-100 ga-1"
+    class="editable-cell hs-font-data d-flex align-center w-100 ga-1"
     :class="{
       'editable-cell--edited': edited,
       'justify-end': align === 'end',
@@ -173,7 +173,7 @@ watch(
   padding: 4px 6px;
   border: 1px solid rgb(var(--v-theme-primary));
   outline: none;
-  background-color: white;
+  background-color: rgb(var(--v-theme-surface));
   font: inherit;
 }
 
@@ -192,7 +192,7 @@ watch(
 }
 
 .editable-cell__btn:hover {
-  background-color: rgba(0, 0, 0, 0.06);
+  background-color: rgba(var(--v-theme-on-surface), 0.06);
 }
 
 .editable-cell__btn--confirm {

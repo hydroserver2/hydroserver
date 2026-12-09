@@ -1,9 +1,9 @@
 import { usePlotlyStore } from '@/store/plotly'
 import { GraphSeries } from '@/types'
 import Plotly from 'plotly.js-dist'
+import { hsDataVizColors } from '@hydroserver/design-system/vue'
 import type {
   Config,
-  Data,
   Layout,
   LayoutAxis,
   PlotData,
@@ -26,7 +26,7 @@ import { fitXaxisToVisible, fitYaxisToVisible } from './operations'
  * Plotly types end-to-end.
  */
 export interface PlotlyChartOptions {
-  traces: Data[]
+  traces: AppPlotlyTrace[]
   layout: Partial<Layout>
   config: Partial<Config>
 }
@@ -86,37 +86,13 @@ export type AxisChip = {
   chipIdx: number
 }
 
-// Slot 0 is reserved for the QC datastream (dark grey so it stands out
-// from the lighter non-QC companions). Slots 1..8 are the light half
-// of d3's category20 with red and pink removed.
-export const COLORS = [
-  '#3f3f3f', // QC: medium grey
-  '#aec7e8', // light blue
-  '#ffbb78', // light orange
-  '#98df8a', // light green
-  '#c5b0d5', // light purple
-  '#c49c94', // light brown
-  '#c7c7c7', // light gray
-  '#dbdb8d', // light olive
-  '#9edae5', // light cyan
-]
-
-// Darkened companion palette used for tick labels and axis titles.
-export const LABEL_COLORS = [
-  '#3f3f3f', // QC: dark grey (unchanged)
-  '#1f77b4', // blue
-  '#c06a00', // orange
-  '#208020', // green
-  '#7a4da3', // purple
-  '#8c564b', // brown
-  '#707070', // grey
-  '#8a8c14', // olive
-  '#117a85', // cyan
-]
+// Plot colors come from the design system. Series slot 0 is the QC datastream.
+export const COLORS = hsDataVizColors.series
+export const LABEL_COLORS = hsDataVizColors.label
 
 // Read-only raw-source context drawn around the edit target while editing.
-export const SOURCE_CONTEXT_COLOR = '#cfcfcf'
-export const SOURCE_CONTEXT_LABEL_COLOR = '#616161'
+export const SOURCE_CONTEXT_COLOR = hsDataVizColors.context
+export const SOURCE_CONTEXT_LABEL_COLOR = hsDataVizColors.contextLabel
 
 export type EditWindow = { begin: number; end: number }
 
@@ -272,19 +248,9 @@ export const insertGapBreaks = (
   return { x: newX, y: newY }
 }
 
-// Colour palette for qualifier-flag markers along the bottom of the plot.
-// Reds and pinks are deliberately excluded; red is reserved for point
-// selection.
-export const QUALIFIER_COLORS = [
-  '#ff7f0e', // orange
-  '#2ca02c', // green
-  '#9467bd', // purple
-  '#17becf', // teal
-  '#bcbd22', // olive
-  '#8c564b', // brown
-  '#1f77b4', // blue
-  '#7f7f7f', // grey
-]
+// Qualifier-flag marker colors along the bottom of the plot. No reds: red is
+// reserved for point selection.
+export const QUALIFIER_COLORS = hsDataVizColors.qualifier
 
 const iconRescaleY = {
   width: 500,
@@ -613,7 +579,8 @@ export const createPlotlyOption = (
 
     if (isQc) {
       trace.marker = { ...(trace.marker ?? {}), color: COLORS[0] }
-      trace.selected = { marker: { color: 'red', opacity: 1 } }
+      // Red is reserved for selection; no series or flag palette uses it.
+      trace.selected = { marker: { color: hsDataVizColors.selection, opacity: 1 } }
 
       // Data is pre-windowed in the record, so plot indices already align
       // with it; no offset needed.

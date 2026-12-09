@@ -1,22 +1,22 @@
 <template>
   <div class="edit-history-step-details px-3 py-2">
     <template v-if="showArgs">
-      <div class="text-body-small text-medium-emphasis mb-1">Arguments</div>
+      <div class="hs-text-sm text-medium-emphasis mb-1">Arguments</div>
       <ul class="edit-history-step-details__args pa-0 ma-0 overflow-y-auto">
         <li
           v-for="(arg, argIdx) of entry.args"
           :key="argIdx"
-          class="text-body-small px-1 py-1"
+          class="hs-text-sm px-1 py-1"
           style="word-break: break-all"
         >
-          <code class="text-body-small">{{ formatArg(arg) }}</code>
+          <code class="hs-text-sm hs-font-data">{{ formatArg(arg) }}</code>
         </li>
       </ul>
     </template>
 
     <div v-if="times.length" :data-testid="`history-points-${index}`">
       <div
-        class="text-body-small text-medium-emphasis mb-1"
+        class="hs-text-sm text-medium-emphasis mb-1"
         :class="{ 'mt-3': showArgs }"
       >
         Points ({{ times.length.toLocaleString() }})
@@ -28,7 +28,10 @@
         class="edit-history-step-details__points"
       >
         <template #default="{ item }">
-          <div class="text-body-small px-1" :style="{ height: `${POINT_ROW_HEIGHT}px` }">
+          <div
+            class="hs-text-sm hs-font-data px-1"
+            :style="{ height: `${POINT_ROW_HEIGHT}px` }"
+          >
             {{ formatDateTime(item) }}
           </div>
         </template>
@@ -38,7 +41,7 @@
     <!-- Dev-only: whether the dispatch ran on a worker or inline. -->
     <div
       v-if="applied && isDev && entry.execution?.mode"
-      class="text-body-small text-medium-emphasis mt-3 d-flex align-center ga-2"
+      class="hs-text-sm text-medium-emphasis mt-3 d-flex align-center ga-2"
       :data-testid="`history-execution-${index}`"
     >
       <v-chip
@@ -58,13 +61,13 @@
 
     <div
       v-if="entry.performedBy"
-      class="text-body-small text-medium-emphasis mt-3"
+      class="hs-text-sm text-medium-emphasis mt-3"
       :data-testid="`history-author-detail-${index}`"
     >
       Applied by {{ entry.performedBy }}
     </div>
 
-    <div class="text-body-small text-medium-emphasis mt-3 mb-1">Comment</div>
+    <div class="hs-text-sm text-medium-emphasis mt-3 mb-1">Comment</div>
     <v-textarea
       v-if="!readOnly"
       :model-value="entry.comment ?? ''"
@@ -75,12 +78,12 @@
       rows="2"
       auto-grow
       hide-details
-      class="text-body-small"
+      class="hs-text-sm"
       @update:model-value="emit('update:comment', $event)"
     />
     <div
       v-else
-      class="text-body-small"
+      class="hs-text-sm"
       :class="{ 'text-medium-emphasis font-italic': !entry.comment }"
       :data-testid="`history-comment-readonly-${index}`"
     >

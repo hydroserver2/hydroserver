@@ -12,7 +12,7 @@
 
 import { expect, test, type Page } from '@playwright/test'
 import { installMocks } from './support/mocks'
-import { setupEditView, startSessionFromRow } from './support/app'
+import { gotoHome, setupEditView, startSessionFromRow } from './support/app'
 import {
   DATASTREAM_ID,
   DATASTREAM_ID_B,
@@ -256,17 +256,40 @@ test.describe('share URL', () => {
       .toMatch(/^0:/)
   })
 
-  test('writer drops sidebar filters from the Edit-view URL', async ({
+  test('writer carries the typed search as written on the Select view', async ({
     page,
   }) => {
-    await setupEditView(page)
-    // None of the filter chip controls were touched, so the URL has
-    // no sidebar-filter keys regardless of which view we're on.
-    const search = await page.evaluate(() => window.location.search)
-    const params = new URLSearchParams(search)
-    expect(params.has('t')).toBe(false)
-    expect(params.has('op')).toBe(false)
-    expect(params.has('pl')).toBe(false)
+    await gotoHome(page)
+    const typed = 'site:strm-e2e water'
+    await page.getByPlaceholder('Search datastreams…').fill(typed)
+    await expect
+      .poll(async () =>
+        new URLSearchParams(await page.evaluate(() => window.location.search)).get('s')
+      )
+      .toBe(typed)
+  })
+
+  test('hydrator restores the typed search on the Select view', async ({ page }) => {
+    const typed = 'site:strm-e2e water'
+    await page.goto(`/?ws=${WORKSPACE_ID}&s=${encodeURIComponent(typed)}`)
+    await expect(page.getByPlaceholder('Search datastreams…')).toHaveValue(typed, {
+      timeout: 30_000,
+    })
+    await expect(page.getByTestId('filter-site-count')).toHaveText('1')
+  })
+
+  test('writer leaves the search out of the Edit-view URL', async ({ page }) => {
+    await gotoHome(page)
+    await page.getByPlaceholder('Search datastreams…').fill('site:STRM-E2E')
+    await startSessionFromRow(page)
+    await expect(page.getByTestId('exit-save-btn')).toBeVisible({ timeout: 30_000 })
+    await expect
+      .poll(async () =>
+        new URLSearchParams(await page.evaluate(() => window.location.search)).get('m')
+      )
+      .toBe('e')
+    const params = new URLSearchParams(await page.evaluate(() => window.location.search))
+    expect(params.has('s')).toBe(false)
   })
 
   test('hydrator restores Edit view + edit target + Table tab from URL', async ({

@@ -15,6 +15,7 @@ import {
   goToSelect,
   gotoHome,
   openOp,
+  railItem,
   setupEditView,
   startSessionFromRow,
   waitForEditorReady,
@@ -35,7 +36,7 @@ const editPanel = (page: Page) => page.getByTestId('edit-target-panel')
 const sidePanel = (page: Page) => page.getByTestId('select-side-panel')
 
 async function goToEditor(page: Page) {
-  await page.getByTestId('nav-rail-item-edit').click()
+  await railItem(page, 'Edit').click()
   await waitForEditorReady(page)
 }
 
@@ -197,10 +198,30 @@ test.describe('Select while editing', () => {
       timeout: 30_000,
     })
     await expect(editPanel(page)).toBeVisible({ timeout: 30_000 })
-    await expect(page.getByTestId('nav-rail-item-edit')).toHaveAttribute(
+    await expect(railItem(page, 'Edit')).not.toHaveAttribute(
       'aria-disabled',
-      'false'
+      'true'
     )
+  })
+
+  test('the plot header shows Context, not Time range, and the Editing card leads', async ({
+    page,
+  }) => {
+    await gotoHome(page)
+    await startSessionFromRow(page)
+    await goToSelect(page)
+
+    const rangeBtn = page.getByTestId('time-range-btn')
+    await expect(rangeBtn).toContainText('Context')
+    await expect(rangeBtn).not.toContainText('Time range')
+    await expect(editPanel(page)).toContainText('Editing')
+    await expect(page.getByTestId('open-editor-btn')).toBeVisible()
+
+    // Leaving the session returns the header to the plain Time range.
+    await page.getByTestId(`close-datastream-${DATASTREAM_ID}`).click()
+    await page.getByTestId('leave-keep-btn').click()
+    await expect(editPanel(page)).toHaveCount(0)
+    await expect(rangeBtn).toContainText('Time range')
   })
 
   test('the edited row offers Close, which ends the session', async ({

@@ -1,9 +1,10 @@
 import { mount, flushPromises } from '@vue/test-utils'
-import { defineComponent, h } from 'vue'
+import { h } from 'vue'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { createTestPinia } from '@/utils/test/pinia'
 import { createTestVuetify } from '@/utils/test/vuetify'
 import { VLayout } from 'vuetify/components'
+import { HsNavRailButton } from '@hydroserver/design-system/vue'
 ;(globalThis as any).ResizeObserver ||= class {
   observe() {}
   unobserve() {}
@@ -17,7 +18,6 @@ const {
   clearEditTarget,
   currentView,
   selectedDrawer,
-  isDrawerOpen,
   resumeDatastreamId,
   hasUnsavedChanges,
   inProgressSession,
@@ -31,7 +31,6 @@ const {
   const qcDatastreamId = r<string | null>(null)
   const currentView = r('Edit')
   const selectedDrawer = r('Edit')
-  const isDrawerOpen = r(true)
   return {
     qcDatastreamId,
     qcDatastream: c(() =>
@@ -45,7 +44,6 @@ const {
     }),
     currentView,
     selectedDrawer,
-    isDrawerOpen,
     resumeDatastreamId: r<string | null>(null),
     hasUnsavedChanges: r(false),
     inProgressSession: r<{ id: string } | null>(null),
@@ -56,7 +54,6 @@ const {
     showView: vi.fn((view: string) => {
       currentView.value = view
       selectedDrawer.value = view
-      isDrawerOpen.value = true
     }),
   }
 })
@@ -81,13 +78,8 @@ vi.mock('@/store/userInterface', async () => {
     useUIStore: defineStore('userInterface', () => ({
       currentView,
       selectedDrawer,
-      isDrawerOpen,
       showView,
-      onRailItemClicked: vi.fn((title: string) => {
-        if (selectedDrawer.value === title) {
-          isDrawerOpen.value = !isDrawerOpen.value
-        } else showView(title)
-      }),
+      onRailItemClicked: vi.fn((title: string) => showView(title)),
     })),
   }
 })
@@ -153,15 +145,22 @@ vi.mock('@uwrl/qc-utils', () => ({
   Snackbar: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }))
 
-vi.mock('@/components/Navigation/SelectDrawer.vue', () => ({
-  default: { name: 'SelectDrawer', render: () => null },
-}))
 vi.mock('@/components/Navigation/PerformanceCalibration.vue', () => ({
   default: { name: 'PerformanceCalibration', render: () => null },
+}))
+vi.mock('@/components/Navigation/TimeZoneMenu.vue', () => ({
+  default: { name: 'TimeZoneMenu', render: () => null },
 }))
 
 import NavigationRail from '@/components/Navigation/NavigationRail.vue'
 import { useLeaveSession } from '@/composables/useLeaveSession'
+
+type Wrapper = ReturnType<typeof mountRail>
+
+const railButton = (wrapper: Wrapper, label: string) =>
+  wrapper
+    .findAllComponents(HsNavRailButton)
+    .find((b) => b.props('label') === label)!
 
 function mountRail() {
   return mount(
@@ -170,9 +169,7 @@ function mountRail() {
       global: {
         plugins: [createTestPinia(), createTestVuetify()],
         stubs: {
-          VTooltip: defineComponent({
-            setup: (_, { slots }) => () => slots.activator?.({ props: {} }),
-          }),
+          VTooltip: true,
           VDialog: true,
         },
       },
@@ -192,7 +189,7 @@ describe('NavigationRail view switching', () => {
 
   it('Select keeps the session, even with unsaved edits', async () => {
     const wrapper = mountRail()
-    await wrapper.find('[data-testid="nav-rail-item-select"]').trigger('click')
+    await railButton(wrapper, 'Select').trigger('click')
     await flushPromises()
 
     expect(currentView.value).toBe('Select')
@@ -207,8 +204,8 @@ describe('NavigationRail view switching', () => {
     currentView.value = 'Select'
     selectedDrawer.value = 'Select'
     const wrapper = mountRail()
-    const editRail = wrapper.find('[data-testid="nav-rail-item-edit"]')
-    expect(editRail.attributes('aria-disabled')).toBe('false')
+    const editRail = railButton(wrapper, 'Edit')
+    expect(editRail.attributes('aria-disabled')).toBeUndefined()
     await editRail.trigger('click')
     await flushPromises()
 
@@ -222,12 +219,54 @@ describe('NavigationRail view switching', () => {
     currentView.value = 'Select'
     selectedDrawer.value = 'Select'
     const wrapper = mountRail()
-    const editRail = wrapper.find('[data-testid="nav-rail-item-edit"]')
+    const editRail = railButton(wrapper, 'Edit')
     expect(editRail.attributes('aria-disabled')).toBe('true')
     await editRail.trigger('click')
     await flushPromises()
 
     expect(currentView.value).toBe('Select')
+    wrapper.unmount()
+  })
+})
+
+describe('NavigationRail items', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    currentView.value = 'Select'
+    selectedDrawer.value = 'Select'
+  })
+
+  it('offers Select and Edit with Select active', () => {
+    qcDatastreamId.value = 'm-1'
+    const wrapper = mountRail()
+    expect(railButton(wrapper, 'Select').props('active')).toBe(true)
+    expect(railButton(wrapper, 'Edit').props('active')).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('Edit points back to the editor when there is an edit target', () => {
+    qcDatastreamId.value = 'm-1'
+    const wrapper = mountRail()
+    const edit = railButton(wrapper, 'Edit')
+    expect(edit.props('disabled')).toBeFalsy()
+    expect(edit.props('tooltip')).toBe('Back to the editor')
+    wrapper.unmount()
+  })
+
+  it('Edit explains how to enable it when there is no edit target', () => {
+    qcDatastreamId.value = null
+    const wrapper = mountRail()
+    const edit = railButton(wrapper, 'Edit')
+    expect(edit.props('disabled')).toBe(true)
+    expect(edit.props('tooltip')).toBe('Edit a datastream from its row first.')
+    wrapper.unmount()
+  })
+
+  it('Workspaces asks to select one when none is selected', () => {
+    const wrapper = mountRail()
+    expect(railButton(wrapper, 'Workspaces').props('tooltip')).toBe(
+      'Select a workspace'
+    )
     wrapper.unmount()
   })
 })

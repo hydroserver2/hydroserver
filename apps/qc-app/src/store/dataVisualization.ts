@@ -29,6 +29,15 @@ import {
   MonitoringSite,
   type QualityControlHistory,
 } from '@hydroserver/client'
+import {
+  QC_QUERY_KEYS,
+  QC_QUERY_LABELS,
+  parseDatastreamQuery,
+  setQueryFilter,
+  toggleQueryFilter,
+  type QcQueryKey,
+  type QcQueryQualifier,
+} from '@/utils/datastreamQuery'
 import { historyManagedId, historySourceId } from '@/utils/qcHistory'
 
 export const useDataVisStore = defineStore('dataVisualization', () => {
@@ -140,10 +149,88 @@ export const useDataVisStore = defineStore('dataVisualization', () => {
   const observedProperties = ref<ObservedProperty[]>([])
   const processingLevels = ref<ProcessingLevel[]>([])
 
+  /** The catalog the table lists. Managed (QC) datastreams are reached
+   *  through their source's chooser instead. `datastreams` is briefly
+   *  cleared during a workspace switch, hence the fallback. */
+  const catalogDatastreams = computed(
+    () => datastreams.value?.filter((d) => !managedDatastreamIds.value.has(d.id)) ?? []
+  )
+
   // Filters
-  const selectedMonitoringSites = ref<MonitoringSite[]>([])
-  const selectedObservedPropertyNames = ref<string[]>([])
-  const selectedProcessingLevelNames = ref<string[]>([])
+  /** Filter keys with the catalog values the search box recognizes. */
+  const searchQualifiers = computed<QcQueryQualifier[]>(() => {
+    const values: Record<QcQueryKey, Set<string>> = {
+      site: new Set(),
+      'observed-property': new Set(),
+      'processing-level': new Set(),
+    }
+    for (const ds of catalogDatastreams.value) {
+      if (ds.monitoringSite?.code) values.site.add(ds.monitoringSite.code)
+      if (ds.observedProperty?.name) values['observed-property'].add(ds.observedProperty.name)
+      if (ds.processingLevel?.name) values['processing-level'].add(ds.processingLevel.name)
+    }
+    return QC_QUERY_KEYS.map((key) => ({
+      key,
+      label: QC_QUERY_LABELS[key],
+      values: [...values[key]].sort((a, b) => a.localeCompare(b)),
+    }))
+  })
+
+  /** Single source of truth for the search text and the typed filters. */
+  const datastreamQuery = ref('')
+  const parsedDatastreamQuery = computed(() =>
+    parseDatastreamQuery(datastreamQuery.value, searchQualifiers.value)
+  )
+
+  function toggleDatastreamFilter(key: QcQueryKey, value: string) {
+    datastreamQuery.value = toggleQueryFilter(
+      datastreamQuery.value,
+      key,
+      value,
+      searchQualifiers.value
+    )
+  }
+
+  const lowercaseSet = (values: string[]) =>
+    new Set(values.map((v) => v.toLocaleLowerCase()))
+  const selectedSiteCodeSet = computed(() =>
+    lowercaseSet(parsedDatastreamQuery.value.filters.site)
+  )
+  const selectedObservedPropertySet = computed(() =>
+    lowercaseSet(parsedDatastreamQuery.value.filters['observed-property'])
+  )
+  const selectedProcessingLevelSet = computed(() =>
+    lowercaseSet(parsedDatastreamQuery.value.filters['processing-level'])
+  )
+
+  // Skips the write when nothing changes so the typed string is not reformatted.
+  function writeFilter(key: QcQueryKey, values: string[]) {
+    const current = lowercaseSet(parsedDatastreamQuery.value.filters[key])
+    const next = lowercaseSet(values)
+    if (next.size === current.size && [...next].every((v) => current.has(v))) return
+    datastreamQuery.value = setQueryFilter(
+      datastreamQuery.value,
+      key,
+      values,
+      searchQualifiers.value
+    )
+  }
+
+  const selectedMonitoringSites = computed<MonitoringSite[]>({
+    get: () =>
+      monitoringSites.value.filter((site) =>
+        selectedSiteCodeSet.value.has(site.code.toLocaleLowerCase())
+      ),
+    set: (sites) => writeFilter('site', sites.map((site) => site.code)),
+  })
+  const selectedObservedPropertyNames = computed<string[]>({
+    get: () => parsedDatastreamQuery.value.filters['observed-property'],
+    set: (names) => writeFilter('observed-property', names),
+  })
+  const selectedProcessingLevelNames = computed<string[]>({
+    get: () => parsedDatastreamQuery.value.filters['processing-level'],
+    set: (names) => writeFilter('processing-level', names),
+  })
 
   // Datasets
   const plottedDatastreams = ref<Datastream[]>([])
@@ -278,11 +365,9 @@ export const useDataVisStore = defineStore('dataVisualization', () => {
   }
 
   function resetState() {
-    selectedMonitoringSites.value = []
+    datastreamQuery.value = ''
     plottedDatastreams.value = []
     qcDatastreamId.value = null
-    selectedObservedPropertyNames.value = []
-    selectedProcessingLevelNames.value = []
     // Working copies belong to the workspace being left.
     useWorkingCopiesStore().clear()
     // selectedDateBtnId is a user preference, not workspace state.
@@ -641,45 +726,36 @@ export const useDataVisStore = defineStore('dataVisualization', () => {
   function matchesSelectedObservedProperty(
     datastream: Datastream & DatastreamExtended
   ) {
-    if (selectedObservedPropertyNames.value.length === 0) return true
+    if (selectedObservedPropertySet.value.size === 0) return true
     const name = datastream.observedProperty?.name
-    return !!name && selectedObservedPropertyNames.value.includes(name)
+    return !!name && selectedObservedPropertySet.value.has(name.toLocaleLowerCase())
   }
 
   function matchesSelectedProcessingLevel(
     datastream: Datastream & DatastreamExtended
   ) {
-    if (selectedProcessingLevelNames.value.length === 0) return true
+    if (selectedProcessingLevelSet.value.size === 0) return true
     const name = datastream.processingLevel?.name
-    return !!name && selectedProcessingLevelNames.value.includes(name)
+    return !!name && selectedProcessingLevelSet.value.has(name.toLocaleLowerCase())
   }
 
   function matchesSelectedMonitoringSite(datastream: Datastream & DatastreamExtended) {
-    if (selectedMonitoringSites.value.length === 0) return true
-    const monitoringSiteId = datastream.monitoringSite?.id
-    return (
-      !!monitoringSiteId && selectedMonitoringSites.value.some((monitoringSite) => monitoringSite.id === monitoringSiteId)
-    )
+    if (selectedSiteCodeSet.value.size === 0) return true
+    const code = datastream.monitoringSite?.code
+    return !!code && selectedSiteCodeSet.value.has(code.toLocaleLowerCase())
   }
 
-  const filteredDatastreams = computed(() => {
-    // `?? []`: during a workspace switch `datastreams.value` is
-    // briefly cleared in App.vue before the new catalog lands. Without
-    // the fallback this computed returns `undefined`, which then
-    // propagates into `tableItems.map(...)` in DataVisDatasetsTable
-    // and throws during render, tearing the table out of the DOM.
-    return (
-      datastreams.value?.filter(
-        (datastream) =>
-          // Managed (QC) datastreams are reached through the "Start editing"
-          // chooser on their source, not picked directly from the catalog.
-          !managedDatastreamIds.value.has(datastream.id) &&
-          matchesSelectedMonitoringSite(datastream) &&
-          matchesSelectedObservedProperty(datastream) &&
-          matchesSelectedProcessingLevel(datastream)
-      ) ?? []
+  const filteredDatastreams = computed(() =>
+    catalogDatastreams.value.filter(
+      (datastream) =>
+        matchesSelectedMonitoringSite(datastream) &&
+        matchesSelectedObservedProperty(datastream) &&
+        matchesSelectedProcessingLevel(datastream)
     )
-  })
+  )
+
+  /** Catalog size before any filter. */
+  const catalogDatastreamCount = computed(() => catalogDatastreams.value.length)
 
   interface SetDateRangeParams {
     begin?: Date
@@ -951,10 +1027,16 @@ export const useDataVisStore = defineStore('dataVisualization', () => {
     replaceDatastream,
     processingLevels,
     observedProperties,
+    datastreamQuery,
+    parsedDatastreamQuery,
+    searchQualifiers,
+    toggleDatastreamFilter,
     selectedMonitoringSites,
     selectedObservedPropertyNames,
     selectedProcessingLevelNames,
     filteredDatastreams,
+    catalogDatastreams,
+    catalogDatastreamCount,
     plottedDatastreams,
     beginDate,
     endDate,

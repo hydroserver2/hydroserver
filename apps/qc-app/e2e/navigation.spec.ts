@@ -14,6 +14,7 @@ import {
   gotoHome,
   leaveDialog,
   plotDatastreamById,
+  railItem,
   setupEditView,
   startSessionFromRow,
 } from './support/app'
@@ -25,6 +26,9 @@ function expectWorkspacePicker(page: Page) {
     timeout: 30_000,
   })
 }
+
+const tooltip = (page: Page, text: string) =>
+  page.getByRole('tooltip').filter({ hasText: text })
 
 test.describe('navigation', () => {
   test.beforeEach(async ({ page }) => {
@@ -79,13 +83,95 @@ test.describe('navigation', () => {
   test('Edit rail item is disabled outside the editor', async ({ page }) => {
     test.slow()
     await gotoHome(page)
-    const editRail = page.getByTestId('nav-rail-item-edit')
+    const editRail = railItem(page, 'Edit')
     await expect(editRail).toHaveAttribute('aria-disabled', 'true')
     // Plotting never picks an edit target.
     await plotDatastreamById(page, DATASTREAM_ID_B)
     await expect(editRail).toHaveAttribute('aria-disabled', 'true')
     await startSessionFromRow(page)
-    await expect(editRail).toHaveAttribute('aria-disabled', 'false')
+    await expect(editRail).not.toHaveAttribute('aria-disabled', 'true')
+  })
+
+  test('the disabled Edit item explains itself on hover', async ({ page }) => {
+    await gotoHome(page)
+    const editRail = railItem(page, 'Edit')
+    await expect(editRail).toHaveAttribute('aria-disabled', 'true')
+    await editRail.hover()
+    await expect(tooltip(page, 'Edit a datastream from its row first.')).toBeVisible()
+  })
+
+  test('the Workspaces button names the current workspace on hover', async ({
+    page,
+  }) => {
+    await gotoHome(page)
+    await page.getByTestId('nav-rail-workspaces').hover()
+    await expect(
+      tooltip(page, 'Workspace: E2E Test Workspace · click to switch')
+    ).toBeVisible()
+  })
+
+  test('the Time zone button shows its label and the zone', async ({ page }) => {
+    await gotoHome(page)
+    const button = page.getByTestId('nav-rail-time-zone')
+    await expect(button).toContainText('Time zone')
+    await expect(button.locator('.hs-nav-rail__sublabel')).not.toBeEmpty()
+  })
+
+  test('the Time zone menu opens beside its button and hides the tooltip', async ({
+    page,
+  }) => {
+    await gotoHome(page)
+    const button = page.getByTestId('nav-rail-time-zone')
+    await button.hover()
+    const hint = tooltip(page, 'Time zone:')
+    await expect(hint).toBeVisible()
+    await button.click()
+    const menu = page.getByTestId('time-zone-menu')
+    await expect(menu).toBeVisible()
+    await expect(hint).toBeHidden()
+    const [b, m] = await Promise.all([button.boundingBox(), menu.boundingBox()])
+    expect(m!.x).toBeGreaterThanOrEqual(b!.x + b!.width)
+    expect(m!.y).toBeLessThan(b!.y + b!.height)
+    expect(m!.y + m!.height).toBeGreaterThan(b!.y)
+  })
+
+  test('the Performance button opens its menu beside it', async ({ page }) => {
+    await gotoHome(page)
+    const button = page.getByTestId('calibration-button')
+    await button.click()
+    const menu = page.getByTestId('calibration-menu')
+    await expect(menu).toBeVisible()
+    const [b, m] = await Promise.all([button.boundingBox(), menu.boundingBox()])
+    expect(m!.x).toBeGreaterThanOrEqual(b!.x + b!.width)
+  })
+
+  test('the logo stays in the rail header', async ({ page }) => {
+    await gotoHome(page)
+    await expect(
+      page.getByTestId('nav-rail').getByTestId('nav-rail-home')
+    ).toBeVisible()
+  })
+})
+
+test.describe('navigation: narrow screens', () => {
+  test.use({ viewport: { width: 640, height: 800 } })
+
+  test('the rail is a row with the logo first and the footer last', async ({
+    page,
+  }) => {
+    await installMocks(page, { qcHistories: true })
+    await gotoHome(page)
+    const rail = page.getByTestId('nav-rail')
+    const home = rail.getByTestId('nav-rail-home')
+    const logout = page.getByTestId('nav-rail-logout')
+    await expect(home).toBeVisible()
+    const [h, l] = await Promise.all([home.boundingBox(), logout.boundingBox()])
+    expect(h!.x).toBeLessThan(l!.x)
+    expect(Math.abs(h!.y - l!.y)).toBeLessThan(80)
+    expect(l!.x + l!.width).toBeLessThanOrEqual(640)
+    // The rail is a top bar, so the content starts below it.
+    const table = await page.getByTestId('datastreams-table').boundingBox()
+    expect(table!.y).toBeGreaterThan(h!.y + h!.height)
   })
 })
 
@@ -146,7 +232,7 @@ test.describe('navigation: leaving a QC session', () => {
   }) => {
     await applyChangeValues(page)
 
-    await page.getByTestId('nav-rail-item-select').click()
+    await railItem(page, 'Select').click()
     await expect(page.getByTestId('datastreams-table')).toBeVisible({
       timeout: 30_000,
     })

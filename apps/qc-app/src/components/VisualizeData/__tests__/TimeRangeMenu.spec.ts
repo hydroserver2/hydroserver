@@ -97,6 +97,7 @@ describe('TimeRangeMenu.vue', () => {
     expect(w.find('[data-testid="time-range-btn"]').text()).toContain(
       'Context · 1m'
     )
+    expect(w.text()).not.toContain('Time range')
     await openMenu(w)
     const filters = w.findComponent({ name: 'DataVisTimeFilters' })
     expect(filters.props('presets')).toBe(EDITOR_PRESETS)

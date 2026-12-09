@@ -21,7 +21,7 @@
         <v-card-actions>
           <v-spacer />
           <v-btn-cancel @click="$emit('close')">Cancel</v-btn-cancel>
-          <v-btn rounded variant="outlined" type="submit">Update</v-btn>
+          <v-btn-dialog-action type="submit">Update</v-btn-dialog-action>
         </v-card-actions>
       </v-form>
     </v-container>

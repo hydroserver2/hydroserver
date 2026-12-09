@@ -15,7 +15,7 @@
         :icon="isCollapsed ? mdiChevronRight : mdiChevronDown"
       />
       <v-icon :icon="mdiHistory" color="primary" size="16" />
-      <span class="text-body-small font-weight-medium">Edit history</span>
+      <span class="hs-text-sm font-weight-medium">Edit history</span>
       <v-chip
         v-if="editCount"
         size="x-small"
@@ -30,13 +30,12 @@
 
       <v-tooltip location="bottom" text="Undo (Ctrl+Z)">
         <template #activator="{ props: tp }">
-          <v-btn
+          <v-btn-icon
+            size="x-small"
+            density="comfortable"
             v-bind="tp"
             data-testid="history-undo-btn"
             aria-label="Undo"
-            size="x-small"
-            variant="text"
-            density="comfortable"
             :icon="mdiUndoVariant"
             :disabled="isUpdating || isReadOnly || !canUndo"
             @click.stop="onUndo"
@@ -46,13 +45,12 @@
 
       <v-tooltip location="bottom" text="Redo (Ctrl+Y)">
         <template #activator="{ props: tp }">
-          <v-btn
+          <v-btn-icon
+            size="x-small"
+            density="comfortable"
             v-bind="tp"
             data-testid="history-redo-btn"
             aria-label="Redo"
-            size="x-small"
-            variant="text"
-            density="comfortable"
             :icon="mdiRedoVariant"
             :disabled="isUpdating || isReadOnly || !canRedo"
             @click.stop="onRedo"
@@ -62,13 +60,12 @@
 
       <v-tooltip location="bottom" text="Save QC History">
         <template #activator="{ props: tp }">
-          <v-btn
+          <v-btn-icon
+            size="x-small"
+            density="comfortable"
             v-bind="tp"
             data-testid="history-save-btn"
             aria-label="Save QC History"
-            size="x-small"
-            variant="text"
-            density="comfortable"
             :icon="mdiTrayArrowDown"
             :disabled="isUpdating || !editCount"
             @click.stop="onSaveHistory"
@@ -78,12 +75,11 @@
 
       <v-tooltip v-if="popOutEnabled" location="bottom" text="Open in window">
         <template #activator="{ props: tp }">
-          <v-btn
+          <v-btn-icon
+            size="x-small"
+            density="comfortable"
             v-bind="tp"
             aria-label="Open history in a modal window"
-            size="x-small"
-            variant="text"
-            density="comfortable"
             :icon="mdiOpenInNew"
             @click.stop="emit('pop-out')"
           />
@@ -117,12 +113,12 @@
                     : mdiDatabaseCheck
                 "
                 size="16"
-                :color="selectedSeries?.data.isLoading ? 'grey' : 'success'"
+                :color="selectedSeries?.data.isLoading ? 'default' : 'success'"
                 class="mr-2"
               />
               <button
                 type="button"
-                class="edit-history__step text-body-small font-weight-medium flex-grow-1 text-truncate"
+                class="edit-history__step hs-text-sm font-weight-medium flex-grow-1 text-truncate"
                 data-testid="history-step-btn-baseline"
                 :disabled="!canStepTo"
                 :title="canStepTo ? `Preview the session's starting state` : undefined"
@@ -144,7 +140,7 @@
 
               <span
                 v-if="selectedSeries?.data.loadingTime"
-                class="text-body-small text-medium-emphasis mr-1 flex-shrink-0"
+                class="hs-text-sm hs-font-data text-medium-emphasis mr-1 flex-shrink-0"
               >
                 {{ formatDuration(selectedSeries?.data.loadingTime) }}
               </span>
@@ -164,13 +160,12 @@
                 "
               >
                 <template #activator="{ props: tp }">
-                  <v-btn
+                  <v-btn-icon
+                    size="x-small"
+                    density="comfortable"
                     v-bind="tp"
                     data-testid="history-snapshot-baseline"
                     aria-label="Plot the session's starting state"
-                    size="x-small"
-                    variant="text"
-                    density="comfortable"
                     :icon="
                       snapshotShown(SNAPSHOT_BASELINE_INDEX)
                         ? mdiChartLineVariant
@@ -193,13 +188,12 @@
                 text="Discard edits and reload from server"
               >
                 <template #activator="{ props: tp }">
-                  <v-btn
+                  <v-btn-icon
+                    size="x-small"
+                    density="comfortable"
                     v-bind="tp"
                     data-testid="history-reload-btn"
                     aria-label="Discard edits and reload from server"
-                    size="x-small"
-                    variant="text"
-                    density="comfortable"
                     :icon="mdiCloudDownloadOutline"
                     :disabled="isUpdating"
                     @click.stop="onReload"
@@ -216,7 +210,7 @@
               data-testid="history-preview-banner"
             >
               <v-icon :icon="mdiEyeOutline" size="16" color="primary" />
-              <span class="text-body-small flex-grow-1">
+              <span class="hs-text-sm flex-grow-1">
                 Previewing
                 {{
                   previewIndex < 0
@@ -224,16 +218,13 @@
                     : `step ${previewIndex + 1} of ${editCount}`
                 }}. Editing and committing wait until you are back on the latest step.
               </span>
-              <v-btn
+              <v-btn-dialog-action
                 data-testid="history-back-to-latest-btn"
-                size="small"
-                variant="flat"
-                color="primary"
                 :disabled="isUpdating"
                 @click.stop="onBackToLatest"
               >
                 Back to latest
-              </v-btn>
+              </v-btn-dialog-action>
             </div>
 
             <!-- Or the outgoing session's operations linger as if they were these. -->
@@ -243,14 +234,14 @@
               data-testid="history-loading"
             >
               <v-progress-circular indeterminate color="primary" size="24" />
-              <div class="text-body-small text-medium-emphasis mt-2">
+              <div class="hs-text-sm text-medium-emphasis mt-2">
                 Loading session…
               </div>
             </div>
 
             <div v-else-if="editCount === 0" class="pa-4 text-center">
-              <v-icon :icon="mdiClockOutline" size="28" color="grey" class="mb-2" />
-              <div class="text-body-small text-medium-emphasis">
+              <v-icon :icon="mdiClockOutline" size="28" color="default" class="mb-2" />
+              <div class="hs-text-sm text-medium-emphasis">
                 Edit operations will appear here.
               </div>
             </div>
@@ -332,7 +323,7 @@
 
                     <span
                       v-if="stepExtent(entry)"
-                      class="edit-history__extent text-medium-emphasis text-truncate w-100"
+                      class="edit-history__extent hs-font-data text-medium-emphasis text-truncate w-100"
                       :data-testid="`history-extent-${index}`"
                     >
                       {{ stepExtent(entry) }}
@@ -373,7 +364,7 @@
                     <span
                       v-if="isApplied(index) && entry.execution?.durationMs != null"
                       :data-testid="`history-duration-${index}`"
-                      class="text-body-small text-medium-emphasis"
+                      class="hs-text-sm text-medium-emphasis"
                     >
                       {{ formatDuration(entry.execution.durationMs) }}
                     </span>
@@ -395,13 +386,12 @@
                       "
                     >
                       <template #activator="{ props: tp }">
-                        <v-btn
+                        <v-btn-icon
+                          size="x-small"
+                          density="comfortable"
                           v-bind="tp"
                           :data-testid="`history-snapshot-${index}`"
                           aria-label="Plot this step as a comparison line"
-                          size="x-small"
-                          variant="text"
-                          density="comfortable"
                           :icon="
                             snapshotShown(index)
                               ? mdiChartLineVariant
@@ -422,13 +412,12 @@
                       text="Undo this step"
                     >
                       <template #activator="{ props: tp }">
-                        <v-btn
+                        <v-btn-icon
+                          size="x-small"
+                          density="comfortable"
                           v-bind="tp"
                           :data-testid="`history-undo-${index}`"
                           aria-label="Undo this step"
-                          size="x-small"
-                          variant="text"
-                          density="comfortable"
                           :icon="mdiUndoVariant"
                           color="error"
                           :disabled="isUpdating"
@@ -474,24 +463,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiAlertCircle,
-  mdiChartLine,
-  mdiChartLineVariant,
-  mdiChevronDown,
-  mdiChevronRight,
-  mdiClockOutline,
-  mdiCloudDownloadOutline,
-  mdiCommentTextOutline,
-  mdiDatabaseCheck,
-  mdiEyeOutline,
-  mdiHistory,
-  mdiOpenInNew,
-  mdiProgressDownload,
-  mdiRedoVariant,
-  mdiTrayArrowDown,
-  mdiUndoVariant,
-} from '@mdi/js'
+import { mdiAlertCircle, mdiChartLine, mdiChartLineVariant, mdiChevronDown, mdiChevronRight, mdiClockOutline, mdiCloudDownloadOutline, mdiCommentTextOutline, mdiDatabaseCheck, mdiEyeOutline, mdiHistory, mdiOpenInNew, mdiProgressDownload, mdiRedoVariant, mdiTrayArrowDown, mdiUndoVariant } from '@mdi/js'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { usePlotlyStore } from '@/store/plotly'
@@ -858,7 +830,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 }
 
 .edit-history__expand:hover {
-  background-color: rgba(0, 0, 0, 0.05);
+  background-color: rgba(var(--v-theme-on-surface), 0.05);
 }
 
 .edit-history__title {

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { ref } from 'vue'
+import { hsDataVizColors } from '@hydroserver/design-system/vue'
 
 // --- Mocks --------------------------------------------------------------
 
@@ -147,6 +148,14 @@ describe('labelColorFor', () => {
 })
 
 describe('color constants', () => {
+  it('reads the design system data viz colors', () => {
+    expect(COLORS[0]).toBe(hsDataVizColors.series[0])
+    expect(COLORS).toEqual(hsDataVizColors.series)
+    expect(LABEL_COLORS).toEqual(hsDataVizColors.label)
+    expect(QUALIFIER_COLORS).toEqual(hsDataVizColors.qualifier)
+    expect(SOURCE_CONTEXT_COLOR).toBe(hsDataVizColors.context)
+  })
+
   it('COLORS has 9 entries and no duplicates', () => {
     expect(COLORS.length).toBe(9)
     expect(new Set(COLORS).size).toBe(COLORS.length)
@@ -374,6 +383,13 @@ describe('createPlotlyOption', () => {
     const opts = createPlotlyOption([qc])
     const main = opts.traces.find((t: any) => t.id === 'qc') as any
     expect(main.marker.opacity).toBe(0)
+  })
+
+  it('colors the QC selection with the data-viz selection role', () => {
+    qcDatastream.value = { id: 'qc' }
+    const opts = createPlotlyOption([makeSeries({ id: 'qc' })])
+    const qc = opts.traces.find((t: any) => t.id === 'qc') as any
+    expect(qc.selected.marker.color).toBe(hsDataVizColors.selection)
   })
 
   it('puts the first series on the primary axis when nothing is being edited', () => {

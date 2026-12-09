@@ -51,11 +51,11 @@ The edits themselves run in your web browser. HydroServer stores the operations 
 
    ![Workspaces picker](./images/workspaces.png)
 
-4. On **Home**, the left filter drawer is open. Filter the datastream list by site / observed property / processing level there, and click a row to plot it. The time range is set from the **Time range** button on the plot toolbar.
+4. On **Home**, filter the datastream list with the filter bar above the table (site / observed property / processing level) or the search box, and click a row to plot it. The time range is set from the **Time range** button in the plot card header.
 
 All dates and times in the app, in the pickers, the plot axis, the table and
 tooltips, are in one time zone: your browser's, unless you pick another with
-the **globe** button in the navigation rail. The button's menu offers the
+the **Time zone** button in the navigation rail. The button's menu offers the
 same choices as a data connection's timestamps: **UTC**, a **fixed UTC
 offset**, or an **IANA time zone** (which follows daylight saving), plus a
 button to go back to your browser's zone. The choice is remembered on this
@@ -73,14 +73,14 @@ The two main views in the QC App are **Select** (browse + preview) and **Edit** 
 
 ### Navigation rail
 
-A thin, always-visible column of icons.
+A thin, always-visible column of icons. On a narrow screen (under 700 px) it becomes a row across the top, with the bottom buttons at its right end.
 
 | Icon | Action |
 |------|--------|
 | HydroServer logo | Top left. Go home. Resets the current view. Asks what should happen to an open edit session first. |
-| Cursor (Select) | Top left. Show the datastream Select drawer + plot. While you are editing, this keeps the session open behind it. |
+| Cursor (Select) | Top left. Show the Select view: the plot and the datastreams table with its filter bar. While you are editing, this keeps the session open behind it. |
 | Pencil (Edit) | Top left. Return to the Edit view. **Disabled** until you're editing: pick a datastream to edit with its row's Edit button first. |
-| Globe (time zone) | Bottom left. Labelled with the zone in use (for example `MDT`). Pick the time zone dates are shown in. |
+| Globe (time zone) | Bottom left. Labelled "Time zone" with the zone in use underneath (for example `MDT`). Pick the time zone dates are shown in. |
 | Stopwatch (Performance) | Bottom left. Open the Performance Calibration dialog. See "Performance" below. |
 | Briefcase (Workspaces) | Bottom left. Switch workspace, or Continue in the current one. |
 | Logout | Bottom left. Sign out. |
@@ -91,19 +91,23 @@ Home, Workspaces and Logout do leave the session, so they go through the same qu
 
 ### Select view
 
-The select view is the default landing surface after picking a workspace. The left filter drawer is **collapsible** via the chevron icon at its top, and it is **resizable** by dragging its right edge.
+The select view is the default landing surface after picking a workspace.
 
 ![Select view (Home)](./images/home-select.png)
 
-The filter drawer holds the **Datastream filters**. They let you control the list of datastreams shown in the datastreams table by picking the site, observed property, and/or processing level. The list of matching datastreams updates live in the datastreams table.
+The filters sit in a **filter bar** between the datastreams table's title row and its column headers: **Site**, **Observed property** and **Processing level**, then a **Plotted only** toggle. Each filter opens a dropdown with its own search box. Sites read `CODE · Name`. A count badge on a filter shows how many values it holds. A dropdown lists only what the other two filters still leave, and the values you picked are pinned at the top under "Selected" so you can always remove them. The table updates live.
+
+The search box above the bar is the same filter state in text form: ticking a value writes `site:CODE`, `observed-property:Name` or `processing-level:Name` into it, and typing one ticks it. Type a qualifier name (or `site:`) to get suggestions. A value with spaces is quoted when you tick it, but a known name typed without quotes, such as `observed-property:Water Temperature flow`, still reads as that name followed by the search `flow`. Values match whatever their case: `site:strm-e2e` ticks `STRM-E2E` and stays as you typed it. Anything else you type searches the table. The box is never rewritten except when you tick or untick a value, and a value that matches nothing is kept as typed: the filter just shows no rows until you change it. The clear button empties the search and every filter.
+
+**Plotted only** narrows the table to the datastreams on the plot, so you can see what you have selected among many.
 
 The main area to the right of the window is split top/bottom:
 
-- **Top card** carries the preview plot and a header showing how many datastreams are plotted ("N datastreams plotted" or "No datastream plotted"). The right pane of the card lists currently plotted datastreams, and, while you are editing, an **Editing** panel above it.
+- **Top card** carries the preview plot and a header showing how many datastreams are plotted ("N datastreams plotted", or "Plot" when nothing is plotted). History comparison lines are not counted. The right pane of the card lists currently plotted datastreams, and, while you are editing, an **Editing** panel above it.
 
-  The plot toolbar's **Time range** button (reading **Time range · 1m**, the active preset) opens the loaded time window for the plotted datastreams. The two date pickers (`From` / `To`) show the window. The preset chips below them, **1w**, **1m**, **6m**, **1y**, **YTD**, **All**, count back from the last observation of the plotted datastreams (the newest one when several are plotted), so a preset always lands on data, even for datastreams whose observations are years old. That last observation is the one known when the workspace loaded, so data that arrives later only shows up after a reload. **1m** is the default, and the last preset you pick is remembered. Adding or removing a datastream re-anchors the preset. A `Custom` chip appears when you change a date in `From` or `To`; a custom window stays fixed while you add or remove datastreams. The button is there before anything is plotted too, so you can set the window before pulling data: dates you pick are kept as a `Custom` window when the data loads, and a preset applies as soon as there is data to count back from. It also stays when the window holds no observations, so you can widen it. While you are editing, the same button becomes the **Context** menu, with presets that count out from the edit session's window. The two remember their own preset, so neither changes the other.
+  The plot card header's **Time range** button (reading **Time range · 1m**, the active preset) opens the loaded time window for the plotted datastreams. The two date pickers (`From` / `To`) show the window. The preset chips below them, **1w**, **1m**, **6m**, **1y**, **YTD**, **All**, count back from the last observation of the plotted datastreams (the newest one when several are plotted), so a preset always lands on data, even for datastreams whose observations are years old. That last observation is the one known when the workspace loaded, so data that arrives later only shows up after a reload. **1m** is the default, and the last preset you pick is remembered. Adding or removing a datastream re-anchors the preset. A `Custom` chip appears when you change a date in `From` or `To`; a custom window stays fixed while you add or remove datastreams. The button is there before anything is plotted too, so you can set the window before pulling data: dates you pick are kept as a `Custom` window when the data loads, and a preset applies as soon as there is data to count back from. It also stays when the window holds no observations, so you can widen it. While you are editing, the same button becomes the **Context** menu, with presets that count out from the edit session's window. The two remember their own preset, so neither changes the other.
 
-- **Bottom card** is the **Datastreams selection table**: listing every datastream the filters match. Each row has a **Plot** toggle (check box) and an **Edit** column (Edit button). See [Datastreams with quality-controlled versions](#datastreams-with-quality-controlled-versions) below for what the Edit button does.
+- **Bottom card** is the **Datastreams selection table**: listing every datastream the filters match. Each row has a **Plot** toggle (check box) and an **Edit** column (Edit button). When a search or filter matches nothing, the table says **No datastreams match** with a hint and, if a search is typed, a **Clear search** button (an empty workspace says **No datastreams to show** instead). See [Datastreams with quality-controlled versions](#datastreams-with-quality-controlled-versions) below for what the Edit button does.
 
 ![Select view with one datastream plotted](./images/home-plotted.png)
 
@@ -118,9 +122,10 @@ plotted *around* the data you are editing.
 
 What changes:
 
-- An **Editing** panel appears in the top card's right pane: the managed
-  datastream's name, the session's time window, whether anything is unsaved,
-  and an **Open editor** button. Editing operations stay in the editor.
+- An **Editing** panel leads the top card's right pane, above the plotted
+  list: the managed datastream's name, the session's time window, whether
+  anything is unsaved, and an **Open editor** button. Editing operations
+  stay in the editor.
 - Picking a datastream with a row's **Edit** button lands here first, in this
   preview, so you can set up its context before editing. **Open editor** takes
   you in.
@@ -154,7 +159,7 @@ session behind the Select view.
 
 ### Datastreams with quality-controlled versions
 
-A row with a number badge next to its check box has that many **managed
+A row with a **N QC** badge next to its check box has that many **managed
 datastreams**: quality-controlled versions derived from it. Managed
 datastreams never get their own row in the table, so the check box on the
 source row opens a chooser instead of plotting straight away.
@@ -268,7 +273,7 @@ The chart at the top of the center column has a Plotly toolbar with:
 
 See the [Pan and zoom across axes](#pan-and-zoom-across-axes) section below for the gestures these buttons map to and the per-axis tricks that aren't represented as toolbar icons.
 
-Hover any toolbar icon to see its name. The left side of the toolbar flips between **Plot** and **Table** views (see below); the right side carries the **data points toggle**, a share-link button, and the `?` help menu.
+Hover any toolbar icon to see its name. The left side of the toolbar flips between **Plot** and **Table** views (see below); the right side carries a share-link button and the `?` help menu. In the Select view the **Points** counter and the **Time range** button sit in the plot card header instead, on the right of the title; the Edit view keeps them in this toolbar.
 
 Between the help menu and the right edge is the **Context** button. It reads
 **Context · 1m** (the active range), and switches to an eye-off icon while
@@ -314,7 +319,7 @@ The table is the fastest path for a small number of targeted edits. For anything
 
 ### Data points toggle
 
-The chart-timeline icon at the top-right of the plot toolbar controls whether **individual point markers** are drawn on top of the plotted line(s). Lines stay visible either way; only the marker dots are gated. Turning markers off is the fastest way to make a busy plot readable, or to recover responsiveness when scrolling around a dense series.
+The chart-timeline icon at the top-right of the plot (the plot card header in the Select view, the plot toolbar in the Edit view) controls whether **individual point markers** are drawn on top of the plotted line(s). Lines stay visible either way; only the marker dots are gated. Turning markers off is the fastest way to make a busy plot readable, or to recover responsiveness when scrolling around a dense series.
 
 Click the caret (drop down) next to the icon to open the mode menu:
 
@@ -347,8 +352,8 @@ The URL encodes everything needed to reproduce what the sender is looking at - q
 
 Reloading the page reopens exactly this view: the editor reopens under an "Opening the edit session…" overlay, and the address bar keeps the link unchanged until the view, tab and zoom are restored, so reloading again mid-load lands in the same place.
 
-Defaults are elided to keep URLs short. Sidebar filters (things / observed properties / processing levels) are kept in the
-URL only on the Select view, because they drive the datastreams table rather than the plot.
+Defaults are elided to keep URLs short. The datastream search (`s`) travels exactly as typed, filters and free text
+together, and only from the Select view, because it drives the datastreams table rather than the plot.
 
 ### Plotted datastreams list
 
@@ -368,7 +373,7 @@ While editing, the edit target's row shows the session's working data over the s
 
 ### Plotting multiple datastreams
 
-You can check up to **4 datastreams at a time**. The fifth plot slot is kept for the datastream you edit, so there is always room for it. The plotted count and cap are surfaced in the Datastreams table toolbar as a chip ("`N/4 plotted`"). Once you hit the cap, the unchecked rows disable their plot toggles and a tooltip explains why. Unplot a row from either the table or the list to free up a slot. While editing, the edit target and its raw source context are shown in addition to the 4 plotted datastreams. They don't count against the cap; a source you plot yourself does. History comparison lines (see [Comparing against a point in history](#comparing-against-a-point-in-history)) don't count either, and aren't included in **Download selected**.
+You can check up to **4 datastreams at a time**. The fifth plot slot is kept for the datastream you edit, so there is always room for it. The plotted count is surfaced in the Datastreams table title row as a chip ("`N / 4 plotted`"). It does not count the datastream you are editing, which has its own reserved slot. Once you hit the cap, the unchecked rows disable their plot toggles and a tooltip explains why. Unplot a row from either the table or the list to free up a slot. While editing, the edit target and its raw source context are shown in addition to the 4 plotted datastreams. They don't count against the cap; a source you plot yourself does. History comparison lines (see [Comparing against a point in history](#comparing-against-a-point-in-history)) don't count either, and aren't included in **Download selected**.
 
 A share link that lists more than 4 plots the first 4 and names the rest.
 
@@ -413,7 +418,7 @@ The `?` (help) menu in the plot toolbar carries a "Plot tips" card listing the h
 
 ### Edit drawer (left)
 
-The Edit drawer is a vertical column of operation rows, grouped into three collapsible sections that share the same chevron + tinted-header treatment as the Select drawer.
+The Edit drawer is a vertical column of operation rows, grouped into three collapsible sections that share the same chevron + tinted-header treatment.
 
 | Group | Tint | Purpose |
 |-------|------|---------|
@@ -825,7 +830,7 @@ Click **Workspaces** in the nav rail and **Select** another, or **Continue** to 
 | Symptom | Likely cause | Fix |
 |---------|--------------|-----|
 | Blank page on load | Wrong API URL or `localhost` vs `127.0.0.1` mismatch. | See [DEPLOYMENT.md](./DEPLOYMENT.md). |
-| Plot stays empty after picking a datastream | A `Custom` time range that doesn't overlap the datastream's observations, or the datastream has no observations. The plotted row shows a database-off icon and the subtitle reads `0 pts loaded`. | Click a preset such as **1m** or **All** in the plot's Time range menu. |
+| Plot stays empty after picking a datastream | A `Custom` time range that doesn't overlap the datastream's observations, or the datastream has no observations. The plot reads **No observations in this range** with a hint to widen the time range or pick another preset, the plotted row shows a database-off icon, and the subtitle reads `0 pts loaded`. | Click a preset such as **1m** or **All** in the Time range menu. |
 | The Edit rail item is greyed out | You are not editing. | Click a row's Edit button. |
 | The Select view shows an "Editing" panel | A session is open, or you just picked a datastream to edit. | That is expected: click **Open editor** to edit it, or **Close** on its row (or in the editor) to end it. |
 | I closed the editor and cannot find my session | It is still in progress, just not open. | Click the Edit button on that datastream's row to resume it. Sessions you discarded on the way out are gone for good. |

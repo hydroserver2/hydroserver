@@ -203,27 +203,6 @@ export const usePlotlyStore = defineStore('Plotly', () => {
   const mainPlotEpoch = ref(0)
 
   /**
-   * This function searches through the Pinia store's GraphSeries[] to determine which colors,
-   * are currently in use. It then selects and returns
-   * the first color that is not already being used in any of the graph series.
-   *
-   * @returns {string} - Hex code of the first available color that is not in use. Returns black as a default if all are in use.
-   */
-  // function assignColor(): string {
-  //   const usedColors = new Set(
-  //     graphSeriesArray.value.map((s) => s.seriesOption.itemStyle?.color)
-  //   )
-
-  //   for (const color of LineColors) {
-  //     if (!usedColors.has(color)) {
-  //       return color
-  //     }
-  //   }
-
-  //   return '#000000'
-  // }
-
-  /**
    * Zoom history, separate from `editHistory` (which tracks QC data
    * edits). Each entry captures the plot's visible ranges at a point in
    * time so the user can step back/forward through viewport changes.
@@ -356,16 +335,15 @@ export const usePlotlyStore = defineStore('Plotly', () => {
       }
     }
 
-    // Update all traces. `opts.traces` is `Data[]`; each entry carries the
-    // QC-app trace shape (`AppPlotlyTrace`) including numeric `x`/`y`.
-    // `Plotly.update` accepts an array-of-arrays for multi-trace updates
-    // but the published `Partial<PlotData>` types `x`/`y` as a single
-    // Datum[]; cast through `unknown` to bypass that narrow shape.
+    // Update all traces. `Plotly.update` accepts an array-of-arrays for
+    // multi-trace updates but the published `Partial<PlotData>` types
+    // `x`/`y` as a single Datum[]; cast through `unknown` to bypass that
+    // narrow shape.
     await applyTraceUpdate(
       plotlyRef.value,
       {
-        x: opts.traces.map((t) => (t as AppPlotlyTrace).x),
-        y: opts.traces.map((t) => (t as AppPlotlyTrace).y),
+        x: opts.traces.map((t) => t.x),
+        y: opts.traces.map((t) => t.y),
       } as unknown as Partial<PlotData>,
       opts.layout
     )

@@ -12,7 +12,7 @@
     </v-card-subtitle>
 
     <v-card-text>
-      <div class="text-body-small text-medium-emphasis mb-2">
+      <div class="hs-text-sm text-medium-emphasis mb-2">
         Shift selected timestamps by
       </div>
       <div class="d-flex ga-2">
@@ -44,7 +44,7 @@
 
       <div
         v-if="isCalendarUnit"
-        class="text-body-small mt-2"
+        class="hs-text-sm mt-2"
         :class="amountValid ? 'text-medium-emphasis' : 'text-error'"
         data-testid="shift-calendar-note"
       >
@@ -70,7 +70,7 @@
       </div>
       <div
         v-if="takenTime !== null"
-        class="text-body-small text-error mt-2"
+        class="hs-text-sm text-error mt-2"
         data-testid="shift-collision"
       >
         A point would land on {{ formatDateTime(takenTime) }}, where one
@@ -80,14 +80,12 @@
 
     <v-card-actions>
       <v-spacer />
-      <v-btn
-        color="primary"
-        variant="flat"
+      <v-btn-dialog-action
         :disabled="!canShift"
         @click="onShiftDatetimes"
       >
         Shift
-      </v-btn>
+      </v-btn-dialog-action>
     </v-card-actions>
   </v-card>
 </template>

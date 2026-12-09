@@ -31,15 +31,14 @@
   <v-dialog v-model="showDateDialog" max-width="328">
     <v-card class="date-picker-card">
       <div class="d-flex align-center px-4 py-2">
-        <span class="text-title-medium font-weight-medium">
+        <span class="hs-subheading">
           Select {{ placeholder }}
         </span>
         <v-spacer />
-        <v-btn
-          :icon="mdiClose"
-          variant="text"
+        <v-btn-icon
           size="small"
           density="comfortable"
+          :icon="mdiClose"
           @click="showDateDialog = false"
         />
       </div>

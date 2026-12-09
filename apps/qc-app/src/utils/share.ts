@@ -6,8 +6,8 @@
  * the datastream being edited (`ed`), time range,
  * current view (`m`, Select / Edit), Plot/Table tab, per-trace visibility,
  * per-Y-axis visibility, X/Y zoom, and the data-points (markers) mode
- * and threshold. Sidebar filters are kept only on the Select view,
- * since they drive the datastreams table, not the plot.
+ * and threshold. The datastream search (`s`) is kept only on the Select
+ * view, since it drives the datastreams table, not the plot.
  *
  * `ds` holds only plotted datastreams; the edit target and its source
  * row are never part of it. The visibility bitmasks (`h`, `ya`) are
@@ -71,11 +71,9 @@ export interface ShareState {
   /** Custom-window end (epoch ms). Only emitted when no preset is
    *  active. */
   endMs?: number | null
-  /** Sidebar filters. Only emitted when the recipient lands on the
-   *  Select view (they don't affect the plot). */
-  monitoringSiteIds?: string[]
-  observedPropertyNames?: string[]
-  processingLevelNames?: string[]
+  /** The datastream search as typed, filters and free text together.
+   *  Only emitted from the Select view (it doesn't affect the plot). */
+  datastreamQuery?: string
   /** Eye-toggle state: `true` means visible, `false` means hidden.
    *  Indexed by position in `datastreamIds` (`ds`), which holds only
    *  plotted datastreams. The edit target and its source row are not
@@ -171,16 +169,7 @@ export function encodeShareState(state: ShareState): Record<string, string> {
     }
   }
 
-  // Filters: serialize only when there's content. They're a Select-
-  // view concern; callers that want the Edit-view rule pass empty
-  // arrays.
-  if (state.monitoringSiteIds?.length) q.t = state.monitoringSiteIds.join(',')
-  if (state.observedPropertyNames?.length) {
-    q.op = state.observedPropertyNames.join(',')
-  }
-  if (state.processingLevelNames?.length) {
-    q.pl = state.processingLevelNames.join(',')
-  }
+  if (state.datastreamQuery) q.s = state.datastreamQuery
 
   // Visibility: only serialise when at least one trace is hidden
   // (false). Empty/all-visible → omit.
@@ -260,12 +249,8 @@ export function decodeShareState(query: Record<string, unknown>): ShareState {
     if (fromMs != null || toMs != null) out.datePresetId = -1
   }
 
-  const t = splitCsv(str('t'))
-  if (t.length) out.monitoringSiteIds = t
-  const op = splitCsv(str('op'))
-  if (op.length) out.observedPropertyNames = op
-  const pl = splitCsv(str('pl'))
-  if (pl.length) out.processingLevelNames = pl
+  const s = str('s')
+  if (s) out.datastreamQuery = s
 
   const h = str('h')
   if (h && ds.length) {

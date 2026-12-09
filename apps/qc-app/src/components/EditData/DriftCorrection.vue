@@ -14,7 +14,7 @@
         type="warning"
         density="compact"
         variant="tonal"
-        class="text-body-medium mb-3"
+        class="mb-3"
       >
         Select two or more consecutive points on the plot. Multiple groups are
         allowed: each will be corrected independently.
@@ -24,13 +24,13 @@
         type="info"
         density="compact"
         variant="tonal"
-        class="text-body-medium mb-3"
+        class="mb-3"
       >
         Drift correction will be applied to each group individually.
       </v-alert>
 
       <div v-if="selectedGroups.length" class="mb-3">
-        <div class="text-body-small text-medium-emphasis mb-1">Groups</div>
+        <div class="hs-text-sm text-medium-emphasis mb-1">Groups</div>
         <div class="drift-groups d-flex flex-column rounded border px-2 py-1 overflow-y-auto">
           <div
             v-for="(group, i) of selectedGroups"
@@ -38,13 +38,13 @@
             class="drift-groups__row d-flex align-center py-1"
           >
             <v-avatar size="20" color="primary" variant="tonal" class="mr-2">
-              <span class="text-body-small">{{ i + 1 }}</span>
+              <span class="hs-text-sm">{{ i + 1 }}</span>
             </v-avatar>
             <div class="d-flex flex-column flex-grow-1" style="min-width: 0">
-              <span class="text-body-medium font-weight-medium">
+              <span class="font-weight-medium">
                 {{ group.length }} points
               </span>
-              <span class="text-body-small text-medium-emphasis text-truncate">
+              <span class="hs-text-sm text-medium-emphasis text-truncate">
                 starts {{ getGroupStart(group) }}
               </span>
             </div>
@@ -52,7 +52,7 @@
         </div>
       </div>
 
-      <div class="text-body-small text-medium-emphasis mb-1">Drift amount</div>
+      <div class="hs-text-sm text-medium-emphasis mb-1">Drift amount</div>
       <v-text-field
         v-model="driftGapWidth"
         type="number"
@@ -66,7 +66,7 @@
         "
       />
 
-      <div class="text-body-small text-medium-emphasis mb-1">Method</div>
+      <div class="hs-text-sm text-medium-emphasis mb-1">Method</div>
       <v-radio-group
         hide-details
         color="primary"
@@ -82,14 +82,12 @@
 
     <v-card-actions>
       <v-spacer />
-      <v-btn
-        color="primary"
-        variant="flat"
+      <v-btn-dialog-action
         :disabled="selectedGroups.length === 0 || isUpdating"
         @click="onDriftCorrection"
       >
         Apply
-      </v-btn>
+      </v-btn-dialog-action>
     </v-card-actions>
   </v-card>
 </template>

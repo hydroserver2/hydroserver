@@ -78,7 +78,7 @@ const MARKERS = {
    body inset, so the gap to the rail comes back as a margin. */
 .qc-timeline__item :deep(.v-timeline-item__body) {
   margin-inline-start: 10px;
-  border-radius: 6px;
+  border-radius: var(--hs-radius-sm);
   padding: 6px 8px;
   border: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
   background-color: rgba(var(--v-theme-on-surface), 0.02);

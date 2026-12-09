@@ -4,7 +4,6 @@
       <v-card-title class="d-flex align-center">
         <span class="flex-grow-1">Add points</span>
         <v-btn
-          size="x-small"
           variant="tonal"
           color="primary"
           :prepend-icon="mdiPlus"
@@ -26,12 +25,11 @@
                 #{{ index + 1 }}
               </v-chip>
               <v-spacer />
-              <v-btn
-                :icon="mdiClose"
+              <v-btn-icon
                 size="x-small"
-                variant="text"
-                color="error"
                 density="comfortable"
+                :icon="mdiClose"
+                color="error"
                 title="Remove row"
                 @click="removeRow(index)"
               />
@@ -57,7 +55,7 @@
         </div>
         <div
           v-if="takenTime !== null"
-          class="text-body-small text-error mt-3"
+          class="hs-text-sm text-error mt-3"
           data-testid="add-points-collision"
         >
           A point already exists at {{ formatDateTime(takenTime) }}. Pick a
@@ -67,16 +65,14 @@
 
       <v-card-actions>
         <v-spacer />
-        <v-btn
-          color="primary"
-          variant="flat"
+        <v-btn-dialog-action
           :disabled="!form?.isValid || isUpdating || takenTime !== null"
           @click="onAddDataPoints"
         >
           Add {{ dataPoints.length }} point{{
             dataPoints.length === 1 ? '' : 's'
           }}
-        </v-btn>
+        </v-btn-dialog-action>
       </v-card-actions>
     </v-card>
   </v-form>

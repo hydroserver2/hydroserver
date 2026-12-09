@@ -5,16 +5,17 @@
  */
 
 import { mount, flushPromises } from '@vue/test-utils'
-import { ref, type Component } from 'vue'
+import { computed, reactive, ref, type Component } from 'vue'
 import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest'
 import { createTestVuetify } from '@/utils/test/vuetify'
-import {
-  mdiCheckboxMarked,
-  mdiCheckboxIntermediate,
-  mdiCheckboxBlankOutline,
-} from '@mdi/js'
 import PlotSourceDialog from '../PlotSourceDialog.vue'
 import DatastreamInformationCard from '../DatastreamInformationCard.vue'
+import {
+  mdiCheckboxBlankOutline,
+  mdiCheckboxIntermediate,
+  mdiCheckboxMarked,
+} from '@mdi/js'
+import { parseDatastreamQuery } from '@/utils/datastreamQuery'
 ;(globalThis as any).ResizeObserver ||= class {
   observe() {}
   unobserve() {}
@@ -34,7 +35,10 @@ const qcDatastream = ref<any>(null)
 const editSourceDatastream = ref<any>(null)
 const srcHistories = () =>
   new Map<string, any[]>([
-    ['src', [{ id: 'h-1', managedDatastreamId: 'mgd', sourceDatastreamId: 'src' }]],
+    [
+      'src',
+      [{ id: 'h-1', managedDatastreamId: 'mgd', sourceDatastreamId: 'src' }],
+    ],
   ])
 const historiesBySource = ref(srcHistories())
 
@@ -43,18 +47,40 @@ const clearPlottedDatastreams = vi.fn().mockResolvedValue(undefined)
 const plotSourceSelection = vi.fn().mockResolvedValue(undefined)
 const sourceGroupIds = (id: string) => (id === 'src' ? ['src', 'mgd'] : [id])
 
+const catalogDatastreamCount = ref(2)
+const datastreamQuery = ref('')
+const parsedDatastreamQuery = computed(() =>
+  parseDatastreamQuery(datastreamQuery.value, [])
+)
+const toggleDatastreamFilter = vi.fn()
+
+// reactive() unwraps refs the way a Pinia store does
 vi.mock('@/store/dataVisualization', () => ({
-  useDataVisStore: () => ({
-    filteredDatastreams,
-    plottedDatastreams,
-    historiesBySource,
-    qcDatastream,
-    editSourceDatastream,
-    toggleDatastream,
-    clearPlottedDatastreams,
-    sourceGroupIds,
-    plotSourceSelection,
-  }),
+  useDataVisStore: () =>
+    reactive({
+      datastreams: ref([]),
+      catalogDatastreams: ref([]),
+      searchQualifiers: ref([]),
+      monitoringSites: ref([]),
+      observedProperties: ref([]),
+      processingLevels: ref([]),
+      toggleDatastreamFilter,
+      matchesSelectedMonitoringSite: () => true,
+      matchesSelectedObservedProperty: () => true,
+      matchesSelectedProcessingLevel: () => true,
+      filteredDatastreams,
+      catalogDatastreamCount,
+      datastreamQuery,
+      parsedDatastreamQuery,
+      plottedDatastreams,
+      historiesBySource,
+      qcDatastream,
+      editSourceDatastream,
+      toggleDatastream,
+      clearPlottedDatastreams,
+      sourceGroupIds,
+      plotSourceSelection,
+    }),
 }))
 
 vi.mock('@/store/plotly', () => ({
@@ -101,6 +127,8 @@ beforeEach(() => {
   plottedDatastreams.value = []
   qcDatastream.value = null
   editSourceDatastream.value = null
+  datastreamQuery.value = ''
+  catalogDatastreamCount.value = 2
 })
 
 // Imported after the mocks, which use the variables above. Once, so the
@@ -160,14 +188,21 @@ describe('DataVisDatasetsTable plot checkbox', () => {
   })
 
   it('ignores a chooser load that finishes after another source was opened', async () => {
-    const other = { id: 'src2', name: 'Other', valueCount: 3, thing: { id: 't-1' } }
+    const other = {
+      id: 'src2',
+      name: 'Other',
+      valueCount: 3,
+      thing: { id: 't-1' },
+    }
     filteredDatastreams.value = [raw, lonely, other]
     historiesBySource.value.set('src2', [
       { id: 'h-2', managedDatastreamId: 'mgd2', sourceDatastreamId: 'src2' },
     ])
     let finishFirst!: (options: unknown[]) => void
     loadForSource
-      .mockImplementationOnce(() => new Promise((resolve) => (finishFirst = resolve)))
+      .mockImplementationOnce(
+        () => new Promise((resolve) => (finishFirst = resolve))
+      )
       .mockImplementationOnce(() => new Promise(() => {}))
     const wrapper = await mountTable()
 
@@ -206,7 +241,6 @@ describe('DataVisDatasetsTable plot checkbox', () => {
       { id: 'd' },
     ]
     const wrapper = await mountTable()
-    expect(wrapper.text()).toContain('4/4 plotted')
 
     await checkbox(wrapper, 'solo').trigger('click')
     await flushPromises()
@@ -223,15 +257,21 @@ describe('DataVisDatasetsTable plot checkbox', () => {
       { id: 'snap:s-1:1' },
     ]
     const wrapper = await mountTable()
-    expect(wrapper.text()).toContain('3/4 plotted')
+    expect(wrapper.text()).toMatch(/3 \/ \d+ plotted/)
 
     await checkbox(wrapper, 'solo').trigger('click')
     await flushPromises()
-    expect(toggleDatastream).toHaveBeenCalledWith(expect.objectContaining({ id: 'solo' }))
+    expect(toggleDatastream).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'solo' })
+    )
   })
 
   it('leaves comparison lines out of the chooser slots', async () => {
-    plottedDatastreams.value = [{ id: 'a' }, { id: 'snap:s-1:0' }, { id: 'snap:s-1:1' }]
+    plottedDatastreams.value = [
+      { id: 'a' },
+      { id: 'snap:s-1:0' },
+      { id: 'snap:s-1:1' },
+    ]
     const wrapper = await mountTable()
     await checkbox(wrapper, 'src').trigger('click')
     await flushPromises()
@@ -242,26 +282,21 @@ describe('DataVisDatasetsTable plot checkbox', () => {
   it('shows a checked box when the raw datastream is plotted', async () => {
     plottedDatastreams.value = [raw]
     const wrapper = await mountTable()
-    expect(checkbox(wrapper, 'src').find('svg path').attributes('d')).toBe(
-      mdiCheckboxMarked
-    )
+    expect(checkbox(wrapper, 'src').html()).toContain(mdiCheckboxMarked)
   })
 
   // The row must not claim the raw line is plotted when only a QC version is.
   it('shows an indeterminate box when only a managed datastream is plotted', async () => {
     plottedDatastreams.value = [{ id: 'mgd', name: 'Raw (QC)' }]
     const wrapper = await mountTable()
-    expect(checkbox(wrapper, 'src').find('svg path').attributes('d')).toBe(
-      mdiCheckboxIntermediate
-    )
+    const html = checkbox(wrapper, 'src').html()
+    expect(html).toContain(mdiCheckboxIntermediate)
     expect(checkbox(wrapper, 'src').attributes('aria-pressed')).toBe('true')
   })
 
   it('shows an empty box when nothing from the group is plotted', async () => {
     const wrapper = await mountTable()
-    expect(checkbox(wrapper, 'src').find('svg path').attributes('d')).toBe(
-      mdiCheckboxBlankOutline
-    )
+    expect(checkbox(wrapper, 'src').html()).toContain(mdiCheckboxBlankOutline)
   })
 })
 
@@ -334,7 +369,9 @@ describe('DataVisDatasetsTable editing indicator', () => {
     const chips = wrapper.findAll('[data-testid="editing-chip"]')
     expect(chips).toHaveLength(1)
     expect(chips[0].attributes('title')).toBe('Editing Raw (QC)')
-    expect(rowOf(wrapper, 'src').classList).toContain('datasets-table__row--editing')
+    expect(rowOf(wrapper, 'src').classList).toContain(
+      'datasets-table__row--editing'
+    )
     expect(rowOf(wrapper, 'solo').classList).not.toContain(
       'datasets-table__row--editing'
     )
@@ -345,8 +382,12 @@ describe('DataVisDatasetsTable editing indicator', () => {
     editSourceDatastream.value = raw
     const wrapper = await mountTable()
 
-    expect(wrapper.find('[data-testid="edit-datastream-src"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="edit-datastream-solo"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="edit-datastream-src"]').exists()).toBe(
+      false
+    )
+    expect(wrapper.find('[data-testid="edit-datastream-solo"]').exists()).toBe(
+      true
+    )
     await wrapper.find('[data-testid="close-datastream-src"]').trigger('click')
     expect(closeEditor).toHaveBeenCalledTimes(1)
   })
@@ -354,5 +395,106 @@ describe('DataVisDatasetsTable editing indicator', () => {
   it('marks nothing when not editing', async () => {
     const wrapper = await mountTable()
     expect(wrapper.findAll('[data-testid="editing-chip"]')).toHaveLength(0)
+  })
+})
+
+describe('DataVisDatasetsTable filter bar', () => {
+  const rowIds = (wrapper: any) =>
+    wrapper
+      .findAll('[data-testid^="plot-checkbox-"]')
+      .map((b: any) =>
+        b.attributes('data-testid').replace('plot-checkbox-', '')
+      )
+
+  it('shows every row until Plotted only is turned on', async () => {
+    plottedDatastreams.value = [raw]
+    const wrapper = await mountTable()
+    expect(rowIds(wrapper)).toEqual(['src', 'solo'])
+
+    await wrapper.get('[data-testid="plotted-only-toggle"]').trigger('click')
+    await flushPromises()
+    expect(rowIds(wrapper)).toEqual(['src'])
+
+    await wrapper.get('[data-testid="plotted-only-toggle"]').trigger('click')
+    await flushPromises()
+    expect(rowIds(wrapper)).toEqual(['src', 'solo'])
+  })
+
+  it('Plotted only keeps a source whose managed version is plotted', async () => {
+    plottedDatastreams.value = [{ id: 'mgd' }]
+    const wrapper = await mountTable()
+    await wrapper.get('[data-testid="plotted-only-toggle"]').trigger('click')
+    await flushPromises()
+    expect(rowIds(wrapper)).toEqual(['src'])
+  })
+
+  it('writes what is typed in the search straight into the query', async () => {
+    datastreamQuery.value = ''
+    const wrapper = await mountTable()
+    const input = wrapper.get('.hs-query-search__input')
+    await input.setValue('site:STRM-E2E flow')
+    expect(datastreamQuery.value).toBe('site:STRM-E2E flow')
+  })
+})
+
+describe('DataVisDatasetsTable header and empty state', () => {
+  it('reads plotted datastreams against the plot cap', async () => {
+    plottedDatastreams.value = [raw, lonely]
+    const wrapper = await mountTable()
+    expect(wrapper.text()).toContain('2 / 4 plotted')
+  })
+
+  it('keeps the cap when a filter hides rows', async () => {
+    plottedDatastreams.value = [raw, lonely, { id: 'c' }]
+    filteredDatastreams.value = [raw]
+    const wrapper = await mountTable()
+    expect(wrapper.text()).toContain('3 / 4 plotted')
+  })
+
+  it('badges a row with the count of its quality-controlled versions', async () => {
+    const wrapper = await mountTable()
+    const badge = wrapper.get('.managed-count')
+    expect(badge.text()).toBe('1 QC')
+    expect(badge.attributes('title')).toBe(
+      '1 managed (QC) datastream from this source'
+    )
+  })
+
+  it('explains an empty result and lets Clear search empty the query', async () => {
+    filteredDatastreams.value = []
+    datastreamQuery.value = 'conductivity'
+    const wrapper = await mountTable()
+    expect(wrapper.text()).toContain('No datastreams match')
+
+    await wrapper.get('[data-testid="clear-search"]').trigger('click')
+    expect(datastreamQuery.value).toBe('')
+  })
+
+  it('offers no Clear search when the query is empty', async () => {
+    filteredDatastreams.value = []
+    datastreamQuery.value = ''
+    const wrapper = await mountTable()
+    expect(wrapper.text()).toContain('No datastreams match')
+    expect(wrapper.find('[data-testid="clear-search"]').exists()).toBe(false)
+  })
+
+  it('points at the filters and offers Clear search when a typed filter empties the table', async () => {
+    filteredDatastreams.value = []
+    datastreamQuery.value = 'site:NOPE'
+    const wrapper = await mountTable()
+    expect(wrapper.text()).toContain('Adjust the filters')
+
+    await wrapper.get('[data-testid="clear-search"]').trigger('click')
+    expect(datastreamQuery.value).toBe('')
+  })
+
+  it('keeps the empty catalog message when the workspace has no datastreams', async () => {
+    filteredDatastreams.value = []
+    catalogDatastreamCount.value = 0
+    const wrapper = await mountTable()
+    expect(wrapper.text()).toContain('No datastreams to show')
+    expect(wrapper.text()).not.toContain('No datastreams match')
+    expect(wrapper.text()).not.toContain('filter')
+    expect(wrapper.find('[data-testid="clear-search"]').exists()).toBe(false)
   })
 })

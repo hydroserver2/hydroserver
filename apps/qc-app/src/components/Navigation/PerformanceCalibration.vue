@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <v-menu
     v-model="open"
     :close-on-content-click="false"
@@ -6,39 +6,23 @@
     offset="8"
   >
     <template #activator="{ props: menuProps }">
-      <v-tooltip location="right" :open-delay="400">
-        <template #activator="{ props: tipProps }">
-          <button
-            v-if="props.railButton"
-            v-bind="{ ...menuProps, ...tipProps }"
-            type="button"
-            class="rail-btn rail-btn-secondary"
-            data-testid="calibration-button"
-          >
-            <span class="rail-pill rail-pill-secondary">
-              <v-icon :icon="mdiSpeedometer" size="22" />
-            </span>
-            <span class="rail-label">Performance</span>
-          </button>
-          <v-list-item
-            v-else
-            v-bind="{ ...menuProps, ...tipProps }"
-            :prepend-icon="mdiSpeedometer"
-            data-testid="calibration-button"
-          />
-        </template>
-        <span>Performance calibration</span>
-      </v-tooltip>
+      <HsNavRailButton
+        v-bind="menuProps"
+        :icon="mdiSpeedometer"
+        label="Performance"
+        :tooltip="open ? undefined : 'Performance calibration'"
+        data-testid="calibration-button"
+      />
     </template>
 
-    <v-card max-width="440">
-      <v-card-title class="text-title-medium d-flex align-center ga-2">
+    <v-card max-width="440" data-testid="calibration-menu">
+      <v-card-title class="hs-subheading d-flex align-center ga-2">
         <v-icon :icon="mdiSpeedometer" size="20" />
         Performance calibration
       </v-card-title>
       <v-divider />
 
-      <v-card-text class="text-body-medium">
+      <v-card-text>
         <p class="text-medium-emphasis mb-3">
           qc-utils decides per-operation whether to spawn web workers or run
           inline on the main thread. The crossover depends on your device:
@@ -48,12 +32,11 @@
         <div class="d-flex align-center justify-space-between mb-2">
           <div>
             <div class="font-weight-medium">Last calibrated</div>
-            <div class="text-body-small text-medium-emphasis">
+            <div class="hs-text-sm text-medium-emphasis">
               {{ lastCalibratedLabel }}
             </div>
           </div>
           <v-btn
-            size="small"
             variant="tonal"
             color="primary"
             :loading="running"
@@ -69,7 +52,7 @@
           type="warning"
           variant="tonal"
           density="compact"
-          class="mt-2 text-body-small"
+          class="mt-2 hs-text-sm"
         >
           SharedArrayBuffer is unavailable in this context: all operations are
           forced inline. Enable COOP/COEP headers to restore workers.
@@ -80,11 +63,11 @@
           <v-expansion-panels variant="accordion" flat>
             <v-expansion-panel>
               <v-expansion-panel-title
-                class="text-body-small font-weight-medium"
+                class="hs-text-sm font-weight-medium"
               >
                 Benchmark details
               </v-expansion-panel-title>
-              <v-expansion-panel-text class="text-body-small">
+              <v-expansion-panel-text class="hs-text-sm">
                 <table class="calibration-table">
                   <tbody>
                     <tr>
@@ -146,11 +129,11 @@
 
             <v-expansion-panel>
               <v-expansion-panel-title
-                class="text-body-small font-weight-medium"
+                class="hs-text-sm font-weight-medium"
               >
                 Operation table
               </v-expansion-panel-title>
-              <v-expansion-panel-text class="text-body-small">
+              <v-expansion-panel-text class="hs-text-sm">
                 <p class="text-medium-emphasis mb-2">
                   Weight is the operation's relative per-element cost against
                   the reference
@@ -203,6 +186,7 @@
 
 <script setup lang="ts">
 import { mdiRefresh, mdiSpeedometer } from '@mdi/js'
+import { HsNavRailButton } from '@hydroserver/design-system/vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
   ensureCalibration,
@@ -213,10 +197,6 @@ import {
   type BenchmarkDetail,
   type DeviceProfile,
 } from '@uwrl/qc-utils'
-
-const props = withDefaults(defineProps<{ railButton?: boolean }>(), {
-  railButton: false,
-})
 
 const isDev = import.meta.env.DEV
 const open = ref(false)
@@ -296,53 +276,6 @@ function fmtSamples(arr: number[] | undefined): string {
   letter-spacing: 0.03em;
 }
 
-.rail-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 4px;
-  width: 100%;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  font-family: inherit;
-}
-
-.rail-btn:hover .rail-pill {
-  background: rgba(0, 0, 0, 0.05);
-}
-
-.rail-pill {
-  width: 58px;
-  height: 32px;
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  transition: background 0.15s;
-}
-
-.rail-btn-secondary {
-  color: #5f6368;
-}
-
-.rail-btn-secondary:hover .rail-pill-secondary {
-  background: rgba(21, 101, 192, 0.08);
-}
-
-.rail-pill-secondary {
-  background: transparent;
-}
-
-.rail-label {
-  font-size: 10.5px;
-  color: #49454f;
-  line-height: 1.2;
-  text-align: center;
-}
-
 .calibration-table td.numeric,
 .calibration-table th.numeric {
   text-align: right;
@@ -351,7 +284,7 @@ function fmtSamples(arr: number[] | undefined): string {
 }
 
 .op-table td:first-child {
-  font-family: monospace;
+  font-family: var(--hs-font-data);
   font-size: 0.75rem;
 }
 </style>

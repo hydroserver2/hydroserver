@@ -3,35 +3,27 @@
     <v-toolbar flat density="compact" class="datasets-table__toolbar px-2">
       <div class="d-flex align-center ga-2" style="min-width: 0">
         <v-icon :icon="mdiDatabase" color="primary" size="18" />
-        <span class="text-body-medium font-weight-bold">Datastreams</span>
-        <v-chip
-          size="x-small"
-          :color="plottedSeries.length ? 'primary' : undefined"
-          :variant="plottedSeries.length ? 'tonal' : 'outlined'"
-          label
-        >
-          {{ plottedSeries.length }}/{{ PLOT_CAP }} plotted
+        <span class="hs-heading">Datastreams</span>
+        <v-chip size="small" color="primary" variant="tonal" label>
+          {{ plottedSeries.length }} / {{ PLOT_CAP }} plotted
         </v-chip>
       </div>
 
-      <v-text-field
-        class="mx-3 flex-grow-1"
-        clearable
-        v-model="search"
-        :prepend-inner-icon="mdiMagnify"
-        placeholder="Search datastreams…"
-        hide-details
-        density="compact"
-        variant="outlined"
-      />
+      <div class="datasets-table__search mx-3 flex-grow-1">
+        <HsQuerySearchInput
+          v-model="datastreamQuery"
+          placeholder="Search datastreams…"
+          aria-label="Search datastreams"
+          :qualifiers="searchQualifiers"
+        />
+      </div>
 
       <v-menu location="bottom end" :close-on-content-click="false">
         <template #activator="{ props: menuProps }">
-          <v-btn
+          <v-btn-icon
+            size="small"
             v-bind="menuProps"
             :icon="mdiDotsVertical"
-            size="small"
-            variant="text"
             aria-label="Table options"
             title="Table options"
           />
@@ -45,17 +37,6 @@
               @click="onClearPlot"
             >
               <v-list-item-title>Clear plot</v-list-item-title>
-            </v-list-item>
-
-            <v-list-item
-              :prepend-icon="
-                showOnlySelected ? mdiFilter : mdiFilterOutline
-              "
-              @click="showOnlySelected = !showOnlySelected"
-            >
-              <v-list-item-title>
-                {{ showOnlySelected ? 'Show all' : 'Show selected only' }}
-              </v-list-item-title>
             </v-list-item>
 
             <v-list-item
@@ -81,7 +62,7 @@
           <v-divider />
 
           <div class="pa-3">
-            <div class="text-body-small text-medium-emphasis mb-1">
+            <div class="hs-text-sm text-medium-emphasis mb-1">
               Visible columns
             </div>
             <v-checkbox
@@ -100,13 +81,17 @@
 
     <v-divider />
 
+    <DatastreamFilterBar v-model:plotted-only="plottedOnly" />
+
+    <v-divider />
+
     <div class="datasets-table__body flex-grow-1 d-flex flex-column">
       <v-data-table-virtual
         data-testid="datastreams-table"
         :headers="visibleHeaders"
         :items="tableItems"
         :sort-by="sortBy"
-        :search="search"
+        :search="parsedDatastreamQuery.text"
         style="height: 0"
         class="flex-grow-1"
         fixed-header
@@ -126,7 +111,7 @@
         </template>
 
         <template #header.edit>
-          <span class="text-body-small">Edit</span>
+          <span class="hs-text-sm">Edit</span>
         </template>
 
         <template v-slot:item.plot="{ item }">
@@ -170,7 +155,7 @@
                     managedCount(item) === 1 ? '' : 's'
                   } from this source`"
                 >
-                  {{ managedCount(item) }}
+                  {{ managedCount(item) }} QC
                 </span>
               </div>
             </template>
@@ -255,30 +240,44 @@
         </template>
 
         <template #item.valueCount="{ item }">
-          <span class="num-cell">{{ formatCount(item.valueCount) }}</span>
+          <span class="num-cell hs-font-data">{{ formatCount(item.valueCount) }}</span>
         </template>
 
         <template #item.phenomenonEndTime="{ item }">
-          <span class="date-cell" :title="item.phenomenonEndTime || ''">{{
+          <span class="date-cell hs-font-data" :title="item.phenomenonEndTime || ''">{{
             formatTableDate(item.phenomenonEndTime)
           }}</span>
         </template>
 
         <template #no-data>
-          <div v-if="search" class="datasets-table__empty d-flex flex-column align-center justify-center text-center">
-            <v-icon :icon="mdiMagnifyClose" size="32" class="mb-2" />
-            <div class="text-body-medium mb-1">No matches for "{{ search }}"</div>
-            <div class="text-body-small text-medium-emphasis">
-              Try a shorter search term or clear it to see all datastreams.
-            </div>
-          </div>
-          <div v-else class="datasets-table__empty d-flex flex-column align-center justify-center text-center">
-            <v-icon :icon="mdiDatabaseSearchOutline" size="32" class="mb-2" />
-            <div class="text-body-medium mb-1">No datastreams to show</div>
-            <div class="text-body-small text-medium-emphasis">
-              Adjust the filters in the left drawer or clear the search.
-            </div>
-          </div>
+          <HsEmptyState
+            v-if="!catalogDatastreamCount"
+            compact
+            :icon="mdiDatabaseSearchOutline"
+            title="No datastreams to show"
+          />
+          <HsEmptyState
+            v-else
+            compact
+            :icon="mdiMagnifyClose"
+            title="No datastreams match"
+          >
+            {{
+              parsedDatastreamQuery.text
+                ? 'Try a shorter search term or clear it to see all datastreams.'
+                : 'Adjust the filters above or clear the search.'
+            }}
+            <template v-if="datastreamQuery" #actions>
+              <v-btn
+                variant="text"
+                color="primary"
+                data-testid="clear-search"
+                @click="datastreamQuery = ''"
+              >
+                Clear search
+              </v-btn>
+            </template>
+          </HsEmptyState>
         </template>
       </v-data-table-virtual>
     </div>
@@ -311,27 +310,12 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiChartLine,
-  mdiCheckboxBlankOutline,
-  mdiCheckboxIntermediate,
-  mdiCheckboxMarked,
-  mdiClose,
-  mdiCloseCircleOutline,
-  mdiDatabase,
-  mdiDatabaseSearchOutline,
-  mdiDotsVertical,
-  mdiDownload,
-  mdiFilter,
-  mdiFilterOutline,
-  mdiMagnify,
-  mdiMagnifyClose,
-  mdiPencil,
-  mdiSortVariantRemove,
-} from '@mdi/js'
+import { mdiChartLine, mdiCheckboxBlankOutline, mdiCheckboxIntermediate, mdiCheckboxMarked, mdiClose, mdiCloseCircleOutline, mdiDatabase, mdiDatabaseSearchOutline, mdiDotsVertical, mdiDownload, mdiMagnifyClose, mdiPencil, mdiSortVariantRemove } from '@mdi/js'
 import { useDataVisStore } from '@/store/dataVisualization'
 import { storeToRefs } from 'pinia'
 import { computed, reactive, ref } from 'vue'
+import { HsEmptyState, HsQuerySearchInput } from '@hydroserver/design-system/vue'
+import DatastreamFilterBar from './DatastreamFilterBar.vue'
 import DatastreamInformationCard from './DatastreamInformationCard.vue'
 import PlotSourceDialog from './PlotSourceDialog.vue'
 import { Datastream } from '@hydroserver/client'
@@ -359,6 +343,10 @@ const workspaceRole = computed(() => roleName())
 
 const {
   filteredDatastreams,
+  catalogDatastreamCount,
+  datastreamQuery,
+  parsedDatastreamQuery,
+  searchQualifiers,
   plottedDatastreams,
   historiesBySource,
   qcDatastream,
@@ -376,7 +364,8 @@ const {
 const { loadForSource } = useManagedDatastreams()
 const { closeEditor } = useEditEntry()
 
-const showOnlySelected = ref(false)
+const plottedOnly = ref(false)
+
 const openInfoCard = ref(false)
 const downloading = ref(false)
 // The catalog endpoint returns enriched datastream records with the
@@ -410,17 +399,12 @@ const onRowClick = (event: Event, item: any) => {
   } else selectedDatastream.value = null
 }
 
-const displayDatastreams = computed(() => {
-  // filteredDatastreams can be momentarily undefined during
-  // workspace-switch / store-reset; .map on undefined would throw.
-  const rows = filteredDatastreams.value ?? []
-  if (showOnlySelected.value) {
-    return rows.filter((ds) =>
-      plottedDatastreams.value.some((sds) => sds.id === ds.id)
-    )
-  }
-  return rows
-})
+// A source row counts as plotted when any series from its group is.
+const displayDatastreams = computed(() =>
+  plottedOnly.value
+    ? filteredDatastreams.value.filter(isChecked)
+    : filteredDatastreams.value
+)
 
 const tableItems = computed(() => {
   // Optional-chain related fields: during catalog refresh the store
@@ -452,7 +436,7 @@ const formatTableDate = (raw: unknown): string => {
 
 const { canClearPlot, clearPlot } = useClearPlot()
 const onClearPlot = async () => {
-  showOnlySelected.value = false
+  plottedOnly.value = false
   await clearPlot()
 }
 
@@ -552,7 +536,6 @@ const getRowProps = ({ item }: { item: Datastream }) => ({
   },
 })
 
-const search = ref()
 const headers = reactive([
   { title: 'Plot', key: 'plot', visible: true, width: 96, sortable: false },
   { title: 'Edit', key: 'edit', visible: true, width: 96, sortable: false },
@@ -621,12 +604,16 @@ const resetSort = () => {
   background-color: rgb(var(--v-theme-surface));
 }
 
+.datasets-table__search {
+  min-width: 0;
+}
+
 .datasets-table__body {
   min-height: 0;
 }
 
 :deep(.v-table .v-data-table__tr:nth-child(even) td) {
-  background: #f7f7f7;
+  background: var(--hs-surface-muted);
 }
 
 /* Tint + primary leading bar so a plotted row reads even when the
@@ -710,11 +697,6 @@ const resetSort = () => {
   white-space: nowrap;
 }
 
-.datasets-table__empty {
-  padding: 32px 16px;
-  color: rgba(var(--v-theme-on-surface), 0.7);
-}
-
 .plot-check {
   width: 28px;
   height: 28px;
@@ -747,11 +729,11 @@ const resetSort = () => {
 .managed-count {
   height: 18px;
   min-width: 18px;
-  padding: 0 5px;
-  font-size: 0.65rem;
+  padding: 0 var(--hs-space-4);
+  font-size: var(--hs-font-2xs);
   font-weight: 700;
   color: rgb(var(--v-theme-primary));
   background-color: rgba(var(--v-theme-primary), 0.14);
-  border-radius: 9px;
+  border-radius: var(--hs-radius-sm);
 }
 </style>

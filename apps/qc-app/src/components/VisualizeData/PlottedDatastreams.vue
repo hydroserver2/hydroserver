@@ -54,7 +54,7 @@
           class="plotted-item__drag cursor-grab"
           :icon="mdiDragVertical"
           size="16"
-          :color="contextCount > 1 ? 'grey' : 'grey-lighten-2'"
+          :color="contextCount > 1 ? 'default' : 'text-muted'"
           title="Drag to reorder"
         />
         <span v-else />
@@ -77,7 +77,7 @@
             size="16"
             :color="
               visibleDict[datastream.id] === false
-                ? 'grey'
+                ? 'default'
                 : labelColorForDatastream(datastream.id)
             "
           />
@@ -103,7 +103,7 @@
             size="16"
             :color="
               hiddenAxisIds.has(datastream.id)
-                ? 'grey'
+                ? 'default'
                 : labelColorForDatastream(datastream.id)
             "
           />
@@ -133,7 +133,7 @@
             :color="
               lockedAxisIds.has(datastream.id)
                 ? labelColorForDatastream(datastream.id)
-                : 'grey'
+                : 'default'
             "
           />
         </button>
@@ -230,19 +230,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiClose,
-  mdiCloseCircleOutline,
-  mdiDatabaseOffOutline,
-  mdiDragVertical,
-  mdiEye,
-  mdiEyeOff,
-  mdiHistory,
-  mdiLock,
-  mdiLockOpenVariantOutline,
-  mdiToggleSwitch,
-  mdiToggleSwitchOffOutline,
-} from '@mdi/js'
+import { mdiClose, mdiCloseCircleOutline, mdiDatabaseOffOutline, mdiDragVertical, mdiEye, mdiEyeOff, mdiHistory, mdiLock, mdiLockOpenVariantOutline, mdiToggleSwitch, mdiToggleSwitchOffOutline } from '@mdi/js'
 import { storeToRefs } from 'pinia'
 import { useDataVisStore } from '@/store/dataVisualization'
 import {
@@ -480,7 +468,7 @@ function reorder(from: number, to: number): boolean {
   align-items: center;
   gap: 6px;
   padding: 6px 8px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.06);
   transition: background-color 120ms ease;
   position: relative;
 }
@@ -552,7 +540,7 @@ function reorder(from: number, to: number): boolean {
 .plotted-item__axis-toggle:hover:not(:disabled),
 .plotted-item__axis-lock:hover,
 .plotted-item__close:hover {
-  background-color: rgba(0, 0, 0, 0.06);
+  background-color: rgba(var(--v-theme-on-surface), 0.06);
 }
 
 .plotted-item__visibility:disabled,

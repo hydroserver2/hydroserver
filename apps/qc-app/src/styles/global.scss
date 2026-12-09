@@ -5,11 +5,11 @@
 .selected-count-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
-  padding: 0.125rem 0.625rem;
+  gap: var(--hs-space-6);
+  padding: var(--hs-space-2) var(--hs-space-10);
   border: 1.5px dotted rgba(var(--v-theme-on-surface), 0.45);
-  border-radius: 999px;
-  font-size: 0.8125rem;
+  border-radius: var(--hs-radius-pill);
+  font-size: var(--hs-font-sm);
   line-height: 1.4;
   color: rgba(var(--v-theme-on-surface), 0.75);
   background: rgba(var(--v-theme-on-surface), 0.03);

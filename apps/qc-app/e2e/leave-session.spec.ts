@@ -13,6 +13,7 @@ import { installMocks, type MockQcSession } from './support/mocks'
 import {
   goToSelect,
   leaveDialog,
+  railItem,
   setupEditView,
   waitForEditorReady,
 } from './support/app'
@@ -30,7 +31,7 @@ async function expectClosed(page: Page) {
     timeout: 30_000,
   })
   await expect(editPanel(page)).toHaveCount(0)
-  await expect(page.getByTestId('nav-rail-item-edit')).toHaveAttribute(
+  await expect(railItem(page, 'Edit')).toHaveAttribute(
     'aria-disabled',
     'true'
   )

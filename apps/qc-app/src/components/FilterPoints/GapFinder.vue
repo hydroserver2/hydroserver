@@ -2,16 +2,16 @@
   <div>
     <div
       v-if="filterRangeActive"
-      class="text-body-small text-medium-emphasis mb-2"
+      class="hs-text-sm text-medium-emphasis mb-2"
     >
       Scan window: shared filter range (above).
     </div>
-    <div v-else class="text-body-small text-medium-emphasis mb-2">
+    <div v-else class="hs-text-sm text-medium-emphasis mb-2">
       Scanning the full datastream.
       Toggle <b>Filter range</b> in the plot toolbar to restrict.
     </div>
 
-    <div class="text-body-small text-medium-emphasis mt-2 mb-2">
+    <div class="hs-text-sm text-medium-emphasis mt-2 mb-2">
       Find gaps of at least
     </div>
     <div class="d-flex ga-2">
@@ -64,7 +64,7 @@
           indeterminate
           color="primary"
         />
-        <div class="text-body-small">
+        <div class="hs-text-sm">
           <template v-if="isComputing">
             {{ props.computingHint ?? 'Updating gap preview…' }}
           </template>
