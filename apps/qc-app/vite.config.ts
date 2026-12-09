@@ -1,9 +1,12 @@
 /// <reference types="vitest" />
 
 import { defineConfig, loadEnv } from 'vite'
-import { resolve } from 'path'
+import { createRequire } from 'module'
+import { dirname, resolve } from 'path'
 import vue from '@vitejs/plugin-vue'
 import vuetify from 'vite-plugin-vuetify'
+
+const appRequire = createRequire(import.meta.url)
 
 // @ts-ignore
 export default defineConfig(({ command, mode }) => {
@@ -14,9 +17,13 @@ export default defineConfig(({ command, mode }) => {
   const clientRoot = resolve(__dirname, '../../packages/hydroserver-ts/src')
   const useLocalClient = env.VITE_HYDROSERVER_CLIENT_LOCAL !== '0'
   const designSystemRoot = resolve(__dirname, '../../packages/design-system')
-  const designSystemVuetifySettings = resolve(
-    __dirname,
-    'node_modules/@hydroserver/design-system/vue/settings.scss'
+  const designSystemVuetifySettings = appRequire.resolve(
+    '@hydroserver/design-system/vue/settings.scss'
+  )
+  // The `sass` export condition is not available to require.resolve.
+  const vuetifyMainSass = resolve(
+    dirname(appRequire.resolve('vuetify/styles')),
+    'main.sass'
   )
   const workspaceNodeModules = resolve(__dirname, '../../node_modules')
 
@@ -26,8 +33,6 @@ export default defineConfig(({ command, mode }) => {
       vue(),
       vuetify({
         autoImport: true,
-        // Resolve through this app's linked package so Sass finds the app's
-        // Vuetify installation in clean CI checkouts.
         styles: { configFile: designSystemVuetifySettings },
       }),
     ],
@@ -99,10 +104,7 @@ export default defineConfig(({ command, mode }) => {
       alias: {
         // Watch workspace source instead of caching the installed file: copy.
         '@hydroserver/design-system': designSystemRoot,
-        'vuetify/styles': resolve(
-          __dirname,
-          'node_modules/vuetify/lib/styles/main.sass'
-        ),
+        'vuetify/styles': vuetifyMainSass,
         '@': resolve(__dirname, 'src'),
         ...(useLocalQcUtils
           ? { '@uwrl/qc-utils': resolve(qcUtilsRoot, 'index.ts') }
