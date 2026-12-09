@@ -1,57 +1,71 @@
 <template>
-  <v-select
-    v-model="selectedWorkspace"
-    data-testid="workspace-selector"
-    hint="Selected workspace"
-    :items="workspaces"
-    item-title="name"
-    :return-object="true"
-    variant="plain"
-    hide-details
-    class="workspace-selector"
+  <HsTableFilterMenu
+    title="Select a workspace"
+    label="Workspace"
+    section-label="Other workspaces"
+    search-placeholder="Search workspaces"
+    :empty-text="
+      selectedWorkspace ? 'No other workspaces found' : 'No workspaces found'
+    "
+    :options="workspaceOptions"
+    :selected="selectedWorkspace ? [selectedWorkspace.id] : []"
+    single-select
+    @toggle="setSelectedWorkspaceById"
   >
-    <template v-slot:item="{ props, item }">
-      <v-list-item
-        v-bind="props"
-        :title="item.name"
-        :subtitle="`Your role: ${getUserRoleName(item)}`"
-      />
+    <template #activator="{ props: menuProps }">
+      <v-btn
+        v-bind="menuProps"
+        data-testid="workspace-selector"
+        variant="text"
+        density="comfortable"
+        :append-icon="mdiChevronDown"
+        :title="selectedWorkspace?.name"
+        class="workspace-selector"
+      >
+        <span class="text-truncate">
+          <template v-if="selectedWorkspace">
+            <span class="text-medium-emphasis">Selected workspace:</span>
+            {{ selectedWorkspace.name }}
+          </template>
+          <template v-else>Select a workspace</template>
+        </span>
+      </v-btn>
     </template>
-
-    <template #selection="{ item }">
-      <span v-if="item" class="block whitespace-nowrap" :title="item.name">
-        <span class="opacity-60"> Selected workspace: </span>
-        {{ item.name }}
-      </span>
-      <span v-else class="block whitespace-nowrap">Select a workspace</span>
-    </template>
-  </v-select>
+  </HsTableFilterMenu>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+import { storeToRefs } from 'pinia'
+import { mdiChevronDown } from '@mdi/js'
+import { HsTableFilterMenu } from '@hydroserver/design-system/vue'
 import { useWorkspacePermissions } from '@/composables/useWorkspacePermissions'
 import { useWorkspaceStore } from '@/store/workspaces'
-import { storeToRefs } from 'pinia'
 
-const { selectedWorkspace, workspaces } = storeToRefs(useWorkspaceStore())
+const workspaceStore = useWorkspaceStore()
+const { setSelectedWorkspaceById } = workspaceStore
+const { selectedWorkspace, workspaces } = storeToRefs(workspaceStore)
 const { getUserRoleName } = useWorkspacePermissions()
+
+const workspaceOptions = computed(() =>
+  workspaces.value.map((workspace) => {
+    const role = getUserRoleName(workspace)
+    return {
+      value: workspace.id,
+      label: workspace.name,
+      subtitle: role ? `Your role: ${role}` : undefined,
+    }
+  })
+)
 </script>
 
 <style scoped>
 .workspace-selector {
-  width: fit-content;
-  min-width: max-content;
+  max-width: min(100%, calc(100vw - var(--hs-space-32)));
+  flex-shrink: 1;
 }
 
-.workspace-selector :deep(.v-input__control),
-.workspace-selector :deep(.v-field),
-.workspace-selector :deep(.v-field__field),
-.workspace-selector :deep(.v-field__input) {
-  width: fit-content;
-  min-width: max-content;
-}
-
-.workspace-selector :deep(.v-select__selection) {
-  overflow: visible;
+.workspace-selector :deep(.v-btn__content) {
+  min-width: 0;
 }
 </style>

@@ -16,11 +16,24 @@ export async function chooseOverlayOption(page: Page, text: string) {
 }
 
 export async function selectWorkspace(page: Page, workspaceName: string) {
-  await page.getByTestId('workspace-selector').click()
-  await chooseOverlayOption(page, workspaceName)
-  await expect(page.getByTestId('workspace-selector')).toContainText(
-    workspaceName
-  )
+  const selector = page.getByTestId('workspace-selector')
+  const menu = page.getByRole('menu', { name: 'Select a workspace' })
+  await selector.click()
+  await expect(selector).toHaveAttribute('aria-expanded', 'true')
+  await page
+    .getByRole('textbox', { name: 'Search workspaces' })
+    .fill(workspaceName)
+  const option = menu
+    .getByRole('menuitemradio')
+    .filter({ has: page.getByText(workspaceName, { exact: true }) })
+  const alreadySelected = (await option.getAttribute('aria-checked')) === 'true'
+  await option.click()
+  if (alreadySelected) {
+    await expect(selector).toHaveAttribute('aria-expanded', 'true')
+    await page.keyboard.press('Escape')
+  }
+  await expect(menu).toBeHidden()
+  await expect(selector).toContainText(workspaceName)
 }
 
 export async function chooseAutocompleteOption(

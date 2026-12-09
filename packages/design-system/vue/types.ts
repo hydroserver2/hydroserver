@@ -18,6 +18,7 @@ export type HsQueryQualifier = {
 export type HsTableFilterOption = {
   value: string
   label: string
+  subtitle?: string
   icon?: string
   color?: string
 }
