@@ -345,24 +345,38 @@
       </div>
     </div>
 
-    <v-dialog v-model="isPhotoViewerOpen" width="60rem">
+    <v-dialog v-model="isPhotoViewerOpen" width="60rem" scrollable>
       <v-card v-if="viewerPhoto">
-        <div
-          class="flex h-[32rem] w-full items-center justify-center bg-slate-900/90 max-[960px]:h-[24rem] max-[600px]:h-[18rem]"
-        >
-          <v-img :src="viewerPhoto.link" contain class="h-full w-full" />
-        </div>
         <v-card-text
-          class="hs-text-2xs text-medium-emphasis d-flex justify-space-between ga-4"
+          :key="viewerPhoto.id"
+          class="site-photo-viewer__body"
+          role="region"
+          aria-label="Photo and description"
+          tabindex="0"
         >
-          <span>{{ viewerPhoto.name }}</span>
-          <span v-if="viewerTotal" class="flex-shrink-0">
-            {{ viewerIndex + 1 }} of {{ viewerTotal }}
-          </span>
+          <div
+            class="flex h-[32rem] w-full items-center justify-center bg-slate-900/90 max-[960px]:h-[24rem] max-[600px]:h-[18rem]"
+          >
+            <v-img :src="viewerPhoto.link" contain class="h-full w-full" />
+          </div>
+          <div class="site-photo-viewer__caption">
+            <div
+              class="site-photo-viewer__caption-header hs-text-sm text-medium-emphasis d-flex justify-space-between"
+            >
+              <span>{{ viewerPhoto.name }}</span>
+              <span v-if="viewerTotal" class="flex-shrink-0">
+                {{ viewerIndex + 1 }} of {{ viewerTotal }}
+              </span>
+            </div>
+            <p
+              v-if="viewerPhoto.description?.trim()"
+              class="site-photo-viewer__description hs-text-sm"
+            >
+              {{ viewerPhoto.description }}
+            </p>
+          </div>
         </v-card-text>
-        <v-card-actions
-          class="flex flex-wrap items-center justify-center gap-2 px-4 pb-3 pt-1"
-        >
+        <v-card-actions class="site-photo-viewer__actions flex-wrap">
           <v-btn
             variant="outlined"
             :prepend-icon="mdiChevronLeft"
@@ -380,7 +394,7 @@
             Next
           </v-btn>
           <v-spacer />
-          <v-btn variant="text" @click="isPhotoViewerOpen = false">Close</v-btn>
+          <v-btn-cancel @click="isPhotoViewerOpen = false">Close</v-btn-cancel>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -835,6 +849,29 @@ onMounted(async () => {
   color: var(--hs-error);
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+
+.site-photo-viewer__body {
+  padding: 0;
+}
+
+.site-photo-viewer__caption {
+  padding: var(--hs-space-16);
+}
+
+.site-photo-viewer__caption-header {
+  gap: var(--hs-space-16);
+}
+
+.site-photo-viewer__description {
+  margin: var(--hs-space-4) 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.site-photo-viewer__actions {
+  gap: var(--hs-space-8);
+  padding: var(--hs-space-4) var(--hs-space-16) var(--hs-space-16);
 }
 
 /* Label/value rows; the UUID gets its own full-width line so it never wraps. */
