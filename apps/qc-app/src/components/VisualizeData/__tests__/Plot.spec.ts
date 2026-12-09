@@ -99,7 +99,12 @@ function mountIt(preview = true, slots: Record<string, string> = {}) {
     slots,
     global: {
       plugins: [createTestPinia(), createTestVuetify()],
-      stubs: { ContextPlot: true, DataTable: true, TimeRangeMenu: true },
+      stubs: {
+        ContextPlot: true,
+        DataTable: true,
+        TimeRangeMenu: true,
+        PointsMenu: true,
+      },
     },
   })
 }
@@ -306,6 +311,35 @@ describe('Plot.vue delayed mount', () => {
       expect(wrapper.find('.plot-context-strip').exists()).toBe(false)
       wrapper.unmount()
     })
+  })
+
+  describe('Points and Time range', () => {
+    afterEach(() => {
+      currentView.value = 'Select'
+    })
+
+    it('stay out of the Select view toolbar, where the card header holds them', () => {
+      const wrapper = mountIt(false)
+      expect(wrapper.findComponent({ name: 'PointsMenu' }).exists()).toBe(false)
+      expect(wrapper.findComponent({ name: 'TimeRangeMenu' }).exists()).toBe(false)
+      wrapper.unmount()
+    })
+
+    it('stay in the Edit view toolbar', () => {
+      currentView.value = 'Edit'
+      const wrapper = mountIt(false)
+      const toolbar = wrapper.find('.plot-toolbar')
+      expect(toolbar.findComponent({ name: 'PointsMenu' }).exists()).toBe(true)
+      expect(toolbar.findComponent({ name: 'TimeRangeMenu' }).exists()).toBe(true)
+      wrapper.unmount()
+    })
+  })
+
+  it('renders no toolbar row in the Select preview', () => {
+    const wrapper = mountIt(true)
+    expect(wrapper.find('.plot-toolbar').exists()).toBe(false)
+    expect(wrapper.find('.plot-header').exists()).toBe(false)
+    wrapper.unmount()
   })
 
   it('renders the body overlay under the toolbar, not over it', () => {

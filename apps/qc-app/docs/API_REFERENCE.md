@@ -442,7 +442,7 @@ Each check is what the API enforces for that step:
 
 ### `useResizable()`
 
-Generic pointer-drag-resize hook. Used by `SelectDrawer`, `EditDrawer`,
+Generic pointer-drag-resize hook. Used by `EditDrawer`,
 and the plot's table-vs-chart splitter.
 
 ### `useBufferedNumber()`
@@ -477,7 +477,7 @@ and the data stores expose those same refs.
 
 Catalog data (sites, datastreams, taxonomy), sidebar filters, plotted
 set + edit target, time-range window. The orchestrator for everything in
-the Select drawer and the rebuild pipeline that owns `rebuildPlot()`.
+the datastreams filter bar and the rebuild pipeline that owns `rebuildPlot()`.
 
 Not persisted. `selectedDateBtnId`, `contextPresetId` and
 `showSourceContext` are `qcPreferences` refs, so they survive a reload
@@ -495,10 +495,16 @@ there; catalogs, filters, and in-flight maps refetch cleanly on boot.
 | `replaceDatastream`                 | action   | `(ds: Datastream & DatastreamExtended) => void`   | Swap a fresh copy into the catalog and plotted set (used after a commit moves a managed datastream's phenomenon times). |
 | `observedProperties`                | state    | `ObservedProperty[]`                              | Taxonomy for the filter chips. |
 | `processingLevels`                  | state    | `ProcessingLevel[]`                               | Taxonomy for the filter chips. |
-| `selectedMonitoringSites`           | state    | `MonitoringSite[]`                                         | Site filter selection (sidebar). |
-| `selectedObservedPropertyNames`     | state    | `string[]`                                        | Observed-property filter selection. |
-| `selectedProcessingLevelNames`      | state    | `string[]`                                        | Processing-level filter selection. |
-| `filteredDatastreams`               | computed | `(Datastream & DatastreamExtended)[]`             | `datastreams` narrowed by the three filter selections, with managed (QC) datastreams excluded. |
+| `datastreamQuery`                   | state    | `string`                                          | The typed query: single source of truth for the table search text and the `site:`, `observed-property:` and `processing-level:` filters. Kept as typed; rewritten only when a filter is toggled or written, or set whole from a share link (`s`). |
+| `searchQualifiers`                  | computed | `QcQueryQualifier[]`                              | The three filter keys with their values in `catalogDatastreams`. Feeds the search box and every parse, so an unquoted known name with spaces reads as one value. |
+| `parsedDatastreamQuery`             | computed | `{ filters: Record<QcQueryKey, string[]>; text: string }` | `datastreamQuery` parsed with `searchQualifiers`. `text` is the free-text search. |
+| `toggleDatastreamFilter`            | action   | `(key: QcQueryKey, value: string) => void`        | Add or remove one filter value in `datastreamQuery`. A value already there in any case is removed; otherwise `value` is appended. Site values are site codes. |
+| `selectedMonitoringSites`           | computed | `MonitoringSite[]` (writable)                     | Catalog sites matching the `site:` codes in the query, ignoring case. Writing rewrites the query unless the values are the same ignoring case. |
+| `selectedObservedPropertyNames`     | computed | `string[]` (writable)                             | The `observed-property:` values. Writing rewrites the query. |
+| `selectedProcessingLevelNames`      | computed | `string[]` (writable)                             | The `processing-level:` values. Writing rewrites the query. |
+| `catalogDatastreams`                | computed | `(Datastream & DatastreamExtended)[]`             | `datastreams` without managed (QC) datastreams: what the table lists and the filter bar offers. |
+| `filteredDatastreams`               | computed | `(Datastream & DatastreamExtended)[]`             | `catalogDatastreams` narrowed by the three filters, matched ignoring case. |
+| `catalogDatastreamCount`            | computed | `number`                                          | `catalogDatastreams.length`. Tells an empty workspace from a filter that matches nothing. |
 | `plottedDatastreams`                | state    | `Datastream[]`                                    | Up to 4 streams the user chose to plot. Editing never adds to or removes from it (snapshots are the exception, dropped on leave); the 4-stream cap doesn't count the edit target or its source, so the plot holds at most 6 series while editing. |
 | `qcDatastreamId`                    | state    | `string \| null`                                  | The edit target's id. Set only by the edit flow (`setEditTarget` / `clearEditTarget`); null in the Select view. |
 | `qcDatastream`                      | computed | `Datastream \| null`                              | Live catalog lookup of `qcDatastreamId` in `datastreams`, not `plottedDatastreams`, since the edit target isn't a plotted entry. |
@@ -676,8 +682,7 @@ defaults are reseeded from the datastream on each mount.
 
 | Name                              | Kind   | Type / signature                                  | Notes |
 |-----------------------------------|--------|---------------------------------------------------|-------|
-| `selectedDrawer`                  | state  | `DrawerType`                                      | `Edit`, `Select`, or `None`: which left drawer is active. |
-| `isDrawerOpen`                    | state  | `boolean`                                         | Drawer open/collapsed. |
+| `selectedDrawer`                  | state  | `DrawerType`                                      | `Edit`, `Select`, or `None`: which view's rail item is active. |
 | `currentView`                     | state  | `'Edit' \| 'Select'`                              | Current main view (drives the nav rail's active state). |
 | `isPlotPreview`                   | computed | `boolean`                                       | True only in the Select view with nothing being edited; an open edit target keeps the full plot chrome in both views. |
 | `selectedOperation`               | state  | `string \| null`                                  | Open operation panel id; `null` when nothing is open. |
@@ -701,8 +706,8 @@ defaults are reseeded from the datastream on each mount.
 | `filterWithinSelection`           | state  | `boolean`                                         | Filters search only `filterWithinBase` (`useFilterWithinSelection`). |
 | `filterWithinBase`                | state  | `number[] \| null`                                | The selection filters search while that is on. |
 | `filterWithinApplying`            | state  | `boolean`                                         | Set while a filter writes its own result, which doesn't become the base. |
-| `onRailItemClicked`               | action | `(title: DrawerType) => void`                     | Nav-rail click handler: toggles open/closed on repeat, switches view on first click. |
-| `showView`                        | action | `(view: View) => void`                            | Switch layouts (view + drawer). Layout only: an open edit session is untouched. |
+| `onRailItemClicked`               | action | `(title: DrawerType) => void`                     | Nav-rail click handler: switches to that view. |
+| `showView`                        | action | `(view: View) => void`                            | Switch layouts. Layout only: an open edit session is untouched. |
 
 ### `useQualifierStore()` (`src/store/qualifiers.ts`)
 

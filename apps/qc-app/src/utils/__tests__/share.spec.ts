@@ -352,3 +352,20 @@ describe('history snapshots', () => {
     expect(q.ds).toBe('ds-a')
   })
 })
+
+describe('datastream search', () => {
+  it('carries the typed search as written, in one key', () => {
+    const datastreamQuery = 'site:strm-e2e observed-property:Water Temperature flow'
+    const q = encodeShareState({ datastreamQuery })
+    expect(q).toEqual({ s: datastreamQuery })
+    expect(decodeShareState(q)).toEqual({ datastreamQuery })
+  })
+
+  it('omits the key for an empty search', () => {
+    expect(encodeShareState({ datastreamQuery: '' })).toEqual({})
+  })
+
+  it('ignores the old filter keys', () => {
+    expect(decodeShareState({ t: 'site-1', op: 'Flow', pl: 'Raw' })).toEqual({})
+  })
+})

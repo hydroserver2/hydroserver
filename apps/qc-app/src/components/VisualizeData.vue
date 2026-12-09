@@ -10,12 +10,12 @@
         <v-icon :icon="mdiChartLine" color="primary" size="24" class="mr-1" />
         <div class="d-flex flex-column flex-1-1-auto" style="min-width: 0">
           <span class="hs-subheading">
-            <template v-if="plottedDatastreams.length">
-              {{ plottedDatastreams.length }}
-              datastream{{ plottedDatastreams.length === 1 ? '' : 's' }}
+            <template v-if="plottedSeries.length">
+              {{ plottedSeries.length }}
+              datastream{{ plottedSeries.length === 1 ? '' : 's' }}
               plotted
             </template>
-            <template v-else>No datastream plotted</template>
+            <template v-else>Plot</template>
           </span>
           <span class="hs-text-sm text-medium-emphasis">
             <template v-if="qcDatastream">
@@ -28,6 +28,10 @@
               Select datastreams from the table below to preview their data
             </template>
           </span>
+        </div>
+        <div class="d-flex align-center flex-wrap ga-2 ms-auto">
+          <PointsMenu v-if="seriesDatastreams.length" />
+          <TimeRangeMenu />
         </div>
       </div>
 
@@ -448,6 +452,8 @@
 import { mdiBackupRestore, mdiChartLine, mdiChevronDown, mdiChevronLeft, mdiChevronRight, mdiClose, mdiCloudCheckOutline, mdiContentSaveAlertOutline, mdiContentSaveOutline, mdiPlus } from '@mdi/js'
 import DataVisDatasetsTable from '@/components/VisualizeData/DataVisDatasetsTable.vue'
 import DataVisualization from '@/components/VisualizeData/DataVisualization.vue'
+import PointsMenu from '@/components/VisualizeData/PointsMenu.vue'
+import TimeRangeMenu from '@/components/VisualizeData/TimeRangeMenu.vue'
 import EditHistory from '@/components/EditData/EditHistory.vue'
 import OperationPanel from '@/components/EditData/OperationPanel.vue'
 import EditDrawer from '@/components/Navigation/EditDrawer.vue'
@@ -492,19 +498,17 @@ const { resetState } = useDataVisStore()
 const { toggleSnapshot } = useHistorySnapshots()
 const {
   plottedDatastreams,
+  seriesDatastreams,
   qcDatastream,
   qcDatastreamId,
   isEditorReady,
   datastreams,
-  monitoringSites,
   beginDate,
   endDate,
   selectedDateBtnId,
   contextPresetId,
   activePresetId,
-  selectedMonitoringSites,
-  selectedObservedPropertyNames,
-  selectedProcessingLevelNames,
+  datastreamQuery,
 } = storeToRefs(useDataVisStore())
 const { currentView, selectedDrawer, selectedOperation } =
   storeToRefs(useUIStore())
@@ -582,6 +586,11 @@ const workspaceRole = computed(() => roleName())
 // layout shows, so exactly one plot host is in the DOM at any time.
 const isEditLayout = computed(
   () => currentView.value === DrawerType.Edit && !!qcDatastream.value
+)
+
+// History comparison lines are plotted too, but are not counted.
+const plottedSeries = computed(() =>
+  plottedDatastreams.value.filter((ds) => !isSnapshotId(ds.id))
 )
 
 const plotHost = computed(() =>
@@ -797,15 +806,7 @@ const hydrateFromUrl = () => {
   if (state.tableTab) activeTab.value = 'table'
   else activeTab.value = 'plot'
 
-  // Filters first; the store's filteredDatastreams watcher prunes
-  // plottedDatastreams whose monitoringSite/op/pl is filtered out, so we
-  // need these set before we assign plottedDatastreams below.
-  const monitoringSiteIds = state.monitoringSiteIds ?? []
-  selectedMonitoringSites.value = monitoringSiteIds
-    .map((id) => monitoringSites.value.find((t) => t.id === id))
-    .filter((t): t is NonNullable<typeof t> => !!t)
-  selectedObservedPropertyNames.value = state.observedPropertyNames ?? []
-  selectedProcessingLevelNames.value = state.processingLevelNames ?? []
+  datastreamQuery.value = state.datastreamQuery ?? ''
 
   const ids = state.datastreamIds ?? []
   const resolved = ids
@@ -918,7 +919,7 @@ if (datastreams.value.length) {
 // history doesn't get an entry per click.
 const SHARE_KEYS = [
   'ws', 'm', 'ed', 'tab', 'ds', 'snap', 'r', 'from', 'to',
-  't', 'op', 'pl', 'h', 'ya', 'z', 'yz', 'dp', 'th',
+  's', 'h', 'ya', 'z', 'yz', 'dp', 'th',
 ] as const
 
 watch(
@@ -932,9 +933,7 @@ watch(
     beginDate,
     endDate,
     activePresetId,
-    selectedMonitoringSites,
-    selectedObservedPropertyNames,
-    selectedProcessingLevelNames,
+    datastreamQuery,
     selectedWorkspaceId,
     hiddenTraceIds,
     hiddenAxisIds,
@@ -971,14 +970,9 @@ watch(
         : null,
       beginMs: beginDate.value ? beginDate.value.getTime() : null,
       endMs: endDate.value ? endDate.value.getTime() : null,
-      // Sidebar filters only matter on the Select view (they drive
-      // the datastreams table, not the plot). Skip them in Edit
-      // links to keep URLs short.
-      monitoringSiteIds: isEdit ? [] : selectedMonitoringSites.value.map((t) => t.id),
-      observedPropertyNames: isEdit
-        ? []
-        : selectedObservedPropertyNames.value,
-      processingLevelNames: isEdit ? [] : selectedProcessingLevelNames.value,
+      // The search drives the datastreams table, not the plot, so Edit
+      // links leave it out.
+      datastreamQuery: isEdit ? '' : datastreamQuery.value,
       traceVisibility: ids.map((id) => !hiddenTraceIds.value.has(id)),
       axisVisibility: ids.map((id) => !hiddenAxisIds.value.has(id)),
       // The link's zoom holds until the first draw with data applies it.

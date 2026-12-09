@@ -4,7 +4,6 @@ import Plotly from 'plotly.js-dist'
 import { hsDataVizColors } from '@hydroserver/design-system/vue'
 import type {
   Config,
-  Data,
   Layout,
   LayoutAxis,
   PlotData,
@@ -27,7 +26,7 @@ import { fitXaxisToVisible, fitYaxisToVisible } from './operations'
  * Plotly types end-to-end.
  */
 export interface PlotlyChartOptions {
-  traces: Data[]
+  traces: AppPlotlyTrace[]
   layout: Partial<Layout>
   config: Partial<Config>
 }

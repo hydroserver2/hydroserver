@@ -1,280 +1,152 @@
 ﻿<template>
   <div class="plot-root d-flex flex-column">
-    <div class="plot-header">
-      <div class="plot-toolbar d-flex align-center flex-wrap ga-1 px-3 py-1">
-        <v-btn-toggle
-          v-if="!isPlotPreview"
-          v-model="tab"
-          density="compact"
-          color="primary"
-          variant="flat"
-          mandatory
-          rounded="lg"
-          class="plot-toolbar__tabs"
-          @update:model-value="onTabChange"
-        >
-          <v-btn value="plot" size="small" :prepend-icon="mdiChartLine">
-            Plot
-          </v-btn>
-          <v-btn value="table" size="small" :prepend-icon="mdiTable">
-            Table
-          </v-btn>
-        </v-btn-toggle>
+    <!-- The Select preview's card header holds its controls instead. -->
+    <template v-if="!isPlotPreview">
+      <div class="plot-header">
+        <div class="plot-toolbar d-flex align-center flex-wrap ga-1 px-3 py-1">
+          <v-btn-toggle
+            v-model="tab"
+            density="compact"
+            color="primary"
+            variant="flat"
+            mandatory
+            rounded="lg"
+            class="plot-toolbar__tabs"
+            @update:model-value="onTabChange"
+          >
+            <v-btn value="plot" size="small" :prepend-icon="mdiChartLine">
+              Plot
+            </v-btn>
+            <v-btn value="table" size="small" :prepend-icon="mdiTable">
+              Table
+            </v-btn>
+          </v-btn-toggle>
 
-        <v-progress-circular
-          v-if="isUpdating"
-          color="primary"
-          size="16"
-          width="2"
-          indeterminate
-          class="ml-1"
-        />
+          <v-progress-circular
+            v-if="isUpdating"
+            color="primary"
+            size="16"
+            width="2"
+            indeterminate
+            class="ml-1"
+          />
 
-        <div
-          v-if="(selectedData?.length || hasSelectionShape) && !isPlotPreview"
-          class="plot-toolbar__selection d-inline-flex align-stretch rounded-lg ml-1"
-        >
           <div
-            class="plot-toolbar__selection-count d-inline-flex align-center ga-1"
-            aria-live="polite"
+            v-if="selectedData?.length || hasSelectionShape"
+            class="plot-toolbar__selection d-inline-flex align-stretch rounded-lg ml-1"
           >
-            <v-icon :icon="mdiSelectionDrag" size="16" />
-            <b>{{ selectedCount.toLocaleString() }}</b>
-            <span>point{{ selectedCount === 1 ? '' : 's' }} selected</span>
-          </div>
-          <span class="plot-toolbar__selection-divider" aria-hidden="true" />
-          <button
-            type="button"
-            data-testid="clear-selection-btn"
-            class="plot-toolbar__selection-clear d-inline-flex align-center ga-1 cursor-pointer"
-            title="Clear selection"
-            @click="clearSelected()"
-          >
-            <v-icon :icon="mdiClose" size="14" />
-            Clear
-          </button>
-        </div>
-
-        <v-spacer />
-
-        <div
-          v-if="isPlotPreview || tab === 'plot'"
-          class="plot-toolbar__points-combo d-inline-flex align-stretch rounded-lg"
-          :class="{
-            'plot-toolbar__points-combo--on': areTooltipsEnabled,
-            'plot-toolbar__points-combo--off': !areTooltipsEnabled,
-          }"
-        >
-          <div
-            v-if="tooltipsMode === 'auto'"
-            data-testid="tooltips-counter"
-            class="plot-toolbar__points-cell plot-toolbar__points-cell--counter d-inline-flex align-center justify-center"
-            aria-live="polite"
-            :title="
-              tooltipsAutoDisabled
-                ? `Data points disabled: ${visiblePoints.toLocaleString()} visible, threshold ${tooltipsMaxDataPoints.toLocaleString()}`
-                : `${visiblePoints.toLocaleString()} of ${tooltipsMaxDataPoints.toLocaleString()} threshold points visible`
-            "
-          >
-            <span
-              class="plot-toolbar__points-count"
-              :class="{
-                'plot-toolbar__points-count--over': tooltipsAutoDisabled,
-              }"
-              >{{ visiblePoints.toLocaleString() }}</span
+            <div
+              class="plot-toolbar__selection-count d-inline-flex align-center ga-1"
+              aria-live="polite"
             >
-            <span class="plot-toolbar__points-count-sep"
-              >/{{ tooltipsMaxDataPoints.toLocaleString() }}</span
+              <v-icon :icon="mdiSelectionDrag" size="16" />
+              <b>{{ selectedCount.toLocaleString() }}</b>
+              <span>point{{ selectedCount === 1 ? '' : 's' }} selected</span>
+            </div>
+            <span class="plot-toolbar__selection-divider" aria-hidden="true" />
+            <button
+              type="button"
+              data-testid="clear-selection-btn"
+              class="plot-toolbar__selection-clear d-inline-flex align-center ga-1 cursor-pointer"
+              title="Clear selection"
+              @click="clearSelected()"
             >
+              <v-icon :icon="mdiClose" size="14" />
+              Clear
+            </button>
           </div>
-          <button
-            v-else
-            type="button"
-            data-testid="tooltips-toggle-btn"
-            class="plot-toolbar__points-cell plot-toolbar__points-cell--toggle d-inline-flex align-center justify-center cursor-pointer"
-            :aria-label="`Data points: ${areTooltipsEnabled ? 'on' : 'off'} (click to toggle)`"
-            :aria-pressed="areTooltipsEnabled"
-            @click="toggleTooltips"
-          >
-            <v-icon :icon="mdiChartTimelineVariant" size="18" />
-          </button>
 
-          <span class="plot-toolbar__points-divider" aria-hidden="true" />
+          <v-spacer />
+
+          <v-btn-icon
+            size="small"
+            v-if="tab === 'plot'"
+            :icon="mdiShareVariantOutline"
+            title="Copy shareable link"
+            aria-label="Copy shareable link"
+            @click="copyShareableLink"
+          />
 
           <v-menu
-            v-model="modeMenuOpen"
+            v-model="showHelp"
+            v-if="tab === 'plot'"
             :close-on-content-click="false"
             location="bottom end"
             offset="6"
           >
-            <template #activator="{ props: caretProps }">
-              <button
-                v-bind="caretProps"
-                type="button"
-                data-testid="tooltips-mode-btn"
-                class="plot-toolbar__points-cell plot-toolbar__points-cell--caret d-inline-flex align-center justify-center cursor-pointer"
-                :aria-label="`Data points mode: ${tooltipsModeLabel}`"
-              >
-                <v-icon :icon="mdiMenuDown" size="18" />
-              </button>
+            <template v-slot:activator="{ props: menuProps }">
+              <v-btn-icon
+                size="small"
+                v-bind="menuProps"
+                :icon="mdiHelpCircleOutline"
+                title="Plot controls"
+                aria-label="Plot controls"
+              />
             </template>
-            <v-list
-              density="compact"
-              min-width="240"
-              data-testid="tooltips-mode-menu"
-            >
-              <v-list-subheader
-                class="text-uppercase hs-label"
-              >
-                Data points
-              </v-list-subheader>
-              <v-list-item
-                v-for="opt in tooltipsModeOptions"
-                :key="opt.value"
-                :data-testid="`tooltips-mode-${opt.value}`"
-                :active="tooltipsMode === opt.value"
-                @click="setTooltipsMode(opt.value)"
-              >
-                <template #prepend>
-                  <v-icon
-                    :icon="
-                      tooltipsMode === opt.value
-                        ? mdiCheckCircle
-                        : mdiCircleOutline
-                    "
-                    :color="tooltipsMode === opt.value ? 'primary' : 'default'"
-                    size="18"
-                  />
-                </template>
-                <v-list-item-title>
-                  {{ opt.title }}
-                </v-list-item-title>
-                <v-list-item-subtitle class="hs-text-sm">
-                  {{ opt.subtitle }}
-                </v-list-item-subtitle>
-              </v-list-item>
 
-              <template v-if="tooltipsMode === 'auto'">
+            <v-card max-width="360" class="plot-help">
+              <v-card-title class="hs-subheading d-flex align-center ga-2">
+                Plot tips
+              </v-card-title>
+              <v-divider />
+              <v-list density="compact" class="py-1" lines="two">
+                <v-list-subheader
+                  class="text-uppercase hs-label"
+                >
+                  Gestures
+                </v-list-subheader>
+                <v-list-item
+                  v-for="(g, i) in gestures"
+                  :key="`g-${i}`"
+                  class="px-4"
+                >
+                  <template v-slot:prepend>
+                    <v-icon :icon="g.icon" size="18" class="mr-2" />
+                  </template>
+                  <v-list-item-title class="font-weight-medium">
+                    {{ g.title }}
+                  </v-list-item-title>
+                  <v-list-item-subtitle class="hs-text-sm">
+                    {{ g.desc }}
+                  </v-list-item-subtitle>
+                </v-list-item>
+
                 <v-divider class="my-1" />
-                <div class="px-3 pt-1 pb-3">
-                  <div class="hs-text-sm text-medium-emphasis mb-2">
-                    Points stop rendering above this count; only the line
-                    remains.<br />Raise on fast machines, lower on slow ones.
-                  </div>
-                  <div class="d-flex align-center ga-2">
-                    <v-text-field
-                      v-model.number="pendingThreshold"
-                      data-testid="threshold-input"
-                      type="number"
-                      min="100"
-                      step="1000"
-                      density="compact"
-                      variant="outlined"
-                      hide-details
-                      single-line
-                      suffix="pts"
-                      class="flex-grow-1"
-                      @keyup.enter="applyThreshold"
-                    />
-                    <v-btn-dialog-action
-                      data-testid="threshold-apply-btn"
-                      :disabled="!isPendingThresholdValid"
-                      @click="applyThreshold"
-                    >
-                      Apply
-                    </v-btn-dialog-action>
-                  </div>
-                </div>
-              </template>
-            </v-list>
+
+                <v-list-subheader
+                  class="text-uppercase hs-label"
+                >
+                  Keyboard
+                </v-list-subheader>
+                <v-list-item
+                  v-for="(k, i) in keyboardShortcuts"
+                  :key="`k-${i}`"
+                  class="px-4"
+                >
+                  <template v-slot:prepend>
+                    <v-icon :icon="k.icon" size="18" class="mr-2" />
+                  </template>
+                  <v-list-item-title class="font-weight-medium">
+                    {{ k.title }}
+                  </v-list-item-title>
+                  <v-list-item-subtitle class="hs-text-sm">
+                    <kbd class="plot-help__kbd">{{ k.keys }}</kbd>
+                    {{ k.desc }}
+                  </v-list-item-subtitle>
+                </v-list-item>
+              </v-list>
+            </v-card>
           </v-menu>
-        </div>
 
-        <v-btn-icon
-          size="small"
-          v-if="tab === 'plot' && !isPlotPreview"
-          :icon="mdiShareVariantOutline"
-          title="Copy shareable link"
-          aria-label="Copy shareable link"
-          @click="copyShareableLink"
-        />
-
-        <v-menu
-          v-model="showHelp"
-          v-if="tab === 'plot' && !isPlotPreview"
-          :close-on-content-click="false"
-          location="bottom end"
-          offset="6"
-        >
-          <template v-slot:activator="{ props: menuProps }">
-            <v-btn-icon
-              size="small"
-              v-bind="menuProps"
-              :icon="mdiHelpCircleOutline"
-              title="Plot controls"
-              aria-label="Plot controls"
-            />
+          <template v-if="isEditView">
+            <PointsMenu />
+            <TimeRangeMenu />
           </template>
-
-          <v-card max-width="360" class="plot-help">
-            <v-card-title class="hs-subheading d-flex align-center ga-2">
-              Plot tips
-            </v-card-title>
-            <v-divider />
-            <v-list density="compact" class="py-1" lines="two">
-              <v-list-subheader
-                class="text-uppercase hs-label"
-              >
-                Gestures
-              </v-list-subheader>
-              <v-list-item
-                v-for="(g, i) in gestures"
-                :key="`g-${i}`"
-                class="px-4"
-              >
-                <template v-slot:prepend>
-                  <v-icon :icon="g.icon" size="18" class="mr-2" />
-                </template>
-                <v-list-item-title class="font-weight-medium">
-                  {{ g.title }}
-                </v-list-item-title>
-                <v-list-item-subtitle class="hs-text-sm">
-                  {{ g.desc }}
-                </v-list-item-subtitle>
-              </v-list-item>
-
-              <v-divider class="my-1" />
-
-              <v-list-subheader
-                class="text-uppercase hs-label"
-              >
-                Keyboard
-              </v-list-subheader>
-              <v-list-item
-                v-for="(k, i) in keyboardShortcuts"
-                :key="`k-${i}`"
-                class="px-4"
-              >
-                <template v-slot:prepend>
-                  <v-icon :icon="k.icon" size="18" class="mr-2" />
-                </template>
-                <v-list-item-title class="font-weight-medium">
-                  {{ k.title }}
-                </v-list-item-title>
-                <v-list-item-subtitle class="hs-text-sm">
-                  <kbd class="plot-help__kbd">{{ k.keys }}</kbd>
-                  {{ k.desc }}
-                </v-list-item-subtitle>
-              </v-list-item>
-            </v-list>
-          </v-card>
-        </v-menu>
-
-        <TimeRangeMenu />
+        </div>
       </div>
-    </div>
 
-    <v-divider></v-divider>
+      <v-divider></v-divider>
+    </template>
 
     <div class="plot-body position-relative d-flex flex-row flex-grow-1">
       <v-tabs-window v-model="tab" class="plot-body__content flex-grow-1">
@@ -286,7 +158,7 @@
               class="flex-fill"
               style="min-height: 0"
             ></div>
-            <template v-if="showOverview">
+            <template v-if="isEditView">
               <div
                 class="plot-context-strip d-flex align-center justify-center cursor-pointer user-select-none"
                 :title="
@@ -379,7 +251,7 @@
 </template>
 
 <script setup lang="ts">
-import { mdiArrowExpandVertical, mdiArrowUpDown, mdiChartAreaspline, mdiChartLine, mdiChartTimelineVariant, mdiCheckCircle, mdiChevronDown, mdiChevronUp, mdiCircleOutline, mdiClose, mdiCursorDefaultClickOutline, mdiCursorMove, mdiHelpCircleOutline, mdiMenuDown, mdiMouse, mdiRedoVariant, mdiSelectionDrag, mdiShareVariantOutline, mdiTable, mdiTriangleSmallDown, mdiUndoVariant } from '@mdi/js'
+import { mdiArrowExpandVertical, mdiArrowUpDown, mdiChartAreaspline, mdiChartLine, mdiChevronDown, mdiChevronUp, mdiClose, mdiCursorDefaultClickOutline, mdiCursorMove, mdiHelpCircleOutline, mdiMouse, mdiRedoVariant, mdiSelectionDrag, mdiShareVariantOutline, mdiTable, mdiTriangleSmallDown, mdiUndoVariant } from '@mdi/js'
 import { computed, nextTick, ref, onMounted, onBeforeUnmount, watch } from 'vue'
 
 import { usePlotlyStore } from '@/store/plotly'
@@ -388,14 +260,13 @@ import Plotly from 'plotly.js-dist'
 import {
   handleNewPlot,
   disposePlot,
-  handleRelayout,
   zoomXaxisTo,
 } from '@/utils/plotting/plotly'
 import DataTable from '@/components/VisualizeData/DataTable.vue'
 import ContextPlot from '@/components/VisualizeData/ContextPlot.vue'
+import PointsMenu from '@/components/VisualizeData/PointsMenu.vue'
 import TimeRangeMenu from '@/components/VisualizeData/TimeRangeMenu.vue'
 import { useDataSelection } from '@/composables/useDataSelection'
-import { useBufferedNumber } from '@/composables/useBufferedNumber'
 import { usePersistedFlag } from '@/composables/useResizable'
 import { Snackbar } from '@uwrl/qc-utils'
 import { formatDateTime } from '@/utils/time'
@@ -408,11 +279,6 @@ const { updateOptions, requestTableScroll } = usePlotlyStore()
 const plot = ref<HTMLDivElement>()
 const {
   isUpdating,
-  areTooltipsEnabled,
-  visiblePoints,
-  tooltipsMaxDataPoints,
-  tooltipsMode,
-  tooltipsManualEnabled,
   hover,
   showCoordinates,
   crosshair,
@@ -430,39 +296,12 @@ const { viewedSession, inProgressSession } = storeToRefs(useQcSessionStore())
 // The Select view previews the plot only when nothing is being edited; an
 // open session keeps the full chrome in both views.
 const { isPlotPreview, currentView } = storeToRefs(useUIStore())
-// The overview strip belongs to the editor alone.
-const showOverview = computed(() => currentView.value === DrawerType.Edit)
+// The overview strip, Points and Time range live in the editor toolbar; the
+// Select view carries the last two in its card header.
+const isEditView = computed(() => currentView.value === DrawerType.Edit)
 
 const selectedCount = computed(() => selectedData.value?.length ?? 0)
 
-const tooltipsAutoDisabled = computed(
-  () =>
-    tooltipsMode.value === 'auto' &&
-    visiblePoints.value > tooltipsMaxDataPoints.value
-)
-const tooltipsModeOptions = [
-  {
-    value: 'manual',
-    title: 'Manual toggle',
-    subtitle: 'Click the icon to turn data points on or off',
-  },
-  {
-    value: 'auto',
-    title: 'Automatic',
-    subtitle: 'Show until the visible-points threshold is reached',
-  },
-] as const
-const tooltipsModeLabel = computed(
-  () =>
-    tooltipsModeOptions.find((o) => o.value === tooltipsMode.value)?.title ??
-    'Automatic'
-)
-const modeMenuOpen = ref(false)
-function setTooltipsMode(mode: 'manual' | 'auto') {
-  tooltipsMode.value = mode
-  if (mode === 'manual') modeMenuOpen.value = false
-  handleRelayout(null)
-}
 // Stored on the plotly store so the share URL picks it up.
 const tab = computed({
   get: () => activeTab.value,
@@ -588,29 +427,8 @@ watch(
   }
 )
 
-function toggleTooltips() {
-  // Manual override; switching back to auto must go through the
-  // dropdown so a stray click doesn't drop the user out of the
-  // threshold-driven behaviour they configured.
-  tooltipsManualEnabled.value = !areTooltipsEnabled.value
-  tooltipsMode.value = 'manual'
-  handleRelayout(null)
-}
-
 const showHelp = ref(false)
 const contextPlotCollapsed = usePersistedFlag('qc:contextPlotCollapsed', false)
-const {
-  pending: pendingThreshold,
-  isValid: isPendingThresholdValid,
-  apply: applyPendingThreshold,
-} = useBufferedNumber(tooltipsMaxDataPoints, modeMenuOpen, { min: 100 })
-const applyThreshold = () => {
-  if (applyPendingThreshold()) {
-    modeMenuOpen.value = false
-    handleRelayout(null)
-  }
-}
-
 const allGestures = [
   {
     icon: mdiCursorDefaultClickOutline,
@@ -646,7 +464,7 @@ const allGestures = [
 ]
 
 const gestures = computed(() =>
-  allGestures.filter((g) => !g.overview || showOverview.value)
+  allGestures.filter((g) => !g.overview || isEditView.value)
 )
 
 const keyboardShortcuts = [
@@ -926,91 +744,6 @@ const onTabChange = async () => {
   color: rgba(var(--v-theme-on-surface), 0.75);
   z-index: 2;
   box-shadow: 0 1px 3px rgba(var(--v-theme-on-surface), 0.06);
-}
-
-/* Combobox-style data-points control. Wrapper owns the chrome
-   so the two cells read as one control. */
-.plot-toolbar__points-combo {
-  height: 28px;
-  border: 1px solid transparent;
-  transition:
-    background-color 120ms ease,
-    border-color 120ms ease;
-}
-.plot-toolbar__points-combo--on {
-  background-color: rgba(var(--v-theme-primary), 0.12);
-  border-color: rgba(var(--v-theme-primary), 0.22);
-  color: rgb(var(--v-theme-primary));
-}
-.plot-toolbar__points-combo--off {
-  background-color: transparent;
-  border-color: rgba(var(--v-theme-on-surface), 0.16);
-  color: rgba(var(--v-theme-on-surface), 0.6);
-}
-
-.plot-toolbar__points-cell {
-  background: transparent;
-  border: none;
-  padding: 0;
-  color: inherit;
-  transition: background-color 120ms ease;
-}
-.plot-toolbar__points-cell:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: -2px;
-}
-.plot-toolbar__points-cell--toggle {
-  width: 30px;
-  border-top-left-radius: calc(var(--hs-radius-md) - 1px);
-  border-bottom-left-radius: calc(var(--hs-radius-md) - 1px);
-}
-
-.plot-toolbar__points-cell--counter {
-  padding: 0 8px;
-  border-top-left-radius: calc(var(--hs-radius-md) - 1px);
-  border-bottom-left-radius: calc(var(--hs-radius-md) - 1px);
-  cursor: default;
-  gap: 3px;
-  font-size: 0.7rem;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.plot-toolbar__points-count {
-  font-weight: 600;
-}
-
-.plot-toolbar__points-count--over {
-  color: rgb(var(--v-theme-warning));
-}
-
-.plot-toolbar__points-count-sep {
-  opacity: 0.6;
-}
-.plot-toolbar__points-cell--caret {
-  width: 22px;
-  border-top-right-radius: calc(var(--hs-radius-md) - 1px);
-  border-bottom-right-radius: calc(var(--hs-radius-md) - 1px);
-}
-.plot-toolbar__points-cell:not(:disabled):hover {
-  background-color: rgba(var(--v-theme-on-surface), 0.06);
-}
-.plot-toolbar__points-combo--on
-  .plot-toolbar__points-cell:not(:disabled):hover {
-  background-color: rgba(var(--v-theme-primary), 0.18);
-}
-.plot-toolbar__points-cell:disabled {
-  cursor: default;
-  opacity: 0.5;
-}
-
-.plot-toolbar__points-divider {
-  width: 1px;
-  align-self: stretch;
-  background-color: rgba(var(--v-theme-on-surface), 0.16);
-}
-.plot-toolbar__points-combo--on .plot-toolbar__points-divider {
-  background-color: rgba(var(--v-theme-primary), 0.22);
 }
 
 .plot-help :deep(.v-list-item) {

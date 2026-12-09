@@ -18,7 +18,6 @@ const {
   clearEditTarget,
   currentView,
   selectedDrawer,
-  isDrawerOpen,
   resumeDatastreamId,
   hasUnsavedChanges,
   inProgressSession,
@@ -32,7 +31,6 @@ const {
   const qcDatastreamId = r<string | null>(null)
   const currentView = r('Edit')
   const selectedDrawer = r('Edit')
-  const isDrawerOpen = r(true)
   return {
     qcDatastreamId,
     qcDatastream: c(() =>
@@ -46,7 +44,6 @@ const {
     }),
     currentView,
     selectedDrawer,
-    isDrawerOpen,
     resumeDatastreamId: r<string | null>(null),
     hasUnsavedChanges: r(false),
     inProgressSession: r<{ id: string } | null>(null),
@@ -57,7 +54,6 @@ const {
     showView: vi.fn((view: string) => {
       currentView.value = view
       selectedDrawer.value = view
-      isDrawerOpen.value = true
     }),
   }
 })
@@ -82,13 +78,8 @@ vi.mock('@/store/userInterface', async () => {
     useUIStore: defineStore('userInterface', () => ({
       currentView,
       selectedDrawer,
-      isDrawerOpen,
       showView,
-      onRailItemClicked: vi.fn((title: string) => {
-        if (selectedDrawer.value === title) {
-          isDrawerOpen.value = !isDrawerOpen.value
-        } else showView(title)
-      }),
+      onRailItemClicked: vi.fn((title: string) => showView(title)),
     })),
   }
 })
@@ -154,9 +145,6 @@ vi.mock('@uwrl/qc-utils', () => ({
   Snackbar: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }))
 
-vi.mock('@/components/Navigation/SelectDrawer.vue', () => ({
-  default: { name: 'SelectDrawer', render: () => null },
-}))
 vi.mock('@/components/Navigation/PerformanceCalibration.vue', () => ({
   default: { name: 'PerformanceCalibration', render: () => null },
 }))

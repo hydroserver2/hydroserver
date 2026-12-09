@@ -212,7 +212,7 @@ read the inline comments before adding to it. The current shape:
   are excluded because mocking the v-component surface to mount
   them in jsdom costs more than the coverage delta is worth.
   Three SFCs (`EditHistory.vue`, `DataTable.vue`,
-  `DatastreamFilters.vue`) are unit-tested as exemplars.
+  `DatastreamFilterBar.vue`) are unit-tested as exemplars.
 - **DOM-staging seams** (`events.ts`, `interaction.ts`,
   `operations.ts`, `staging.ts`) are excluded because their work is
   mostly `Plotly.restyle` / `Plotly.relayout` calls + drag-gesture
