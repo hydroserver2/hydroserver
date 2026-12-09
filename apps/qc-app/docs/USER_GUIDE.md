@@ -254,26 +254,27 @@ edges. Nothing covers the plot, so box and lasso select work anywhere. Any
 other plotted datastreams render on their own axes to the right, same as the
 Select view.
 
-The Edit View consists of three columns, each independently resizable / collapsible:
+The Edit View has an operations ribbon across the top and two columns under it:
 
-| Column | Contents |
-|--------|----------|
-| **Left** ("Operations") | The Edit drawer with three sections: Filter Data, Edit Data, Add Data. |
+| Area | Contents |
+|------|----------|
+| **Ribbon** (top) | Tabs for Filter data, Edit data and Add data, with a row of operation buttons for the selected tab. See [Operations ribbon](#operations-ribbon-top). |
 | **Center** | The Plotly chart + a tab-switched data table (upper left) for the edit target. |
-| **Right** ("Aux") | The list of Plotted Datastreams, Edit history, and the currently staged Operation Panel. The **Save** / **Commit** / **Close** actions sit at the bottom of the Edit history panel. |
+| **Right** ("Aux") | Resizable and collapsible. The list of Plotted Datastreams, Edit history, and the currently staged Operation Panel. The column's collapse button sits at the right end of the Plotted Datastreams header, after a count of the rows in the list. While an operation is open the list folds to that header so the form has room, and unfolds when the form closes; click the header to open it meanwhile. Drag the handle between Edit history and the form to rebalance them; the split is remembered. The **Save** / **Commit** / **Close** actions sit at the bottom of the Edit history panel. |
 
-The chart at the top of the center column has a Plotly toolbar with:
+The plot toolbar above the chart is one row. On the left it holds the **Plot** / **Table** toggle, then the view settings, **Context** and **Points**, then the selected-points chip. On the right are the plot tools, the share link and the `?` help menu. The plot tools come in five groups split by dividers, as in the old Plotly toolbar:
 
 - **Undo zoom / Redo zoom**: step backward and forward through the current session's zoom-and-pan history.
-- **Zoom** (drag a horizontal box on the x-axis), plus **Zoom in** and **Zoom out** buttons that step the X scale around its center.
-- **Pan** (hold + drag).
-- **Box select / Lasso select**: the primary way to select points for an edit.
+- **Zoom** (drag a box on the plot), plus **Zoom in** and **Zoom out** buttons that halve or double every axis around its center.
+- **Pan** (hold + drag), **Box select** and **Lasso select**. Box and lasso are the primary way to select points for an edit.
 - **Reset axes**: Reset zoom back to the full plotted window.
 - **Fit X to visible / Fit Y to visible**: rescales the corresponding axis to the data currently inside the viewport.
 
+The active tool (Zoom, Pan, Box select or Lasso select) is highlighted. The Select view's plot preview, which has no toolbar, keeps a small Plotly toolbar over the chart with the navigation tools only.
+
 See the [Pan and zoom across axes](#pan-and-zoom-across-axes) section below for the gestures these buttons map to and the per-axis tricks that aren't represented as toolbar icons.
 
-Hover any toolbar icon to see its name. The left side of the toolbar flips between **Plot** and **Table** views (see below); the right side carries a share-link button and the `?` help menu. In the Select view the **Points** counter and the **Time range** button sit in the plot card header instead, on the right of the title; the Edit view keeps them in this toolbar.
+Hover any toolbar icon to see its name. The plot tools hide on the **Table** tab (see below). In the Select view the **Points** counter and the **Time range** button sit in the plot card header instead, on the right of the title; the Edit view keeps them in this toolbar. At narrower widths the plot tools wrap onto a second row.
 
 Between the help menu and the right edge is the **Context** button. It reads
 **Context · 1m** (the active range), and switches to an eye-off icon while
@@ -312,14 +313,14 @@ What you can do here:
 - **Edit values inline.** Click a `Value` cell to enter edit mode, type a new number, press Enter (or click outside) to commit. The cell shows a chip indicating the prior value so a typo is easy to spot.
 - **Edit timestamps inline.** Click a `Datetime` cell to open a `datetime-local` picker; the same edit-then-commit flow applies.
 - **Bulk-select for an operation.** The leading checkbox column toggles a row in or out of the selection. Selected rows match the selection on the plot, so you can stage a Delete points / Change values / Interpolate edit from the table just as you would from a box-select on the chart.
-- **Track pending edits.** The toolbar chip `N unsaved` lights up whenever the table has uncommitted edits. **Discard** rolls every pending edit back; **Save changes** flushes them through the same history machinery as a Change-values or Shift-datetimes operation (one history entry per cell type). Pending edits belong to the rows they were typed on, so anything that changes the data first (an Edit drawer operation, undo, redo, or previewing a history step) discards them with a message rather than applying them to whatever point moved into that row. Switching back to the Plot tab discards them too. Save before doing either.
+- **Track pending edits.** The toolbar chip `N unsaved` lights up whenever the table has uncommitted edits. **Discard** rolls every pending edit back; **Save changes** flushes them through the same history machinery as a Change-values or Shift-datetimes operation (one history entry per cell type). Pending edits belong to the rows they were typed on, so anything that changes the data first (an operation from the ribbon, undo, redo, or previewing a history step) discards them with a message rather than applying them to whatever point moved into that row. Switching back to the Plot tab discards them too. Save before doing either.
 - **Jump to a range.** The editor opens with the table scrolled to the first observation of the edit session's window, matching the plot's initial zoom.
 
-The table is the fastest path for a small number of targeted edits. For anything wider (a hundred points, a window of bad values, a drift correction) the plot's box-select gestures + Edit drawer are faster.
+The table is the fastest path for a small number of targeted edits. For anything wider (a hundred points, a window of bad values, a drift correction) the plot's box-select gestures + the operations ribbon are faster.
 
 ### Data points toggle
 
-The chart-timeline icon at the top-right of the plot (the plot card header in the Select view, the plot toolbar in the Edit view) controls whether **individual point markers** are drawn on top of the plotted line(s). Lines stay visible either way; only the marker dots are gated. Turning markers off is the fastest way to make a busy plot readable, or to recover responsiveness when scrolling around a dense series.
+The chart-timeline icon in the **Points** control (in the plot card header in the Select view, on the left of the plot toolbar in the Edit view) controls whether **individual point markers** are drawn on top of the plotted line(s). Lines stay visible either way; only the marker dots are gated. Turning markers off is the fastest way to make a busy plot readable, or to recover responsiveness when scrolling around a dense series.
 
 Click the caret (drop down) next to the icon to open the mode menu:
 
@@ -395,18 +396,18 @@ Once a datastream is on the plot, the **plotted datastreams list** on the right 
 
 ### Pan and zoom across axes
 
-The Plotly toolbar at the top of the chart drives the X-axis gestures (Zoom, Pan, Reset). For Y axes, the gestures are slightly different and worth knowing about when you're juggling several datastreams:
+The plot tools in the toolbar drive the X-axis gestures (Zoom, Pan, Reset). For Y axes, the gestures are slightly different and worth knowing about when you're juggling several datastreams:
 
 - **X-axis zoom**: drag a horizontal box on the time grid (Zoom tool), or scroll over the plot. Every axis stays time-synchronized.
 - **X-axis pan**: enable Pan in the toolbar, then drag the plot body. In the Edit view, the overview strip at the bottom is also draggable. It acts as a thumbnail of the loaded range.
 - **Per-axis zoom**: hover near the ends of any axis and drag. Only that axis rescales. Sibling axes keep their current view. This is how you "compare units": drop the temperature axis to a tight window without touching streamflow.
 - **Per-axis pan**: hover the middle of an axis and drag.
 - **Match the primary scale**: double-click the axis of a datastream with the same observed property and unit as the primary axis. It takes the primary axis's range, so the two series line up.
-- **Reset**: the home icon on the Plotly toolbar returns to the default zoom (does not change the begin/end dates in the
+- **Reset**: the home icon in the toolbar returns to the default zoom (does not change the begin/end dates in the
   sidebar).
 - **Fit Y/X to visible**: the collapse icons in the toolbar rescale the X or Y axis to the currently visible points. Handy
   after a deep zoom when one trace ends up off-axis.
-- **Undo zoom / Redo zoom**: the curved-arrow icons at the far left of the modebar step backward and forward through the
+- **Undo zoom / Redo zoom**: the curved-arrow icons at the left of the plot tools step backward and forward through the
   zoom-and-pan history of the current session. Each settled gesture (wheel scroll, box-zoom, pan drag, preset chip, or a
   hydrated URL zoom) becomes a new entry. These are independent from the Edit-history Undo / Redo (`Ctrl+Z` / `Ctrl+Y`), which operates on filter and edit operations. Zooming the chart never adds anything to the edit history, and undoing an edit never moves the camera.
 
@@ -416,17 +417,21 @@ The `?` (help) menu in the plot toolbar carries a "Plot tips" card listing the h
 
 ![Edit view with two datastreams plotted on independent axes](./images/edit-view-multi.png)
 
-### Edit drawer (left)
+### Operations ribbon (top)
 
-The Edit drawer is a vertical column of operation rows, grouped into three collapsible sections that share the same chevron + tinted-header treatment.
+The ribbon spans the top of the Edit view. Its first row has one tab per operation group, and on the right an **Editing** tag with the datastream's name and site. Its second row has one button per operation in the selected tab: a colored icon and the operation's name. Hover a button to read what the operation does.
 
-| Group | Tint | Purpose |
-|-------|------|---------|
-| **Filter Data** | Blue | Select points without changing values. The result is a selection on the plot. |
-| **Edit Data** | Blue (or amber for "needs selection") | Change values or timestamps on the current selection. Amber rows disable themselves until you make a selection. |
-| **Add Data** | Green | Insert new points (Add Points, Fill Gaps). |
+| Tab | Tint | Purpose |
+|-----|------|---------|
+| **Filter data** | Blue | Select points without changing values. The result is a selection on the plot. |
+| **Edit data** | Amber | Change values or timestamps on the current selection. These buttons are disabled until you make a selection, and their tooltip says so. |
+| **Add data** | Green | Insert new points (Add Points, Fill Gaps), and Qualifying comments where enabled. |
 
-Click a row to open its panel on the right; click the same row again to dismiss it.
+Click a button to open its panel on the right; click the same button again to dismiss it. The open operation's button stays highlighted, and opening an operation from anywhere else switches the ribbon to its tab. If you clear the selection while an Edit data panel is open, its button greys out and the panel asks you to select points again; nothing runs on an empty selection.
+
+The chevron at the right end of the ribbon collapses it to its tabs, which frees room for the plot. Clicking a tab opens it again. The ribbon remembers whether it was collapsed across reloads.
+
+While you view a committed session, the tag reads **Viewing** instead of **Editing**, every operation button is disabled, and a lock message under the ribbon says why. The lock message stays visible when the ribbon is collapsed.
 
 ## The QC operations, panel by panel
 
@@ -510,7 +515,7 @@ Flag runs of identical repeated values (e.g., the sensor got stuck on the same r
 
 ### Edit operations
 
-These change values or timestamps at the current selection. The drawer disables them (amber row) until you make a selection. The panel shows an "empty state" with a hint if you open it with no selection active.
+These change values or timestamps at the current selection. The ribbon disables them until you make a selection. The panel shows an "empty state" with a hint if you open it with no selection active.
 
 #### Drift correction
 
@@ -640,7 +645,7 @@ managed datastream while you were editing, or the source is still ingesting
 data and you want the new points. The memory replay can never surface either,
 because it faithfully restores the copy you started with.
 
-Below the body sits the session action bar (see [Submit](#submit-save--commit--close)). It stays put when the panel is collapsed, so the actions are always one click away. While a session is open it carries **Save**, **Discard**, and **Commit**; once you commit, those are replaced by **New session**, which opens the session window step for a new one without a trip back to the Select view. **Close** is always there.
+Below the body sits the session action bar (see [Submit](#submit-save--commit--close)). It stays put when the panel is collapsed, so Save, Discard, and Commit are always one click away. While you are editing it carries **Save**, **Discard**, and **Commit** on one row. While you view a committed session they stay but are disabled; use **Return to current** to edit again. Once you commit and no session is open, they are replaced by **New session**, which opens the session window step for a new one without a trip back to the Select view. The session you are editing has a **Close session** button at the top right of its card, so expand **Edit history** to reach it; the viewed committed session's card shows **Return to current**. When no session is open, **Close** sits beside **New session**.
 
 Clicking the chevron at the very top of the panel collapses the body; the pop-out icon opens the same panel inside a wider modal so you can scan a long history without losing the rest of the sidebar. The modal shows the history only, not the session actions.
 
@@ -716,8 +721,8 @@ When you're satisfied with the edits, hit one of the action buttons at the botto
 - **Save**: writes the session's operations to the backend as a draft and keeps you in the Edit view. Enabled only when there is something unsaved, including undoing an edit you already saved.
 - **Commit**: materializes the session into the managed datastream and locks it into the history.
 - **Discard**: drops every edit made since the last save, returning the session to its last saved state. Edits already saved to the session stay. Disabled when there is nothing unsaved, and it asks for confirmation first.
-- **New session**: replaces Save and Commit once the session is committed. Opens the session window step, starting from the state the last commit left behind.
-- **Close**: leaves the editor, after asking what should happen to the session. See "Leaving a session" below.
+- **New session**: replaces Save, Discard and Commit once the session is committed and none is in progress. Opens the session window step, starting from the state the last commit left behind.
+- **Close session** (top right of the session you are editing; **Close** beside **New session** when none is open): leaves the editor, after asking what should happen to the session. See "Leaving a session" below.
 
 What you can do depends on your role in the workspace. Editing and saving
 need permission to edit datastreams. Commit also needs permission to create
@@ -747,7 +752,7 @@ A committed session can be looked at but not changed. This applies right after
 a commit, and whenever you pick an earlier session in the session list. While a
 committed session is on screen:
 
-- The Operations drawer disables every operation and says why.
+- The operations ribbon disables every operation and says why.
 - Plot selections highlight points but are not recorded in the history.
 - Table cells show their values without offering to edit them.
 - Undo, redo and step undo are unavailable.
@@ -817,7 +822,7 @@ See [PERFORMANCE.md](./PERFORMANCE.md) for the envelope details.
 
 1. Plot the datastream. Zoom in to the bad interval on the chart.
 2. Drag a box select around the interval. You need at least two consecutive points.
-3. Open the Edit drawer → **Drift correction** → set the drift amount (the offset to apply linearly from start to end of the selection) → click **Apply**.
+3. In the ribbon, open **Edit data** → **Drift correction** → set the drift amount (the offset to apply linearly from start to end of the selection) → click **Apply**.
 4. Inspect the result on the chart. Use the undo button in Edit history if it's wrong.
 5. Click **Save** when satisfied.
 

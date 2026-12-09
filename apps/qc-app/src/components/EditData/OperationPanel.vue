@@ -23,6 +23,7 @@
       <v-tooltip location="start" text="Close">
         <template #activator="{ props: tp }">
           <v-btn-icon
+            data-testid="operation-close-btn"
             size="x-small"
             density="comfortable"
             v-bind="tp"
@@ -62,6 +63,7 @@
     <div
       v-else-if="op.requiresSelection && !selectedData?.length"
       class="px-3 py-4 d-flex flex-column align-center text-center"
+      data-testid="operation-needs-selection"
     >
       <v-icon
         :icon="mdiSelectionEllipseArrowInside"

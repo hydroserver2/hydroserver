@@ -110,12 +110,12 @@ test.describe('QC golden path (live same-origin)', () => {
     await expect(windowStart.or(saveBtn)).toBeVisible({ timeout: 60_000 })
     if (await windowStart.isVisible()) await windowStart.click()
     await expect(saveBtn).toBeVisible({ timeout: 60_000 })
-    await expect(page.getByText('Filter Data')).toBeVisible()
+    await expect(page.getByTestId('ribbon-tab-filter')).toBeVisible()
 
     // Step 6: Open "Value thresholds" operation panel, add a filter.
     // Conservative value (0) chosen per plan 01-03 to ensure the threshold
     // selects at least some points against arbitrary live observations.
-    // The drawer row carries both the title text and a per-op testid;
+    // The ribbon button carries both the title text and a per-op testid;
     // use the testid so we don't collide with the panel header that
     // renders the same title after the click.
     await page.getByTestId('op-valueThreshold').click()
@@ -124,7 +124,7 @@ test.describe('QC golden path (live same-origin)', () => {
     ).toBeVisible()
     await page.getByLabel('Value').fill('0')
     await page.getByRole('button', { name: 'Add filter' }).click()
-    // Panel dismissal isn't needed: selecting another drawer item
+    // Panel dismissal isn't needed: selecting another ribbon button
     // swaps the rendered operation in the shared OperationPanel.
 
     // Step 7: Apply a "Change values" edit.
@@ -140,6 +140,7 @@ test.describe('QC golden path (live same-origin)', () => {
     await page.evaluate(() =>
       window.__vbwTestHooks!.waitForSelectedData(1, 10_000).then(() => {})
     )
+    await page.getByTestId('ribbon-tab-edit').click()
     await page.getByTestId('op-changeValues').click()
 
     // ChangeValues panel

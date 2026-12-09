@@ -50,9 +50,9 @@ Cross-origin isolation is on by default (`vite.config.ts` sends `Cross-Origin-Op
 src/
 ├─ pages/                       Routed views: Home (the Select and Edit views) and Workspaces.
 ├─ components/
-│  ├─ Navigation/               NavigationRail, EditDrawer.
+│  ├─ Navigation/               NavigationRail.
 │  ├─ FilterPoints/             One panel per filter op (ValueThreshold, GapFinder, …).
-│  ├─ EditData/                 One panel per edit op (FillGaps, ChangeValues, …) + EditHistory.
+│  ├─ EditData/                 One panel per edit op (FillGaps, ChangeValues, …), EditRibbon, EditHistory.
 │  └─ VisualizeData/            DataVisualization, DataVisDatasetsTable, DatastreamInformationCard.
 ├─ composables/
 │  ├─ useDataSelection.ts       The bridge between Plotly's selectedpoints and the Pinia store.

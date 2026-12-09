@@ -292,7 +292,7 @@ the app has no import.
 
 `src/composables/useEditLock.ts`. The one answer to "can the edit record take
 a new operation right now?", read by every surface that starts an edit: the
-Operations drawer, `OperationPanel`, plot selections (`handleSelected`,
+operations ribbon (`EditRibbon`), `OperationPanel`, plot selections (`handleSelected`,
 `clearSelected`) and the data table's cells and Save button.
 
 | Name       | Kind     | Type                                  | Notes |
@@ -442,8 +442,8 @@ Each check is what the API enforces for that step:
 
 ### `useResizable()`
 
-Generic pointer-drag-resize hook. Used by `EditDrawer`,
-and the plot's table-vs-chart splitter.
+Generic pointer-drag-resize hook. Used by the Edit view's side column and
+splits, and the plot's table-vs-chart splitter.
 
 ### `useBufferedNumber()`
 
@@ -510,6 +510,7 @@ there; catalogs, filters, and in-flight maps refetch cleanly on boot.
 | `qcDatastream`                      | computed | `Datastream \| null`                              | Live catalog lookup of `qcDatastreamId` in `datastreams`, not `plottedDatastreams`, since the edit target isn't a plotted entry. |
 | `sourceContextDatastream`           | computed | `Datastream \| null`                              | The source drawn around the edit target as context (light grey, cut around the session window), with a `ctx:` id so the user can also plot the source as an ordinary series beside it. Null without an edit target or with context switched off. |
 | `seriesDatastreams`                 | computed | `Datastream[]`                                    | What the plot actually draws, in order: `[edit target, its source, ...plotted minus the source]` while editing, otherwise `plottedDatastreams` unchanged. A plotted edit target is drawn under its `ctx:` id, from its committed data, beside the edit record. `toggleDatastream` takes either id. Refresh, colour assignment, series ordering, working-copy invalidation, `PlottedDatastreams`, the share watcher, and snapshots all iterate this instead of `plottedDatastreams`. |
+| `listedDatastreams`                  | computed | `Datastream[]`                                    | The rows of the Plotted Datastreams list: `seriesDatastreams` minus the source context, which the Context menu switches. The list and the header count both read this. |
 | `qualifierSet`                      | state    | `Set<string>`                                     | Qualifier codes seen on the edit target's loaded points. |
 | `selectedQualifier`                 | state    | `string`                                          | Active qualifier in the picker. |
 | `selectedData`                      | state    | `number[] \| null`                                | Index list of the active selection (lasso, box, click). |
@@ -617,7 +618,7 @@ ephemeral (DOM handles, live chart caches).
 | `tableScrollRequest`       | state    | `{ time: number; seq: number } \| null`           | Set when the plot zooms to the session window; `DataTable` scrolls to the first row at/after `time`. `seq` re-triggers on repeats. |
 | `requestTableScroll`       | action   | `(time: number) => void`                          | Publish a `tableScrollRequest` for the given epoch-ms range start (bumps `seq`). |
 | `axisChips`                | state    | `AxisChip[]`                                      | Horizontal axis title chips (replaces Plotly's rotated titles). |
-| `zoomUndoStack`            | state    | `ZoomState[]`                                     | Captured viewports for the modebar's Undo zoom button. |
+| `zoomUndoStack`            | state    | `ZoomState[]`                                     | Captured viewports for the toolbar's Undo zoom button. |
 | `zoomRedoStack`            | state    | `ZoomState[]`                                     | Cleared on every new user-initiated zoom. |
 | `suppressZoomHistory`      | state    | `boolean`                                         | Flipped on during programmatic restores so the recorder doesn't double-capture. |
 | `pendingShareZoom`         | state    | `ZoomState \| null`                               | URL-hydrated zoom; applied once by the first draw with data, recorded in the zoom history, then cleared. The share URL keeps writing it until then. |

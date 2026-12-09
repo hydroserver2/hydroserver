@@ -128,7 +128,7 @@ export async function plotDatastreamById(
 export async function setupEditView(page: Page): Promise<void> {
   await gotoHome(page)
   await startSessionFromRow(page)
-  await expect(page.getByText('Filter Data')).toBeVisible()
+  await expect(ribbonTab(page, 'filter')).toBeVisible()
 }
 
 /**
@@ -180,8 +180,33 @@ export async function goToSelect(page: Page): Promise<void> {
 /** The dialog asking what should happen to the session being left. */
 export const leaveDialog = (page: Page) => page.getByTestId('leave-session-dialog')
 
-/** Open an operation panel in the edit drawer by id (see operations.ts). */
+/** The ribbon tab each operation sits under (the `group` in operations.ts). */
+const OP_GROUPS: Record<string, 'filter' | 'edit' | 'add'> = {
+  valueThreshold: 'filter',
+  datetimeRange: 'filter',
+  change: 'filter',
+  rateOfChange: 'filter',
+  gaps: 'filter',
+  persistence: 'filter',
+  driftCorrection: 'edit',
+  interpolate: 'edit',
+  changeValues: 'edit',
+  shiftDatetimes: 'edit',
+  deletePoints: 'edit',
+  qualifyingComments: 'add',
+  addPoints: 'add',
+  fillGaps: 'add',
+}
+
+/** A tab of the operations ribbon. */
+export const ribbonTab = (page: Page, group: 'filter' | 'edit' | 'add') =>
+  page.getByTestId(`ribbon-tab-${group}`)
+
+/** Open an operation panel by id: its ribbon tab, then its button. */
 export async function openOp(page: Page, id: string): Promise<void> {
+  const group = OP_GROUPS[id]
+  if (!group) throw new Error(`Unknown operation: ${id}`)
+  await ribbonTab(page, group).click()
   await page.getByTestId(`op-${id}`).click()
   await expect(page.getByTestId(`operation-panel-${id}`)).toBeVisible()
 }

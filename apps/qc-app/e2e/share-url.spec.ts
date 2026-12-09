@@ -12,7 +12,12 @@
 
 import { expect, test, type Page } from '@playwright/test'
 import { installMocks } from './support/mocks'
-import { gotoHome, setupEditView, startSessionFromRow } from './support/app'
+import {
+  gotoHome,
+  ribbonTab,
+  setupEditView,
+  startSessionFromRow,
+} from './support/app'
 import {
   DATASTREAM_ID,
   DATASTREAM_ID_B,
@@ -70,7 +75,7 @@ async function waitForPlotMeta(page: Page) {
 
 async function clickResetAxes(page: Page) {
   const selector =
-    '.modebar-btn[data-attr="reset-axes"], .modebar-btn[data-title="Reset axes"]'
+    '[data-testid="plot-tool-reset-axes"], .modebar-btn[data-attr="reset-axes"]'
 
   await page.waitForFunction(
     (buttonSelector) => {
@@ -96,7 +101,7 @@ async function clickResetAxes(page: Page) {
     const button = document.querySelector(
       buttonSelector
     ) as HTMLButtonElement | null
-    if (!button) throw new Error('Reset axes modebar button was not found')
+    if (!button) throw new Error('Reset axes button was not found')
     button.click()
   }, selector)
 }
@@ -166,7 +171,7 @@ async function openEditLink(page: Page, extraQuery = '') {
   await expect(page.getByTestId('exit-save-btn')).toBeVisible({
     timeout: 30_000,
   })
-  await expect(page.getByText('Filter Data')).toBeVisible()
+  await expect(ribbonTab(page, 'filter')).toBeVisible()
 }
 
 test.describe('share URL', () => {

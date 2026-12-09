@@ -2,7 +2,6 @@
   <div
     class="editable-cell hs-font-data d-flex align-center w-100 ga-1"
     :class="{
-      'editable-cell--edited': edited,
       'justify-end': align === 'end',
     }"
   >
@@ -13,7 +12,7 @@
     >
       <input
         ref="inputEl"
-        class="editable-cell__input flex-fill rounded-sm"
+        class="editable-cell__input flex-fill"
         :type="inputType"
         :value="draft"
         :step="inputType === 'number' ? 'any' : undefined"
@@ -24,7 +23,7 @@
       />
       <button
         type="button"
-        class="editable-cell__btn editable-cell__btn--confirm d-inline-flex align-center justify-center cursor-pointer flex-grow-0 flex-shrink-0 rounded-sm"
+        class="editable-cell__btn editable-cell__btn--confirm d-inline-flex align-center justify-center cursor-pointer flex-grow-0 flex-shrink-0"
         title="Confirm (Enter)"
         aria-label="Confirm edit"
         @mousedown.prevent
@@ -34,7 +33,7 @@
       </button>
       <button
         type="button"
-        class="editable-cell__btn editable-cell__btn--cancel d-inline-flex align-center justify-center cursor-pointer flex-grow-0 flex-shrink-0 rounded-sm"
+        class="editable-cell__btn editable-cell__btn--cancel d-inline-flex align-center justify-center cursor-pointer flex-grow-0 flex-shrink-0"
         title="Cancel (Esc)"
         aria-label="Cancel edit"
         @mousedown.prevent
@@ -45,20 +44,20 @@
     </div>
     <span
       v-else-if="readonly"
-      class="editable-cell__display editable-cell__display--readonly d-inline-flex align-center rounded-sm"
+      class="editable-cell__display editable-cell__display--readonly d-inline-flex align-center"
     >
       {{ display }}
     </span>
     <template v-else>
       <button
         type="button"
-        class="editable-cell__display d-inline-flex align-center cursor-text rounded-sm"
+        class="editable-cell__display d-inline-flex align-center cursor-text"
         :title="edited ? `Was: ${originalDisplay}. Click to edit again.` : 'Click to edit'"
         @click="startEditing"
       >
         <span
           v-if="edited"
-          class="editable-cell__original text-decoration-line-through opacity-60"
+          class="editable-cell__original hs-text-2xs text-decoration-line-through opacity-60"
         >
           {{ originalDisplay }}
         </span>
@@ -69,7 +68,7 @@
       <button
         v-if="edited"
         type="button"
-        class="editable-cell__btn editable-cell__btn--revert d-inline-flex align-center justify-center cursor-pointer flex-grow-0 flex-shrink-0 rounded-sm"
+        class="editable-cell__btn editable-cell__btn--revert d-inline-flex align-center justify-center cursor-pointer flex-grow-0 flex-shrink-0"
         title="Revert staged edit"
         aria-label="Revert staged edit"
         @click.stop="$emit('clear')"
@@ -137,9 +136,10 @@ watch(
 }
 
 .editable-cell__display {
-  gap: 6px;
+  gap: var(--hs-space-6);
   border: 1px dashed transparent;
-  padding: 2px 6px;
+  border-radius: var(--hs-radius-sm);
+  padding: var(--hs-space-2) var(--hs-space-6);
   font: inherit;
   color: inherit;
   max-width: 100%;
@@ -151,27 +151,15 @@ watch(
   background-color: rgba(var(--v-theme-primary), 0.06);
 }
 
-.editable-cell--edited .editable-cell__display {
-  border: 1px solid rgb(var(--v-theme-warning));
-  background-color: rgba(var(--v-theme-warning), 0.08);
-}
-
-.editable-cell__original {
-  font-size: 0.75rem;
-}
-
-.editable-cell--edited .editable-cell__current {
-  color: rgb(var(--v-theme-warning-darken-1, var(--v-theme-warning)));
-}
-
 .editable-cell__edit {
-  gap: 2px;
+  gap: var(--hs-space-2);
 }
 
 .editable-cell__input {
   min-width: 0;
-  padding: 4px 6px;
+  padding: var(--hs-space-4) var(--hs-space-6);
   border: 1px solid rgb(var(--v-theme-primary));
+  border-radius: var(--hs-radius-sm);
   outline: none;
   background-color: rgb(var(--v-theme-surface));
   font: inherit;
@@ -186,6 +174,7 @@ watch(
   height: 22px;
   padding: 0;
   border: 1px solid transparent;
+  border-radius: var(--hs-radius-sm);
   background: transparent;
   color: inherit;
   transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;

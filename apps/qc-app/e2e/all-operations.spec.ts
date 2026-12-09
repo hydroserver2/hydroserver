@@ -135,7 +135,10 @@ test.describe('all operations: single-session walkthrough', () => {
     // --- Edit: Interpolate -------------------------------------------
     await seedWideSelection(page)
     await openOp(page, 'interpolate')
-    await page.getByRole('button', { name: /^interpolate$/i }).click()
+    await page
+      .getByTestId('operation-panel-interpolate')
+      .getByRole('button', { name: /^interpolate$/i })
+      .click()
     await expectHistoryContains(page, 'Interpolate')
 
     // --- Edit: Drift Correction --------------------------------------

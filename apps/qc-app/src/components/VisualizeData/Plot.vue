@@ -3,7 +3,7 @@
     <!-- The Select preview's card header holds its controls instead. -->
     <template v-if="!isPlotPreview">
       <div class="plot-header">
-        <div class="plot-toolbar d-flex align-center flex-wrap ga-1 px-3 py-1">
+        <div class="plot-toolbar d-flex align-center flex-wrap">
           <v-btn-toggle
             v-model="tab"
             density="compact"
@@ -22,21 +22,24 @@
             </v-btn>
           </v-btn-toggle>
 
+          <!-- View settings sit with the view switch; the right side is plot tools. -->
+          <TimeRangeMenu v-if="isEditView" />
+          <PointsMenu v-if="isEditView" />
+
           <v-progress-circular
             v-if="isUpdating"
             color="primary"
             size="16"
             width="2"
             indeterminate
-            class="ml-1"
           />
 
           <div
             v-if="selectedData?.length || hasSelectionShape"
-            class="plot-toolbar__selection d-inline-flex align-stretch rounded-lg ml-1"
+            class="plot-toolbar__selection d-inline-flex align-stretch rounded-lg"
           >
             <div
-              class="plot-toolbar__selection-count d-inline-flex align-center ga-1"
+              class="plot-toolbar__selection-count d-inline-flex align-center"
               aria-live="polite"
             >
               <v-icon :icon="mdiSelectionDrag" size="16" />
@@ -47,7 +50,7 @@
             <button
               type="button"
               data-testid="clear-selection-btn"
-              class="plot-toolbar__selection-clear d-inline-flex align-center ga-1 cursor-pointer"
+              class="plot-toolbar__selection-clear d-inline-flex align-center cursor-pointer"
               title="Clear selection"
               @click="clearSelected()"
             >
@@ -57,6 +60,8 @@
           </div>
 
           <v-spacer />
+
+          <PlotTools v-if="tab === 'plot'" />
 
           <v-btn-icon
             size="small"
@@ -137,11 +142,6 @@
               </v-list>
             </v-card>
           </v-menu>
-
-          <template v-if="isEditView">
-            <PointsMenu />
-            <TimeRangeMenu />
-          </template>
         </div>
       </div>
 
@@ -185,6 +185,7 @@
               }"
               :style="{
                 '--chip-line': chip.lineX + 'px',
+                '--chip-top': PLOT_TOP_MARGIN + 'px',
                 '--chip-idx': chip.chipIdx,
                 '--chip-color': chip.color,
               }"
@@ -261,9 +262,11 @@ import {
   handleNewPlot,
   disposePlot,
   zoomXaxisTo,
+  PLOT_TOP_MARGIN,
 } from '@/utils/plotting/plotly'
 import DataTable from '@/components/VisualizeData/DataTable.vue'
 import ContextPlot from '@/components/VisualizeData/ContextPlot.vue'
+import PlotTools from '@/components/VisualizeData/PlotTools.vue'
 import PointsMenu from '@/components/VisualizeData/PointsMenu.vue'
 import TimeRangeMenu from '@/components/VisualizeData/TimeRangeMenu.vue'
 import { useDataSelection } from '@/composables/useDataSelection'
@@ -591,6 +594,8 @@ const onTabChange = async () => {
 }
 
 .plot-toolbar {
+  gap: var(--hs-space-4) var(--hs-space-8);
+  padding: var(--hs-space-4) var(--hs-space-12);
   background-color: rgba(var(--v-theme-primary), 0.02);
   min-height: 40px;
 }
@@ -599,7 +604,7 @@ const onTabChange = async () => {
   flex: 0 0 auto;
   background-color: rgba(var(--v-theme-on-surface), 0.06);
   border-radius: var(--hs-radius-md);
-  padding: 2px;
+  padding: var(--hs-space-2);
 }
 
 .plot-toolbar__tabs :deep(.v-btn) {
@@ -633,7 +638,8 @@ const onTabChange = async () => {
 }
 
 .plot-toolbar__selection-count {
-  padding: 0 10px 0 8px;
+  gap: var(--hs-space-4);
+  padding: 0 var(--hs-space-10) 0 var(--hs-space-8);
 }
 
 .plot-toolbar__selection-count b {
@@ -647,7 +653,8 @@ const onTabChange = async () => {
 }
 
 .plot-toolbar__selection-clear {
-  padding: 0 10px 0 8px;
+  gap: var(--hs-space-4);
+  padding: 0 var(--hs-space-10) 0 var(--hs-space-8);
   background: transparent;
   border: none;
   color: inherit;
@@ -672,7 +679,7 @@ const onTabChange = async () => {
 .plot-axis-chip {
   position: absolute;
   left: calc(var(--chip-line) + 18px);
-  top: calc(36px + var(--chip-idx) * 34px);
+  top: calc(var(--chip-top) + var(--hs-space-4) + var(--chip-idx) * 34px);
   color: var(--chip-color);
   transform: translateX(-100%);
   display: flex;
@@ -691,7 +698,7 @@ const onTabChange = async () => {
 
 .plot-axis-chip__text {
   max-width: 200px;
-  padding: 2px 8px;
+  padding: var(--hs-space-2) var(--hs-space-8);
   font-size: 0.8rem;
   font-weight: 600;
   line-height: 1.2;
@@ -732,9 +739,9 @@ const onTabChange = async () => {
 }
 
 .plot-coords {
-  top: 8px;
-  left: 12px;
-  padding: 3px 8px;
+  top: var(--hs-space-8);
+  left: var(--hs-space-12);
+  padding: var(--hs-space-4) var(--hs-space-8);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -760,8 +767,8 @@ const onTabChange = async () => {
 
 .plot-help__kbd {
   display: inline-block;
-  padding: 0 4px;
-  margin-right: 6px;
+  padding: 0 var(--hs-space-4);
+  margin-right: var(--hs-space-6);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.7rem;
   line-height: 1.4;
@@ -843,7 +850,7 @@ const onTabChange = async () => {
 
 /* Wider gap between modebar groups (Plotly default ~5px). */
 :deep(.js-plotly-plot .modebar-group) {
-  margin-right: 12px !important;
+  margin-right: var(--hs-space-12) !important;
 }
 :deep(.js-plotly-plot .modebar-group:last-child) {
   margin-right: 0 !important;

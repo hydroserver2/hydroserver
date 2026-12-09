@@ -10,7 +10,7 @@ import { useDataVisStore } from '@/store/dataVisualization'
 import { storeToRefs } from 'pinia'
 import { findFirstGreaterOrEqual, findLastLessOrEqual } from '@uwrl/qc-utils'
 import { handleNewPlot } from './events'
-import { traceXAsNumbers } from './internal'
+import { traceXAsNumbers, Y_AXIS_KEY_RE } from './internal'
 import { plotCoord, plotCoordToDate, toPlotDate } from './plotTime'
 import type { AppPlotlyTrace } from './options'
 
@@ -187,15 +187,57 @@ export const cropXaxisRange = async () => {
   })
 }
 
+/** Switch the plot's drag tool (pan, zoom, box select, lasso). */
+export const setDragMode = async (
+  mode: 'pan' | 'zoom' | 'select' | 'lasso'
+): Promise<void> => {
+  const { plotlyRef } = storeToRefs(usePlotlyStore())
+  if (!plotlyRef.value) return
+  await Plotly.relayout(plotlyRef.value as Plotly.Root, {
+    dragmode: mode,
+  } as unknown as Partial<Layout>)
+}
+
+/**
+ * Scale every unlocked axis about its midpoint: `factor` below 1 zooms in,
+ * above 1 zooms out.
+ */
+export const zoomAxesBy = async (factor: number): Promise<void> => {
+  const { plotlyRef } = storeToRefs(usePlotlyStore())
+  const gd = plotlyRef.value
+  const layout = gd?.layout as unknown as
+    | Record<string, Partial<LayoutAxis> | undefined>
+    | undefined
+  if (!gd || !layout) return
+
+  const update: Record<string, unknown> = {}
+  for (const key of Object.keys(layout)) {
+    const isX = key === 'xaxis'
+    if (!isX && !Y_AXIS_KEY_RE.test(key)) continue
+    const axis = layout[key]
+    const range = axis?.range
+    if (!range || axis.fixedrange) continue
+    const [a, b] = range.map((v) => plotCoord(v as number | string))
+    if (a === undefined || b === undefined) continue
+    const mid = (a + b) / 2
+    const half = ((b - a) / 2) * factor
+    update[`${key}.range`] = isX
+      ? [plotCoordToDate(mid - half), plotCoordToDate(mid + half)]
+      : [mid - half, mid + half]
+    update[`${key}.autorange`] = false
+  }
+  if (!Object.keys(update).length) return
+  await Plotly.relayout(gd as Plotly.Root, update as unknown as Partial<Layout>)
+}
+
 /**
  * Crops the x axis to only contain the extent of currently visible
  * points. Mirror of `fitYaxisToVisible`: for each trace we consider the
  * points already within the live x-range, keep those whose y also falls
  * inside the trace's live y-range, and shrink the x-axis to span their
  * min/max x.
- * @param _eventData unused; preserved for the modebar click signature.
  */
-export const fitXaxisToVisible = async (_eventData?: unknown) => {
+export const fitXaxisToVisible = async () => {
   const { plotlyRef, isUpdating } = storeToRefs(usePlotlyStore())
   const { qcDatastream } = storeToRefs(useDataVisStore())
 
@@ -276,9 +318,8 @@ export const fitXaxisToVisible = async (_eventData?: unknown) => {
  * Only the primary `yaxis` (where QC always lives, per
  * `createPlotlyOption`) is rescaled; every non-QC overlay keeps the
  * range the user set on it.
- * @param _eventData unused; preserved for the modebar click signature.
  */
-export const fitYaxisToVisible = async (_eventData?: unknown) => {
+export const fitYaxisToVisible = async () => {
   const { plotlyRef, isUpdating } = storeToRefs(usePlotlyStore())
   const { qcDatastream } = storeToRefs(useDataVisStore())
 

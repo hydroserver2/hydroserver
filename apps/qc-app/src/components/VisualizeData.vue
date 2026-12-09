@@ -74,243 +74,199 @@
   <div
     v-if="qcDatastream"
     v-show="isEditLayout"
-    class="edit-view d-flex bg-background"
+    class="edit-view d-flex flex-column bg-background"
   >
-    <aside
-      class="edit-view__col edit-view__col--drawer d-flex flex-column flex-grow-0 flex-shrink-0 bg-surface border-e"
-      :class="{ 'edit-view__col--collapsed': drawerCollapsed }"
-      :style="drawerCollapsed ? undefined : { width: drawerWidth + 'px' }"
-    >
+    <EditRibbon />
+
+    <div class="edit-view__body d-flex flex-grow-1">
       <div
-        class="edit-view__sidebar-bar d-flex align-center px-1 py-1 border-b"
-        :class="{ 'justify-center': drawerCollapsed }"
+        data-testid="edit-plot-column"
+        :data-editor-ready="isEditorReady"
+        class="edit-view__col edit-view__col--plot d-flex flex-column flex-fill pa-3 overflow-hidden"
       >
-        <span
-          v-if="!drawerCollapsed"
-          class="hs-text-sm text-medium-emphasis pl-2"
-        >
-          Operations
-        </span>
-        <v-spacer v-if="!drawerCollapsed" />
-        <v-btn-icon
-          size="x-small"
-          density="comfortable"
-          :icon="drawerCollapsed ? mdiChevronRight : mdiChevronLeft"
-          :title="drawerCollapsed ? 'Expand operations' : 'Collapse operations'"
-          @click="drawerCollapsed = !drawerCollapsed"
-        />
-      </div>
-      <div v-if="!drawerCollapsed" class="flex-grow-1 overflow-y-auto">
-        <EditDrawer />
-      </div>
-    </aside>
-
-    <div
-      v-if="!drawerCollapsed"
-      class="edit-view__grip edit-view__grip--vertical"
-      :class="{ 'edit-view__grip--active': drawerDragging }"
-      title="Drag to resize"
-      @mousedown="startDrawerDrag"
-    />
-
-    <div
-      data-testid="edit-plot-column"
-      :data-editor-ready="isEditorReady"
-      class="edit-view__col edit-view__col--plot d-flex flex-column flex-fill pa-3 overflow-hidden"
-    >
-      <v-card class="fill-height d-flex flex-column" elevation="1">
-        <div
-          id="qc-plot-host-edit"
-          class="flex-grow-1 pa-2"
-          style="min-height: 0"
-        ></div>
-      </v-card>
-    </div>
-
-    <div
-      v-if="!auxCollapsed"
-      class="edit-view__grip edit-view__grip--vertical"
-      :class="{ 'edit-view__grip--active': auxDragging }"
-      title="Drag to resize"
-      @mousedown="startAuxDrag"
-    />
-
-    <aside
-      class="edit-view__col edit-view__col--aux d-flex flex-column flex-grow-0 flex-shrink-0 overflow-hidden bg-surface border-s"
-      :class="{ 'edit-view__col--collapsed': auxCollapsed }"
-      :style="auxCollapsed ? undefined : { width: auxWidth + 'px' }"
-    >
-      <template v-if="auxCollapsed">
-        <div
-          class="edit-view__sidebar-bar d-flex justify-center align-center py-1"
-        >
-          <v-btn-icon
-            size="x-small"
-            density="comfortable"
-            :icon="mdiChevronLeft"
-            title="Expand panel"
-            @click="auxCollapsed = false"
-          />
-        </div>
-      </template>
-
-      <template v-else>
-        <div
-          class="edit-view__sidebar-bar d-flex align-center px-1 py-1 border-b"
-        >
-          <v-btn-icon
-            size="x-small"
-            density="comfortable"
-            :icon="mdiChevronRight"
-            title="Collapse panel"
-            @click="auxCollapsed = true"
-          />
-          <v-spacer />
-        </div>
-
-        <section class="bg-surface">
+        <v-card class="fill-height d-flex flex-column" elevation="1">
           <div
-            class="edit-view__section-header d-flex align-center ga-2 px-3 py-1"
-            role="button"
-            tabindex="0"
-            @click="plottedCollapsed = !plottedCollapsed"
-            @keydown.enter.prevent="plottedCollapsed = !plottedCollapsed"
-            @keydown.space.prevent="plottedCollapsed = !plottedCollapsed"
+            id="qc-plot-host-edit"
+            class="flex-grow-1 pa-2"
+            style="min-height: 0"
+          ></div>
+        </v-card>
+      </div>
+
+      <div
+        v-if="!auxCollapsed"
+        class="edit-view__grip edit-view__grip--vertical"
+        :class="{ 'edit-view__grip--active': auxDragging }"
+        title="Drag to resize"
+        @mousedown="startAuxDrag"
+      />
+
+      <aside
+        class="edit-view__col edit-view__col--aux d-flex flex-column flex-grow-0 flex-shrink-0 overflow-hidden bg-surface border-s"
+        :class="{ 'edit-view__col--collapsed': auxCollapsed }"
+        :style="auxCollapsed ? undefined : { width: auxWidth + 'px' }"
+      >
+        <template v-if="auxCollapsed">
+          <div
+            class="edit-view__sidebar-bar d-flex justify-center align-center py-1"
           >
-            <v-icon
-              size="16"
-              :icon="
-                plottedCollapsed ? mdiChevronRight : mdiChevronDown
-              "
+            <v-btn-icon
+              data-testid="aux-expand-btn"
+              size="x-small"
+              density="comfortable"
+              :icon="mdiChevronLeft"
+              title="Expand panel"
+              @click="auxCollapsed = false"
             />
-            <v-icon :icon="mdiChartLine" color="primary" size="16" />
-            <span class="hs-text-sm font-weight-medium">
-              Plotted Datastreams
-            </span>
           </div>
-          <div
-            v-show="!plottedCollapsed"
-            class="edit-view__plotted-body pa-2 overflow-y-auto"
-            :style="{ height: plottedHeight + 'px' }"
-          >
-            <div class="rounded border bg-surface overflow-hidden">
-              <PlottedDatastreams />
-            </div>
-          </div>
-        </section>
+        </template>
 
-        <!-- Drag grip between Plotted Datastreams and Edit history.
-             Hidden while Plotted is collapsed because there's no
-             body height to adjust. -->
-        <div
-          v-if="!plottedCollapsed"
-          class="edit-view__grip edit-view__grip--horizontal"
-          :class="{ 'edit-view__grip--active': plottedDragging }"
-          title="Drag to resize"
-          @mousedown="startPlottedDrag"
-        />
-
-        <section
-          ref="auxBodyEl"
-          class="edit-view__aux-body flex-grow-1 d-flex flex-column overflow-y-auto bg-surface"
-        >
-          <!-- History + OperationPanel split. When an operation is
-               staged we give the user a drag grip to rebalance the
-               vertical share between the two. The history pane
-               uses a flex-basis in percent so the grip location
-               tracks the slider. -->
-          <div
-            class="edit-view__history d-flex flex-column overflow-hidden"
-            :style="historyPaneStyle"
-          >
-            <EditHistory
-              v-model:collapsed="historyCollapsed"
-              @pop-out="historyModalOpen = true"
-              @view-session="onViewSession"
+        <template v-else>
+          <section class="bg-surface">
+            <div
+              data-testid="plotted-header"
+              class="edit-view__section-header d-flex align-center ga-1 px-1 py-1"
             >
-              <template #footer>
-                <!-- Committing ends the session, so the footer swaps Save and
-                     Commit for the one action left: opening the next one. -->
-                <template v-if="inProgressSession">
-                  <v-btn-dialog-action
-                    data-testid="exit-save-btn"
-                    :prepend-icon="mdiContentSaveOutline"
-                    :disabled="saveDisabled"
-                    :loading="isSavingDraft"
-                    @click="onSaveDraft"
-                  >
-                    Save
-                  </v-btn-dialog-action>
-                  <v-btn-destructive
-                    data-testid="exit-discard-btn"
-                    :prepend-icon="mdiBackupRestore"
-                    :disabled="!hasUnsavedChanges || isUpdating || isSavingDraft || isCommitting"
-                    :loading="isDiscarding"
-                    title="Drop every edit made since the last save"
-                    @click="showDiscardConfirm = true"
-                  >
-                    Discard
-                  </v-btn-destructive>
-                  <v-btn-page-action
-                    data-testid="exit-commit-btn"
-                    :prepend-icon="mdiCloudCheckOutline"
-                    :disabled="commitDisabled"
-                    :loading="isCommitting"
-                    :title="commitTitle"
-                    @click="openCommit"
-                  >
-                    Commit
-                  </v-btn-page-action>
-                </template>
-                <v-btn-page-action
-                  v-else
-                  data-testid="exit-new-session-btn"
-                  :prepend-icon="mdiPlus"
-                  :disabled="!canEditWorkspace"
-                  :title="
-                    canEditWorkspace
-                      ? 'Start a new session'
-                      : `Your role on this workspace (${workspaceRole}) is read-only.`
-                  "
-                  @click="startEditing?.openNewSession()"
-                >
-                  New session
-                </v-btn-page-action>
-                <v-spacer />
-                <v-btn
-                  data-testid="exit-close-btn"
+              <div
+                data-testid="plotted-toggle"
+                class="edit-view__section-toggle d-flex align-center flex-grow-1 ga-2 px-2"
+                role="button"
+                tabindex="0"
+                :aria-expanded="!plottedFolded"
+                @click="togglePlotted"
+                @keydown.enter.prevent="togglePlotted"
+                @keydown.space.prevent="togglePlotted"
+              >
+                <v-icon
+                  size="16"
+                  :icon="plottedFolded ? mdiChevronRight : mdiChevronDown"
+                />
+                <v-icon :icon="mdiChartLine" color="primary" size="16" />
+                <span class="hs-text-sm font-weight-medium">
+                  Plotted Datastreams
+                </span>
+                <v-chip
+                  data-testid="plotted-count"
+                  size="x-small"
                   variant="tonal"
-                  :prepend-icon="mdiClose"
-                  :disabled="isSavingDraft || isCommitting"
-                  @click="requestClose"
+                  label
                 >
-                  Close
-                </v-btn>
-              </template>
-            </EditHistory>
-          </div>
+                  {{ listedDatastreams.length }}
+                </v-chip>
+              </div>
+              <v-btn-icon
+                data-testid="aux-collapse-btn"
+                size="x-small"
+                density="comfortable"
+                :icon="mdiDockRight"
+                title="Collapse panel"
+                @click="auxCollapsed = true"
+              />
+            </div>
+            <div
+              v-show="!plottedFolded"
+              data-testid="plotted-body"
+              class="edit-view__plotted-body pa-2 overflow-y-auto"
+              :style="{ height: plottedHeight + 'px' }"
+            >
+              <div class="rounded border bg-surface overflow-hidden">
+                <PlottedDatastreams />
+              </div>
+            </div>
+          </section>
 
-          <!-- Only show the split grip when BOTH sides are actually
-               expanded. If the history is collapsed there's nothing
-               to rebalance; the op panel naturally takes the
-               remaining space. -->
+          <!-- Drag grip between Plotted Datastreams and Edit history.
+               Hidden while Plotted is collapsed because there's no
+               body height to adjust. -->
           <div
-            v-if="selectedOperation && !historyCollapsed"
+            v-if="!plottedFolded"
             class="edit-view__grip edit-view__grip--horizontal"
-            :class="{ 'edit-view__grip--active': auxSplitDragging }"
+            :class="{ 'edit-view__grip--active': plottedDragging }"
             title="Drag to resize"
-            @mousedown="startAuxSplitDrag"
+            @mousedown="startPlottedDrag"
           />
 
-          <div
-            v-if="selectedOperation"
-            class="edit-view__op-panel d-flex flex-column flex-grow-1 overflow-hidden border-t"
+          <section
+            ref="auxBodyEl"
+            class="edit-view__aux-body flex-grow-1 d-flex flex-column overflow-y-auto bg-surface"
           >
-            <OperationPanel />
-          </div>
-        </section>
-      </template>
-    </aside>
+            <!-- History + OperationPanel split. When an operation is
+                 staged we give the user a drag grip to rebalance the
+                 vertical share between the two. The history pane
+                 uses a flex-basis in percent so the grip location
+                 tracks the slider. -->
+            <div
+              class="edit-view__history d-flex flex-column overflow-hidden"
+              :style="historyPaneStyle"
+            >
+              <EditHistory
+                v-model:collapsed="historyCollapsed"
+                @pop-out="historyModalOpen = true"
+                @view-session="onViewSession"
+              >
+                <template v-if="inProgressSession" #current-action>
+                  <v-btn-cancel
+                    data-testid="exit-close-btn"
+                    size="small"
+                    density="comfortable"
+                    :prepend-icon="mdiClose"
+                    :disabled="isSavingDraft || isCommitting"
+                    @click="requestClose"
+                  >
+                    Close session
+                  </v-btn-cancel>
+                </template>
+                <template #footer>
+                  <EditSessionActions
+                    :in-progress="!!inProgressSession"
+                    :save-disabled="saveDisabled"
+                    :discard-disabled="
+                      !hasUnsavedChanges || isUpdating || isSavingDraft || isCommitting
+                    "
+                    :commit-disabled="commitDisabled"
+                    :commit-title="commitTitle"
+                    :is-saving="isSavingDraft"
+                    :is-discarding="isDiscarding"
+                    :is-committing="isCommitting"
+                    :can-start-session="canEditWorkspace"
+                    :new-session-title="
+                      canEditWorkspace
+                        ? 'Start a new session'
+                        : `Your role on this workspace (${workspaceRole}) is read-only.`
+                    "
+                    @save="onSaveDraft"
+                    @discard="showDiscardConfirm = true"
+                    @commit="openCommit"
+                    @new-session="startEditing?.openNewSession()"
+                    @close="requestClose"
+                  />
+                </template>
+              </EditHistory>
+            </div>
+
+            <!-- Only show the split grip when BOTH sides are actually
+                 expanded. If the history is collapsed there's nothing
+                 to rebalance; the op panel naturally takes the
+                 remaining space. -->
+            <div
+              v-if="selectedOperation && !historyCollapsed"
+              data-testid="history-form-split"
+              class="edit-view__grip edit-view__grip--horizontal"
+              :class="{ 'edit-view__grip--active': auxSplitDragging }"
+              title="Drag to resize"
+              @mousedown="startAuxSplitDrag"
+            />
+
+            <div
+              v-if="selectedOperation"
+              class="edit-view__op-panel d-flex flex-column flex-grow-1 overflow-hidden border-t"
+            >
+              <OperationPanel />
+            </div>
+          </section>
+        </template>
+      </aside>
+    </div>
 
     <!-- Pop-out view of EditHistory. Same component, rendered with
          `:collapsible="false"` so the modal isn't offering its own
@@ -449,14 +405,15 @@
 </template>
 
 <script setup lang="ts">
-import { mdiBackupRestore, mdiChartLine, mdiChevronDown, mdiChevronLeft, mdiChevronRight, mdiClose, mdiCloudCheckOutline, mdiContentSaveAlertOutline, mdiContentSaveOutline, mdiPlus } from '@mdi/js'
+import { mdiBackupRestore, mdiChartLine, mdiChevronDown, mdiChevronLeft, mdiChevronRight, mdiClose, mdiCloudCheckOutline, mdiContentSaveAlertOutline, mdiDockRight } from '@mdi/js'
 import DataVisDatasetsTable from '@/components/VisualizeData/DataVisDatasetsTable.vue'
 import DataVisualization from '@/components/VisualizeData/DataVisualization.vue'
 import PointsMenu from '@/components/VisualizeData/PointsMenu.vue'
 import TimeRangeMenu from '@/components/VisualizeData/TimeRangeMenu.vue'
 import EditHistory from '@/components/EditData/EditHistory.vue'
+import EditSessionActions from '@/components/EditData/EditSessionActions.vue'
 import OperationPanel from '@/components/EditData/OperationPanel.vue'
-import EditDrawer from '@/components/Navigation/EditDrawer.vue'
+import EditRibbon from '@/components/EditData/EditRibbon.vue'
 import StartEditingFlow from '@/components/EditData/StartEditingFlow.vue'
 import EditTargetPanel from '@/components/EditData/EditTargetPanel.vue'
 
@@ -499,6 +456,7 @@ const { toggleSnapshot } = useHistorySnapshots()
 const {
   plottedDatastreams,
   seriesDatastreams,
+  listedDatastreams,
   qcDatastream,
   qcDatastreamId,
   isEditorReady,
@@ -663,16 +621,6 @@ const commitTitle = computed(() => {
 
 // Editor layout, kept across reloads under `qc:editorLayout`.
 const {
-  size: drawerWidth,
-  onStart: startDrawerDrag,
-  dragging: drawerDragging,
-} = useResizable({
-  initial: 220,
-  min: 180,
-  max: 420,
-  storageKey: 'qc:editorLayout:drawerWidth',
-})
-const {
   size: auxWidth,
   onStart: startAuxDrag,
   dragging: auxDragging,
@@ -698,13 +646,9 @@ const {
   min: 20,
   max: 80,
   direction: 'vertical',
-  storageKey: 'qc:editorLayout:historyPercent',
+  storageKey: 'qc:editorLayout:historyFormSplit',
   getContainerPx: () => auxBodyEl.value?.clientHeight ?? 0,
 })
-const drawerCollapsed = usePersistedFlag(
-  'qc:editorLayout:drawerCollapsed',
-  false
-)
 const auxCollapsed = usePersistedFlag('qc:editorLayout:auxCollapsed', false)
 const plottedCollapsed = usePersistedFlag(
   'qc:editorLayout:plottedCollapsed',
@@ -721,6 +665,19 @@ const {
   direction: 'vertical',
   storageKey: 'qc:editorLayout:plottedHeight',
 })
+// An open operation folds the list. Expanding it by hand lasts until the
+// form closes, and never touches the remembered choice.
+const plottedPeek = ref(false)
+watch(selectedOperation, () => {
+  plottedPeek.value = false
+})
+const plottedFolded = computed(() =>
+  selectedOperation.value ? !plottedPeek.value : plottedCollapsed.value
+)
+function togglePlotted() {
+  if (selectedOperation.value) plottedPeek.value = !plottedPeek.value
+  else plottedCollapsed.value = !plottedCollapsed.value
+}
 const historyCollapsed = usePersistedFlag(
   'qc:editorLayout:historyCollapsed',
   false
@@ -1080,6 +1037,11 @@ onUnmounted(() => {
   overflow: hidden;
 }
 
+/* Plot and side column, under the operations ribbon. */
+.edit-view__body {
+  min-height: 0;
+}
+
 .edit-view__col {
   min-height: 0;
   min-width: 0;
@@ -1141,18 +1103,19 @@ onUnmounted(() => {
   background: rgba(var(--v-theme-primary), 0.55);
 }
 
-/* Clickable section header (Plotted Datastreams, etc.). Subtle
-   hover so the affordance reads without competing with the
-   surrounding chrome. */
+/* Section header: the toggle area is clickable, the collapse button sits
+   beside it. */
 .edit-view__section-header {
-  cursor: pointer;
   background-color: rgba(var(--v-theme-primary), 0.04);
   min-height: 28px;
 }
-.edit-view__section-header:hover {
-  background-color: rgba(var(--v-theme-primary), 0.08);
+.edit-view__section-toggle {
+  cursor: pointer;
+  align-self: stretch;
+  border-radius: var(--hs-radius-sm);
 }
-.edit-view__section-header:focus {
+.edit-view__section-toggle:hover,
+.edit-view__section-toggle:focus {
   outline: none;
   background-color: rgba(var(--v-theme-primary), 0.08);
 }
@@ -1168,12 +1131,13 @@ onUnmounted(() => {
 
 @media (max-width: 960px) {
   .edit-view {
-    flex-direction: column;
     height: auto;
     max-height: none;
     overflow: visible;
   }
-  .edit-view__col--drawer,
+  .edit-view__body {
+    flex-direction: column;
+  }
   .edit-view__col--aux {
     flex: 0 0 auto;
   }

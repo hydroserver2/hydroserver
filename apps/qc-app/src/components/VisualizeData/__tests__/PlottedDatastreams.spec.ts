@@ -31,6 +31,11 @@ const seriesDatastreams = computed(() => {
       .map((d) => (d.id === edit.id ? { ...d, id: `ctx:${d.id}` } : d)),
   ]
 })
+const listedDatastreams = computed(() =>
+  seriesDatastreams.value.filter(
+    (d) => d.id !== sourceContextDatastream.value?.id
+  )
+)
 const loadingStates = ref(new Map<string, boolean>())
 const graphSeriesArray = ref<any[]>([])
 const plotlyRef = ref<any>(null)
@@ -55,6 +60,7 @@ vi.mock('@/store/dataVisualization', () => ({
     qcDatastream,
     sourceContextDatastream,
     seriesDatastreams,
+    listedDatastreams,
     loadingStates,
     toggleDatastream,
     clearPlottedDatastreams,

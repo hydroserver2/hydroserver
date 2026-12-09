@@ -16,7 +16,12 @@ vi.mock('@/store/dataVisualization', () => ({
   useDataVisStore: () => ({ qcDatastream }),
 }))
 
-import { fitXaxisToVisible, fitYaxisToVisible } from '../operations'
+import {
+  fitXaxisToVisible,
+  fitYaxisToVisible,
+  setDragMode,
+  zoomAxesBy,
+} from '../operations'
 import { plotCoordToDate, plotX } from '../plotTime'
 
 const HOUR = 3_600_000
@@ -114,5 +119,54 @@ describe('fitXaxisToVisible', () => {
     showPlot(0, 5, [600, 700])
     await fitXaxisToVisible()
     expect(relayout).not.toHaveBeenCalled()
+  })
+})
+
+describe('zoomAxesBy', () => {
+  it('scales every free axis about its midpoint', async () => {
+    plotlyRef.value = {
+      layout: {
+        xaxis: { range: [at(0), at(4)] },
+        yaxis: { range: [0, 100] },
+        yaxis2: { range: [10, 20] },
+      },
+    }
+    await zoomAxesBy(0.5)
+    expect(lastRelayout()).toEqual({
+      'xaxis.range': [at(1), at(3)],
+      'xaxis.autorange': false,
+      'yaxis.range': [25, 75],
+      'yaxis.autorange': false,
+      'yaxis2.range': [12.5, 17.5],
+      'yaxis2.autorange': false,
+    })
+  })
+
+  it('leaves fixed axes alone', async () => {
+    plotlyRef.value = {
+      layout: {
+        xaxis: { range: [at(0), at(4)], fixedrange: true },
+        yaxis: { range: [0, 100] },
+      },
+    }
+    await zoomAxesBy(2)
+    expect(lastRelayout()).toEqual({
+      'yaxis.range': [-50, 150],
+      'yaxis.autorange': false,
+    })
+  })
+
+  it('does nothing without a plot', async () => {
+    plotlyRef.value = null
+    await zoomAxesBy(0.5)
+    expect(relayout).not.toHaveBeenCalled()
+  })
+})
+
+describe('setDragMode', () => {
+  it('relays the plot out in that mode', async () => {
+    plotlyRef.value = { layout: {} }
+    await setDragMode('lasso')
+    expect(lastRelayout()).toEqual({ dragmode: 'lasso' })
   })
 })

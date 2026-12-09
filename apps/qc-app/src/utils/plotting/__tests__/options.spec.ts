@@ -271,9 +271,17 @@ describe('createPlotlyOption', () => {
     isPlotPreview.value = true
     const opts = createPlotlyOption([])
     const cfg = opts.config as any
+    expect(cfg.displayModeBar).toBe(true)
     const flat = cfg.modeBarButtons.flat()
     expect(flat).not.toContain('select2d')
     expect(flat).not.toContain('lasso2d')
+  })
+
+  it('hides the modebar when the plot toolbar carries the tools', () => {
+    isPlotPreview.value = false
+    const cfg = createPlotlyOption([]).config as any
+    expect(cfg.displayModeBar).toBe(false)
+    expect(cfg.modeBarButtons).toBeUndefined()
   })
 
   it('hides non-QC axis when its id is in hiddenAxisIds', () => {
@@ -398,6 +406,19 @@ describe('createPlotlyOption', () => {
     const opts = createPlotlyOption([a, b])
     expect((opts.traces.find((t: any) => t.id === 'a') as any).yaxis).toBe('y')
     expect((opts.traces.find((t: any) => t.id === 'b') as any).yaxis).toBe('y2')
+  })
+
+  // A selected-point style would put the series' selected points in Plotly's
+  // top layer, over the QC selection. Without one they stay under it.
+  it('leaves other series without a selected-point style', () => {
+    qcDatastream.value = { id: 'qc' }
+    const opts = createPlotlyOption([
+      makeSeries({ id: 'qc' }),
+      makeSeries({ id: 'other', color: COLORS[1] }),
+    ])
+    const other = opts.traces.find((t: any) => t.id === 'other') as any
+    expect(other.selected).toBeUndefined()
+    expect(other.unselected).toEqual({ marker: { opacity: other.marker.opacity } })
   })
 
   it('draws the source on the edit axis in grey, without its own axis', () => {

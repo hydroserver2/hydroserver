@@ -18,7 +18,6 @@ import { DENSITY_HIDE_MARKERS, Y_AXIS_KEY_RE } from './internal'
 import { formatDateTime } from '@/utils/time'
 import { fromPlot, plotCoordToDate, plotX, toPlotDate, toPlotX } from './plotTime'
 import { undoZoom, redoZoom } from './zoom'
-import { fitXaxisToVisible, fitYaxisToVisible } from './operations'
 
 /**
  * Return type of `createPlotlyOption`. Plan 03-03 will reuse this shape
@@ -85,6 +84,11 @@ export type AxisChip = {
    *  `--chip-idx` in Plot.vue's CSS. */
   chipIdx: number
 }
+
+// Top margin of the main plot. Its tools live in the toolbar above, so it
+// only leaves room for the top tick label. The axis-title chips sit just
+// inside the plot area, offset from this.
+export const PLOT_TOP_MARGIN = 8
 
 // Plot colors come from the design system. Series slot 0 is the QC datastream.
 export const COLORS = hsDataVizColors.series
@@ -252,18 +256,6 @@ export const insertGapBreaks = (
 // reserved for point selection.
 export const QUALIFIER_COLORS = hsDataVizColors.qualifier
 
-const iconRescaleY = {
-  width: 500,
-  height: 600,
-  path: 'M182.6 9.4c-12.5-12.5-32.8-12.5-45.3 0l-96 96c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L128 109.3l0 293.5L86.6 361.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l96 96c12.5 12.5 32.8 12.5 45.3 0l96-96c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 402.7l0-293.5 41.4 41.4c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-96-96z',
-}
-// Horizontal double-arrow (FontAwesome `arrows-alt-h`).
-const iconRescaleX = {
-  width: 512,
-  height: 512,
-  path: 'M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-96-96c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 109.3 224l41.4-41.4c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-96 96c-12.5 12.5-12.5 32.8 0 45.3l96 96c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 288l293.5 0-41.4 41.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l96-96z',
-}
-
 const iconUndoZoom = {
   width: 512,
   height: 512,
@@ -276,7 +268,7 @@ const iconRedoZoom = {
 }
 
 /**
- * Modebar handler for the custom Reset Axes button. Computes the X
+ * Reset-axes handler for the plot toolbar and the preview modebar. Computes the X
  * data extent directly from the live traces and pins the X axis to
  * it; for Y axes (which fit per-axis to the traces actually attached
  * to them, no global pooling) it falls back to Plotly's autorange.
@@ -287,8 +279,9 @@ const iconRedoZoom = {
  * snaps the axis into year 2000). Reading `trace.x` ourselves makes
  * the result deterministic.
  */
-const resetAxesClick = (gd: unknown): void => {
-  const root = gd as
+export const resetAxes = (): void => {
+  const gd = usePlotlyStore().plotlyRef
+  const root = gd as unknown as
     | {
         _fullLayout?: Record<string, unknown>
         data?: Array<{ x?: ArrayLike<number | string> }>
@@ -785,11 +778,12 @@ export const createPlotlyOption = (
     title: undefined,
     margin: isPreview
       ? { l: 24, r: 24, t: 28, b: 64, pad: 0 }
-      : { l: 24, r: 24, t: 32, b: 64, pad: 0 },
+      : { l: 24, r: 24, t: PLOT_TOP_MARGIN, b: 64, pad: 0 },
     showlegend: false,
   }
 
-  // Modebar buttons. `isPreview` drops select/lasso and the Fit buttons.
+  // The Select preview has no toolbar, so it keeps a trimmed Plotly modebar.
+  // Everywhere else the plot toolbar carries the tools (`PlotTools.vue`).
   const undoZoomButton = {
     name: 'Undo zoom',
     title: 'Undo zoom',
@@ -806,18 +800,6 @@ export const createPlotlyOption = (
       void redoZoom()
     },
   }
-  const fitXButton = {
-    name: 'Fit X to visible',
-    icon: iconRescaleX,
-    click: fitXaxisToVisible,
-  }
-  const fitYButton = {
-    name: 'Fit Y to visible',
-    icon: iconRescaleY,
-    direction: 'up',
-    click: fitYaxisToVisible,
-  }
-
   // Custom Reset Axes button. Replaces Plotly's stock `resetScale2d`,
   // which restores from `_rangeInitial0/1`. Those markers get pinned
   // to whatever range was active when the user first interacted with
@@ -828,37 +810,29 @@ export const createPlotlyOption = (
   //
   // Our implementation reads the data extent directly off the live
   // traces, so Reset always lands on the actual data span regardless
-  // of how the user got there. See `resetAxesClick` below.
+  // of how the user got there. See `resetAxes` above.
   const resetAxesButton = {
     name: 'Reset axes',
     title: 'Reset axes',
     attr: 'reset-axes',
     icon: iconReset,
-    click: resetAxesClick,
+    click: resetAxes,
   }
 
-  const modebarGroups: unknown[][] = isPreview
-    ? [
-      [undoZoomButton, redoZoomButton],
-      ['zoom2d', 'zoomIn2d', 'zoomOut2d'],
-      ['pan2d'],
-      [resetAxesButton],
-    ]
-    : [
-      [undoZoomButton, redoZoomButton],
-      ['zoom2d', 'zoomIn2d', 'zoomOut2d'],
-      ['pan2d', 'select2d', 'lasso2d'],
-      [resetAxesButton],
-      [fitXButton, fitYButton],
-    ]
-
   const config = {
-    displayModeBar: true,
+    displayModeBar: isPreview,
     showlegend: false,
     scrollZoom: false,
     responsive: true,
     doubleClick: false,
-    modeBarButtons: modebarGroups,
+    ...(isPreview && {
+      modeBarButtons: [
+        [undoZoomButton, redoZoomButton],
+        ['zoom2d', 'zoomIn2d', 'zoomOut2d'],
+        ['pan2d'],
+        [resetAxesButton],
+      ],
+    }),
     edits: { shapePosition: true },
   } as unknown as Partial<Config>
 
