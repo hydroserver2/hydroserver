@@ -234,6 +234,8 @@ async function loadDatastreamCounts() {
   datastreamCountsLoading.value = true
   try {
     const response = await hs.value.datastreams.list({
+      // Count only datastreams the QC app can open.
+      type: ['timeSeriesCoverage'],
       fetch_all: true,
     })
     const list = (response.ok ? response.data : []) as Datastream[]

@@ -36,6 +36,8 @@ export function useWorkspaceCatalog() {
       read('datastreams', () =>
         hs.value.datastreams.list({
           workspaceId,
+          // Profile datastreams can't be quality controlled yet.
+          type: ['timeSeriesCoverage'],
           expand_related: true,
           fetch_all: true,
         } as any)

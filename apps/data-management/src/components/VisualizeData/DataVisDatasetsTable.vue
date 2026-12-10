@@ -564,6 +564,8 @@ const sortFields = {
 const { items, total, loading, error, hasMore, loadMore, retry } = usePagedList(
   () => ({
     ...datastreamFilters.value,
+    // Profile datastreams can't be plotted as time series yet.
+    type: ['timeSeriesCoverage' as const],
     q: plainSearch.value ? [plainSearch.value] : undefined,
     sortby: [
       `${activeSort.value.order === 'desc' ? '-' : ''}${sortFields[activeSort.value.key]}` as const,

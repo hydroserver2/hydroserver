@@ -148,6 +148,7 @@
           @click="emit('action', 'delete-data')"
         />
         <v-list-item
+          v-if="!isProfile"
           :prepend-icon="mdiChartLine"
           title="Visualize data"
           :data-testid="`visualize-datastream-${datastream.id}`"
@@ -224,10 +225,13 @@ const canObservations = (action: PermissionAction) =>
 const canViewData = computed(
   () => !props.datastream.isRestricted || canObservations(PermissionAction.View)
 )
+// Profile datastreams can't be visualized or quality controlled yet.
+const isProfile = computed(() => props.datastream.type === 'profileCoverage')
 const canOpenQcEditor = computed(
   () =>
-    canObservations(PermissionAction.Edit) ||
-    canObservations(PermissionAction.Create)
+    !isProfile.value &&
+    (canObservations(PermissionAction.Edit) ||
+      canObservations(PermissionAction.Create))
 )
 const qcEditHref = computed(() =>
   buildQcEditUrl({

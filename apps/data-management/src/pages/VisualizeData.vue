@@ -233,9 +233,16 @@ const parseUrlAndSetState = async () => {
       limitedIds.map((id) => hs.datastreams.getItem(id))
     )
     if (disposed) return
-    plottedDatastreams.value = found.flatMap((result) =>
+    const loaded = found.flatMap((result) =>
       result.status === 'fulfilled' && result.value ? [result.value] : []
     )
+    // Profile datastreams can't be plotted as time series yet.
+    plottedDatastreams.value = loaded.filter(
+      (ds) => ds.type !== 'profileCoverage'
+    )
+    if (plottedDatastreams.value.length < loaded.length) {
+      Snackbar.info('Profile datastreams cannot be visualized yet.')
+    }
   }
 
   // Site IDs
