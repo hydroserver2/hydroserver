@@ -90,9 +90,9 @@
                 />
                 <span>{{ option.label }}</span>
               </v-list-item-title>
-              <template v-if="option.subtitle" #subtitle>
+              <v-list-item-subtitle v-if="option.subtitle">
                 <span class="hs-text-sm">{{ option.subtitle }}</span>
-              </template>
+              </v-list-item-subtitle>
             </v-list-item>
             <div
               v-if="group.id === 'available' && !group.options.length"
@@ -266,6 +266,11 @@ watch(open, async (isOpen) => {
 }
 .hs-table-filter-menu__option :deep(.v-list-item__overlay) {
   display: none;
+}
+@media (any-hover: hover) {
+  .hs-table-filter-menu__option[role='menuitemradio']:hover {
+    background: color-mix(in srgb, var(--hs-primary) 14%, var(--hs-surface));
+  }
 }
 .hs-table-filter-menu__option:focus-visible {
   outline: 2px solid var(--hs-primary);

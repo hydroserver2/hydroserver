@@ -28,9 +28,10 @@ function mountMenu(selected: string[], extra = {}) {
         'v-list': { template: '<div><slot /></div>' },
         'v-list-item': {
           template:
-            '<div><slot name="prepend" /><slot /><slot name="subtitle" /></div>',
+            '<div><slot name="prepend" /><slot name="subtitle" /><slot /></div>',
         },
         'v-list-item-title': { template: '<div><slot /></div>' },
+        'v-list-item-subtitle': { template: '<div><slot /></div>' },
         'v-checkbox-btn': {
           props: ['modelValue'],
           template: '<input type="checkbox" :checked="modelValue" />',
@@ -217,6 +218,7 @@ describe('HsTableFilterMenu', () => {
     )
     expect(current.get('.hs-title').text()).toBe('Gamma')
     expect(current.get('.hs-text-sm').text()).toBe('Your role: Owner')
+    expect(current.text()).toMatch(/Gamma\s*Your role: Owner/)
     expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false)
     const search = wrapper.get('.hs-search__input')
     await search.setValue('missing')
