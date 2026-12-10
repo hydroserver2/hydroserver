@@ -68,7 +68,7 @@
   <v-dialog v-model="selectorOpen" width="75rem">
     <DatastreamSelectorCard
       :card-title="`Select ${labelText.toLocaleLowerCase()}`"
-      :datastreams="datastreams"
+      :datastreams="selectableDatastreams"
       :monitoring-sites="monitoringSites"
       :workspace-id="workspaceId"
       :monitoring-site-id="monitoringSiteId"
@@ -156,6 +156,10 @@ const { ensureWorkspaceLinkedDatastreams } = useOrchestrationStore()
 // and the hint above it carries the scope. It names the field for the dialog
 // title and for screen readers. Strip a trailing asterisk from older callers.
 const labelText = computed(() => props.label.replace(/\s*\*$/, ''))
+// Profile datastreams aren't supported by tasks or rules yet.
+const selectableDatastreams = computed(() =>
+  props.datastreams.filter((ds) => ds.type !== 'profileCoverage')
+)
 const promptText = computed(
   () => props.placeholder ?? `Select ${labelText.value.toLocaleLowerCase()}`
 )

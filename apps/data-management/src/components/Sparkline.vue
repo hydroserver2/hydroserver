@@ -1,5 +1,7 @@
 <template>
-  <v-progress-linear v-if="loading" color="secondary" indeterminate />
+  <!-- Profile datastreams have no time series sparkline yet. -->
+  <div v-if="isProfile" class="hs-text-sm text-medium-emphasis">Profile datastream</div>
+  <v-progress-linear v-else-if="loading" color="secondary" indeterminate />
   <div v-else-if="!loading && canShowSparkline" class="sparkline">
     <div
       class="w-[300px] max-w-full max-[600px]:w-full"
@@ -94,6 +96,7 @@ const handleEmit = () => {
 
 const sparklineObservations = ref<ObservationArray>([])
 const loading = ref(true)
+const isProfile = computed(() => props.datastream.type === 'profileCoverage')
 
 const SPARKLINE_WIDTH = 300
 const SPARKLINE_HEIGHT = 100
@@ -394,6 +397,10 @@ const formatNumber = (value: string | number): string => {
 }
 
 onMounted(async () => {
+  if (isProfile.value) {
+    loading.value = false
+    return
+  }
   sparklineObservations.value =
     (await fetchSparklineObservations(props.datastream)) || []
   loading.value = false

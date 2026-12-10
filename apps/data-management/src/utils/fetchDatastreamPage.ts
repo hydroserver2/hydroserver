@@ -8,6 +8,7 @@ const filterFields = [
   'unitId',
   'methodId',
   'processingLevelId',
+  'type',
 ] as const
 
 type Query = Pick<
@@ -33,7 +34,8 @@ export async function fetchDatastreamPage(
     range.offset === 0 &&
     filterFields.every(
       (field) =>
-        !query[field]?.length || query[field]!.includes(response.data[field])
+        !query[field]?.length ||
+        (query[field] as string[]).includes(response.data[field])
     )
       ? [response.data]
       : []
