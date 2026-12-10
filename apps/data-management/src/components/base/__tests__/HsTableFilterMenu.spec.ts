@@ -19,13 +19,19 @@ function mountMenu(selected: string[], extra = {}) {
     },
     global: {
       stubs: {
-        'v-menu': { name: 'VMenu', template: '<div><slot /></div>' },
+        'v-menu': {
+          name: 'VMenu',
+          props: ['modelValue'],
+          template: '<div><slot /></div>',
+        },
         'v-card': { template: '<div><slot /></div>' },
         'v-list': { template: '<div><slot /></div>' },
         'v-list-item': {
-          template: '<div><slot name="prepend" /><slot /></div>',
+          template:
+            '<div><slot name="prepend" /><slot name="subtitle" /><slot /></div>',
         },
         'v-list-item-title': { template: '<div><slot /></div>' },
+        'v-list-item-subtitle': { template: '<div><slot /></div>' },
         'v-checkbox-btn': {
           props: ['modelValue'],
           template: '<input type="checkbox" :checked="modelValue" />',
@@ -189,6 +195,58 @@ describe('HsTableFilterMenu', () => {
     expect(selected.text()).toBe('Gamma')
     await selected.trigger('click')
     expect(wrapper.emitted('toggle')).toEqual([['gamma']])
+    wrapper.unmount()
+  })
+
+  it('keeps the current choice and its subtitle above filtered alternatives', async () => {
+    const wrapper = mountMenu(['gamma'], {
+      singleSelect: true,
+      options: [
+        ...options.slice(0, 2),
+        { ...options[2], subtitle: 'Your role: Owner' },
+      ],
+    })
+    const menu = wrapper.getComponent({ name: 'VMenu' })
+    menu.vm.$emit('update:modelValue', true)
+    await wrapper.vm.$nextTick()
+
+    const selectedGroup = wrapper.get(
+      '[role="group"][aria-label="Selected unit"]'
+    )
+    const current = selectedGroup.get(
+      '[role="menuitemradio"][aria-checked="true"]'
+    )
+    expect(current.get('.hs-title').text()).toBe('Gamma')
+    expect(current.get('.hs-text-sm').text()).toBe('Your role: Owner')
+    expect(current.text()).toMatch(/Gamma\s*Your role: Owner/)
+    expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false)
+    const search = wrapper.get('.hs-search__input')
+    await search.setValue('missing')
+    expect(wrapper.text()).toContain('No options found')
+    expect(wrapper.findAll('[role="menuitemradio"]')).toHaveLength(1)
+    expect(current.text()).toContain('Your role: Owner')
+    await current.trigger('click')
+    expect(wrapper.emitted('toggle')).toBeUndefined()
+    expect(menu.props('modelValue')).toBe(true)
+    expect((search.element as HTMLInputElement).value).toBe('missing')
+
+    await search.setValue(' BEt ')
+    const choices = wrapper
+      .get('[role="group"][aria-label="Units"]')
+      .findAll('[role="menuitemradio"]')
+    expect(choices.map((choice) => choice.text())).toEqual(['Beta'])
+    await choices[0].trigger('click')
+    expect(wrapper.emitted('toggle')).toEqual([['beta']])
+    expect(menu.props('modelValue')).toBe(false)
+
+    await wrapper.setProps({ selected: ['beta'] })
+    menu.vm.$emit('update:modelValue', true)
+    await wrapper.vm.$nextTick()
+    expect((search.element as HTMLInputElement).value).toBe('')
+    expect(wrapper.findAll('[role="menuitemradio"]')).toHaveLength(3)
+    expect(
+      selectedGroup.get('[role="menuitemradio"][aria-checked="true"]').text()
+    ).toBe('Beta')
     wrapper.unmount()
   })
 })

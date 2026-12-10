@@ -24,6 +24,7 @@
         ref="optionList"
         class="hs-table-filter-menu__options"
         density="compact"
+        v-bind="singleSelect ? { role: 'menu', 'aria-label': title } : {}"
       >
         <template v-for="group in groups" :key="group.id">
           <v-divider
@@ -47,15 +48,19 @@
               :key="option.value"
               class="hs-table-filter-menu__option"
               :ripple="false"
-              :role="showCheckboxes ? undefined : 'menuitemcheckbox'"
-              :aria-checked="
-                showCheckboxes ? undefined : isSelected(option.value)
+              :role="
+                singleSelect
+                  ? 'menuitemradio'
+                  : checkboxes
+                    ? undefined
+                    : 'menuitemcheckbox'
               "
-              @click="emit('toggle', option.value)"
+              :aria-checked="checkboxes ? undefined : isSelected(option.value)"
+              @click="selectOption(option.value)"
             >
               <template #prepend>
                 <v-checkbox-btn
-                  v-if="showCheckboxes"
+                  v-if="checkboxes"
                   :model-value="isSelected(option.value)"
                   color="primary"
                   density="compact"
@@ -74,7 +79,8 @@
                 />
               </template>
               <v-list-item-title
-                class="hs-table-filter-menu__option-label hs-text-sm"
+                class="hs-table-filter-menu__option-label"
+                :class="singleSelect ? 'hs-title' : 'hs-text-sm'"
               >
                 <v-icon
                   v-if="option.icon"
@@ -84,13 +90,16 @@
                 />
                 <span>{{ option.label }}</span>
               </v-list-item-title>
+              <v-list-item-subtitle v-if="option.subtitle">
+                <span class="hs-text-sm">{{ option.subtitle }}</span>
+              </v-list-item-subtitle>
             </v-list-item>
             <div
               v-if="group.id === 'available' && !group.options.length"
               class="hs-table-filter-menu__empty hs-text-sm"
             >
               {{
-                !search.trim() && selectedOptions.length
+                !singleSelect && !search.trim() && selectedOptions.length
                   ? 'No other options'
                   : emptyText
               }}
@@ -122,6 +131,7 @@ const props = withDefaults(
     emptyText?: string
     showCheckboxes?: boolean
     caseInsensitive?: boolean
+    singleSelect?: boolean
   }>(),
   {
     searchable: true,
@@ -136,9 +146,11 @@ const props = withDefaults(
 const emit = defineEmits<{ toggle: [value: string] }>()
 const search = defineModel<string>('search', { default: '' })
 const open = defineModel<boolean>({ default: false })
+const checkboxes = computed(() => props.showCheckboxes && !props.singleSelect)
 const sectionHeading = computed(() => props.sectionLabel || props.label)
 const selectedHeading = computed(
-  () => `Selected ${sectionHeading.value.toLocaleLowerCase()}`
+  () =>
+    `Selected ${(props.singleSelect ? props.label : sectionHeading.value).toLocaleLowerCase()}`
 )
 const optionList = ref<{ $el: HTMLElement }>()
 const normalize = (value: string) =>
@@ -158,6 +170,9 @@ watch(
   }
 )
 const selectedOptions = computed<HsTableFilterOption[]>(() => {
+  if (props.singleSelect) {
+    return props.options.filter((option) => isSelected(option.value))
+  }
   const byValue = new Map(
     sessionOptions.value.map((option) => [normalize(option.value), option])
   )
@@ -170,10 +185,13 @@ const selectedOptions = computed<HsTableFilterOption[]>(() => {
 })
 const availableOptions = computed(() => {
   const query = search.value.trim().toLocaleLowerCase()
-  const selectedAtOpen = new Set(sessionSelected.value.map(normalize))
-  return sessionOptions.value.filter(
+  const excluded = props.singleSelect
+    ? selectedValues.value
+    : new Set(sessionSelected.value.map(normalize))
+  const options = props.singleSelect ? props.options : sessionOptions.value
+  return options.filter(
     (option) =>
-      !selectedAtOpen.has(normalize(option.value)) &&
+      !excluded.has(normalize(option.value)) &&
       (!query || option.label.toLocaleLowerCase().includes(query))
   )
 })
@@ -182,12 +200,22 @@ const groups = computed(() => [
   { id: 'available', options: availableOptions.value },
 ])
 
+function selectOption(value: string) {
+  if (props.singleSelect && isSelected(value)) return
+  emit('toggle', value)
+  if (props.singleSelect) open.value = false
+}
+
 function resetScroll() {
   if (optionList.value) optionList.value.$el.scrollTop = 0
 }
 
 watch(open, async (isOpen) => {
   if (!isOpen) return
+  if (props.singleSelect) {
+    search.value = ''
+    return
+  }
   // Apply checkbox changes immediately, but only regroup when reopening so
   // options don't jump away from the pointer or keyboard focus mid-selection.
   sessionOptions.value = props.options.map((option) => ({ ...option }))
@@ -238,6 +266,11 @@ watch(open, async (isOpen) => {
 }
 .hs-table-filter-menu__option :deep(.v-list-item__overlay) {
   display: none;
+}
+@media (any-hover: hover) {
+  .hs-table-filter-menu__option[role='menuitemradio']:hover {
+    background: color-mix(in srgb, var(--hs-primary) 14%, var(--hs-surface));
+  }
 }
 .hs-table-filter-menu__option:focus-visible {
   outline: 2px solid var(--hs-primary);
