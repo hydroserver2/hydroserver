@@ -672,6 +672,9 @@ test.describe('sites and workspaces', () => {
     const renamedDatastreamName = `${datastreamName} Updated`
 
     await authenticateSession(page, users.owner.email, users.owner.password)
+    await page.goto(`/sites/${fixtures.monitoringSites.public.id}`)
+    await addSiteTag(page, 'E2E-Workspace', 'Central')
+
     const anonymousContext = await browser.newContext()
     const anonymousPage = await anonymousContext.newPage()
     await anonymousPage.goto(`/sites/${fixtures.monitoringSites.mutablePublic.id}`)
@@ -722,18 +725,39 @@ test.describe('sites and workspaces', () => {
     await addSiteTag(page, 'E2E-Live', 'Reactive')
     await expect(page.getByTestId('site-tag-E2E-Live')).toContainText('Reactive')
 
-    // Editing a tag changes only its value, and saves on its own.
+    // Choose a key already used on another site in the workspace.
+    const suggestionsResponse = page.waitForResponse((response) => {
+      const url = new URL(response.url())
+      return (
+        url.pathname === '/api/ogc/collections/monitoring-sites/tags/keys' &&
+        url.searchParams.get('workspaceId') === fixtures.workspaces.public.id
+      )
+    })
     await page.getByRole('button', { name: 'Edit tag E2E-Live' }).click()
-    const editTagForm = page.getByTestId('site-tag-form')
+    await suggestionsResponse
+    const originalTag = page.getByTestId('site-tag-E2E-Live')
+    const editTagForm = originalTag.getByTestId('site-tag-form')
+    const keyField = editTagForm.getByRole('combobox', { name: 'Key' })
+    await keyField.click()
+    await keyField.press('ArrowDown')
+    const workspaceKey = page.getByRole('option', {
+      name: 'E2E-Workspace',
+      exact: true,
+    })
+    await expect(workspaceKey).toBeVisible()
+    await workspaceKey.click()
     await editTagForm.getByRole('combobox', { name: 'Value' }).fill('Edited')
     await editTagForm.getByRole('button', { name: 'Save tag' }).click()
-    await expect(page.getByTestId('site-tag-E2E-Live')).toContainText('Edited')
+    const renamedTag = page.getByTestId('site-tag-E2E-Workspace')
+    await expect(renamedTag).toContainText('Edited')
+    await expect(originalTag).toHaveCount(0)
     await page.getByTestId('done-site-tags-button').click()
 
-    // Saving the site form afterwards must not bring back old tag values.
+    // Saving the site form afterwards must preserve the renamed tag.
     await page.getByTestId('edit-site-button').click()
     await page.getByRole('button', { name: 'Save' }).click()
-    await expect(page.getByTestId('site-tag-E2E-Live')).toContainText('Edited')
+    await expect(renamedTag).toContainText('Edited')
+    await expect(originalTag).toHaveCount(0)
 
     await page.getByTestId('site-access-control-button').click()
     await page.getByTestId('site-privacy-checkbox').click()
@@ -1625,6 +1649,53 @@ test.describe('sites and workspaces', () => {
     await details.getByRole('button', { name: 'Update tag' }).click()
     await expect(tag).toContainText('0.8 m')
 
+    await details.getByRole('button', { name: 'Add tag' }).click()
+    await details.getByRole('combobox', { name: 'Key' }).fill('e2e_basin')
+    await details.getByRole('combobox', { name: 'Value' }).fill('Upstream')
+    await details.getByRole('button', { name: 'Save tag' }).click()
+    const basinTag = details.getByTestId('datastream-tag-e2e_basin')
+    await expect(basinTag).toContainText('Upstream')
+
+    const editDepth = tag.getByRole('button', { name: 'Edit tag e2e_depth' })
+    await editDepth.click()
+    const editForm = tag.getByTestId('datastream-tag-form')
+    await expect(editForm).toBeVisible()
+    await expect(editDepth).toHaveCount(0)
+    await expect(tag.locator('dd')).toHaveCount(0)
+    await expect(editForm.getByRole('combobox', { name: 'Value' })).toHaveValue(
+      '0.8 m'
+    )
+    const keyField = editForm.getByRole('combobox', { name: 'Key' })
+    const updateTag = editForm.getByRole('button', { name: 'Update tag' })
+    await keyField.fill('e2e_basin')
+    await updateTag.click()
+    await expect(keyField).toHaveAccessibleDescription(
+      'This datastream already has that key.'
+    )
+    await expect(basinTag).toContainText('Upstream')
+
+    await editForm.getByRole('button', { name: 'Cancel' }).click()
+    await expect(editForm).toHaveCount(0)
+    await expect(tag).toContainText('0.8 m')
+    await editDepth.click()
+
+    await keyField.fill('e2e_water_depth')
+    await editForm.getByRole('combobox', { name: 'Value' }).fill('0.9 m')
+    const renameRequest = page.waitForRequest(
+      (request) =>
+        request.method() === 'PATCH' &&
+        new URL(request.url()).pathname ===
+          `/api/ogc/collections/datastreams/items/${id}`
+    )
+    await updateTag.click()
+    expect((await renameRequest).postDataJSON()).toEqual({
+      tags: { e2e_depth: null, e2e_water_depth: '0.9 m' },
+    })
+    const renamedTag = details.getByTestId('datastream-tag-e2e_water_depth')
+    await expect(renamedTag).toContainText('0.9 m')
+    await expect(tag).toHaveCount(0)
+    await expect(basinTag).toContainText('Upstream')
+
     const resourcesTab = details.getByRole('tab', { name: 'Linked resources' })
     await resourcesTab.click()
     const addResource = details.getByRole('button', { name: 'Add resource' })
@@ -1687,9 +1758,11 @@ test.describe('sites and workspaces', () => {
     await expect(resourcesTab).toContainText('0')
 
     await tagsTab.click()
-    await details.getByRole('button', { name: 'Delete tag e2e_depth' }).click()
+    await details
+      .getByRole('button', { name: 'Delete tag e2e_water_depth' })
+      .click()
     await dialog.getByRole('button', { name: 'Delete', exact: true }).click()
-    await expect(tag).toHaveCount(0)
+    await expect(renamedTag).toHaveCount(0)
 
     // Edit and delete have their own buttons, so the menu leaves them out.
     await details.getByTestId(`datastream-actions-${id}`).click()

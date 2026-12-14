@@ -1,19 +1,24 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import vuetify from '@hydroserver/design-system/vue/vuetify'
+import { VCombobox } from 'vuetify/components'
 import SiteTagList from '../SiteTagList.vue'
 
-const { setTagMock, deleteTagMock, getTagKeysMock } = vi.hoisted(() => ({
-  setTagMock: vi.fn(),
-  deleteTagMock: vi.fn(),
-  getTagKeysMock: vi.fn(),
-}))
+const { setTagMock, updateMock, deleteTagMock, getTagKeysMock } = vi.hoisted(
+  () => ({
+    setTagMock: vi.fn(),
+    updateMock: vi.fn(),
+    deleteTagMock: vi.fn(),
+    getTagKeysMock: vi.fn(),
+  })
+)
 
 vi.mock('@hydroserver/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@hydroserver/client')>()),
   default: {
     monitoringSites: {
       setTag: setTagMock,
+      update: updateMock,
       deleteTag: deleteTagMock,
       getTagKeys: getTagKeysMock,
     },
@@ -123,6 +128,7 @@ describe('SiteTagList editing', () => {
       }
     )
     setTagMock.mockReset()
+    updateMock.mockReset()
     deleteTagMock.mockReset()
     getTagKeysMock.mockReset()
     getTagKeysMock.mockResolvedValue({ ok: true, data: {} })
@@ -178,7 +184,7 @@ describe('SiteTagList editing', () => {
     await wrapper.get('[aria-label="Edit tag watershed"]').trigger('click')
     const form = wrapper.get('[data-testid="site-tag-form"]')
     const inputs = form.findAll('input')
-    expect((inputs[0].element as HTMLInputElement).readOnly).toBe(true)
+    expect((inputs[0].element as HTMLInputElement).value).toBe('watershed')
     await inputs[1].setValue('Bear River')
     await form.trigger('submit')
     await flushPromises()
@@ -186,6 +192,48 @@ describe('SiteTagList editing', () => {
     expect(setTagMock).toHaveBeenCalledWith('site-1', 'watershed', 'Bear River')
     expect(wrapper.emitted('updated')).toEqual([[updated]])
     expect(wrapper.find('[data-testid="site-tag-form"]').exists()).toBe(false)
+  })
+
+  it('offers sorted workspace keys and values and saves an edited key', async () => {
+    getTagKeysMock.mockResolvedValue({
+      ok: true,
+      data: {
+        watershed: ['West', 'central', 'East'],
+        network: ['LRO'],
+        Basin: ['upper', 'Lower'],
+      },
+    })
+    const updated = { id: 'site-1', tags: { network: 'LRO', Basin: 'Lower' } }
+    updateMock.mockResolvedValue({ ok: true, data: updated })
+    const wrapper = mountEditable()
+
+    await wrapper.get('[data-testid="edit-site-tags-button"]').trigger('click')
+    await wrapper.get('[aria-label="Edit tag watershed"]').trigger('click')
+    await flushPromises()
+
+    const form = wrapper.get('[data-testid="site-tag-form"]')
+    const [keyField, valueField] = form.findAllComponents(VCombobox)
+    expect(getTagKeysMock).toHaveBeenCalledWith({ workspaceId: 'ws-1' })
+    expect(keyField.props('items')).toEqual(['Basin', 'network', 'watershed'])
+    expect(valueField.props('items')).toEqual(['central', 'East', 'West'])
+
+    await keyField.get('input').setValue('network')
+    await form.trigger('submit')
+    await flushPromises()
+    expect(updateMock).not.toHaveBeenCalled()
+    expect(form.text()).toContain('This site already has that key.')
+
+    await keyField.get('input').setValue('Basin')
+    expect(valueField.props('items')).toEqual(['Lower', 'upper'])
+    await valueField.get('input').setValue('Lower')
+    await form.trigger('submit')
+    await flushPromises()
+
+    expect(updateMock).toHaveBeenCalledWith(
+      { id: 'site-1', tags: { Basin: 'Lower' } },
+      { id: 'site-1', tags: { watershed: 'Logan River' } }
+    )
+    expect(wrapper.emitted('updated')).toEqual([[updated]])
   })
 
   it('will not add a key the site already has', async () => {
