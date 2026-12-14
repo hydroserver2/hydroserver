@@ -1205,6 +1205,36 @@ def test_insert_observations_returns_400_without_datastream_id(client):
     assert response.status_code == 400
 
 
+@pytest.mark.parametrize("values", [[], [2.0, 3.0]], ids=["short", "wide"])
+def test_insert_observations_returns_400_for_a_row_of_the_wrong_width(client, values):
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    datastream = _make_datastream(workspace)
+    now = timezone.now()
+    bad_row = [_iso(now + timedelta(hours=2)), *values]
+    client.force_login(owner)
+
+    response = client.post(
+        f"{_BULK_CREATE_URL}?mode=insert",
+        data=_with_datastream(
+            datastream.id,
+            {
+                "fields": ["phenomenonTime", "result"],
+                "data": [
+                    [_iso(now), 1.0],
+                    [_iso(now + timedelta(hours=1)), 1.5],
+                    bad_row,
+                ],
+            },
+        ),
+        content_type="application/json",
+    )
+
+    assert response.status_code == 400
+    assert "Row 3" in response.json()["message"]
+    assert not Observation.objects.filter(datastream=datastream).exists()
+
+
 # --- delete_observations (bulk-delete) --------------------------------------------------
 
 
