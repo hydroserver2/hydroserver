@@ -10,7 +10,7 @@ import type {
 import { storeToRefs } from 'pinia'
 import { isEqual } from 'lodash-es'
 import { findFirstGreaterOrEqual } from '@uwrl/qc-utils'
-import { traceXAsNumbers, DENSITY_HIDE_MARKERS } from './internal'
+import { traceXAsNumbers } from './internal'
 import { plotCoord, plotCoordToDate } from './plotTime'
 import { toWall } from '@/utils/timeZone'
 import type { AppPlotlyTrace } from './options'
@@ -129,7 +129,6 @@ export const handleRelayout = async (
     isUpdating,
     areTooltipsEnabled,
     visiblePoints,
-    tooltipsMode,
   } = storeToRefs(usePlotlyStore())
 
   handleSelected(eventData, { fromRelayout: true })
@@ -217,11 +216,10 @@ export const handleRelayout = async (
         lastVisibleRange = [xStart, xEnd]
       }
 
-      // Density-responsive marker rendering. When the data-points
-      // toggle is on every trace keeps its markers so hover
-      // hit-testing lands on any series. When the toggle is off
-      // markers fade past the density threshold so the lines stay
-      // readable. `areTooltipsEnabled` already encodes the mode
+      // Marker rendering follows the data-points toggle. When it is on
+      // every trace keeps its markers so hover hit-testing lands on any
+      // series. When it is off (manually, or in auto mode past the
+      // visible-points threshold) line-backed traces drop their markers. `areTooltipsEnabled` already encodes the mode
       // policy (manual override vs. threshold-driven auto), so the
       // threshold isn't checked again here; doing so would make a
       // user's manual "on" silently flip off past the cap.
@@ -239,13 +237,12 @@ export const handleRelayout = async (
       for (const t of traces) {
         if (t._isGapOverlay && t._partOf) lineBackedIds.add(t._partOf)
       }
-      const perTraceOpacity = perTraceVisible.map((n, i) => {
+      const perTraceOpacity = perTraceVisible.map((_, i) => {
         if (tooltipsWillRun) return 1
         const trace = traces[i] as AppPlotlyTrace | undefined
         const id = trace?.id ?? trace?._partOf
         if (id && !trace?._isGapOverlay && !lineBackedIds.has(id)) return 1
-        if (tooltipsMode.value === 'manual') return 0
-        return n > DENSITY_HIDE_MARKERS ? 0 : 1
+        return 0
       })
 
       const currentOpacities = (gd.data ?? []).map((t) => {

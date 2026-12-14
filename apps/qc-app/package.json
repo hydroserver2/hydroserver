@@ -17,7 +17,8 @@
     "e2e:live": "cross-env E2E_LIVE=1 playwright test qc-golden-path --headed",
     "coverage": "vitest run --coverage --environment jsdom",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "build:viewer": "vite build -c vite.viewer.config.ts"
   },
   "dependencies": {
     "@hydroserver/client": "file:../../packages/hydroserver-ts",

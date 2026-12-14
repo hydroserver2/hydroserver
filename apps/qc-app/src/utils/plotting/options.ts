@@ -101,6 +101,13 @@ export const COLORS = [
   '#9edae5', // light cyan
 ]
 
+let emphasizePrimary = false
+
+/** Draw the primary series in its label color when nothing is being edited (the embedded viewer). */
+export function setEmphasizePrimary(on: boolean): void {
+  emphasizePrimary = on
+}
+
 // Darkened companion palette used for tick labels and axis titles.
 export const LABEL_COLORS = [
   '#3f3f3f', // QC: dark grey (unchanged)
@@ -561,6 +568,7 @@ export const createPlotlyOption = (
     // Without an edit target the first series owns the primary axis.
     const isPrimary = isQc || isSource || (!editId && !primaryAssigned)
     if (isPrimary) primaryAssigned = true
+    const traceColor = emphasizePrimary && !editId && isPrimary ? labelColorFor(color) : color
     const axisSuffix: string | number = isPrimary ? '' : nonQcAxisCount + 2
     const axisKey = `yaxis${axisSuffix}`
     const axisRef = `y${axisSuffix}`
@@ -608,7 +616,7 @@ export const createPlotlyOption = (
       hoverinfo: 'skip', // Fixes performance issues, but disables tooltips
       name: s.name,
       showLegend: false,
-      marker: { color, opacity: markerOpacity },
+      marker: { color: traceColor, opacity: markerOpacity },
     }
 
     if (isQc) {
@@ -717,7 +725,7 @@ export const createPlotlyOption = (
         ? COLORS[0]
         : isSource
           ? SOURCE_CONTEXT_COLOR
-          : color
+          : traceColor
       // The source also joins the edit target at the window edges, so the
       // line runs on into it. Always present so the trace count holds.
       const edit = seriesArray.find((e) => e.id === editId)?.data
