@@ -59,7 +59,7 @@ import PlottedDatastreams from '@/components/VisualizeData/PlottedDatastreams.vu
 import { useDataVisStore } from '@/store/dataVisualization'
 import { usePlotlyStore } from '@/store/plotly'
 import { useUIStore } from '@/store/userInterface'
-import { setObservationFetcher } from '@/utils/observations'
+import { setObservationFetcher } from '@/utils/observationFetcher'
 import { plotCap } from '@/utils/plotCap'
 import { fromPlot } from '@/utils/plotting/plotTime'
 import { formatDateTime } from '@/utils/time'

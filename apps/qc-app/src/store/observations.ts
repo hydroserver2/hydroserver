@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { getObservationFetcher } from '@/utils/observations'
+import { fetchObservationsSync } from '@/utils/observations'
+import { getObservationFetcher } from '@/utils/observationFetcher'
 import { ObservationRecord } from "@uwrl/qc-utils"
 import { Datastream } from '@hydroserver/client'
 import {
@@ -146,7 +147,7 @@ export const useObservationStore = defineStore(
       const generation = generations.get(id)
       const chunks = await Promise.all(
         missing.map(([start, end]) =>
-          getObservationFetcher()(datastream, new Date(start), new Date(end))
+          (getObservationFetcher() ?? fetchObservationsSync)(datastream, new Date(start), new Date(end))
         )
       )
       if (generations.get(id) !== generation) {

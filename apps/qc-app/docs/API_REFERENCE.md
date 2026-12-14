@@ -680,6 +680,7 @@ defaults are reseeded from the datastream on each mount.
 | `isDrawerOpen`                    | state  | `boolean`                                         | Drawer open/collapsed. |
 | `currentView`                     | state  | `'Edit' \| 'Select'`                              | Current main view (drives the nav rail's active state). |
 | `isPlotPreview`                   | computed | `boolean`                                       | True only in the Select view with nothing being edited; an open edit target keeps the full plot chrome in both views. |
+| `overviewInPreview`               | ref      | `boolean`                                       | Shows the overview strip outside the editor; set by the embedded time series viewer. Default `false`. |
 | `selectedOperation`               | state  | `string \| null`                                  | Open operation panel id; `null` when nothing is open. |
 | `cardHeight` / `tableHeight`      | state  | `number`                                          | Select-view top/bottom split. |
 | `operators`                       | state  | `string[]`                                        | `Object.keys(Operator)`: Change-values operator choices. |
