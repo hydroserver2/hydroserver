@@ -2,6 +2,17 @@
  *  datastream being edited. */
 export const PLOT_CAP = 4
 
+let capOverride: number | null = null
+
+/** Override the cap for hosts with no edit target; `null` restores `PLOT_CAP`. */
+export function setPlotCapOverride(n: number | null): void {
+  capOverride = n
+}
+
+export function plotCap(): number {
+  return capOverride ?? PLOT_CAP
+}
+
 /** History snapshots shown at once. Each is a full copy of the session's
  *  data, so a few on a large datastream can exhaust the tab's memory. */
 export const SNAPSHOT_CAP = 2
@@ -13,5 +24,5 @@ export function plotCapMessage(leftOff: string[]): string {
       ? leftOff.join('')
       : `${leftOff.slice(0, -1).join(', ')} and ${leftOff[leftOff.length - 1]}`
   const verb = leftOff.length === 1 ? 'was' : 'were'
-  return `Up to ${PLOT_CAP} datastreams can be plotted at once, so ${names} ${verb} left off.`
+  return `Up to ${plotCap()} datastreams can be plotted at once, so ${names} ${verb} left off.`
 }

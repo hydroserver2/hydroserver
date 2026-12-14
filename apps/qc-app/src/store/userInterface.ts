@@ -82,6 +82,9 @@ export const useUIStore = defineStore('userInterface', () => {
    *  `storeToRefs` would hand back an empty object there. Nothing is being
    *  edited that early anyway.
    */
+  /** Show the overview strip outside the editor (the embedded viewer). */
+  const overviewInPreview = ref(false)
+
   const isPlotPreview = computed(
     () =>
       currentView.value === DrawerType.Select &&
@@ -204,6 +207,7 @@ export const useUIStore = defineStore('userInterface', () => {
     isDrawerOpen,
     currentView,
     isPlotPreview,
+    overviewInPreview,
     selectedOperation,
     cardHeight,
     tableHeight,

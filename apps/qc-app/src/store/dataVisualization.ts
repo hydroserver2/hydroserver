@@ -14,7 +14,7 @@ import {
   type TimeWindow,
 } from '@/utils/timeRangePresets'
 import { isSnapshotId } from '@/utils/snapshotId'
-import { PLOT_CAP, SNAPSHOT_CAP, plotCapMessage } from '@/utils/plotCap'
+import { SNAPSHOT_CAP, plotCap, plotCapMessage } from '@/utils/plotCap'
 import { contextTargetId, makeContextId } from '@/utils/contextSeriesId'
 import { useWorkingCopiesStore } from '@/store/workingCopies'
 import { useQcSessionStore } from '@/store/qcSession'
@@ -310,7 +310,7 @@ export const useDataVisStore = defineStore('dataVisualization', () => {
     let count = 0
     for (const d of items) {
       if (isSnapshotId(d.id)) kept.push(d)
-      else if (count < PLOT_CAP) {
+      else if (count < plotCap()) {
         kept.push(d)
         count++
       } else leftOff.push(d.name)

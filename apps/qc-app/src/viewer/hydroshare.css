@@ -1,0 +1,31 @@
+.ts-viewer,
+.v-overlay-container {
+  font-family: Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.428571;
+  color: #333;
+}
+.ts-viewer [class*='text-'],
+.v-overlay-container [class*='text-'] {
+  font-family: inherit;
+  letter-spacing: normal;
+}
+.ts-viewer .v-btn,
+.v-overlay-container .v-btn {
+  letter-spacing: normal;
+  font-weight: 500;
+}
+.ts-viewer label,
+.v-overlay-container label {
+  font-weight: normal;
+  margin-bottom: 0;
+}
+.ts-viewer table,
+.v-overlay-container table {
+  border-collapse: separate;
+}
+.ts-viewer input,
+.v-overlay-container input {
+  box-shadow: none;
+  line-height: normal;
+}

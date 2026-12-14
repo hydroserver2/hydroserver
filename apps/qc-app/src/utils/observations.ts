@@ -2,6 +2,12 @@ import { useHydroServer } from '@/store/hydroserver'
 import { Datastream, ObservationProfile } from '@hydroserver/client'
 import { storeToRefs } from 'pinia'
 
+export type ObservationFetcher = (
+  datastream: Datastream,
+  startTime?: Date,
+  endTime?: Date
+) => Promise<{ datetimes: ArrayLike<number>; dataValues: ArrayLike<number> }>
+
 export const fetchObservationsSync = async (
   datastream: Datastream,
   startTime?: Date,
@@ -36,4 +42,15 @@ export const fetchObservationsSync = async (
     datetimes: cols.phenomenonTime.map((d) => new Date(d).getTime()),
     dataValues: cols.result,
   }
+}
+
+let activeFetcher: ObservationFetcher = fetchObservationsSync
+
+/** Swap the observation source (e.g. an embedded viewer); `null` restores the HydroServer client. */
+export function setObservationFetcher(fn: ObservationFetcher | null): void {
+  activeFetcher = fn ?? fetchObservationsSync
+}
+
+export function getObservationFetcher(): ObservationFetcher {
+  return activeFetcher
 }

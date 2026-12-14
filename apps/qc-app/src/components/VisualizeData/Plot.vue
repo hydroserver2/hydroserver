@@ -456,9 +456,11 @@ const { trackPlotWork } = useDataVisStore()
 const { viewedSession, inProgressSession } = storeToRefs(useQcSessionStore())
 // The Select view previews the plot only when nothing is being edited; an
 // open session keeps the full chrome in both views.
-const { isPlotPreview, currentView } = storeToRefs(useUIStore())
+const { isPlotPreview, currentView, overviewInPreview } = storeToRefs(useUIStore())
 // The overview strip belongs to the editor alone.
-const showOverview = computed(() => currentView.value === DrawerType.Edit)
+const showOverview = computed(
+  () => currentView.value === DrawerType.Edit || (isPlotPreview.value && overviewInPreview.value)
+)
 
 const selectedCount = computed(() => selectedData.value?.length ?? 0)
 

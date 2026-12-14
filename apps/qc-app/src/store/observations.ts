@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { fetchObservationsSync } from '@/utils/observations'
+import { getObservationFetcher } from '@/utils/observations'
 import { ObservationRecord } from "@uwrl/qc-utils"
 import { Datastream } from '@hydroserver/client'
 import {
@@ -14,7 +14,9 @@ export type ObservationData = {
   dataValues: Float64Array<ArrayBuffer>
 }
 
-type FetchedChunk = { datetimes: number[]; dataValues: number[] }
+type FetchedChunk = { datetimes: ArrayLike<number>; dataValues: ArrayLike<number> }
+
+const asArray = (a: ArrayLike<number>): number[] => (Array.isArray(a) ? a : Array.from(a))
 
 /**
  * The cache with the fetched `chunks` merged in, in time order. Chunks come
@@ -25,8 +27,8 @@ function mergeObservations(
   cached: ObservationData,
   chunks: FetchedChunk[]
 ): ObservationData {
-  const addedX = chunks.flatMap((c) => c.datetimes)
-  const addedY = chunks.flatMap((c) => c.dataValues)
+  const addedX = chunks.flatMap((c) => asArray(c.datetimes))
+  const addedY = chunks.flatMap((c) => asArray(c.dataValues))
   const oldX = cached.datetimes
   const oldY = cached.dataValues
   const x = new Float64Array(oldX.length + addedX.length)
@@ -144,7 +146,7 @@ export const useObservationStore = defineStore(
       const generation = generations.get(id)
       const chunks = await Promise.all(
         missing.map(([start, end]) =>
-          fetchObservationsSync(datastream, new Date(start), new Date(end))
+          getObservationFetcher()(datastream, new Date(start), new Date(end))
         )
       )
       if (generations.get(id) !== generation) {
