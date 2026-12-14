@@ -25,6 +25,7 @@
         v-model="name"
         label="Rating curve name"
         class="required-label"
+        hide-details="auto"
         :rules="rules.requiredAndMaxLength255"
       />
       <v-select
@@ -32,6 +33,7 @@
         :items="fittingMethodOptions"
         label="Fitting method"
         class="required-label"
+        hide-details="auto"
         :rules="rules.required"
       />
       <v-textarea
@@ -80,7 +82,7 @@ const fittingMethodOptions = [
 .rating-curve-fields__metadata {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--hs-space-12);
+  gap: var(--hs-space-16) var(--hs-space-12);
 }
 
 .rating-curve-fields__description {
