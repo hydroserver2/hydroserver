@@ -79,12 +79,12 @@ class QualityControlSessionQueryParameters(QualityControlSessionFilterFields, Co
     )
     range_start: Optional[ISODatetime] = Query(
         None,
-        description="Sessions whose time range ends after this RFC 3339 date-time. Use with `rangeEnd` to "
+        description="Sessions whose time range ends at or after this RFC 3339 date-time. Use with `rangeEnd` to "
         "find the sessions that overlap a time range.",
     )
     range_end: Optional[ISODatetime] = Query(
         None,
-        description="Sessions whose time range starts before this RFC 3339 date-time. Use with `rangeStart` "
+        description="Sessions whose time range starts at or before this RFC 3339 date-time. Use with `rangeStart` "
         "to find the sessions that overlap a time range.",
     )
     ancestor_of: Optional[uuid.UUID] = Query(
