@@ -68,20 +68,14 @@
           :maxlength="2000"
           :rules="urlRules"
         />
-        <v-file-input
+        <HsFilePicker
           v-else-if="fileUploadEnabled"
           v-model="file"
           :label="resource ? 'Replace file (optional)' : 'File'"
-          :class="{ 'required-label': !resource }"
-          :aria-required="!resource"
-          :accept="type === 'Photo' ? 'image/*' : undefined"
-          :hint="currentFileHint"
-          :persistent-hint="!!currentFileHint"
-          :rules="fileRules"
-          prepend-icon=""
-          :prepend-inner-icon="mdiPaperclip"
-          variant="outlined"
-          show-size
+          :required="!resource"
+          :accept="type === 'Photo' ? PHOTO_MIME_TYPES.join(',') : undefined"
+          :file-types="type === 'Photo' ? PHOTO_FILE_TYPES : 'All file types'"
+          :current-file-hint="currentFileHint"
         />
         <v-list-item
           v-else
@@ -128,7 +122,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { LinkedResource } from '@hydroserver/client'
-import { mdiPaperclip } from '@mdi/js'
+import { HsFilePicker } from '@hydroserver/design-system/vue'
+import { PHOTO_FILE_TYPES, PHOTO_MIME_TYPES } from '@/utils/linkedResources'
 import type { SubmitEventPromise } from 'vuetify'
 import { rules } from '@/utils/rules'
 
@@ -207,14 +202,10 @@ const urlRules = [
     return 'Enter a valid URL starting with http:// or https://.'
   },
 ]
-const fileRules = [
-  (value: File | null) => !!resource || !!value || 'Choose a file to upload.',
-]
-
 watch(
-  () => props.resourceTypes,
-  (types) => {
-    if (!resource && !type.value && types?.length === 1) type.value = types[0]
+  typeOptions,
+  ([firstType]) => {
+    if (!resource && !type.value && firstType) type.value = firstType
   },
   { immediate: true }
 )

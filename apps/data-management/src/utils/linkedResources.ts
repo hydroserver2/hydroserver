@@ -1,5 +1,17 @@
 import type { LinkedResource } from '@hydroserver/client'
 
+export const PHOTO_MIME_TYPES = ['image/jpeg', 'image/png']
+export const PHOTO_FILE_TYPES = 'JPEG (.jpg, .jpeg) and PNG (.png)'
+
+export function linkedResourceTooLargeMessage(
+  data: FormData,
+  currentType?: string
+) {
+  return (data.get('type') ?? currentType) === 'Photo'
+    ? 'The photo is too large.'
+    : 'The selected file is too large for this server.'
+}
+
 export interface LinkedResourceView {
   resource: LinkedResource
   url: URL | null

@@ -956,12 +956,15 @@ test.describe('sites and workspaces', () => {
       const dialog = page.getByRole('dialog')
       await addResource.click()
       await expect(dialog).toHaveAccessibleName('Add linked resource')
-      await dialog.getByRole('button', { name: 'Save' }).click()
-      await expect(dialog.getByText('Select a resource type.')).toBeVisible()
       await dialog.getByLabel('Name', { exact: true }).fill('Site notes')
+      const resourceType = dialog.getByRole('combobox', {
+        name: 'Resource type',
+      })
+      await expect(resourceType).toHaveValue('Photo')
       await dialog
-        .getByRole('combobox', { name: 'Resource type' })
-        .press('Enter')
+        .locator('.v-field')
+        .filter({ has: page.getByRole('combobox', { name: 'Resource type' }) })
+        .click()
       await chooseOverlayOption(page, typeName)
       await dialog.getByLabel('Description').fill('Field notes from the visit')
       await dialog.getByLabel('External URL').fill('example.com/site')
@@ -1036,7 +1039,51 @@ test.describe('sites and workspaces', () => {
         .getByRole('combobox', { name: 'Source', exact: true })
         .press('Enter')
       await chooseOverlayOption(page, 'Upload a file')
+      const browse = dialog.getByRole('button', { name: 'Browse files' })
+      await expect(browse).toHaveAccessibleDescription(
+        'Supported file types: JPEG (.jpg, .jpeg) and PNG (.png).'
+      )
+      await dialog.getByRole('button', { name: 'Save' }).click()
+      await expect(
+        dialog.getByText('Choose a file.', { exact: true })
+      ).toBeVisible()
+      await expect(browse).toBeFocused()
+
       await dialog.locator('input[type="file"]').setInputFiles({
+        name: 'site-photo.heic',
+        mimeType: 'image/heic',
+        buffer: Buffer.from('unsupported format'),
+      })
+      await expect(dialog.getByText('Choose a supported file type')).toBeVisible()
+
+      const uploadUrl = `**/collections/monitoring-sites/items/${fixtures.monitoringSites.mutablePublic.id}/linked-resources`
+      await page.route(uploadUrl, (route) =>
+        route.request().method() === 'POST'
+          ? route.fulfill({
+              status: 413,
+              contentType: 'text/html',
+              body: '<h1>413 Request Entity Too Large</h1>',
+            })
+          : route.fallback()
+      )
+      await dialog.locator('input[type="file"]').setInputFiles({
+        name: 'oversized-photo.png',
+        mimeType: 'image/png',
+        buffer: Buffer.alloc(2_000_000),
+      })
+      await expect(dialog.getByText('oversized-photo.png')).toBeVisible()
+      await dialog.getByRole('button', { name: 'Save' }).click()
+      await expect(dialog.getByText('The photo is too large.')).toBeVisible()
+      await expect(dialog.getByLabel('Name', { exact: true })).toHaveValue(
+        'Site photo'
+      )
+      await page.unroute(uploadUrl)
+
+      const [chooser] = await Promise.all([
+        page.waitForEvent('filechooser'),
+        browse.press('Enter'),
+      ])
+      await chooser.setFiles({
         name: 'site-photo.png',
         mimeType: 'image/png',
         buffer: sitePhotoPng,
@@ -2059,12 +2106,33 @@ test.describe('sites and workspaces', () => {
 
     await page.getByTestId('add-rating-curve-button').click()
     const createForm = page.getByTestId('rating-curve-create-form')
-    await createForm.getByTestId('rating-curve-create-file').setInputFiles({
-      name: 'stage-discharge.csv',
-      mimeType: 'text/csv',
-      buffer: Buffer.from('stage,discharge\n0.5,1.2\n1.0,3.4\n1.5,7.8\n'),
+    const dropArea = createForm.getByText('or drag and drop a file here')
+    const unsupportedFile = await page.evaluateHandle(() => {
+      const transfer = new DataTransfer()
+      transfer.items.add(new File(['1,2'], 'curve.txt', { type: 'text/plain' }))
+      return transfer
     })
-    await createForm.getByLabel('Rating curve name *').fill(name)
+    await dropArea.dispatchEvent('drop', { dataTransfer: unsupportedFile })
+    await expect(
+      createForm.getByText('Choose a supported file type (CSV (.csv)).')
+    ).toBeVisible()
+
+    const csvFile = await page.evaluateHandle(() => {
+      const transfer = new DataTransfer()
+      transfer.items.add(
+        new File(
+          ['stage,discharge\n0.5,1.2\n1.0,3.4\n1.5,7.8\n'],
+          'stage-discharge.csv',
+          { type: 'text/csv' }
+        )
+      )
+      return transfer
+    })
+    await dropArea.dispatchEvent('drop', { dataTransfer: csvFile })
+    await expect(
+      createForm.getByRole('status').filter({ hasText: 'stage-discharge.csv' })
+    ).toBeVisible()
+    await createForm.getByLabel('Rating curve name').fill(name)
     await createForm.getByTestId('rating-curve-create-save').click()
 
     const entry = page.locator('[data-testid^="rating-curve-"]').filter({
@@ -2078,7 +2146,7 @@ test.describe('sites and workspaces', () => {
     const entryTestId = await entry.getAttribute('data-testid')
     const pinnedEntry = page.getByTestId(entryTestId!)
     await pinnedEntry.locator('[data-testid^="edit-rating-curve-"]').click()
-    await pinnedEntry.getByLabel('Rating curve name *').fill(renamed)
+    await pinnedEntry.getByLabel('Rating curve name').fill(renamed)
     await pinnedEntry.getByRole('button', { name: 'Save' }).click()
     const renamedEntry = page
       .locator('[data-testid^="rating-curve-"]')

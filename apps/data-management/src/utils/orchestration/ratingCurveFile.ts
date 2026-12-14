@@ -1,3 +1,8 @@
+export const RATING_CURVE_FILE_OPTIONS = {
+  accept: '.csv,text/csv',
+  fileTypes: 'CSV (.csv)',
+}
+
 type RatingCurveCsvRow = {
   inputValue: number
   outputValue: number

@@ -1,5 +1,6 @@
 export { default as HsDetailPanel } from './HsDetailPanel.vue'
 export { default as HsEmptyState } from './HsEmptyState.vue'
+export { default as HsFilePicker } from './HsFilePicker.vue'
 export { default as HsFullScreenLoader } from './HsFullScreenLoader.vue'
 export { default as HsMasterDetailLayout } from './HsMasterDetailLayout.vue'
 export { default as HsNavRail } from './HsNavRail.vue'

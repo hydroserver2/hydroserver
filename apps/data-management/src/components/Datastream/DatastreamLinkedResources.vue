@@ -136,6 +136,7 @@ import SiteLinkedResourceForm from '@/components/Site/SiteLinkedResourceForm.vue
 import { settings } from '@/config/settings'
 import { downloadBlob } from '@/utils/download'
 import {
+  linkedResourceTooLargeMessage,
   linkedResourceView,
   urlFilename,
   webUrl,
@@ -243,7 +244,7 @@ async function save(data: FormData) {
         response.status === 409
           ? 'A linked resource with this name already exists on the datastream.'
           : response.status === 413
-            ? 'The selected file is too large for this server.'
+            ? linkedResourceTooLargeMessage(data, resource?.type)
             : response.message || 'Unable to save linked resource.'
       return
     }
