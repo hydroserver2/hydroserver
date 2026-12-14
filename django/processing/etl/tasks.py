@@ -175,7 +175,26 @@ def run_etl_task(self, task_id: str, run_id: str | None = None):
                 "runtimeVariables": runtime_variables,
             }
             raise context.exception
-        elif context.results.values_loaded_total == 0:
+
+        failed_targets = {
+            target_id: target_result
+            for target_id, target_result in context.results.target_results.items()
+            if target_result.status == "failed"
+        }
+        if failed_targets:
+            error = ETLError(
+                f"Failed to load {len(failed_targets)} datastream(s): "
+                + "; ".join(f"{target_id}: {result.error}" for target_id, result in failed_targets.items())
+                + f". Loaded {context.results.values_loaded_total} observation(s) "
+                f"into {context.results.success_count} other datastream(s)."
+            )
+            error.result = {
+                "stage": str(context.stage),
+                "runtimeVariables": runtime_variables,
+            }
+            raise error
+
+        if context.results.values_loaded_total == 0:
             message = "Already up-to-date. No new observations were loaded."
         else:
             message = (
