@@ -907,7 +907,8 @@ def test_insert_observations_insert_mode_succeeds(client):
     assert Observation.objects.filter(datastream=datastream).count() == 2
 
 
-def test_insert_observations_append_mode_succeeds(client):
+@pytest.mark.parametrize("empty", [False, True], ids=["one_row", "empty"])
+def test_insert_observations_append_mode_succeeds(client, empty):
     owner = UserFactory()
     workspace = WorkspaceFactory(owner=owner)
     datastream = _make_datastream(workspace)
@@ -916,21 +917,20 @@ def test_insert_observations_append_mode_succeeds(client):
     datastream.phenomenon_end_time = end_time
     datastream.save(update_fields=["phenomenon_end_time"])
     new_time = end_time + timedelta(hours=1)
+    rows = [] if empty else [[_iso(new_time), 2.0]]
     client.force_login(owner)
 
     response = client.post(
         f"{_BULK_CREATE_URL}?mode=append",
         data=_with_datastream(
             datastream.id,
-            {"fields": ["phenomenonTime", "result"], "data": [[_iso(new_time), 2.0]]},
+            {"fields": ["phenomenonTime", "result"], "data": rows},
         ),
         content_type="application/json",
     )
 
     assert response.status_code == 201
-    assert Observation.objects.filter(
-        datastream=datastream, phenomenon_time=new_time
-    ).exists()
+    assert Observation.objects.filter(datastream=datastream).count() == (1 if empty else 2)
 
 
 def test_insert_observations_append_mode_returns_400_before_end_time(client):
@@ -977,7 +977,8 @@ def test_insert_observations_append_mode_returns_409_at_end_time_for_time_series
     assert response.status_code == 409
 
 
-def test_insert_observations_backfill_mode_succeeds(client):
+@pytest.mark.parametrize("empty", [False, True], ids=["one_row", "empty"])
+def test_insert_observations_backfill_mode_succeeds(client, empty):
     owner = UserFactory()
     workspace = WorkspaceFactory(owner=owner)
     datastream = _make_datastream(workspace)
@@ -986,24 +987,20 @@ def test_insert_observations_backfill_mode_succeeds(client):
     datastream.phenomenon_begin_time = begin_time
     datastream.save(update_fields=["phenomenon_begin_time"])
     earlier_time = begin_time - timedelta(hours=1)
+    rows = [] if empty else [[_iso(earlier_time), 2.0]]
     client.force_login(owner)
 
     response = client.post(
         f"{_BULK_CREATE_URL}?mode=backfill",
         data=_with_datastream(
             datastream.id,
-            {
-                "fields": ["phenomenonTime", "result"],
-                "data": [[_iso(earlier_time), 2.0]],
-            },
+            {"fields": ["phenomenonTime", "result"], "data": rows},
         ),
         content_type="application/json",
     )
 
     assert response.status_code == 201
-    assert Observation.objects.filter(
-        datastream=datastream, phenomenon_time=earlier_time
-    ).exists()
+    assert Observation.objects.filter(datastream=datastream).count() == (1 if empty else 2)
 
 
 def test_insert_observations_backfill_mode_returns_409_at_begin_time_for_time_series(client):

@@ -515,6 +515,9 @@ class ObservationAPIService(APIService):
         if not required_fields.issubset(set(data.fields)):
             raise BadRequestError("Missing required observation fields")
 
+        if not data.data and mode != "replace":
+            return
+
         field_map = {field: idx for idx, field in enumerate(data.fields)}
         idx_phenomenon = field_map["phenomenonTime"]
         idx_result = field_map["result"]
