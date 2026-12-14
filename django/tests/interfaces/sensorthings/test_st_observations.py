@@ -250,6 +250,22 @@ def test_post_observation_returns_400_without_numeric_z_on_profile(client, param
     assert not Observation.objects.exists()
 
 
+def test_post_observation_returns_400_for_infinite_result(client):
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    datastream = DatastreamFactory(monitoring_site=MonitoringSiteFactory(workspace=workspace))
+    client.force_login(owner)
+
+    response = client.post(
+        OBSERVATIONS_URL,
+        data=_observation_post_body(datastream.id, result=float("inf")),
+        content_type="application/json",
+    )
+
+    assert response.status_code == 400
+    assert not Observation.objects.exists()
+
+
 def test_get_observation_returns_parameters_z_on_profile(client):
     datastream = _profile_datastream(client)
     observation = ObservationFactory(datastream=datastream, z=Decimal("2.5"))

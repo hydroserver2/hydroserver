@@ -1,5 +1,4 @@
 import uuid
-import math
 import hashlib
 
 from typing import Optional, Literal, get_args
@@ -12,7 +11,9 @@ from django.db.utils import IntegrityError
 
 from core.iam.models import ServiceAccount
 from core.iam.permissions.anonymous import AnonymousPrincipal
-from core.sta.models import Datastream, Observation, ResultQualifier, normalize_z_values
+from core.sta.models import (
+    Datastream, Observation, ResultQualifier, normalize_z_values, normalize_result,
+)
 from interfaces.api.service import APIService
 from interfaces.api.services.sta.datastream import DatastreamAPIService, OBSERVATION_STATISTICS_FIELDS
 from interfaces.api.http.errors import BadRequestError, ConflictError, PermissionDeniedError, NotFoundError
@@ -437,6 +438,7 @@ class ObservationAPIService(APIService):
             z=normalize_z_values(datastream, [data.z])[0],
             **data.dict(include=set(ObservationFields.model_fields.keys()), exclude=["z", "result_qualifiers"]),
         )
+        observation.result = normalize_result(observation.result, datastream.no_data_value)
         observation.full_clean()
 
         try:
@@ -530,12 +532,7 @@ class ObservationAPIService(APIService):
                 datastream_id=datastream_id,
                 phenomenon_time=row[idx_phenomenon],
                 z=z,
-                result=(
-                    no_data_value
-                    if isinstance(row[idx_result], float)
-                    and math.isnan(row[idx_result])
-                    else row[idx_result]
-                ),
+                result=normalize_result(row[idx_result], no_data_value),
             )
             for row, z in zip(data.data, z_values)
         ]

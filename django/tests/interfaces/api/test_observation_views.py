@@ -547,6 +547,27 @@ def test_create_observation_succeeds_for_workspace_owner(client):
     assert "id" in response.json()
 
 
+@pytest.mark.parametrize(
+    "result, status_code, stored",
+    [(float("nan"), 201, [-1.0]), (float("inf"), 400, [])],
+    ids=["nan", "infinity"],
+)
+def test_create_observation_stores_nan_as_the_no_data_value_and_rejects_infinity(client, result, status_code, stored):
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    datastream = _make_datastream(workspace, no_data_value=-1.0)
+    client.force_login(owner)
+
+    response = client.post(
+        _observations_url(),
+        data=_with_datastream(datastream.id, {"phenomenonTime": _iso(timezone.now()), "result": result}),
+        content_type="application/json",
+    )
+
+    assert response.status_code == status_code
+    assert list(Observation.objects.filter(datastream=datastream).values_list("result", flat=True)) == stored
+
+
 def test_create_observation_returns_401_when_unauthenticated(client):
     workspace = WorkspaceFactory()
     datastream = _make_datastream(workspace)
@@ -905,6 +926,33 @@ def test_insert_observations_insert_mode_succeeds(client):
 
     assert response.status_code == 201
     assert Observation.objects.filter(datastream=datastream).count() == 2
+
+
+@pytest.mark.parametrize(
+    "body, status_code, stored",
+    [
+        ({"fields": ["phenomenonTime", "result"], "data": [["2026-01-01T00:00:00Z", float("nan")]]}, 201, [-1.0]),
+        ({"phenomenonTime": ["2026-01-01T00:00:00Z"], "result": [None]}, 201, [-1.0]),
+        ({"fields": ["phenomenonTime", "result"], "data": [["2026-01-01T00:00:00Z", "Infinity"]]}, 400, []),
+    ],
+    ids=["row-nan", "columnar-null", "row-infinity"],
+)
+def test_insert_observations_stores_missing_results_as_the_no_data_value_and_rejects_infinity(
+    client, body, status_code, stored
+):
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    datastream = _make_datastream(workspace, no_data_value=-1.0)
+    client.force_login(owner)
+
+    response = client.post(
+        f"{_BULK_CREATE_URL}?mode=insert",
+        data=_with_datastream(datastream.id, body),
+        content_type="application/json",
+    )
+
+    assert response.status_code == status_code
+    assert list(Observation.objects.filter(datastream=datastream).values_list("result", flat=True)) == stored
 
 
 def test_insert_observations_append_mode_succeeds(client):

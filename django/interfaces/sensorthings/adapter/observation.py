@@ -1,4 +1,3 @@
-import math
 from datetime import datetime, timezone
 from ninja.errors import HttpError
 from django.core.exceptions import ValidationError
@@ -7,7 +6,7 @@ from django.db.utils import IntegrityError, DatabaseError, DataError
 from psycopg.errors import UniqueViolation
 from sensorthings.types import Absent
 from core.iam.permissions.anonymous import AnonymousPrincipal
-from core.sta.models import Observation, Datastream, normalize_z_values
+from core.sta.models import Observation, Datastream, normalize_z_values, normalize_result
 from sensorthings.versions.v1_1.dto import EntityResultSetDTO, CollectionDTO, ObservationDTO
 from interfaces.api.services.sta.datastream import DatastreamAPIService, OBSERVATION_STATISTICS_FIELDS
 from .utils import SensorThingsUtils
@@ -145,6 +144,7 @@ class ObservationMixin(SensorThingsUtils):
                     datastream,
                     [dto.parameters.get("z") if isinstance(dto.parameters, dict) else None for dto in dtos],
                 )
+                results = [normalize_result(dto.result, datastream.no_data_value) for dto in dtos]
             except ValidationError as e:
                 raise HttpError(400, " ".join(e.messages))
 
@@ -154,11 +154,7 @@ class ObservationMixin(SensorThingsUtils):
                         datastream_id=datastream_id,
                         phenomenon_time=now if dto.phenomenon_time is Absent else dto.phenomenon_time,
                         z=z,
-                        result=(
-                            dto.result
-                            if not (isinstance(dto.result, float) and math.isnan(dto.result))
-                            else datastream.no_data_value
-                        ),
+                        result=result,
                         result_time=dto.result_time if dto.result_time not in (None, Absent) else None,
                         quality_code=(
                             dto.result_quality.get("quality_code")
@@ -166,7 +162,7 @@ class ObservationMixin(SensorThingsUtils):
                             else None
                         ),
                     )
-                    for dto, z in zip(dtos, z_values)
+                    for dto, z, result in zip(dtos, z_values, results)
                 ])
             except (IntegrityError, UniqueViolation):
                 raise HttpError(409, "Duplicate observation found on this datastream.")
