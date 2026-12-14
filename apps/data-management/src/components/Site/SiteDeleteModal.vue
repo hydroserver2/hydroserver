@@ -12,7 +12,11 @@
       data, you can backup to HydroShare or download a local copy before
       deletion. Alternatively, you can pass ownership of this site to someone
       else using the
-      <v-btn class="px-0" variant="text" @click="emit('switchToAccessControl')"
+      <v-btn
+        class="px-0"
+        variant="text"
+        :disabled="deleting"
+        @click="emit('switchToAccessControl')"
         >Access control</v-btn
       >
       dialog.
@@ -29,11 +33,18 @@
           @keydown.enter.prevent="onDeleteMonitoringSite"
         ></v-text-field>
       </v-form>
+      <v-alert v-if="deleteError" type="error" variant="tonal" class="mt-3">
+        {{ deleteError }}
+      </v-alert>
     </v-card-text>
     <v-card-actions>
       <v-spacer></v-spacer>
-      <v-btn-cancel @click="emit('close')">Cancel</v-btn-cancel>
-      <v-btn-destructive @click="onDeleteMonitoringSite">Delete</v-btn-destructive>
+      <v-btn-cancel :disabled="deleting" @click="emit('close')">
+        Cancel
+      </v-btn-cancel>
+      <v-btn-destructive :loading="deleting" @click="onDeleteMonitoringSite">
+        Delete
+      </v-btn-destructive>
     </v-card-actions>
   </v-card>
 </template>
@@ -50,11 +61,15 @@ const props = defineProps({
     type: Object as () => MonitoringSite,
     required: true,
   },
+  deleting: Boolean,
+  deleteError: String,
 })
 
 const deleteInput = ref('')
 
 const onDeleteMonitoringSite = () => {
+  if (props.deleting) return
+
   if (deleteInput.value.toLowerCase() !== props.monitoringSite.name.toLowerCase()) {
     Snackbar.warn('Site name does not match.')
     return

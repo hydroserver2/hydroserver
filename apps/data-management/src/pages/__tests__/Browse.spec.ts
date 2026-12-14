@@ -9,12 +9,16 @@ const {
   startAppInitializationMock,
   listAllItemsMock,
   listSiteSummariesMock,
+  getSiteMock,
+  deleteSiteMock,
   session,
 } = vi.hoisted(() => ({
   hasBootstrappedWorkspacesState: { value: false },
   startAppInitializationMock: vi.fn(),
   listAllItemsMock: vi.fn(),
   listSiteSummariesMock: vi.fn(),
+  getSiteMock: vi.fn(),
+  deleteSiteMock: vi.fn(),
   session: { isAuthenticated: true },
 }))
 
@@ -36,7 +40,11 @@ vi.mock('@hydroserver/client', () => ({
   default: {
     session,
     workspaces: { listAllItems: listAllItemsMock },
-    monitoringSites: { listSiteSummaries: listSiteSummariesMock },
+    monitoringSites: {
+      listSiteSummaries: listSiteSummariesMock,
+      getItem: getSiteMock,
+      delete: deleteSiteMock,
+    },
   },
 }))
 
@@ -64,7 +72,11 @@ vi.mock('@/components/Site/SiteForm.vue', () => ({
   default: { name: 'SiteForm', template: '<div />' },
 }))
 vi.mock('@/components/Site/SiteDeleteModal.vue', () => ({
-  default: { name: 'SiteDeleteModal', template: '<div />' },
+  default: {
+    name: 'SiteDeleteModal',
+    props: ['monitoringSite', 'deleting', 'deleteError'],
+    template: '<div />',
+  },
 }))
 vi.mock('@/components/Site/SiteAccessControl.vue', () => ({
   default: { name: 'SiteAccessControl', template: '<div />' },
@@ -88,6 +100,8 @@ describe('Browse page', () => {
     startAppInitializationMock.mockReset().mockResolvedValue(undefined)
     listAllItemsMock.mockReset().mockResolvedValue([])
     listSiteSummariesMock.mockReset().mockResolvedValue({ ok: true, data: [] })
+    getSiteMock.mockReset()
+    deleteSiteMock.mockReset()
   })
 
   it('uses the workspaces app startup loaded instead of fetching them again', async () => {
@@ -187,6 +201,43 @@ describe('Browse page', () => {
     expect(filters.props('editableWorkspaceIds')).toEqual([])
     expect(filters.props('deletableWorkspaceIds')).toEqual([])
     expect(filters.props('myWorkspaceIds')).toEqual(['ws-1'])
+    wrapper.unmount()
+  })
+
+  it('keeps the delete dialog open with the server error when deletion fails', async () => {
+    const error = 'This site cannot be deleted while an import is active.'
+    const summary = { id: 'site-1', name: 'Test Site', workspaceId: 'ws-1' }
+    useUserStore().user.isSuperuser = true
+    listAllItemsMock.mockResolvedValue([{ id: 'ws-1', name: 'Workspace' }])
+    listSiteSummariesMock.mockResolvedValue({ ok: true, data: [summary] })
+    getSiteMock.mockResolvedValue(summary)
+    deleteSiteMock
+      .mockResolvedValueOnce({ ok: false, status: 409, message: error })
+      .mockResolvedValueOnce({ ok: true, status: 204, data: null })
+
+    const wrapper = shallowMount(Browse, {
+      global: { renderStubDefaultSlot: true },
+    })
+    await flushPromises()
+    wrapper.findComponent({ name: 'BrowseFilterTool' }).vm.$emit('delete-site', summary)
+    await flushPromises()
+
+    const modal = wrapper.findComponent({ name: 'SiteDeleteModal' })
+    modal.vm.$emit('delete')
+    await flushPromises()
+
+    expect(deleteSiteMock).toHaveBeenCalledExactlyOnceWith(summary.id)
+    expect(modal.exists()).toBe(true)
+    expect(modal.props('deleteError')).toBe(error)
+    expect(modal.props('deleting')).toBe(false)
+    expect(listSiteSummariesMock).toHaveBeenCalledTimes(1)
+
+    modal.vm.$emit('delete')
+    await flushPromises()
+
+    expect(deleteSiteMock).toHaveBeenCalledTimes(2)
+    expect(wrapper.findComponent({ name: 'SiteDeleteModal' }).exists()).toBe(false)
+    expect(listSiteSummariesMock).toHaveBeenCalledTimes(2)
     wrapper.unmount()
   })
 
