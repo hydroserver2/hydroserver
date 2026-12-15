@@ -36,7 +36,7 @@ class ObservationCollection:
         elif response is not None:
             payload = response.json()
             payload_meta = payload.get("meta", {})
-            self.dataframe = pd.DataFrame(self._columns(payload.get("data") or []))
+            self.dataframe = pd.DataFrame(self._columns(payload.get("data") or [], datastream))
             if "phenomenon_time" in self.dataframe.columns:
                 self.dataframe["phenomenon_time"] = pd.to_datetime(
                     self.dataframe["phenomenon_time"], utc=True, format="ISO8601"
@@ -52,11 +52,13 @@ class ObservationCollection:
         )
         self.datastream = datastream
 
-    COLUMNS = ("phenomenon_time", "result", "result_qualifiers")
+    TIMESERIES_COLUMNS = ("phenomenon_time", "result", "result_qualifiers")
+    PROFILE_COLUMNS = ("phenomenon_time", "z", "result", "result_qualifiers")
 
     @classmethod
-    def _columns(cls, groups: list) -> dict[str, list]:
-        columns = {column: [] for column in cls.COLUMNS}
+    def _columns(cls, groups: list, datastream: "Datastream") -> dict[str, list]:
+        names = cls.PROFILE_COLUMNS if datastream.type == "profileCoverage" else cls.TIMESERIES_COLUMNS
+        columns = {column: [] for column in names}
         for group in groups:
             for key, values in group.get("columns", {}).items():
                 columns.setdefault(to_snake(key), []).extend(values)

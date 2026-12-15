@@ -21,7 +21,8 @@ if TYPE_CHECKING:
     )
 
 COLUMN_PROFILE = "https://hydroserver.org/profiles/observations/column"
-LOADABLE_OBSERVATION_PROPERTIES = ("phenomenonTime", "result", "resultQualifiers")
+LOADABLE_TIMESERIES_PROPERTIES = ("phenomenonTime", "result", "resultQualifiers")
+LOADABLE_PROFILE_PROPERTIES = ("phenomenonTime", "z", "result", "resultQualifiers")
 READ_ONLY_OBSERVATION_PROPERTIES = ("id", "workspaceId", "datastreamId")
 
 
@@ -246,6 +247,12 @@ class DatastreamService(HydroServerBaseService):
     ) -> ObservationCollection:
         """Retrieve observations of a datastream."""
 
+        datastream = self.get(uid=uid)
+        properties = (
+            LOADABLE_PROFILE_PROPERTIES
+            if datastream.type == "profileCoverage"
+            else LOADABLE_TIMESERIES_PROPERTIES
+        )
         params = {
             "datastreamId": str(uid),
             "offset": offset,
@@ -254,7 +261,7 @@ class DatastreamService(HydroServerBaseService):
             "datetime": build_datetime_interval(phenomenon_time_min, phenomenon_time_max),
             "resultQualifiers": result_qualifiers,
             "profile": COLUMN_PROFILE,
-            "properties": ",".join(LOADABLE_OBSERVATION_PROPERTIES),
+            "properties": ",".join(properties),
         }
         params = {
             k: ("null" if v is None else v)
@@ -264,7 +271,6 @@ class DatastreamService(HydroServerBaseService):
 
         path = f"/{self.client.base_route}/collections/observations/items"
         response = self.client.request("get", path, params=params)
-        datastream = self.get(uid=uid)
         collection = ObservationCollection(
             datastream=datastream,
             response=response,
