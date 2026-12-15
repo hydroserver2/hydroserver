@@ -2,6 +2,8 @@ import uuid
 from datetime import timedelta
 
 import pytest
+from django.core.files.storage import FileSystemStorage
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
@@ -1102,6 +1104,53 @@ def test_add_datastream_linked_resource_returns_409_for_duplicate_name(client):
     )
 
     assert response.status_code == 409
+
+
+def test_add_datastream_linked_resource_keeps_255_character_filename(
+    client, settings, monkeypatch, tmp_path
+):
+    settings.MEDIA_STORAGE_ENABLED = True
+    storage = FileSystemStorage(location=tmp_path)
+    monkeypatch.setattr(DatastreamLinkedResource._meta.get_field("file"), "storage", storage)
+    owner = UserFactory()
+    datastream = _make_datastream(WorkspaceFactory(owner=owner))
+    client.force_login(owner)
+    filename = f"{'a' * 251}.png"
+
+    response = client.post(
+        _linked_resources_url(datastream.id),
+        data={"name": "Sensor Photo", "type": "Photo", "file": SimpleUploadedFile(filename, b"photo")},
+    )
+
+    assert response.status_code == 201
+    resource = DatastreamLinkedResource.objects.get(pk=response.json()["id"])
+    assert resource.file.name == f"datastreams/{datastream.id}/{resource.id}/{filename}"
+
+
+def test_add_datastream_linked_resource_shortens_filename_over_255_characters(
+    client, settings, monkeypatch, tmp_path
+):
+    settings.MEDIA_STORAGE_ENABLED = True
+    storage = FileSystemStorage(location=tmp_path)
+    monkeypatch.setattr(DatastreamLinkedResource._meta.get_field("file"), "storage", storage)
+    owner = UserFactory()
+    datastream = _make_datastream(WorkspaceFactory(owner=owner))
+    client.force_login(owner)
+
+    response = client.post(
+        _linked_resources_url(datastream.id),
+        data={
+            "name": "Sensor Photo",
+            "type": "Photo",
+            "file": SimpleUploadedFile(f"{'a' * 300}.png", b"photo"),
+        },
+    )
+
+    # Django's UploadedFile cuts names to 255 characters and keeps the extension,
+    # so the field's max_length always leaves room for the stored name.
+    assert response.status_code == 201
+    resource = DatastreamLinkedResource.objects.get(pk=response.json()["id"])
+    assert resource.file.name == f"datastreams/{datastream.id}/{resource.id}/{'a' * 251}.png"
 
 
 # --- include / properties ---------------------------------------------------------
