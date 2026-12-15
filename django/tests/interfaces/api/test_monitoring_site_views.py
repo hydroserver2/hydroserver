@@ -1216,6 +1216,33 @@ def test_replace_monitoring_site_linked_resource_file(
         assert not storage.exists(original_key)
 
 
+def test_add_monitoring_site_linked_resources_with_same_filename_keeps_both_files(
+    client, settings, monkeypatch, tmp_path
+):
+    settings.MEDIA_STORAGE_ENABLED = True
+    storage = FileSystemStorage(location=tmp_path, allow_overwrite=True)
+    monkeypatch.setattr(MonitoringSiteLinkedResource._meta.get_field("file"), "storage", storage)
+    owner = UserFactory()
+    site = MonitoringSiteFactory(workspace=WorkspaceFactory(owner=owner))
+    client.force_login(owner)
+
+    for name, content in [("First Photo", b"first"), ("Second Photo", b"second")]:
+        created = client.post(
+            _linked_resources_url(site.id),
+            data={"name": name, "type": "Photo", "file": SimpleUploadedFile("photo.jpg", content)},
+        )
+        assert created.status_code == 201
+
+    first = MonitoringSiteLinkedResource.objects.get(monitoring_site=site, name="First Photo")
+    second = MonitoringSiteLinkedResource.objects.get(monitoring_site=site, name="Second Photo")
+    assert first.file.name == f"monitoring-sites/{site.id}/{first.id}/photo.jpg"
+    assert second.file.name == f"monitoring-sites/{site.id}/{second.id}/photo.jpg"
+    with first.file.open("rb") as stored:
+        assert stored.read() == b"first"
+    with second.file.open("rb") as stored:
+        assert stored.read() == b"second"
+
+
 def test_update_monitoring_site_linked_resource_returns_400_for_mode_switch(client):
     owner = UserFactory()
     workspace = WorkspaceFactory(owner=owner)
