@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { HydroServer } from '@hydroserver/client'
 import { ref } from 'vue'
 import { useTaskRunNowPolling } from '../orchestration/useTaskRunNowPolling'
+import { serviceForKind } from '@/components/Orchestration/workbench/orchestrationTabs'
 import { Snackbar } from '@/utils/notifications'
 
 vi.mock('@/utils/notifications', () => ({
@@ -11,7 +13,7 @@ const serviceMocks = vi.hoisted(() => ({
   getItem: vi.fn(),
   getTaskRun: vi.fn(),
   runTask: vi.fn(),
-  update: vi.fn(),
+  patch: vi.fn(),
 }))
 
 vi.mock('@/components/Orchestration/workbench/orchestrationTabs', () => ({
@@ -27,12 +29,13 @@ describe('useTaskRunNowPolling', () => {
     serviceMocks.getItem.mockReset()
     serviceMocks.getTaskRun.mockReset()
     serviceMocks.runTask.mockReset()
-    serviceMocks.update.mockReset()
+    serviceMocks.patch.mockReset()
   })
 
   afterEach(() => {
     vi.useRealTimers()
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
   })
 
   it('waits for an existing backend-created monitoring run without triggering another run', async () => {
@@ -231,4 +234,115 @@ describe('useTaskRunNowPolling', () => {
     expect(onTaskStatusChanged).not.toHaveBeenCalled()
     expect(vi.getTimerCount()).toBe(0)
   })
+
+  it('shows an error and clears the run indicator when Run now fails', async () => {
+    serviceMocks.runTask.mockResolvedValue({
+      ok: false,
+      message: 'Task is already running.',
+    })
+    const polling = useTaskRunNowPolling({
+      lists: { etl: ref([]), dataProduct: ref([]), monitoring: ref([]) },
+      currentWorkspaceId: () => 'workspace-1',
+    })
+
+    await polling.runTaskNow('monitoring', 'mon-1')
+
+    expect(Snackbar.error).toHaveBeenCalledWith(
+      'Unable to run task: Task is already running.'
+    )
+    expect(polling.runNowTriggeredByTaskId['mon-1']).toBe(false)
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it.each([
+    ['pause', true],
+    ['resume', false],
+  ])(
+    'reverts the toggle and shows an error when %s fails',
+    async (action, enabled) => {
+      let resolveUpdate!: (value: unknown) => void
+      serviceMocks.patch.mockReturnValue(
+        new Promise((resolve) => {
+          resolveUpdate = resolve
+        })
+      )
+      const schedule = { enabled }
+      const polling = useTaskRunNowPolling({
+        lists: { etl: ref([]), dataProduct: ref([]), monitoring: ref([]) },
+        currentWorkspaceId: () => 'workspace-1',
+      })
+
+      const request = polling.toggleSchedulePaused(
+        'monitoring',
+        'mon-1',
+        schedule as any
+      )
+      expect(schedule.enabled).toBe(!enabled)
+      resolveUpdate({ ok: false, message: 'Permission denied.' })
+      await request
+
+      expect(schedule.enabled).toBe(enabled)
+      expect(Snackbar.error).toHaveBeenCalledWith(
+        `Unable to ${action} task: Permission denied.`
+      )
+      expect(serviceMocks.getItem).not.toHaveBeenCalled()
+    }
+  )
+
+  it.each([
+    ['Pause', false],
+    ['Resume', true],
+  ])(
+    'keeps the saved schedule when the refresh after %s fails',
+    async (_action, enabled) => {
+      const task = {
+        id: 'mon-1',
+        schedule: {
+          enabled: !enabled,
+          startTime: null,
+          nextRunAt: null,
+          crontab: '0 * * * *',
+          interval: null,
+          intervalPeriod: null,
+        },
+      }
+      const fetchMock = vi.fn(async (_url: string, options: RequestInit) =>
+        options.method === 'PATCH'
+          ? new Response(null, { status: 204 })
+          : Response.json({ detail: 'Unavailable' }, { status: 503 })
+      )
+      vi.stubGlobal('fetch', fetchMock)
+      const client = new HydroServer({ host: 'https://hydro.example.com' })
+      await vi.mocked(serviceForKind).withImplementation(
+        () => client.monitoringTasks,
+        async () => {
+          const polling = useTaskRunNowPolling({
+            lists: { etl: ref([]), dataProduct: ref([]), monitoring: ref([]) },
+            currentWorkspaceId: () => 'workspace-1',
+          })
+
+          await polling.toggleSchedulePaused(
+            'monitoring',
+            task.id,
+            task.schedule
+          )
+          expect(task.schedule.enabled).toBe(enabled)
+          await vi.advanceTimersByTimeAsync(30_000)
+
+          expect(task.schedule.enabled).toBe(enabled)
+          const methods = fetchMock.mock.calls.map(
+            ([, options]) => options.method
+          )
+          expect(methods.filter((method) => method === 'PATCH')).toHaveLength(1)
+          expect(
+            methods.filter((method) => method === 'GET').length
+          ).toBeGreaterThan(1)
+          expect(Snackbar.error).toHaveBeenCalledExactlyOnceWith(
+            'Unable to refresh task status. Reload the page to try again.'
+          )
+          expect(vi.getTimerCount()).toBe(0)
+        }
+      )
+    }
+  )
 })

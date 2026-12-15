@@ -1,5 +1,5 @@
 import { onBeforeUnmount, reactive, type Ref } from 'vue'
-import type { TaskRun } from '@hydroserver/client'
+import type { TaskRun, TaskSchedule } from '@hydroserver/client'
 import { isOrchestrationEnabled } from '@/composables/orchestration/orchestrationAvailability'
 import { Snackbar } from '@/utils/notifications'
 import {
@@ -17,6 +17,11 @@ const POLL_INTERVAL_MS = 3000
 const POLL_DURATION_MS = 21_000
 const TERMINAL_STATUSES = ['SUCCESS', 'FAILURE']
 const ACTIVE_RUN_STATUSES = new Set(['PENDING', 'STARTED'])
+
+const actionFailedMessage = (action: string, error: unknown) =>
+  `Unable to ${action} task: ${
+    error instanceof Error ? error.message : 'An unknown error occurred.'
+  }`
 
 type Lists = {
   etl: Ref<Task[]>
@@ -318,9 +323,7 @@ export function useTaskRunNowPolling({
         generation !== pollingGeneration
       )
         return
-      if (!response.ok) {
-        throw new Error(response.message || 'Unable to run task now.')
-      }
+      if (!response.ok) throw new Error(response.message)
       const requestedRun = response.ok
         ? ((response.data as TaskRun) ?? null)
         : null
@@ -340,14 +343,14 @@ export function useTaskRunNowPolling({
     } catch (error) {
       runNowTriggeredByTaskId[taskId] = false
       runNowStartedAt.delete(taskId)
-      console.error('Error running task now', error)
+      Snackbar.error(actionFailedMessage('run', error))
     }
   }
 
   const toggleSchedulePaused = async (
     kind: TaskKind,
     taskId: string,
-    schedule: NonNullable<AnyTask['schedule']>
+    schedule: TaskSchedule
   ) => {
     const workspaceId = currentWorkspaceId()
     const generation = pollingGeneration
@@ -355,12 +358,16 @@ export function useTaskRunNowPolling({
     schedule.enabled = !previousEnabled
     try {
       const svc = serviceForKind(kind)
-      await svc.update({ id: taskId, schedule } as any)
-      await retryTaskRefresh(kind, taskId, workspaceId, generation)
+      const response = await svc.patch({ id: taskId, schedule })
+      if (!response.ok) throw new Error(response.message)
     } catch (error) {
       schedule.enabled = previousEnabled
-      console.error('Error toggling task paused state', error)
+      Snackbar.error(
+        actionFailedMessage(previousEnabled ? 'pause' : 'resume', error)
+      )
+      return
     }
+    await retryTaskRefresh(kind, taskId, workspaceId, generation)
   }
 
   onBeforeUnmount(() => stopAll())

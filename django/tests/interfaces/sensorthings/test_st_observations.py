@@ -7,7 +7,12 @@ from django.utils import timezone
 from core.sta.models import Observation
 
 from tests.core.iam.factories import UserFactory, WorkspaceFactory
-from tests.core.sta.factories import DatastreamFactory, ObservationFactory, MonitoringSiteFactory
+from tests.core.sta.factories import (
+    DatastreamFactory,
+    MonitoringSiteFactory,
+    ObservationFactory,
+    ResultQualifierFactory,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -162,6 +167,44 @@ def test_post_observation_succeeds_for_authenticated_owner(client):
 
     assert response.status_code == 201
 
+
+
+@pytest.mark.parametrize("keys", [("quality_code", "result_qualifiers"), ("qualityCode", "resultQualifiers")],
+                         ids=["snake_case", "camelCase"])
+def test_post_observation_stores_result_quality(client, keys):
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    datastream = DatastreamFactory(monitoring_site=MonitoringSiteFactory(workspace=workspace))
+    qualifier = ResultQualifierFactory(workspace=workspace)
+    client.force_login(owner)
+
+    response = client.post(
+        OBSERVATIONS_URL,
+        data=_observation_post_body(datastream.id, resultQuality={keys[0]: "A", keys[1]: [qualifier.name]}),
+        content_type="application/json",
+    )
+
+    assert response.status_code == 201
+    observation = Observation.objects.get(datastream=datastream)
+    assert (observation.quality_code, observation.result_qualifiers) == ("A", [qualifier.name])
+    st_quality = client.get(_detail_url(observation.id)).json()["resultQuality"]
+    assert st_quality == {"quality_code": "A", "result_qualifiers": [qualifier.name]}
+
+
+def test_post_observation_returns_400_for_unknown_result_qualifier(client):
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    datastream = DatastreamFactory(monitoring_site=MonitoringSiteFactory(workspace=workspace))
+    client.force_login(owner)
+
+    response = client.post(
+        OBSERVATIONS_URL,
+        data=_observation_post_body(datastream.id, resultQuality={"result_qualifiers": ["NOPE"]}),
+        content_type="application/json",
+    )
+
+    assert response.status_code == 400
+    assert not Observation.objects.filter(datastream=datastream).exists()
 
 # --- create_observation_entities (POST /CreateObservations) ------------------------------
 

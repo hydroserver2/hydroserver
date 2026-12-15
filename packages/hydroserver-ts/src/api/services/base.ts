@@ -111,15 +111,22 @@ export abstract class HydroServerBaseService<
     return res.ok ? res.data : null
   }
 
-  update = async (
-    body: Partial<M> & Pick<M, 'id'>,
-    originalBody?: Partial<M> & Pick<M, 'id'>
-  ): Promise<ApiResponse<M>> => {
-    const res = await apiMethods.patch<null>(
+  /** Apply the patch and return its response without fetching the item. */
+  patch = (
+    body: PatchBody<M>,
+    originalBody?: PatchBody<M>
+  ): Promise<ApiResponse<null>> =>
+    apiMethods.patch<null>(
       `${this._route}/${body.id}`,
       body,
       originalBody ?? null
     )
+
+  update = async (
+    body: PatchBody<M>,
+    originalBody?: PatchBody<M>
+  ): Promise<ApiResponse<M>> => {
+    const res = await this.patch(body, originalBody)
     if (!res.ok) return res as ApiResponse<M>
     return this.get(body.id)
   }

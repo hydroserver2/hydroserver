@@ -6,8 +6,9 @@ stay unique per phenomenon time, while profile coverage observations are unique 
 
 The index is built CONCURRENTLY so writes to the observation table aren't blocked while it builds, then attached as
 the constraint Django's state expects. The old constraint is dropped last, so uniqueness is enforced throughout.
-CONCURRENTLY can't run inside a transaction, so this migration is non-atomic. If the index build fails partway,
-drop the invalid index named below before re-running.
+CONCURRENTLY can't run inside a transaction, so this migration is non-atomic, and each step checks whether it already
+ran so the migration can be re-run after an interruption. If the index build fails partway, drop the invalid index
+named below before re-running.
 """
 
 from django.db import migrations, models
@@ -36,12 +37,18 @@ class Migration(migrations.Migration):
                     reverse_sql=f"DROP INDEX CONCURRENTLY IF EXISTS {NEW_CONSTRAINT}",
                 ),
                 migrations.RunSQL(
-                    sql=f"ALTER TABLE sta_observation ADD CONSTRAINT {NEW_CONSTRAINT} UNIQUE USING INDEX {NEW_CONSTRAINT}",
+                    sql=(
+                        f"DO $$ BEGIN "
+                        f"IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = '{NEW_CONSTRAINT}' "
+                        f"AND conrelid = 'sta_observation'::regclass) THEN "
+                        f"ALTER TABLE sta_observation ADD CONSTRAINT {NEW_CONSTRAINT} UNIQUE USING INDEX {NEW_CONSTRAINT}; "
+                        f"END IF; END $$"
+                    ),
                     # Dropping the constraint also drops its index, so the reverse of the index step is a no-op.
                     reverse_sql=f"ALTER TABLE sta_observation DROP CONSTRAINT IF EXISTS {NEW_CONSTRAINT}",
                 ),
                 migrations.RunSQL(
-                    sql=f"ALTER TABLE sta_observation DROP CONSTRAINT {OLD_CONSTRAINT}",
+                    sql=f"ALTER TABLE sta_observation DROP CONSTRAINT IF EXISTS {OLD_CONSTRAINT}",
                     reverse_sql=(
                         f"ALTER TABLE sta_observation ADD CONSTRAINT {OLD_CONSTRAINT} "
                         f"UNIQUE (datastream_id, phenomenon_time)"

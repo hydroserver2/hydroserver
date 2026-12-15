@@ -3,9 +3,10 @@ import pytest
 from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
-from processing.etl.loader import HydroServerInternalLoader
+from core.sta.models import Observation
+from processing.etl.loader import HydroServerInternalLoader, observation_service
 from hydroserverpy.etl.exceptions import ETLError
-from tests.core.sta.factories import DatastreamFactory, MonitoringSiteFactory
+from tests.core.sta.factories import DatastreamFactory, MonitoringSiteFactory, ObservationFactory
 from tests.processing.etl.factories import EtlTaskFactory
 
 
@@ -195,6 +196,39 @@ class TestHydroServerInternalLoaderDataIngestionWindow:
 
         assert result.target_results[ds1].status == "failed"
         mock_service.bulk_create.assert_not_called()
+
+    @pytest.mark.parametrize("failing_chunk", [1, 2], ids=["first_chunk", "second_chunk"])
+    def test_failed_reload_keeps_existing_observations(self, task_instance, failing_chunk):
+        times = [_dt("2025-02-09T00:00:00"), _dt("2025-02-10T00:00:00")]
+        datastream = DatastreamFactory(
+            monitoring_site=MonitoringSiteFactory(workspace=task_instance.workspace),
+            phenomenon_end_time=times[-1], value_count=2,
+        )
+        for t in times:
+            ObservationFactory(datastream=datastream, phenomenon_time=t, result=1.0)
+        ds1 = str(datastream.pk)
+        payload = _make_payload(target_id=ds1, timestamps=[t.isoformat() for t in times], values=[5.0, 6.0])
+
+        real_bulk_create = observation_service.bulk_create
+        calls = []
+
+        def bulk_create(**kwargs):
+            calls.append(kwargs)
+            if len(calls) == failing_chunk:
+                raise Exception("boom")
+            return real_bulk_create(**kwargs)
+
+        loader = HydroServerInternalLoader(chunk_size=1)
+        with patch.object(observation_service, "bulk_create", side_effect=bulk_create):
+            result = loader.load(payload, task_instance=task_instance, data_ingestion_window_start=times[0])
+
+        assert result.target_results[ds1].status == "failed"
+        assert result.target_results[ds1].values_loaded == 0
+        assert sorted(
+            Observation.objects.filter(datastream=datastream).values_list("phenomenon_time", "result")
+        ) == [(times[0], 1.0), (times[1], 1.0)]
+        datastream.refresh_from_db()
+        assert (datastream.value_count, datastream.phenomenon_end_time) == (2, times[-1])
 
 
 # ---------------------------------------------------------------------------

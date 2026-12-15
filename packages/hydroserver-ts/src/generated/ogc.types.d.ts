@@ -7632,11 +7632,8 @@ export interface components {
             phenomenonTimeStart?: string | null;
             /** Source Checksum */
             sourceChecksum?: string | null;
-            /**
-             * Source Datastream ID
-             * Format: uuid
-             */
-            sourceDatastreamId: string;
+            /** Source Datastream ID */
+            sourceDatastreamId?: string | null;
         };
         /** QualityControlOperationItemQueryParameters */
         QualityControlOperationItemQueryParameters: {
@@ -7792,12 +7789,12 @@ export interface components {
             properties?: ("id" | "historyId" | "createdBy" | "createdAt" | "phenomenonTimeStart" | "phenomenonTimeEnd" | "status" | "committedAt" | "description" | "sourceChecksum" | "managedChecksum" | "dependencyIds")[];
             /**
              * Range End
-             * @description Sessions whose time range starts before this RFC 3339 date-time. Use with `rangeStart` to find the sessions that overlap a time range.
+             * @description Sessions whose time range starts at or before this RFC 3339 date-time. Use with `rangeStart` to find the sessions that overlap a time range.
              */
             rangeEnd?: string | null;
             /**
              * Range Start
-             * @description Sessions whose time range ends after this RFC 3339 date-time. Use with `rangeEnd` to find the sessions that overlap a time range.
+             * @description Sessions whose time range ends at or after this RFC 3339 date-time. Use with `rangeEnd` to find the sessions that overlap a time range.
              */
             rangeStart?: string | null;
             /**
@@ -17049,9 +17046,9 @@ export interface operations {
                 sortby?: ("id" | "createdAt" | "phenomenonTimeStart" | "phenomenonTimeEnd" | "status" | "committedAt" | "-id" | "-createdAt" | "-phenomenonTimeStart" | "-phenomenonTimeEnd" | "-status" | "-committedAt" | "+id" | "+createdAt" | "+phenomenonTimeStart" | "+phenomenonTimeEnd" | "+status" | "+committedAt")[];
                 /** @description Sessions with this status: `in_progress` or `committed`. */
                 status?: ("in_progress" | "committed") | null;
-                /** @description Sessions whose time range ends after this RFC 3339 date-time. Use with `rangeEnd` to find the sessions that overlap a time range. */
+                /** @description Sessions whose time range ends at or after this RFC 3339 date-time. Use with `rangeEnd` to find the sessions that overlap a time range. */
                 rangeStart?: string | null;
-                /** @description Sessions whose time range starts before this RFC 3339 date-time. Use with `rangeStart` to find the sessions that overlap a time range. */
+                /** @description Sessions whose time range starts at or before this RFC 3339 date-time. Use with `rangeStart` to find the sessions that overlap a time range. */
                 rangeEnd?: string | null;
                 /** @description Returns the sessions that this session depends on, directly or through other sessions. Matches `id` of a session in this history. */
                 ancestorOf?: string | null;

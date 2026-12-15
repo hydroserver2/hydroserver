@@ -44,12 +44,17 @@ def test_get_qc_histories_includes_history_for_workspace_owner(client):
     owner = UserFactory()
     workspace = WorkspaceFactory(owner=owner)
     history = _make_history(workspace)
+    # Deleting a source datastream leaves its histories without one.
+    sourceless = _make_history(workspace)
+    sourceless.source_datastream.delete()
     client.force_login(owner)
 
     response = client.get(QC_HISTORIES_URL)
 
     assert response.status_code == 200
-    assert str(history.id) in [h["id"] for h in response.json()["data"]]
+    source_ids = {h["id"]: h["sourceDatastreamId"] for h in response.json()["data"]}
+    assert source_ids[str(history.id)] == str(history.source_datastream_id)
+    assert source_ids[str(sourceless.id)] is None
 
 
 def test_get_qc_histories_q_matches_nothing(client):

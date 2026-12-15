@@ -758,23 +758,26 @@ class DatastreamAPIService(APIService):
         if not aggregations:
             return
 
-        aggregate = Observation.objects.filter(datastream=datastream).aggregate(
-            **aggregations
-        )
+        with transaction.atomic():
+            Datastream.objects.select_for_update(no_key=True).get(pk=datastream.pk)
 
-        if "phenomenon_begin_time" in fields:
-            datastream.phenomenon_begin_time = aggregate.get("phenomenon_begin_time")
-        if "phenomenon_end_time" in fields:
-            datastream.phenomenon_end_time = aggregate.get("phenomenon_end_time")
-        if "result_begin_time" in fields:
-            datastream.result_begin_time = aggregate.get("result_begin_time")
-        if "result_end_time" in fields:
-            datastream.result_end_time = aggregate.get("result_end_time")
-        if "value_count" in fields:
-            datastream.value_count = aggregate.get("value_count")
-        if "z_min" in fields:
-            datastream.z_min = aggregate.get("z_min")
-        if "z_max" in fields:
-            datastream.z_max = aggregate.get("z_max")
+            aggregate = Observation.objects.filter(datastream=datastream).aggregate(
+                **aggregations
+            )
 
-        datastream.save(update_fields=list(aggregations))
+            if "phenomenon_begin_time" in fields:
+                datastream.phenomenon_begin_time = aggregate.get("phenomenon_begin_time")
+            if "phenomenon_end_time" in fields:
+                datastream.phenomenon_end_time = aggregate.get("phenomenon_end_time")
+            if "result_begin_time" in fields:
+                datastream.result_begin_time = aggregate.get("result_begin_time")
+            if "result_end_time" in fields:
+                datastream.result_end_time = aggregate.get("result_end_time")
+            if "value_count" in fields:
+                datastream.value_count = aggregate.get("value_count")
+            if "z_min" in fields:
+                datastream.z_min = aggregate.get("z_min")
+            if "z_max" in fields:
+                datastream.z_max = aggregate.get("z_max")
+
+            datastream.save(update_fields=list(aggregations))

@@ -88,7 +88,7 @@ Choosing a template will copy all of the metadata elements for that datastream i
 
 ## Viewing Datastream Metadata
 
-To see everything about a datastream, click **View full metadata** on its card in the list of datastreams on the site landing page. The datastream's details replace the list, starting with a plot of recent observations and the latest value. The **Metadata** tab lists every field of the datastream, followed by its observed property, method, unit, and processing level. The **Linked resources** and **Tags** tabs hold the datastream's files, links, and tags.
+On the site's **Datastreams** tab, click **View all metadata** on the datastream's card. If you have permission to edit the datastream, the button says **Edit metadata**. The datastream's details replace the list, starting with a plot of recent observations and the latest value. The **Metadata** tab lists every field of the datastream, followed by its observed property, method, unit, and processing level. The **Linked resources** and **Tags** tabs hold the datastream's files, links, and tags.
 
 Use the arrows at the top of the details to step through the other datastreams in the list, in the list's current search, filter, and sort order. Click **Back to datastreams**, or use your browser's Back button, to return to the list where you left it. The address in your browser's address bar links straight to the open datastream, so you can share it or bookmark it.
 
@@ -98,7 +98,7 @@ Once a datastream is created, it can be edited by finding it in the list of data
 
 ## Datastream Tags and Linked Resources
 
-Like monitoring sites, datastreams can have tags (custom key-value metadata) and linked resources (uploaded files or links to external URLs, such as a calibration report). Open the datastream's details with **View full metadata**, then use its **Tags** and **Linked resources** tabs.
+Like monitoring sites, datastreams can have tags (custom key-value metadata) and linked resources (uploaded files or links to external URLs, such as a calibration report). Open the datastream's details, then use its **Tags** and **Linked resources** tabs.
 
 - On the **Tags** tab, click **Add tag**, enter a key and a value, and click **Save tag**. The key and value fields suggest keys and values already used in the workspace. Use the buttons next to a tag to edit or delete it.
 - On the **Linked resources** tab, click **Add resource**, then enter a name, choose a resource type, and either upload a file or enter an external URL. Use the buttons next to a resource to download, edit, or delete it.
