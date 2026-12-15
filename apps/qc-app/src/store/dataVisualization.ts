@@ -133,6 +133,7 @@ export const useDataVisStore = defineStore('dataVisualization', () => {
     const map = new Map<string, QualityControlHistory[]>()
     for (const h of qcHistories.value) {
       const sourceId = historySourceId(h)
+      if (!sourceId) continue
       ;(map.get(sourceId) ?? map.set(sourceId, []).get(sourceId)!).push(h)
     }
     return map

@@ -307,19 +307,26 @@ def test_delete_qc_session_returns_400_for_committed_session(client):
     assert client.get(_detail_url(history.id, session.id)).status_code == 200
 
 
-def test_delete_qc_session_keeps_the_committed_sessions_it_depends_on(client):
+@pytest.mark.parametrize(
+    "window",
+    [
+        lambda c: (c.phenomenon_time_start + timedelta(hours=1), c.phenomenon_time_end - timedelta(hours=1)),
+        lambda c: (c.phenomenon_time_end, c.phenomenon_time_end + timedelta(hours=1)),
+        lambda c: (c.phenomenon_time_start - timedelta(hours=1), c.phenomenon_time_start),
+    ],
+    ids=["inside", "touches_end", "touches_start"],
+)
+def test_delete_qc_session_keeps_the_committed_sessions_it_depends_on(client, window):
     owner = UserFactory()
     workspace = WorkspaceFactory(owner=owner)
     history = _make_history(workspace)
     committed = QCSessionFactory(history=history, committed=True)
+    start, end = window(committed)
     client.force_login(owner)
 
     created = client.post(
         _sessions_url(history.id),
-        data=_session_body(
-            phenomenonTimeStart=_iso(committed.phenomenon_time_start + timedelta(hours=1)),
-            phenomenonTimeEnd=_iso(committed.phenomenon_time_end - timedelta(hours=1)),
-        ),
+        data=_session_body(phenomenonTimeStart=_iso(start), phenomenonTimeEnd=_iso(end)),
         content_type="application/json",
     )
     assert created.status_code == 201

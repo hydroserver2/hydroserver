@@ -16520,15 +16520,21 @@
             "title": "Source Checksum"
           },
           "sourceDatastreamId": {
-            "format": "uuid",
-            "title": "Source Datastream ID",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Datastream ID"
           }
         },
         "required": [
           "id",
           "managedDatastreamId",
-          "sourceDatastreamId",
           "createdAt"
         ],
         "title": "QualityControlHistoryResponse",
@@ -16998,7 +17004,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sessions whose time range starts before this RFC 3339 date-time. Use with `rangeStart` to find the sessions that overlap a time range.",
+            "description": "Sessions whose time range starts at or before this RFC 3339 date-time. Use with `rangeStart` to find the sessions that overlap a time range.",
             "title": "Range End"
           },
           "rangeStart": {
@@ -17014,7 +17020,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sessions whose time range ends after this RFC 3339 date-time. Use with `rangeEnd` to find the sessions that overlap a time range.",
+            "description": "Sessions whose time range ends at or after this RFC 3339 date-time. Use with `rangeEnd` to find the sessions that overlap a time range.",
             "title": "Range Start"
           },
           "sortby": {
@@ -41142,7 +41148,7 @@
             }
           },
           {
-            "description": "Sessions whose time range ends after this RFC 3339 date-time. Use with `rangeEnd` to find the sessions that overlap a time range.",
+            "description": "Sessions whose time range ends at or after this RFC 3339 date-time. Use with `rangeEnd` to find the sessions that overlap a time range.",
             "in": "query",
             "name": "rangeStart",
             "required": false,
@@ -41159,12 +41165,12 @@
                   "type": "null"
                 }
               ],
-              "description": "Sessions whose time range ends after this RFC 3339 date-time. Use with `rangeEnd` to find the sessions that overlap a time range.",
+              "description": "Sessions whose time range ends at or after this RFC 3339 date-time. Use with `rangeEnd` to find the sessions that overlap a time range.",
               "title": "Range Start"
             }
           },
           {
-            "description": "Sessions whose time range starts before this RFC 3339 date-time. Use with `rangeStart` to find the sessions that overlap a time range.",
+            "description": "Sessions whose time range starts at or before this RFC 3339 date-time. Use with `rangeStart` to find the sessions that overlap a time range.",
             "in": "query",
             "name": "rangeEnd",
             "required": false,
@@ -41181,7 +41187,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Sessions whose time range starts before this RFC 3339 date-time. Use with `rangeStart` to find the sessions that overlap a time range.",
+              "description": "Sessions whose time range starts at or before this RFC 3339 date-time. Use with `rangeStart` to find the sessions that overlap a time range.",
               "title": "Range End"
             }
           },

@@ -102,7 +102,7 @@ class QualityControlHistoryQueryParameters(
 
 class QualityControlHistoryResponse(BaseGetResponse, ItemId):
     managed_datastream_id: uuid.UUID
-    source_datastream_id: uuid.UUID
+    source_datastream_id: Optional[uuid.UUID] = None
     created_at: ISODatetime
     phenomenon_time_start: Optional[ISODatetime] = None
     phenomenon_time_end: Optional[ISODatetime] = None

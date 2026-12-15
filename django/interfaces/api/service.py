@@ -15,6 +15,7 @@ from django.utils.module_loading import import_string
 from core.iam.models import Workspace, ServiceAccount
 from core.iam.permissions.anonymous import AnonymousPrincipal
 from core.sta.models import Datastream
+from core.search_triggers import SEARCH_CONFIG
 from interfaces.api.http.errors import BadRequestError, NotFoundError
 from interfaces.api.merge_patch import merge_patch
 from interfaces.api.schemas.base import PaginationMeta, clamp_limit
@@ -297,20 +298,39 @@ class APIService:
         Commas separate terms, which are ORed. The words of a term match as a phrase:
         together and in the order given. Each word is a case-insensitive prefix of a
         word in the text, without stemming, so "level" matches "levels" but "levels"
-        doesn't match "level". Only letters and digits are kept, so punctuation splits
-        words and no tsquery syntax reaches the raw query. Returns None when no term has
-        a word.
+        doesn't match "level". Words are split both the way the search vectors are, so
+        "2.5" stays whole, and at punctuation, so "water-level" matches "Water Level"; a
+        term matches if either does. Words are quoted, so no tsquery syntax gets through.
+        Returns None when no term has a word.
         """
 
-        search_query = None
-        for term in q.split(","):
-            words = re.findall(r"[^\W_]+", term)
-            if not words:
-                continue
-            term_query = SearchQuery(
-                " <-> ".join(f"{word}:*" for word in words), config="simple", search_type="raw"
+        terms = [term for term in q.split(",") if term.strip()]
+        if not terms:
+            return None
+
+        with connection.cursor() as cursor:
+            cursor.execute(
+                f"SELECT t.n, d.lexemes[1] "
+                f"FROM unnest(%s::text[]) WITH ORDINALITY AS t(term, n), "
+                f"LATERAL ts_debug('{SEARCH_CONFIG}', t.term) WITH ORDINALITY AS d "
+                f"WHERE d.lexemes <> '{{}}' ORDER BY t.n, d.ordinality",
+                [terms],
             )
-            search_query = term_query if search_query is None else search_query | term_query
+            words_by_term: dict[int, list[str]] = {}
+            for n, lexeme in cursor.fetchall():
+                words_by_term.setdefault(n, []).append(lexeme)
+
+        def phrase(words: tuple[str, ...]) -> SearchQuery:
+            quoted = ("'" + word.replace("\\", "\\\\").replace("'", "''") + "':*" for word in words)
+            return SearchQuery(" <-> ".join(quoted), config=SEARCH_CONFIG, search_type="raw")
+
+        search_query = None
+        for n, term in enumerate(terms, start=1):
+            parsed = tuple(words_by_term.get(n, ()))
+            split = tuple(word.lower() for word in re.findall(r"[^\W_]+", term))
+            for words in dict.fromkeys(words for words in (parsed, split) if words):
+                term_query = phrase(words)
+                search_query = term_query if search_query is None else search_query | term_query
 
         return search_query
 

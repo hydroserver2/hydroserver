@@ -10,6 +10,7 @@ from core.iam.permissions.anonymous import AnonymousPrincipal
 from core.sta.models import Observation, Datastream, normalize_z_values
 from sensorthings.versions.v1_1.dto import EntityResultSetDTO, CollectionDTO, ObservationDTO
 from interfaces.api.services.sta.datastream import DatastreamAPIService, OBSERVATION_STATISTICS_FIELDS
+from interfaces.api.services.sta.observation import ObservationAPIService
 from .utils import SensorThingsUtils
 
 datastream_service = DatastreamAPIService()
@@ -148,6 +149,21 @@ class ObservationMixin(SensorThingsUtils):
             except ValidationError as e:
                 raise HttpError(400, " ".join(e.messages))
 
+            result_qualities = []
+            for dto in dtos:
+                result_quality = dto.result_quality if isinstance(dto.result_quality, dict) else {}
+                quality_code = result_quality.get("quality_code", result_quality.get("qualityCode"))
+                qualifiers = result_quality.get("result_qualifiers", result_quality.get("resultQualifiers")) or []
+                if not isinstance(qualifiers, list) or not all(isinstance(code, str) for code in qualifiers):
+                    raise HttpError(400, "resultQualifiers must be a list of result qualifier codes.")
+                result_qualities.append((quality_code, qualifiers))
+
+            ObservationAPIService._validate_result_qualifiers(
+                principal,
+                datastream.monitoring_site.workspace_id,
+                {code for _, qualifiers in result_qualities for code in qualifiers},
+            )
+
             try:
                 new_observations = Observation.objects.bulk_copy([
                     Observation(
@@ -160,13 +176,10 @@ class ObservationMixin(SensorThingsUtils):
                             else datastream.no_data_value
                         ),
                         result_time=dto.result_time if dto.result_time not in (None, Absent) else None,
-                        quality_code=(
-                            dto.result_quality.get("quality_code")
-                            if dto.result_quality
-                            else None
-                        ),
+                        quality_code=quality_code,
+                        result_qualifiers=qualifiers,
                     )
-                    for dto, z in zip(dtos, z_values)
+                    for dto, z, (quality_code, qualifiers) in zip(dtos, z_values, result_qualities)
                 ])
             except (IntegrityError, UniqueViolation):
                 raise HttpError(409, "Duplicate observation found on this datastream.")

@@ -151,8 +151,9 @@ export function useEditSession() {
     )
     stillOwner()
     if (!history) return 'not-managed'
-    const source =
-      (await hs.value.datastreams.getItem(history.sourceDatastreamId)) ?? null
+    const source = history.sourceDatastreamId
+      ? ((await hs.value.datastreams.getItem(history.sourceDatastreamId)) ?? null)
+      : null
     stillOwner()
     sourceDatastream.value = source
     const sessions = await sessionStore.fetchSessions(history.id)
