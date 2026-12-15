@@ -47,6 +47,12 @@ class TestApplyRatingCurveValidation:
         with pytest.raises(ValueError):
             apply_rating_curve(df, breakpoints=[])
 
+    @pytest.mark.parametrize("breakpoint", [(np.nan, 2.0), (2.0, np.inf)])
+    def test_non_finite_breakpoint_raises(self, breakpoint):
+        df = _make_df(_daily(1), [1.0])
+        with pytest.raises(ValueError, match="finite"):
+            apply_rating_curve(df, breakpoints=[(1.0, 1.0), breakpoint], method="power_law")
+
     def test_power_law_with_non_positive_breakpoint_x_raises(self):
         df = _make_df(_daily(1), [1.0])
         with pytest.raises(ValueError, match="positive"):

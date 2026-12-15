@@ -58,6 +58,9 @@ def apply_rating_curve(
     xs = np.array([point[0] for point in sorted_breakpoints], dtype=np.float64)
     ys = np.array([point[1] for point in sorted_breakpoints], dtype=np.float64)
 
+    if not (np.isfinite(xs).all() and np.isfinite(ys).all()):
+        raise ValueError("All breakpoint values must be finite.")
+
     if method == "power_law":
         if (xs <= 0).any() or (ys <= 0).any():
             raise ValueError("power_law requires all breakpoint values to be positive.")

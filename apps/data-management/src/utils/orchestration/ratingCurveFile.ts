@@ -119,9 +119,9 @@ export function parseRatingCurveCsvText(text: string): ParsedRatingCurveCsv {
     sawDataRow = true
   }
 
-  if (!rows.length) {
+  if (rows.length < 2) {
     throw new Error(
-      'CSV must include at least one numeric row with input and output values.'
+      'CSV must include at least two numeric rows with input and output values.'
     )
   }
 
