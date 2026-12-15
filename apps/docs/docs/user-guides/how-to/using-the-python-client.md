@@ -10,7 +10,7 @@ v1Notice: true
 
 ## Installation
 
-hydroserverpy 2.x works with HydroServer 2.x and requires Python 3.9 or higher.
+hydroserverpy 2.x works with HydroServer 2.x and requires Python 3.11 or higher.
 
 ```bash
 pip install "hydroserverpy>=2.0,<3"

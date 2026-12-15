@@ -18,7 +18,7 @@ You'll need a HydroServer account. If you don't have one, you can create a free 
 
 ### Python environment
 
-This tutorial requires **Python 3.9 or higher** and uses **hydroserverpy 2.x**. We recommend installing into an isolated environment so it doesn't interfere with other projects on your machine. If you're using `venv`:
+This tutorial requires **Python 3.11 or higher** and uses **hydroserverpy 2.x**. We recommend installing into an isolated environment so it doesn't interfere with other projects on your machine. If you're using `venv`:
 
 ```bash
 python -m venv hydroserver-env
