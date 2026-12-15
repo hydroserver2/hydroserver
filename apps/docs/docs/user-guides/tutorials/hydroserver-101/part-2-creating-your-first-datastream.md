@@ -62,7 +62,7 @@ Enter `Air Temperature - Daily Max, RAW` as the datastream name. See [Naming Dat
 
 <img src="/hydroserver-101/new-datastream.png" alt="new datastream" class="img-white-bg">
 
-Your new datastream will appear on the site's **Datastreams** tab. Click **View full metadata** on its card to see all of its metadata. You've now finished creating the metadata for a datastream, and we're now ready to load some data into this datastream!
+Your new datastream will appear on the site's **Datastreams** tab. Click **Edit metadata** on its card to open the details. You've now finished creating the metadata for a datastream, and we're now ready to load some data into this datastream!
 
 <img src="/hydroserver-101/datastream-created.png" alt="Site details page with the new datastream" class="img-white-bg">
 
