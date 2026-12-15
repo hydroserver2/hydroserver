@@ -65,7 +65,7 @@ class MonitoringSite(models.Model):
 
 
 def monitoring_site_file_attachment_storage_path(instance, filename):
-    return f"monitoring-sites/{instance.monitoring_site.id}/{instance.id}/{filename}"
+    return f"monitoring-sites/{instance.monitoring_site.id}/{filename}"
 
 
 class MonitoringSiteLinkedResource(LinkedResourceMixin, models.Model):

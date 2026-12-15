@@ -182,7 +182,7 @@ class Datastream(models.Model):
 
 
 def datastream_file_attachment_storage_path(instance, filename):
-    return f"datastreams/{instance.datastream.id}/{instance.id}/{filename}"
+    return f"datastreams/{instance.datastream.id}/{filename}"
 
 
 class DatastreamLinkedResource(LinkedResourceMixin, models.Model):

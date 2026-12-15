@@ -127,8 +127,8 @@ HydroServer’s Docker image supports the following environment variables for co
 
 - **MEDIA_STORAGE_OPTIONS**  
   JSON object of keyword arguments passed to `MEDIA_STORAGE_BACKEND`.  
-  Example (S3): `{"bucket_name": "hydroserver-media-your-account-id", "location": "media"}`  
-  Example (GCS): `{"bucket_name": "hydroserver-media-your-project-id", "project_id": "your-gcp-project-id", "location": "media"}`
+  Example (S3): `{"bucket_name": "hydroserver-media-your-account-id", "location": "media", "file_overwrite": false}`  
+  Example (GCS): `{"bucket_name": "hydroserver-media-your-project-id", "project_id": "your-gcp-project-id", "location": "media", "file_overwrite": false}`
 
 - **STATIC_STORAGE_BACKEND**  
   Dotted path to the Django storage backend used to serve static files. Defaults to

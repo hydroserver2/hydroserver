@@ -1124,7 +1124,7 @@ def test_add_datastream_linked_resource_keeps_255_character_filename(
 
     assert response.status_code == 201
     resource = DatastreamLinkedResource.objects.get(pk=response.json()["id"])
-    assert resource.file.name == f"datastreams/{datastream.id}/{resource.id}/{filename}"
+    assert resource.file.name == f"datastreams/{datastream.id}/{filename}"
 
 
 def test_add_datastream_linked_resource_shortens_filename_over_255_characters(
@@ -1150,7 +1150,7 @@ def test_add_datastream_linked_resource_shortens_filename_over_255_characters(
     # so the field's max_length always leaves room for the stored name.
     assert response.status_code == 201
     resource = DatastreamLinkedResource.objects.get(pk=response.json()["id"])
-    assert resource.file.name == f"datastreams/{datastream.id}/{resource.id}/{'a' * 251}.png"
+    assert resource.file.name == f"datastreams/{datastream.id}/{'a' * 251}.png"
 
 
 # --- include / properties ---------------------------------------------------------
