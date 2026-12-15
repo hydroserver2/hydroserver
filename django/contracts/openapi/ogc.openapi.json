@@ -25245,7 +25245,7 @@
                 }
               },
               "text/csv": {
-                "example": "id,monitoringSiteId,methodId,observedPropertyId,processingLevelId,unitId,zUnitId,valueCount,phenomenonBeginTime,phenomenonEndTime,resultBeginTime,resultEndTime,zMin,zMax,name,description,type,zReference,sampledMedium,noDataValue,aggregationStatistic,timeAggregationInterval,status,isPrivate,isRestricted,timeAggregationIntervalUnit,intendedTimeSpacing,intendedTimeSpacingUnit,workspaceId,tags,linkedResources\r\n",
+                "example": "id,name,description,type,status,isPrivate,isRestricted,workspaceId,monitoringSiteId,observedPropertyId,unitId,methodId,processingLevelId,sampledMedium,aggregationStatistic,timeAggregationInterval,timeAggregationIntervalUnit,intendedTimeSpacing,intendedTimeSpacingUnit,noDataValue,zReference,zUnitId,zMin,zMax,valueCount,phenomenonBeginTime,phenomenonEndTime,resultBeginTime,resultEndTime,tags,linkedResources\r\n",
                 "schema": {
                   "type": "string"
                 }
@@ -25600,7 +25600,7 @@
                 }
               },
               "text/csv": {
-                "example": "id,monitoringSiteId,methodId,observedPropertyId,processingLevelId,unitId,zUnitId,valueCount,phenomenonBeginTime,phenomenonEndTime,resultBeginTime,resultEndTime,zMin,zMax,name,description,type,zReference,sampledMedium,noDataValue,aggregationStatistic,timeAggregationInterval,status,isPrivate,isRestricted,timeAggregationIntervalUnit,intendedTimeSpacing,intendedTimeSpacingUnit,workspaceId,tags,linkedResources\r\n",
+                "example": "id,name,description,type,status,isPrivate,isRestricted,workspaceId,monitoringSiteId,observedPropertyId,unitId,methodId,processingLevelId,sampledMedium,aggregationStatistic,timeAggregationInterval,timeAggregationIntervalUnit,intendedTimeSpacing,intendedTimeSpacingUnit,noDataValue,zReference,zUnitId,zMin,zMax,valueCount,phenomenonBeginTime,phenomenonEndTime,resultBeginTime,resultEndTime,tags,linkedResources\r\n",
                 "schema": {
                   "type": "string"
                 }

@@ -10869,7 +10869,7 @@ export interface operations {
                     "application/csvm+json": Record<string, never>;
                     "application/geo+json": components["schemas"]["GeoJSONFeatureCollection_DatastreamProperties_"];
                     "application/json": components["schemas"]["PaginatedResponse_DatastreamResponse_"];
-                    /** @example id,monitoringSiteId,methodId,observedPropertyId,processingLevelId,unitId,zUnitId,valueCount,phenomenonBeginTime,phenomenonEndTime,resultBeginTime,resultEndTime,zMin,zMax,name,description,type,zReference,sampledMedium,noDataValue,aggregationStatistic,timeAggregationInterval,status,isPrivate,isRestricted,timeAggregationIntervalUnit,intendedTimeSpacing,intendedTimeSpacingUnit,workspaceId,tags,linkedResources */
+                    /** @example id,name,description,type,status,isPrivate,isRestricted,workspaceId,monitoringSiteId,observedPropertyId,unitId,methodId,processingLevelId,sampledMedium,aggregationStatistic,timeAggregationInterval,timeAggregationIntervalUnit,intendedTimeSpacing,intendedTimeSpacingUnit,noDataValue,zReference,zUnitId,zMin,zMax,valueCount,phenomenonBeginTime,phenomenonEndTime,resultBeginTime,resultEndTime,tags,linkedResources */
                     "text/csv": string;
                 };
             };
@@ -10980,7 +10980,7 @@ export interface operations {
                     "application/csvm+json": Record<string, never>;
                     "application/geo+json": components["schemas"]["GeoJSONFeatureDocument_DatastreamProperties_"];
                     "application/json": components["schemas"]["ItemResponse_DatastreamResponse_"];
-                    /** @example id,monitoringSiteId,methodId,observedPropertyId,processingLevelId,unitId,zUnitId,valueCount,phenomenonBeginTime,phenomenonEndTime,resultBeginTime,resultEndTime,zMin,zMax,name,description,type,zReference,sampledMedium,noDataValue,aggregationStatistic,timeAggregationInterval,status,isPrivate,isRestricted,timeAggregationIntervalUnit,intendedTimeSpacing,intendedTimeSpacingUnit,workspaceId,tags,linkedResources */
+                    /** @example id,name,description,type,status,isPrivate,isRestricted,workspaceId,monitoringSiteId,observedPropertyId,unitId,methodId,processingLevelId,sampledMedium,aggregationStatistic,timeAggregationInterval,timeAggregationIntervalUnit,intendedTimeSpacing,intendedTimeSpacingUnit,noDataValue,zReference,zUnitId,zMin,zMax,valueCount,phenomenonBeginTime,phenomenonEndTime,resultBeginTime,resultEndTime,tags,linkedResources */
                     "text/csv": string;
                 };
             };
