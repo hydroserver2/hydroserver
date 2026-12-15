@@ -142,14 +142,19 @@ test('workspace metadata searches across server pages and resets the offset', as
     })
     expect(created.ok(), await created.text()).toBeTruthy()
   }
-  const offsets: number[] = []
+  const offsetsBySearch = new Map<string, number[]>()
   page.on('request', (request) => {
     const url = new URL(request.url())
     if (
+      request.method() === 'GET' &&
       url.pathname.endsWith('/methods/items') &&
       url.searchParams.get('limit') === '25'
-    )
+    ) {
+      const search = url.searchParams.get('q') ?? ''
+      const offsets = offsetsBySearch.get(search) ?? []
       offsets.push(Number(url.searchParams.get('offset')))
+      offsetsBySearch.set(search, offsets)
+    }
   })
   await page.goto(
     `/workspaces?workspace=${fixtures.workspaces.private.id}&section=metadata`
@@ -163,7 +168,20 @@ test('workspace metadata searches across server pages and resets the offset', as
   await expect(
     page.getByText('Paging metadata 00', { exact: true })
   ).toBeVisible()
-  await reachNextPage(page, offsets)
+  const methodsScroller = page.locator(
+    '.metadata-items:visible .v-table__wrapper'
+  )
+  await expect(async () => {
+    if (!offsetsBySearch.get('Paging metadata')?.includes(25)) {
+      await methodsScroller.evaluate((element) => {
+        element.scrollTop = element.scrollHeight
+        element
+          .querySelector('.load-more-row')
+          ?.scrollIntoView({ block: 'end' })
+      })
+    }
+    expect(offsetsBySearch.get('Paging metadata')).toEqual([0, 25])
+  }).toPass({ timeout: 10_000 })
   await search.fill('Paging metadata 30')
   await expect(
     page.getByText('Paging metadata 30', { exact: true })
@@ -171,7 +189,7 @@ test('workspace metadata searches across server pages and resets the offset', as
   await expect(
     page.getByText('Paging metadata 00', { exact: true })
   ).toHaveCount(0)
-  expect(offsets.at(-1)).toBe(0)
+  expect(offsetsBySearch.get('Paging metadata 30')).toEqual([0])
 })
 
 test('visualization retries failed filter loading without losing the bookmarked query', async ({

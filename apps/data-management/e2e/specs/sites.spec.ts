@@ -1644,9 +1644,12 @@ test.describe('sites and workspaces', () => {
     const addPhoto = async (resourceName: string, file: boolean) => {
       await addResource.click()
       await dialog.getByLabel('Name', { exact: true }).fill(resourceName)
-      await dialog
-        .getByRole('combobox', { name: 'Resource type' })
-        .press('Enter')
+      const resourceType = dialog.getByRole('combobox', {
+        name: 'Resource type',
+      })
+      // Pressing a key does not wait for the resource types to load.
+      await expect(resourceType).toBeEnabled()
+      await resourceType.press('Enter')
       await chooseOverlayOption(page, 'Photo')
       if (file) {
         await dialog
