@@ -61,6 +61,17 @@ def human_title(name: str, *_: Any) -> str:
     return " ".join(TITLE_WORDS.get(word, word.capitalize()) for word in words)
 
 
+def singular(word: str) -> str:
+    """The singular of a plural noun, or of a title ending in one, by the rules the names of include buckets follow."""
+
+    if word.endswith("ies"):
+        return word[:-3] + "y"
+    if word.endswith(("uses", "sses", "xes")):
+        return word[:-2]
+
+    return word.removesuffix("s")
+
+
 base_alias_generator = AliasGenerator(
     serialization_alias=lambda field_name: to_camel(field_name),
     validation_alias=lambda field_name: AliasChoices(to_camel(field_name), field_name),

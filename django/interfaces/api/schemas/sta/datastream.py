@@ -1,6 +1,6 @@
 import uuid
 
-from typing import Optional, Literal, Annotated
+from typing import Annotated, ClassVar, Literal, Optional
 from pydantic import AliasPath, AliasChoices, BeforeValidator, WithJsonSchema, field_validator
 from pydantic.alias_generators import to_camel
 from ninja import Schema, Field, Query
@@ -337,7 +337,39 @@ class DatastreamProperties(
 
 
 class DatastreamResponse(DatastreamProperties, ItemId):
-    pass
+    csv_field_order: ClassVar[tuple[str, ...]] = (
+        "id",
+        "name",
+        "description",
+        "type",
+        "status",
+        "isPrivate",
+        "isRestricted",
+        "workspaceId",
+        "monitoringSiteId",
+        "observedPropertyId",
+        "unitId",
+        "methodId",
+        "processingLevelId",
+        "sampledMedium",
+        "aggregationStatistic",
+        "timeAggregationInterval",
+        "timeAggregationIntervalUnit",
+        "intendedTimeSpacing",
+        "intendedTimeSpacingUnit",
+        "noDataValue",
+        "zReference",
+        "zUnitId",
+        "zMin",
+        "zMax",
+        "valueCount",
+        "phenomenonBeginTime",
+        "phenomenonEndTime",
+        "resultBeginTime",
+        "resultEndTime",
+        "tags",
+        "linkedResources",
+    )
 
 
 class DatastreamPostBody(BasePostBody, DatastreamFields, DatastreamRelatedFields, NewItemId):
