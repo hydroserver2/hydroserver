@@ -282,7 +282,9 @@
                     :data-testid="`datastream-metadata-${item.id}`"
                     @click="openDetails(item.id)"
                   >
-                    View full metadata
+                    {{
+                      canEditDatastream ? 'Edit metadata' : 'View all metadata'
+                    }}
                   </v-btn>
                   <div
                     v-if="downloading[item.id]"
@@ -344,13 +346,7 @@
         :position="detailsIndex"
         :total="total"
         :stepping="stepping"
-        :can-edit="
-          hasPermission(
-            PermissionResource.Datastream,
-            PermissionAction.Edit,
-            workspace
-          )
-        "
+        :can-edit="canEditDatastream"
         :can-delete="
           hasPermission(
             PermissionResource.Datastream,
@@ -548,6 +544,13 @@ function openObservationDialog(selectedItem: Datastream) {
 }
 
 const { hasPermission } = useWorkspacePermissions(workspaceRef)
+const canEditDatastream = computed(() =>
+  hasPermission(
+    PermissionResource.Datastream,
+    PermissionAction.Edit,
+    props.workspace
+  )
+)
 const { workspaces } = storeToRefs(useWorkspaceStore())
 
 const canViewOrchestrationInfo = computed(() => {

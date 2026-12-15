@@ -1,7 +1,9 @@
-import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vitest'
 import vuetify from '@hydroserver/design-system/vue/vuetify'
 import SitePhotoCarousel from '../SitePhotoCarousel.vue'
+
+enableAutoUnmount(afterEach)
 
 const photo = (id: string, name: string) => ({
   id,

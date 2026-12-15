@@ -95,11 +95,12 @@ Work through this list before production release alongside CI.
 - [ ] **Site linked resources** — on the Linked resources tab, add an uploaded
       file and an external link, then confirm search, the Type and Source
       filters, sorting, Display more, download, edit, and delete all work.
-- [ ] **Datastream details view** — click View full metadata on a datastream
-      card and confirm the details replace the list without moving the page,
-      the Metadata tab lists every datastream field followed by the observed
-      property, method, unit, and processing level, and the arrows step through
-      the list in its current search, filter, and sort order.
+- [ ] **Datastream details view** — confirm the datastream card shows Edit
+      metadata with edit access and View all metadata with read-only access.
+      Click the button and confirm the details replace the list without moving
+      the page, the Metadata tab lists every datastream field followed by the
+      observed property, method, unit, and processing level, and the arrows
+      step through the list in its current search, filter, and sort order.
 - [ ] **Datastream details Back and Forward** — open a datastream from the
       list, press the browser's Back button, and confirm the list returns to the
       same scroll position; press Forward and confirm the details reopen. Paste a
