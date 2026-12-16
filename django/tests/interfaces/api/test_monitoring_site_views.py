@@ -1216,6 +1216,53 @@ def test_replace_monitoring_site_linked_resource_file(
         assert not storage.exists(original_key)
 
 
+def test_add_monitoring_site_linked_resource_keeps_255_character_filename(
+    client, settings, monkeypatch, tmp_path
+):
+    settings.MEDIA_STORAGE_ENABLED = True
+    storage = FileSystemStorage(location=tmp_path)
+    monkeypatch.setattr(MonitoringSiteLinkedResource._meta.get_field("file"), "storage", storage)
+    owner = UserFactory()
+    site = MonitoringSiteFactory(workspace=WorkspaceFactory(owner=owner))
+    client.force_login(owner)
+    filename = f"{'a' * 251}.png"
+
+    response = client.post(
+        _linked_resources_url(site.id),
+        data={"name": "Site Photo", "type": "Photo", "file": SimpleUploadedFile(filename, b"photo")},
+    )
+
+    assert response.status_code == 201
+    resource = MonitoringSiteLinkedResource.objects.get(pk=response.json()["id"])
+    assert resource.file.name == f"monitoring-sites/{site.id}/{filename}"
+
+
+def test_add_monitoring_site_linked_resource_shortens_filename_over_255_characters(
+    client, settings, monkeypatch, tmp_path
+):
+    settings.MEDIA_STORAGE_ENABLED = True
+    storage = FileSystemStorage(location=tmp_path)
+    monkeypatch.setattr(MonitoringSiteLinkedResource._meta.get_field("file"), "storage", storage)
+    owner = UserFactory()
+    site = MonitoringSiteFactory(workspace=WorkspaceFactory(owner=owner))
+    client.force_login(owner)
+
+    response = client.post(
+        _linked_resources_url(site.id),
+        data={
+            "name": "Site Photo",
+            "type": "Photo",
+            "file": SimpleUploadedFile(f"{'a' * 300}.png", b"photo"),
+        },
+    )
+
+    # Django's UploadedFile cuts names to 255 characters and keeps the extension,
+    # so the field's max_length always leaves room for the stored name.
+    assert response.status_code == 201
+    resource = MonitoringSiteLinkedResource.objects.get(pk=response.json()["id"])
+    assert resource.file.name == f"monitoring-sites/{site.id}/{'a' * 251}.png"
+
+
 def test_update_monitoring_site_linked_resource_returns_400_for_mode_switch(client):
     owner = UserFactory()
     workspace = WorkspaceFactory(owner=owner)

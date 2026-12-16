@@ -195,7 +195,9 @@ class DatastreamLinkedResource(LinkedResourceMixin, models.Model):
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True, null=True)
     type = models.CharField(max_length=200)
-    file = models.FileField(upload_to=datastream_file_attachment_storage_path, blank=True, default="")
+    file = models.FileField(
+        upload_to=datastream_file_attachment_storage_path, blank=True, default="", max_length=350
+    )
     url = models.URLField(blank=True, default="", max_length=2000)
 
     def __str__(self):

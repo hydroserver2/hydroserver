@@ -1,8 +1,9 @@
 import csv
 import io
+import uuid
 from datetime import datetime
 from functools import cache
-from typing import Any, Optional
+from typing import Any, Iterable, Optional
 
 import orjson
 from django.utils import timezone
@@ -51,13 +52,16 @@ class CSVFormat(Format):
         annotated = profile is not None and profile.key == self.includes_profile
         if annotated:
             lines = ["=" * 77, f"Generated on: {timezone.now().isoformat()}", UTC_NOTE]
-            for bucket, resources in (document.included or {}).items():
-                section, titles = bucket_titles(bucket)
+            included = document.included or {}
+            implied = implied_ids(included)
+            for bucket, resources in included.items():
+                section, titles = bucket_titles(bucket, singular=len(resources) == 1)
                 for resource in resources:
                     lines += ["", f"{section}: {resource.get('name') or resource.get('id')}", "-" * 37]
                     lines.extend(
-                        f"{titles[name]}: " + "\n  ".join(cell(value).splitlines())
-                        for name, value in resource.items()
+                        f"{title}: " + "\n  ".join(cell(resource[name]).splitlines())
+                        for name, title in titles.items()
+                        if name in resource and not is_implied(name, resource[name], implied)
                     )
             lines.append("=" * 77)
             buffer.writelines(
@@ -96,25 +100,61 @@ def item_json_schema(item_schema: str) -> dict:
 @cache
 def item_columns(item_schema: str) -> dict[str, str]:
     """
-    The CSV columns of a collection's items: its item schema's properties by their API names, id first, with the
-    titles that head them in annotated CSV.
+    The CSV columns of a collection's items: its item schema's properties by their API names, in its CSV field order,
+    with the titles that head them in annotated CSV.
     """
 
     properties = item_json_schema(item_schema)["properties"]
 
-    return {name: properties[name]["title"] for name in ("id", *(name for name in properties if name != "id"))}
+    return {name: properties[name]["title"] for name in csv_order(import_string(item_schema), properties)}
 
 
 @cache
-def bucket_titles(bucket: str) -> tuple[str, dict[str, str]]:
-    """The section title of a bucket of included resources, and the titles of their properties by API name."""
+def bucket_titles(bucket: str, singular: bool = False) -> tuple[str, dict[str, str]]:
+    """
+    The section title of a bucket of included resources, singular for a bucket of one resource, and the titles of
+    their properties by API name, in their schema's CSV field order.
+    """
 
-    from interfaces.api.schemas.base import IncludePaths, human_title  # The schemas import the formats.
+    from interfaces.api.schemas import base  # The schemas import the formats.
 
-    fields = IncludePaths.bucket_schema(bucket).model_fields.items()
-    titles = {field.serialization_alias or field.alias or name: field.title for name, field in fields}
+    schema = base.IncludePaths.bucket_schema(bucket)
+    fields = {
+        field.serialization_alias or field.alias or name: field.title for name, field in schema.model_fields.items()
+    }
+    title = base.human_title(bucket)
 
-    return human_title(bucket), titles
+    return base.singular(title) if singular else title, {name: fields[name] for name in csv_order(schema, fields)}
+
+
+def csv_order(schema: type, names: Iterable[str]) -> list[str]:
+    """
+    API names of a schema's properties in CSV order: those in its csv_field_order first, in that order, then the rest
+    in schema order, id first.
+    """
+
+    names = list(names)
+    order = [name for name in getattr(schema, "csv_field_order", ()) if name in names]
+    rest = [name for name in names if name not in order]
+
+    return [*order, *sorted(rest, key=lambda name: name != "id")]
+
+
+def implied_ids(included: dict[str, list[dict]]) -> set[str]:
+    """
+    The IDs of the included resources that are the only ones in their buckets. A reference to one of them repeats
+    what its own section says, so annotated CSV leaves those references out.
+    """
+
+    return {
+        str(resources[0]["id"]) for resources in included.values() if len(resources) == 1 and resources[0].get("id")
+    }
+
+
+def is_implied(name: str, value: Any, implied: set[str]) -> bool:
+    """Whether a property of an included resource references one of the implied IDs, by its API name and value."""
+
+    return name != "id" and name.endswith("Id") and isinstance(value, (str, uuid.UUID)) and str(value) in implied
 
 
 def cell(value: Any) -> str:

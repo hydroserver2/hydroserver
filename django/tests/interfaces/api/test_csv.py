@@ -124,7 +124,9 @@ def test_annotated_csv_comments_the_included_resources_on_every_page(client):
     assert comments[1].startswith("# Generated on: ")
     assert comments[2].startswith("# Output date/time values are in UTC")
     sections = [comments[i - 1][2:].split(":")[0] for i, line in enumerate(comments) if line == "# " + "-" * 37]
-    assert sections == ["Datastreams", "Units", "Methods", "Workspaces"]
+    assert sections == ["Datastream", "Unit", "Method", "Workspace"]
+    assert not any(line.startswith(("# Method ID:", "# Unit ID:", "# Workspace ID:")) for line in comments)
+    assert f"# ID: {datastream.method_id}" in comments
     assert comments[comments.index("# Description: Line one") + 1] == "#   Line two"
     assert len(rows) == 2
     links = _links(response)

@@ -127,8 +127,10 @@ HydroServer’s Docker image supports the following environment variables for co
 
 - **MEDIA_STORAGE_OPTIONS**  
   JSON object of keyword arguments passed to `MEDIA_STORAGE_BACKEND`.  
-  Example (S3): `{"bucket_name": "hydroserver-media-your-account-id", "location": "media"}`  
-  Example (GCS): `{"bucket_name": "hydroserver-media-your-project-id", "project_id": "your-gcp-project-id", "location": "media"}`
+  Example (S3): `{"bucket_name": "hydroserver-media-your-account-id", "location": "media", "file_overwrite": false}`  
+  Example (GCS): `{"bucket_name": "hydroserver-media-your-project-id", "project_id": "your-gcp-project-id", "location": "media", "file_overwrite": false}`  
+  S3 and GCS media buckets also need a CORS policy; see
+  [Allowing File Downloads from Cloud Storage](#allowing-file-downloads-from-cloud-storage).
 
 - **STATIC_STORAGE_BACKEND**  
   Dotted path to the Django storage backend used to serve static files. Defaults to
@@ -293,6 +295,57 @@ storing or serving user-uploaded media files in production. Recommended approach
 
 Since these approaches bypass HydroServer’s internal authorization system, you may need to add additional security 
 controls to protect private media files (for example, by using signed URLs).
+
+#### Allowing File Downloads from Cloud Storage
+
+The Data Management App downloads hosted files directly from the media bucket, so an S3 or Google Cloud Storage media
+bucket must allow the app's origin through CORS. Without it, file downloads fail and the browser console reports
+`CORS header 'Access-Control-Allow-Origin' missing`.
+
+Allow the origin the app is served from (`PROXY_BASE_URL`, or `WEB_CLIENT_URL` if hosted separately), written exactly
+as it appears in the browser with no trailing slash.
+
+**Google Cloud Storage**
+
+```json
+[
+  {
+    "origin": ["https://hydroserver.your-domain.com"],
+    "method": ["GET", "HEAD"],
+    "responseHeader": ["Content-Type", "Content-Disposition"],
+    "maxAgeSeconds": 3600
+  }
+]
+```
+
+```bash
+gcloud storage buckets update gs://your-media-bucket --cors-file=cors.json
+gcloud storage buckets describe gs://your-media-bucket --format="default(cors_config)"
+```
+
+**Amazon S3**
+
+```json
+{
+  "CORSRules": [
+    {
+      "AllowedOrigins": ["https://hydroserver.your-domain.com"],
+      "AllowedMethods": ["GET", "HEAD"],
+      "AllowedHeaders": ["*"],
+      "ExposeHeaders": ["Content-Type", "Content-Disposition"],
+      "MaxAgeSeconds": 3600
+    }
+  ]
+}
+```
+
+```bash
+aws s3api put-bucket-cors --bucket your-media-bucket --cors-configuration file://cors.json
+aws s3api get-bucket-cors --bucket your-media-bucket
+```
+
+If a CDN sits in front of the bucket, it must pass the CORS headers through (on CloudFront, forward the `Origin` header
+or attach a CORS response headers policy), and cached responses may need to be invalidated.
 
 ### Sign-In Provider Icons
 

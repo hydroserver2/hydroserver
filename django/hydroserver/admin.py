@@ -48,6 +48,17 @@ class HydroServerAdminSite(admin.AdminSite):
 class VocabularyAdmin:
     @transaction.atomic
     def load_fixtures(self, request, redirect, fixtures):
+        existing = self.model.objects.all()
+        if any(field.name == "workspace" for field in self.model._meta.fields):
+            existing = existing.filter(workspace__isnull=True)
+        if existing.exists():
+            self.message_user(
+                request,
+                "Default vocabulary data can only be loaded into an empty table.",
+                messages.WARNING,
+            )
+            return HttpResponseRedirect(reverse(redirect))
+
         try:
             for fixture in fixtures:
                 call_command("loaddata", str(settings.BASE_DIR / fixture))

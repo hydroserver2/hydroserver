@@ -10,7 +10,7 @@ v1Notice: true
 
 ## Installation
 
-hydroserverpy 2.x works with HydroServer 2.x and requires Python 3.9 or higher.
+hydroserverpy 2.x works with HydroServer 2.x and requires Python 3.11 or higher.
 
 ```bash
 pip install "hydroserverpy>=2.0,<3"
@@ -518,7 +518,11 @@ Result-qualifier creation accepts `name` and `description` by position or by key
 | `uid` | `UUID` | No | |
 | `name` | `str` | Yes | |
 | `description` | `str` | Yes | |
-| `type` | `str` | Yes | `"timeSeriesCoverage"` |
+| `type` | `str` | No | `"timeSeriesCoverage"` (default) or `"profileCoverage"`; set on creation and can't be changed |
+| `z_reference` | `str \| None` | Yes | Required for profile datastreams and must be empty for time series, for example `"Depth below surface"` |
+| `z_unit_id` | `UUID \| None` | Yes | Unit of `z`. Required for profile datastreams and must be empty for time series; must be in the datastream's workspace or a system unit |
+| `z_min` | `float \| None` | No | Maintained from observations |
+| `z_max` | `float \| None` | No | Maintained from observations |
 | `sampled_medium` | `str` | Yes | |
 | `no_data_value` | `float` | Yes | |
 | `aggregation_statistic` | `str` | Yes | |
@@ -570,13 +574,16 @@ hs_api.datastreams.create(name, description, monitoring_site, method, observed_p
                           aggregation_statistic, time_aggregation_interval,
                           time_aggregation_interval_unit, intended_time_spacing=None,
                           intended_time_spacing_unit=None, status=None,
-                          type="timeSeriesCoverage", is_private=False, is_restricted=False, tags=None, uid=None) -> Datastream
+                          type="timeSeriesCoverage", is_private=False, is_restricted=False, tags=None, uid=None,
+                          *, z_reference=None, z_unit=None) -> Datastream
 hs_api.datastreams.update(uid, name=..., description=..., monitoring_site=..., method=...,
                           observed_property=..., processing_level=..., unit=..., ...) -> Datastream
 hs_api.datastreams.delete(uid) -> None
 ```
 
-`update()` accepts every editable field above. Relationships can be given as objects or UUIDs (`method=` or `method_id=`), and `tags=` merges the same way as for monitoring sites.
+`update()` accepts every editable field above. Relationships can be given as objects or UUIDs (`method=` or `method_id=`, `z_unit=` or `z_unit_id=`), and `tags=` merges the same way as for monitoring sites.
+
+A profile datastream (`type="profileCoverage"`) needs both `z_reference` and `z_unit`, passed by keyword to `create()`; a time series can't have either. Its observations carry a `z` value alongside each result.
 
 ### Observation methods
 
@@ -592,17 +599,17 @@ datastream.get_observations(
 ) -> ObservationCollection
 ```
 
-Returns an `ObservationCollection`. Its `dataframe` property is a pandas DataFrame with `phenomenon_time` (timezone-aware datetime), `result` (float), and `result_qualifiers` (list of qualifier names) columns. Like `HydroServerCollection`, it has `offset`, `limit`, and `total_count` properties and `next_page()`, `previous_page()`, and `fetch_all()` methods. Pass `result_qualifiers="PF"` to return only observations with that qualifier.
+Returns an `ObservationCollection`. Its `dataframe` property is a pandas DataFrame with `phenomenon_time` (timezone-aware datetime), `result` (float), and `result_qualifiers` (list of qualifier names) columns. Profile datastreams also have a `z` column (float). Like `HydroServerCollection`, it has `offset`, `limit`, and `total_count` properties and `next_page()`, `previous_page()`, and `fetch_all()` methods. Pass `result_qualifiers="PF"` to return only observations with that qualifier.
 
 ```python
 datastream.load_observations(observations, mode='insert', phenomenon_time_start=None, phenomenon_time_end=None) -> None
 ```
 
-`observations` must be a pandas DataFrame with `phenomenon_time` and `result` columns; `phenomenon_time` must be timezone-aware.
+`observations` must be a pandas DataFrame with `phenomenon_time` and `result` columns; `phenomenon_time` must be timezone-aware. For a profile datastream, also include a `z` column with a number on every row. Time series datastreams reject any `z` value.
 
 | `mode` | Behavior |
 |---|---|
-| `"insert"` (default) | Adds the observations. If any timestamp already exists in the datastream, the whole request is rejected with a `409` and nothing is loaded. |
+| `"insert"` (default) | Adds the observations. If any timestamp already exists in the datastream (for profiles, any timestamp and `z` pair), the whole request is rejected with a `409` and nothing is loaded. |
 | `"append"` | Adds the observations only if all of them are after the datastream's latest observation; otherwise the request is rejected with a `400`. |
 | `"backfill"` | Adds the observations only if all of them are before the datastream's earliest observation; otherwise the request is rejected with a `400`. |
 | `"replace"` | Replaces the datastream's observations between the earliest and latest timestamp in your DataFrame with the ones you provide. Observations outside that range are untouched. |
