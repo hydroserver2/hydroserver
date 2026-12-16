@@ -47,13 +47,19 @@ describe('parseRatingCurveCsvText', () => {
   })
 
   it('accepts trailing empty columns and trims values', () => {
-    const parsed = parseRatingCurveCsvText(' 1 , 2 ,\n')
-    expect(parsed.rows).toEqual([{ inputValue: 1, outputValue: 2 }])
+    const parsed = parseRatingCurveCsvText(' 1 , 2 ,\n3,4\n')
+    expect(parsed.rows).toEqual([
+      { inputValue: 1, outputValue: 2 },
+      { inputValue: 3, outputValue: 4 },
+    ])
   })
 
-  it('rejects CSV with only a header and no numeric data rows', () => {
+  it('rejects CSV with fewer than two numeric data rows', () => {
     expect(() => parseRatingCurveCsvText('input,output\n')).toThrow(
-      /at least one numeric row/i
+      /at least two numeric rows/i
+    )
+    expect(() => parseRatingCurveCsvText('input,output\n1,2\n')).toThrow(
+      /at least two numeric rows/i
     )
   })
 })
@@ -61,13 +67,16 @@ describe('parseRatingCurveCsvText', () => {
 describe('parseRatingCurveCsvFile', () => {
   it('parses file contents', async () => {
     const file = {
-      text: async () => 'input,output\n1,2\n',
+      text: async () => 'input,output\n1,2\n3,4\n',
     } as File
 
     const parsed = await parseRatingCurveCsvFile(file)
     expect(parsed).toEqual({
       hasHeader: true,
-      rows: [{ inputValue: 1, outputValue: 2 }],
+      rows: [
+        { inputValue: 1, outputValue: 2 },
+        { inputValue: 3, outputValue: 4 },
+      ],
     })
   })
 })

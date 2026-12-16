@@ -261,6 +261,16 @@ test.describe('sites and workspaces', () => {
     await expect(page.getByTestId('edit-site-button')).toHaveCount(0)
     await expect(page.getByTestId('site-access-control-button')).toHaveCount(0)
     await expect(page.getByTestId('add-datastream-button')).toHaveCount(0)
+
+    const { id, name } = fixtures.datastreams.privateWorkspacePublic
+    const viewMetadata = page.getByTestId(`datastream-metadata-${id}`)
+    await expect(viewMetadata).toHaveText('View all metadata')
+    await viewMetadata.click()
+    const details = page.getByTestId('datastream-details')
+    await expect(details.getByRole('heading', { name })).toBeVisible()
+    await expect(
+      details.getByRole('button', { name: 'Edit', exact: true })
+    ).toHaveCount(0)
   })
 
   test('Browse search, workspace, and metadata filters narrow the site list', async ({
@@ -1650,9 +1660,12 @@ test.describe('sites and workspaces', () => {
     browser,
   }) => {
     const { id } = fixtures.datastreams.public
-    const sitePath = `/sites/${fixtures.monitoringSites.public.id}?details=${id}`
+    const sitePath = `/sites/${fixtures.monitoringSites.public.id}`
     await authenticateSession(page, users.owner.email, users.owner.password)
     await page.goto(sitePath)
+    const editMetadata = page.getByTestId(`datastream-metadata-${id}`)
+    await expect(editMetadata).toHaveText('Edit metadata')
+    await editMetadata.click()
     const details = page.getByTestId('datastream-details')
     const dialog = page.getByRole('dialog')
     const tagsTab = details.getByRole('tab', { name: 'Tags' })
@@ -1678,9 +1691,12 @@ test.describe('sites and workspaces', () => {
     const addPhoto = async (resourceName: string, file: boolean) => {
       await addResource.click()
       await dialog.getByLabel('Name', { exact: true }).fill(resourceName)
-      await dialog
-        .getByRole('combobox', { name: 'Resource type' })
-        .press('Enter')
+      const resourceType = dialog.getByRole('combobox', {
+        name: 'Resource type',
+      })
+      // Pressing a key does not wait for the resource types to load.
+      await expect(resourceType).toBeEnabled()
+      await resourceType.press('Enter')
       await chooseOverlayOption(page, 'Photo')
       if (file) {
         await dialog
@@ -1711,7 +1727,7 @@ test.describe('sites and workspaces', () => {
     const visitorContext = await browser.newContext()
     try {
       const visitor = await visitorContext.newPage()
-      await visitor.goto(sitePath)
+      await visitor.goto(`${sitePath}?details=${id}`)
       await visitor
         .getByTestId('datastream-details')
         .getByRole('tab', { name: 'Linked resources' })
@@ -1861,7 +1877,7 @@ test.describe('sites and workspaces', () => {
 
     // Opening a card loads that datastream's related records, nothing more.
     requests.length = 0
-    await cards.nth(1).getByText('View full metadata').click()
+    await cards.nth(1).getByRole('button', { name: 'View all metadata' }).click()
     await expect(heading('Sensor 02')).toBeVisible()
     await expect(details.getByText('2 of 60')).toBeVisible()
     await details.getByRole('heading', { name: 'Method' }).waitFor()
@@ -1947,7 +1963,7 @@ test.describe('sites and workspaces', () => {
     await cards.nth(12).scrollIntoViewIfNeeded()
     await page.waitForTimeout(500)
     const place = await scrollTop()
-    await cards.nth(12).getByText('View full metadata').click()
+    await cards.nth(12).getByRole('button', { name: 'View all metadata' }).click()
     await expect(heading('Sensor 13')).toBeInViewport()
     expect(await scrollTop()).toBe(place)
     await details.getByRole('tab', { name: 'Metadata' }).click()
@@ -1967,7 +1983,7 @@ test.describe('sites and workspaces', () => {
     expect(to('/units/items')[0].searchParams.get('monitoringSiteId')).toBe(
       fixtures.monitoringSites.public.id
     )
-    await cards.first().getByText('View full metadata').click()
+    await cards.first().getByRole('button', { name: 'View all metadata' }).click()
     await expect(details.getByText('1 of 10')).toBeVisible()
     await next.click()
     await expect(heading('Sensor 11')).toBeVisible()

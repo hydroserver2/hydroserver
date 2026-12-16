@@ -11,6 +11,7 @@ from tests.core.iam.factories import (
     WorkspaceFactory,
 )
 from tests.core.sta.factories import MonitoringSiteFactory
+from processing.products.models import RatingCurve
 from tests.processing.products.factories import RatingCurveFactory, RatingCurvePointFactory
 
 pytestmark = pytest.mark.django_db
@@ -409,6 +410,30 @@ def test_create_rating_curve_returns_409_for_duplicate_input_value_in_points(cli
     assert response.status_code == 409
 
 
+@pytest.mark.parametrize(
+    "fitting_method, points",
+    [
+        ("linear", None),
+        ("linear", [[1.0, 2.0], [float("nan"), 4.0]]),
+        ("power_law", [[0.0, 2.0], [3.0, 4.0]]),
+    ],
+    ids=["no-points", "non-finite", "power-law-non-positive"],
+)
+def test_create_rating_curve_returns_400_for_invalid_points(client, fitting_method, points):
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    monitoring_site = MonitoringSiteFactory(workspace=workspace)
+    client.force_login(owner)
+    body = _rating_curve_body(monitoring_site.id, fittingMethod=fitting_method, points=points)
+    if points is None:
+        del body["points"]
+
+    response = client.post(RATING_CURVES_URL, data=body, content_type="application/json")
+
+    assert response.status_code == 400
+    assert not RatingCurve.objects.exists()
+
+
 # --- get_rating_curve ----------------------------------------------------------------------
 
 
@@ -549,14 +574,14 @@ def test_update_rating_curve_replaces_points(client):
 
     response = client.patch(
         _detail_url(rating_curve.id),
-        data={"points": [[9.0, 8.0]]},
+        data={"points": [[9.0, 8.0], [10.0, 9.0]]},
         content_type="application/json",
     )
 
     assert response.status_code == 204
 
     detail = client.get(_detail_url(rating_curve.id))
-    assert detail.json()["data"]["points"] == [[9.0, 8.0]]
+    assert detail.json()["data"]["points"] == [[9.0, 8.0], [10.0, 9.0]]
 
 
 def test_update_rating_curve_rolls_back_points_on_duplicate_input_value(client):
@@ -576,6 +601,33 @@ def test_update_rating_curve_rolls_back_points_on_duplicate_input_value(client):
 
     detail = client.get(_detail_url(rating_curve.id))
     assert detail.json()["data"]["points"] == [[1.0, 2.0]]
+
+
+@pytest.mark.parametrize(
+    "fitting_method, body, status_code",
+    [
+        ("linear", {"points": [[9.0, 8.0]]}, 400),
+        ("linear", {"fittingMethod": "power_law"}, 400),
+        ("power_law", {"name": "Renamed"}, 204),
+    ],
+    ids=["too-few-points", "power-law-with-a-zero-point", "rename-skips-validation"],
+)
+def test_update_rating_curve_validates_points_when_points_or_fitting_method_change(
+    client, fitting_method, body, status_code
+):
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    rating_curve = _make_rating_curve(workspace, fitting_method=fitting_method)
+    RatingCurvePointFactory(rating_curve=rating_curve, input_value=0.0, output_value=0.0)
+    RatingCurvePointFactory(rating_curve=rating_curve, input_value=1.0, output_value=2.0)
+    client.force_login(owner)
+
+    response = client.patch(_detail_url(rating_curve.id), data=body, content_type="application/json")
+
+    assert response.status_code == status_code
+    rating_curve.refresh_from_db()
+    assert rating_curve.fitting_method == fitting_method
+    assert list(rating_curve.points.values_list("input_value", "output_value")) == [(0.0, 0.0), (1.0, 2.0)]
 
 
 def test_update_rating_curve_returns_403_for_viewer_collaborator(client):

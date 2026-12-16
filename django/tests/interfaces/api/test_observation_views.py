@@ -547,6 +547,27 @@ def test_create_observation_succeeds_for_workspace_owner(client):
     assert "id" in response.json()
 
 
+@pytest.mark.parametrize(
+    "result, status_code, stored",
+    [(float("nan"), 201, [-1.0]), (float("inf"), 400, [])],
+    ids=["nan", "infinity"],
+)
+def test_create_observation_stores_nan_as_the_no_data_value_and_rejects_infinity(client, result, status_code, stored):
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    datastream = _make_datastream(workspace, no_data_value=-1.0)
+    client.force_login(owner)
+
+    response = client.post(
+        _observations_url(),
+        data=_with_datastream(datastream.id, {"phenomenonTime": _iso(timezone.now()), "result": result}),
+        content_type="application/json",
+    )
+
+    assert response.status_code == status_code
+    assert list(Observation.objects.filter(datastream=datastream).values_list("result", flat=True)) == stored
+
+
 def test_create_observation_returns_401_when_unauthenticated(client):
     workspace = WorkspaceFactory()
     datastream = _make_datastream(workspace)
@@ -907,7 +928,35 @@ def test_insert_observations_insert_mode_succeeds(client):
     assert Observation.objects.filter(datastream=datastream).count() == 2
 
 
-def test_insert_observations_append_mode_succeeds(client):
+@pytest.mark.parametrize(
+    "body, status_code, stored",
+    [
+        ({"fields": ["phenomenonTime", "result"], "data": [["2026-01-01T00:00:00Z", float("nan")]]}, 201, [-1.0]),
+        ({"phenomenonTime": ["2026-01-01T00:00:00Z"], "result": [None]}, 201, [-1.0]),
+        ({"fields": ["phenomenonTime", "result"], "data": [["2026-01-01T00:00:00Z", "Infinity"]]}, 400, []),
+    ],
+    ids=["row-nan", "columnar-null", "row-infinity"],
+)
+def test_insert_observations_stores_missing_results_as_the_no_data_value_and_rejects_infinity(
+    client, body, status_code, stored
+):
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    datastream = _make_datastream(workspace, no_data_value=-1.0)
+    client.force_login(owner)
+
+    response = client.post(
+        f"{_BULK_CREATE_URL}?mode=insert",
+        data=_with_datastream(datastream.id, body),
+        content_type="application/json",
+    )
+
+    assert response.status_code == status_code
+    assert list(Observation.objects.filter(datastream=datastream).values_list("result", flat=True)) == stored
+
+
+@pytest.mark.parametrize("empty", [False, True], ids=["one_row", "empty"])
+def test_insert_observations_append_mode_succeeds(client, empty):
     owner = UserFactory()
     workspace = WorkspaceFactory(owner=owner)
     datastream = _make_datastream(workspace)
@@ -916,21 +965,20 @@ def test_insert_observations_append_mode_succeeds(client):
     datastream.phenomenon_end_time = end_time
     datastream.save(update_fields=["phenomenon_end_time"])
     new_time = end_time + timedelta(hours=1)
+    rows = [] if empty else [[_iso(new_time), 2.0]]
     client.force_login(owner)
 
     response = client.post(
         f"{_BULK_CREATE_URL}?mode=append",
         data=_with_datastream(
             datastream.id,
-            {"fields": ["phenomenonTime", "result"], "data": [[_iso(new_time), 2.0]]},
+            {"fields": ["phenomenonTime", "result"], "data": rows},
         ),
         content_type="application/json",
     )
 
     assert response.status_code == 201
-    assert Observation.objects.filter(
-        datastream=datastream, phenomenon_time=new_time
-    ).exists()
+    assert Observation.objects.filter(datastream=datastream).count() == (1 if empty else 2)
 
 
 def test_insert_observations_append_mode_returns_400_before_end_time(client):
@@ -977,7 +1025,8 @@ def test_insert_observations_append_mode_returns_409_at_end_time_for_time_series
     assert response.status_code == 409
 
 
-def test_insert_observations_backfill_mode_succeeds(client):
+@pytest.mark.parametrize("empty", [False, True], ids=["one_row", "empty"])
+def test_insert_observations_backfill_mode_succeeds(client, empty):
     owner = UserFactory()
     workspace = WorkspaceFactory(owner=owner)
     datastream = _make_datastream(workspace)
@@ -986,24 +1035,20 @@ def test_insert_observations_backfill_mode_succeeds(client):
     datastream.phenomenon_begin_time = begin_time
     datastream.save(update_fields=["phenomenon_begin_time"])
     earlier_time = begin_time - timedelta(hours=1)
+    rows = [] if empty else [[_iso(earlier_time), 2.0]]
     client.force_login(owner)
 
     response = client.post(
         f"{_BULK_CREATE_URL}?mode=backfill",
         data=_with_datastream(
             datastream.id,
-            {
-                "fields": ["phenomenonTime", "result"],
-                "data": [[_iso(earlier_time), 2.0]],
-            },
+            {"fields": ["phenomenonTime", "result"], "data": rows},
         ),
         content_type="application/json",
     )
 
     assert response.status_code == 201
-    assert Observation.objects.filter(
-        datastream=datastream, phenomenon_time=earlier_time
-    ).exists()
+    assert Observation.objects.filter(datastream=datastream).count() == (1 if empty else 2)
 
 
 def test_insert_observations_backfill_mode_returns_409_at_begin_time_for_time_series(client):
@@ -1206,6 +1251,36 @@ def test_insert_observations_returns_400_without_datastream_id(client):
     )
 
     assert response.status_code == 400
+
+
+@pytest.mark.parametrize("values", [[], [2.0, 3.0]], ids=["short", "wide"])
+def test_insert_observations_returns_400_for_a_row_of_the_wrong_width(client, values):
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    datastream = _make_datastream(workspace)
+    now = timezone.now()
+    bad_row = [_iso(now + timedelta(hours=2)), *values]
+    client.force_login(owner)
+
+    response = client.post(
+        f"{_BULK_CREATE_URL}?mode=insert",
+        data=_with_datastream(
+            datastream.id,
+            {
+                "fields": ["phenomenonTime", "result"],
+                "data": [
+                    [_iso(now), 1.0],
+                    [_iso(now + timedelta(hours=1)), 1.5],
+                    bad_row,
+                ],
+            },
+        ),
+        content_type="application/json",
+    )
+
+    assert response.status_code == 400
+    assert "Row 3" in response.json()["message"]
+    assert not Observation.objects.filter(datastream=datastream).exists()
 
 
 # --- delete_observations (bulk-delete) --------------------------------------------------

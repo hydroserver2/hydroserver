@@ -5,6 +5,7 @@ import pandas as pd
 from datetime import datetime, timezone
 from typing import Union, Optional
 from pydantic import ConfigDict
+from django.db import transaction
 
 from core.sta.models import Datastream
 from interfaces.api.services.sta import DatastreamAPIService, ObservationAPIService
@@ -117,36 +118,29 @@ class HydroServerInternalLoader(Loader):
             )
 
             use_insert_mode = data_ingestion_window_start is not None
+            target_result = etl_results.target_results[target_id]
+            values_loaded = 0
 
-            if use_insert_mode:
-                try:
-                    observation_service.bulk_delete(
-                        principal=task.workspace.owner,
-                        data=ObservationBulkDeleteBody(
-                            datastream_id=datastream.pk,
-                            phenomenon_time_start=datastream_df["timestamp"].min(),
-                            phenomenon_time_end=datastream_df["timestamp"].max(),
-                        ),
-                        datastream_id=datastream.pk,
-                        update_datastream_statistics=False,
-                    )
-                except Exception as e:
-                    etl_results.target_results[target_id].status = "failed"
-                    etl_results.target_results[target_id].error = str(e)
-                    etl_results.target_results[target_id].traceback = traceback.format_exc()
-                    logger.info(
-                        "Load result: loaded=0 available=%s cutoff=%s",
-                        datastream_observations_to_load,
-                        self._format_cutoff(datastream.phenomenon_end_time),
-                    )
-                    continue
-
+            # The delete, every chunk and the statistics update commit together, so a failure leaves the
+            # datastream exactly as it was instead of deleting the window and keeping only some chunks.
             try:
-                for start_idx in range(0, datastream_observations_to_load, self.chunk_size):
-                    end_idx = min(start_idx + self.chunk_size, datastream_observations_to_load)
-                    chunk = datastream_df.iloc[start_idx:end_idx]
+                with transaction.atomic():
+                    if use_insert_mode:
+                        observation_service.bulk_delete(
+                            principal=task.workspace.owner,
+                            data=ObservationBulkDeleteBody(
+                                datastream_id=datastream.pk,
+                                phenomenon_time_start=datastream_df["timestamp"].min(),
+                                phenomenon_time_end=datastream_df["timestamp"].max(),
+                            ),
+                            datastream_id=datastream.pk,
+                            update_datastream_statistics=False,
+                        )
 
-                    try:
+                    for start_idx in range(0, datastream_observations_to_load, self.chunk_size):
+                        end_idx = min(start_idx + self.chunk_size, datastream_observations_to_load)
+                        chunk = datastream_df.iloc[start_idx:end_idx]
+
                         observation_service.bulk_create(
                             principal=task.workspace.owner,
                             data=ObservationBulkPostBody(
@@ -158,23 +152,19 @@ class HydroServerInternalLoader(Loader):
                             mode="insert" if use_insert_mode else "append",
                             update_datastream_statistics=False,
                         )
-                        etl_results.target_results[target_id].values_loaded += len(chunk)
-                    except Exception as e:
-                        etl_results.target_results[target_id].status = "failed"
-                        etl_results.target_results[target_id].error = str(e)
-                        etl_results.target_results[target_id].traceback = traceback.format_exc()
-                        break
-            finally:
-                datastream_service.update_observation_statistics(
-                    datastream=datastream,
-                    fields=OBSERVATION_STATISTICS_FIELDS,
-                )
+                        values_loaded += len(chunk)
 
-            if not etl_results.target_results[target_id].values_loaded > 0:
-                etl_results.target_results[target_id].status = "skipped"
-
-            if etl_results.target_results[target_id].status not in ["skipped", "failed"]:
-                etl_results.target_results[target_id].status = "success"
+                    datastream_service.update_observation_statistics(
+                        datastream=datastream,
+                        fields=OBSERVATION_STATISTICS_FIELDS,
+                    )
+            except Exception as e:
+                target_result.status = "failed"
+                target_result.error = str(e)
+                target_result.traceback = traceback.format_exc()
+            else:
+                target_result.status = "success"
+                target_result.values_loaded = values_loaded
 
             logger.info(
                 "Load result: loaded=%s available=%s cutoff=%s",

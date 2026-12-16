@@ -375,25 +375,29 @@ const canCreateAttachment = computed(
     !createFileValidationPending.value &&
     !createFileValidationError.value
 )
+const editChanges = computed(() => {
+  const item = editAttachment.value
+  const name = editAttachmentName.value.trim()
+  if (!item || !name) return null
+
+  const description = editAttachmentDescription.value.trim()
+  const fittingMethod = editAttachmentFittingMethod.value
+  const file = selectedEditFile.value
+  const metadata: Partial<
+    Pick<RatingCurve, 'name' | 'description' | 'fittingMethod'>
+  > = {}
+  if (name !== item.name) metadata.name = name
+  if (description !== item.description) metadata.description = description
+  if (fittingMethod !== item.fittingMethod) metadata.fittingMethod = fittingMethod
+
+  if (!file && !Object.keys(metadata).length) return null
+  return { id: item.id, metadata, file }
+})
 const canSaveEditAttachment = computed(
   () =>
-    !!editAttachment.value &&
-    !!editAttachmentName.value.trim() &&
+    !!editChanges.value &&
     !editFileValidationPending.value &&
-    !editFileValidationError.value &&
-    hasEditChanges.value
-)
-const hasEditMetadataChanges = computed(() => {
-  const item = editAttachment.value
-  if (!item) return false
-  return (
-    editAttachmentName.value.trim() !== item.name ||
-    editAttachmentDescription.value.trim() !== (item.description || '')
-  )
-})
-const hasEditFileChange = computed(() => !!selectedEditFile.value)
-const hasEditChanges = computed(
-  () => hasEditMetadataChanges.value || hasEditFileChange.value
+    !editFileValidationError.value
 )
 const editPreviewPath = computed(() => {
   const points = toCurvePoints(editPreviewRows.value)
@@ -667,34 +671,18 @@ async function findTasksUsingRatingCurve(
 }
 
 async function saveEditAttachment() {
-  const item = editAttachment.value
-  if (!item) return
+  const changes = editChanges.value
+  if (!changes) return
 
-  const file = selectedEditFile.value
-  const trimmedName = editAttachmentName.value.trim()
-  const trimmedDescription = editAttachmentDescription.value.trim()
-  if (!trimmedName) return
-
-  const metadataChanged =
-    trimmedName !== item.name ||
-    trimmedDescription !== (item.description || '') ||
-    editAttachmentFittingMethod.value !== item.fittingMethod
-  const fileChanged = !!file
-
-  if (!metadataChanged && !fileChanged) {
-    openEdit.value = false
-    resetEditState()
-    return
-  }
-
-  if (fileChanged && editFileValidationPending.value) {
+  const { id, metadata, file } = changes
+  if (file && editFileValidationPending.value) {
     Snackbar.error('Please wait for rating curve validation to finish.')
     return
   }
 
   let previewRows: RatingCurvePreviewRow[] | null = null
   let points: RatingCurveTuple[] | null = null
-  if (fileChanged && file) {
+  if (file) {
     const isValidFile = await validateEditFile(file)
     if (!isValidFile) {
       Snackbar.error(
@@ -718,21 +706,15 @@ async function saveEditAttachment() {
 
   saving.value = true
   try {
-    const currentCurve =
-      backendRatingCurves.value.find(
-        (curve) => String(curve.id) === String(item.id)
-      ) || null
-    if (!currentCurve) {
+    if (!backendRatingCurves.value.some((curve) => curve.id === id)) {
       Snackbar.error('Unable to find rating curve.')
       return
     }
 
     const res = await hs.ratingCurves.update({
-      id: currentCurve.id,
-      name: trimmedName,
-      description: trimmedDescription,
-      fittingMethod: editAttachmentFittingMethod.value,
-      points: points ?? currentCurve.points ?? [],
+      id,
+      ...metadata,
+      ...(points ? { points } : {}),
     })
     if (!res.ok || !res.data) {
       Snackbar.error(res.message || 'Unable to update rating curve.')
@@ -740,13 +722,13 @@ async function saveEditAttachment() {
     }
 
     backendRatingCurves.value = backendRatingCurves.value.map((curve) =>
-      String(curve.id) === String(item.id) ? res.data || curve : curve
+      curve.id === id ? res.data || curve : curve
     )
     emitRatingCurvesChanged()
     if (previewRows) {
-      previewRowsByAttachmentId.value[String(item.id)] = previewRows
-      delete previewErrorByAttachmentId.value[String(item.id)]
-      delete previewLoadingByAttachmentId.value[String(item.id)]
+      previewRowsByAttachmentId.value[String(id)] = previewRows
+      delete previewErrorByAttachmentId.value[String(id)]
+      delete previewLoadingByAttachmentId.value[String(id)]
     }
     openEdit.value = false
     resetEditState()

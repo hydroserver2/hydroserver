@@ -192,6 +192,29 @@ def test_get_datastreams_q_matches_tag_value(client):
 
 
 @pytest.mark.parametrize(
+    "name, q",
+    [
+        ("Flow 2.5 m", "2.5"),
+        ("data.csv", "data.csv"),
+        ("bob@example.com", "bob@example.com"),
+        ("host.example.com", "host.example.com"),
+        ("Sensor v1.2", "v1.2"),
+        ("data.csv", "data.c"),
+        ("Flow 2.5 m", "flow 2.5"),
+    ],
+)
+def test_get_datastreams_q_matches_names_with_punctuation(client, name, q):
+    workspace = WorkspaceFactory()
+    match = _make_datastream(workspace, name=name)
+    _make_datastream(workspace, name="Other")
+
+    response = client.get(DATASTREAMS_URL, {"q": q})
+
+    assert response.status_code == 200
+    assert {d["id"] for d in response.json()["data"]} == {str(match.id)}
+
+
+@pytest.mark.parametrize(
     "q",
     [
         "Optical Probe", "Dissolved Oxygen", "Provisional Review", "milligrams per liter",

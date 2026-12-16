@@ -1,4 +1,5 @@
 import io
+import math
 import uuid
 import operator
 import orjson
@@ -43,8 +44,27 @@ def normalize_z_values(datastream: Datastream, values) -> list[Decimal | None]:
     return normalized
 
 
+def normalize_result(value, no_data_value: float):
+    """
+    Normalizes the result of a new observation before it's stored. A missing result (None or NaN) is stored as the
+    datastream's no-data value, and an infinite result is rejected.
+    """
+
+    if value is None or math.isnan(value):
+        return no_data_value
+    if math.isinf(value):
+        raise ValidationError("Observation results must be finite numbers")
+
+    return value
+
+
 class ObservationQuerySet(models.QuerySet):
     def bulk_copy(self, observations, batch_size=100_000):
+        """
+        Inserts observations with Postgres COPY, writing values as-is without full_clean, save() or signals. Callers
+        must validate first, including normalize_z_values and normalize_result.
+        """
+
         db_table_sql = connection.ops.quote_name(self.model._meta.db_table)  # noqa
         db_fields = [field.column for field in self.model._meta.fields]
         quoted_fields = [connection.ops.quote_name(field) for field in db_fields]

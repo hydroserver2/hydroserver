@@ -12,8 +12,9 @@ export type QcSession = QualityControlSession & {
 export const historyManagedId = (h: QualityControlHistory): string =>
   h.managedDatastreamId
 
-export const historySourceId = (h: QualityControlHistory): string =>
-  h.sourceDatastreamId
+/** Null when the history's source datastream was deleted. */
+export const historySourceId = (h: QualityControlHistory): string | null =>
+  h.sourceDatastreamId ?? null
 
 /** A session's operations, or none for a session read without them. */
 export const sessionOperations = (s: QcSession | QualityControlSession) =>

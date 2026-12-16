@@ -8,7 +8,7 @@ from core.iam.models import ServiceAccount
 from core.iam.permissions.anonymous import AnonymousPrincipal
 from core.sta.models import MonitoringSite
 from core.types import Unset
-from processing.products.models import RatingCurve, RatingCurvePoint
+from processing.products.models import RatingCurve, RatingCurvePoint, validate_rating_curve_points
 from interfaces.api.http.errors import ConflictError, NotFoundError, PermissionDeniedError
 from interfaces.api.service import APIService
 from interfaces.api.schemas.products.rating_curve import (
@@ -162,6 +162,8 @@ class RatingCurveAPIService(APIService):
                 "You do not have permission to create this rating curve."
             )
 
+        validate_rating_curve_points(data.fitting_method, data.points)
+
         rating_curve = RatingCurve(
             pk=data.id,
             monitoring_site=monitoring_site,
@@ -196,6 +198,13 @@ class RatingCurveAPIService(APIService):
             include=set(RatingCurveFields.model_fields.keys()) - {"points"},
             exclude_unset=True,
         )
+        if data.points is not Unset or "fitting_method" in rating_curve_data:
+            validate_rating_curve_points(
+                rating_curve_data.get("fitting_method", rating_curve.fitting_method),
+                data.points if data.points is not Unset
+                else rating_curve.points.values_list("input_value", "output_value"),
+            )
+
         for field, value in rating_curve_data.items():
             setattr(rating_curve, field, value)
 

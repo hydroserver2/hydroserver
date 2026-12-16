@@ -117,10 +117,10 @@ class QCSessionAPIService(APIService):
                 queryset = queryset.filter(status=filtering["status"])
 
             if filtering.get("range_start"):
-                queryset = queryset.filter(phenomenon_time_end__gt=filtering["range_start"])
+                queryset = queryset.filter(phenomenon_time_end__gte=filtering["range_start"])
 
             if filtering.get("range_end"):
-                queryset = queryset.filter(phenomenon_time_start__lt=filtering["range_end"])
+                queryset = queryset.filter(phenomenon_time_start__lte=filtering["range_end"])
 
             if filtering.get("include_ancestors"):
                 session_ids = set(queryset.values_list("pk", flat=True))
@@ -177,8 +177,8 @@ class QCSessionAPIService(APIService):
         dependency_ids = QCSession.objects.filter(
             history=history,
             status=SessionStatus.COMMITTED,
-            phenomenon_time_start__lt=phenomenon_time_end,
-            phenomenon_time_end__gt=phenomenon_time_start,
+            phenomenon_time_start__lte=phenomenon_time_end,
+            phenomenon_time_end__gte=phenomenon_time_start,
         ).values_list("pk", flat=True)
 
         QCSessionDependency.objects.bulk_create([

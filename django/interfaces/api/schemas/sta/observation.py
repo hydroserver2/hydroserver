@@ -254,6 +254,13 @@ class ObservationBulkPostBody(BasePostBody):
         field_map = {field: idx for idx, field in enumerate(self.fields)}
         rows = self.data
 
+        width = len(self.fields)
+        for i, row in enumerate(rows, start=1):
+            if len(row) != width:
+                raise ValueError(
+                    f"Row {i} has {len(row)} values; expected {width} ({', '.join(self.fields)})"
+                )
+
         phenomenon_time_idx = field_map.get("phenomenonTime")
         number_idxs = [field_map[field] for field in ("z", "result") if field in field_map]
 
