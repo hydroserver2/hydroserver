@@ -15,16 +15,6 @@
       </div>
     </div>
 
-    <!-- Outside the list: a ref inside v-for would become an array. -->
-    <input
-      ref="editFileInput"
-      type="file"
-      accept=".csv,text/csv"
-      class="d-none"
-      data-testid="rating-curve-edit-file"
-      @change="onEditFileSelected"
-    />
-
     <!-- Same layout as Manage photos: no extra container, and Cancel/Save sit
          on the heading line where the Add rating curve button was. -->
     <section
@@ -33,7 +23,7 @@
       aria-labelledby="rating-curve-create-title"
       data-testid="rating-curve-create-form"
     >
-      <div class="rating-curve-create__heading">
+      <div class="rating-curve-editor-heading">
         <h3 id="rating-curve-create-title" class="hs-text-md mb-0">
           Add rating curve
         </h3>
@@ -49,63 +39,16 @@
           </v-btn-dialog-action>
         </div>
       </div>
-      <input
-        ref="createFileInput"
-        type="file"
-        accept=".csv,text/csv"
-        class="d-none"
-        data-testid="rating-curve-create-file"
-        @change="onCreateFileSelected"
+      <RatingCurveFields
+        v-model:file="selectedFile"
+        v-model:name="attachmentName"
+        v-model:fitting-method="attachmentFittingMethod"
+        v-model:description="attachmentDescription"
+        :file-error="createFileValidationError"
+        :validating-file="createFileValidationPending"
+        :disabled="saving"
+        input-test-id="rating-curve-create-file"
       />
-      <div class="rating-curve-form__file">
-        <v-btn variant="outlined" color="primary" @click="openCreateFilePicker">
-          {{ selectedFile ? 'Change CSV file' : 'Choose CSV file *' }}
-        </v-btn>
-        <span v-if="selectedFile" class="hs-text-2xs text-medium-emphasis">
-          <strong>{{ selectedFile.name }}</strong>
-          ({{ formatFileSize(selectedFile.size) }})
-        </span>
-        <v-btn
-          v-if="selectedFile"
-          variant="text"
-          size="small"
-          @click="clearCreateFile"
-        >
-          Clear
-        </v-btn>
-      </div>
-      <v-alert
-        v-if="createFileValidationError"
-        type="error"
-        variant="tonal"
-        density="compact"
-        class="mb-3"
-      >
-        {{ createFileValidationError }}
-      </v-alert>
-      <div
-        v-else-if="createFileValidationPending"
-        class="hs-text-2xs text-medium-emphasis mb-3"
-      >
-        Validating rating curve CSV...
-      </div>
-
-      <div class="rating-curve-form__fields">
-        <v-text-field v-model="attachmentName" label="Rating curve name *" />
-        <v-select
-          v-model="attachmentFittingMethod"
-          :items="fittingMethodOptions"
-          item-title="title"
-          item-value="value"
-          label="Fitting method *"
-        />
-        <v-textarea
-          v-model="attachmentDescription"
-          label="Description"
-          rows="2"
-          class="rating-curve-form__wide"
-        />
-      </div>
     </section>
 
     <v-progress-linear v-if="loading" indeterminate color="primary" />
@@ -127,75 +70,36 @@
         <!-- Editing swaps the row for its form, in place. -->
         <section
           v-if="openEdit && editAttachment?.id === attachment.id"
-          class="rating-curve-form rating-curve-form--edit"
           :aria-label="`Edit ${attachment.name}`"
         >
-          <div class="rating-curve-form__fields">
-            <v-text-field
-              v-model="editAttachmentName"
-              label="Rating curve name *"
-            />
-            <v-select
-              v-model="editAttachmentFittingMethod"
-              :items="fittingMethodOptions"
-              item-title="title"
-              item-value="value"
-              label="Fitting method *"
-            />
-            <v-textarea
-              v-model="editAttachmentDescription"
-              label="Description"
-              rows="2"
-              class="rating-curve-form__wide"
-            />
+          <div class="rating-curve-editor-heading">
+            <h3 class="hs-text-md mb-0">Edit rating curve</h3>
+            <div class="hs-table-actions">
+              <v-btn-cancel @click="openEdit = false">Cancel</v-btn-cancel>
+              <v-btn-dialog-action
+                :loading="saving"
+                :disabled="!canSaveEditAttachment"
+                @click="saveEditAttachment"
+              >
+                Save
+              </v-btn-dialog-action>
+            </div>
           </div>
 
-          <div class="rating-curve-form__file">
-            <v-btn
-              variant="outlined"
-              color="primary"
-              @click="openEditFilePicker"
-            >
-              {{
-                selectedEditFile
-                  ? 'Change CSV file'
-                  : 'Replace points from a CSV file'
-              }}
-            </v-btn>
-            <span
-              v-if="selectedEditFile"
-              class="hs-text-2xs text-medium-emphasis"
-            >
-              <strong>{{ selectedEditFile.name }}</strong>
-              ({{ formatFileSize(selectedEditFile.size) }})
-            </span>
-            <v-btn
-              v-if="selectedEditFile"
-              variant="text"
-              size="small"
-              @click="clearEditFile"
-            >
-              Clear
-            </v-btn>
-          </div>
+          <RatingCurveFields
+            v-model:file="selectedEditFile"
+            v-model:name="editAttachmentName"
+            v-model:fitting-method="editAttachmentFittingMethod"
+            v-model:description="editAttachmentDescription"
+            :file-error="editFileValidationError"
+            :validating-file="editFileValidationPending"
+            :disabled="saving"
+            input-test-id="rating-curve-edit-file"
+            file-optional
+          />
 
-          <v-alert
-            v-if="editFileValidationError"
-            type="error"
-            variant="tonal"
-            density="compact"
-            class="mb-3"
-          >
-            {{ editFileValidationError }}
-          </v-alert>
           <div
-            v-else-if="editFileValidationPending"
-            class="hs-text-2xs text-medium-emphasis mb-3"
-          >
-            Validating rating curve CSV...
-          </div>
-          <div
-            v-else-if="editPreviewLoading"
+            v-if="editPreviewLoading"
             class="hs-text-2xs text-medium-emphasis mb-3"
           >
             Loading current preview...
@@ -229,17 +133,6 @@
                 />
               </svg>
             </div>
-          </div>
-
-          <div class="rating-curve-form__actions">
-            <v-btn-cancel @click="openEdit = false">Cancel</v-btn-cancel>
-            <v-btn-dialog-action
-              :loading="saving"
-              :disabled="!canSaveEditAttachment"
-              @click="saveEditAttachment"
-            >
-              Save
-            </v-btn-dialog-action>
           </div>
         </section>
 
@@ -387,6 +280,7 @@ import {
   parseRatingCurveCsvFile,
   toRatingCurveFileValidationMessage,
 } from '@/utils/orchestration/ratingCurveFile'
+import RatingCurveFields from './RatingCurveFields.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -424,14 +318,12 @@ const openEdit = ref(false)
 const openDelete = ref(false)
 const openLinkedTasks = ref(false)
 
-const attachmentFile = ref<File | File[] | null>(null)
-const createFileInput = ref<HTMLInputElement | null>(null)
+const selectedFile = ref<File | null>(null)
 const attachmentName = ref('')
 const attachmentDescription = ref('')
 const attachmentFittingMethod = ref<RatingCurveFittingMethod>('linear')
 const editAttachment = ref<DisplayRatingCurve | null>(null)
-const editAttachmentFile = ref<File | File[] | null>(null)
-const editFileInput = ref<HTMLInputElement | null>(null)
+const selectedEditFile = ref<File | null>(null)
 const editAttachmentName = ref('')
 const editAttachmentDescription = ref('')
 const editAttachmentFittingMethod = ref<RatingCurveFittingMethod>('linear')
@@ -462,11 +354,6 @@ const previewErrorByAttachmentId = ref<Record<string, string>>({})
 const downloadingByAttachmentId = ref<Record<string, boolean>>({})
 const deleteValidationByAttachmentId = ref<Record<string, boolean>>({})
 
-const fittingMethodOptions = [
-  { title: 'Linear', value: 'linear' },
-  { title: 'Power law', value: 'power_law' },
-]
-
 const canEditMonitoringSite = computed(() => props.canEdit)
 
 const loading = computed(() => backendLoading.value)
@@ -481,12 +368,6 @@ const displayAttachments = computed<DisplayRatingCurve[]>(() =>
   }))
 )
 
-const selectedFile = computed(() => {
-  const value = attachmentFile.value
-  if (!value) return null
-  return Array.isArray(value) ? (value[0] ?? null) : value
-})
-
 const canCreateAttachment = computed(
   () =>
     !!selectedFile.value &&
@@ -494,11 +375,6 @@ const canCreateAttachment = computed(
     !createFileValidationPending.value &&
     !createFileValidationError.value
 )
-const selectedEditFile = computed(() => {
-  const value = editAttachmentFile.value
-  if (!value) return null
-  return Array.isArray(value) ? (value[0] ?? null) : value
-})
 const editChanges = computed(() => {
   const item = editAttachment.value
   const name = editAttachmentName.value.trim()
@@ -546,10 +422,7 @@ function resetCreateState() {
   createValidationRunId += 1
   createFileValidationError.value = ''
   createFileValidationPending.value = false
-  attachmentFile.value = null
-  if (createFileInput.value) {
-    createFileInput.value.value = ''
-  }
+  selectedFile.value = null
   attachmentName.value = ''
   attachmentDescription.value = ''
   attachmentFittingMethod.value = 'linear'
@@ -560,57 +433,14 @@ function resetEditState() {
   editPreviewRunId += 1
   editFileValidationError.value = ''
   editFileValidationPending.value = false
-  editAttachmentFile.value = null
+  selectedEditFile.value = null
   editAttachmentName.value = ''
   editAttachmentDescription.value = ''
   editAttachmentFittingMethod.value = 'linear'
   editPreviewRows.value = []
   editPreviewLoading.value = false
   editPreviewError.value = ''
-  if (editFileInput.value) {
-    editFileInput.value.value = ''
-  }
   editAttachment.value = null
-}
-
-function openCreateFilePicker() {
-  createFileInput.value?.click()
-}
-
-function openEditFilePicker() {
-  editFileInput.value?.click()
-}
-
-function onCreateFileSelected(event: Event) {
-  const target = event.target as HTMLInputElement | null
-  const file = target?.files?.[0] ?? null
-  attachmentFile.value = file
-}
-
-function onEditFileSelected(event: Event) {
-  const target = event.target as HTMLInputElement | null
-  const file = target?.files?.[0] ?? null
-  editAttachmentFile.value = file
-}
-
-function clearCreateFile() {
-  attachmentFile.value = null
-  if (createFileInput.value) {
-    createFileInput.value.value = ''
-  }
-}
-
-function clearEditFile() {
-  editAttachmentFile.value = null
-  if (editFileInput.value) {
-    editFileInput.value.value = ''
-  }
-}
-
-function formatFileSize(sizeBytes: number) {
-  if (sizeBytes < 1024) return `${sizeBytes} B`
-  if (sizeBytes < 1024 * 1024) return `${(sizeBytes / 1024).toFixed(1)} KB`
-  return `${(sizeBytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
 function emitRatingCurvesChanged() {
@@ -1200,7 +1030,7 @@ watch(openEdit, (isOpen) => {
   border-bottom: 1px solid var(--hs-border);
 }
 
-.rating-curve-create__heading {
+.rating-curve-editor-heading {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1213,36 +1043,6 @@ watch(openEdit, (isOpen) => {
   margin: 0;
   padding: var(--hs-space-16) 0;
   text-align: center;
-}
-
-/* Inline create/edit form: a quiet panel, not another bordered card. */
-.rating-curve-form {
-  margin-bottom: var(--hs-space-12);
-  padding: var(--hs-space-16);
-  background: var(--hs-surface-muted);
-  border-radius: var(--hs-radius-md);
-}
-
-.rating-curve-form--edit {
-  margin-bottom: 0;
-}
-
-.rating-curve-form__file {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--hs-space-8);
-  margin-bottom: var(--hs-space-12);
-}
-
-.rating-curve-form__fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 var(--hs-space-12);
-}
-
-.rating-curve-form__wide {
-  grid-column: 1 / -1;
 }
 
 .rating-curve-form__actions {
@@ -1338,10 +1138,6 @@ watch(openEdit, (isOpen) => {
   .rating-curve-item-preview {
     grid-column: 1 / -1;
     justify-content: flex-start;
-  }
-
-  .rating-curve-form__fields {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

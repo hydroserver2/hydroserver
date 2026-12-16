@@ -126,78 +126,16 @@
               />
             </template>
 
-            <template v-else>
-              <div class="csv-field">
-                <label class="csv-field__label hs-title required-label">
-                  Rating curve CSV
-                </label>
-                <input
-                  ref="createFileInput"
-                  type="file"
-                  accept=".csv,text/csv"
-                  class="d-none"
-                  @change="onCreateFileSelected"
-                />
-                <v-btn variant="outlined" block @click="openCreateFilePicker">
-                  {{
-                    selectedCreateFile ? 'Change CSV file' : 'Choose CSV file'
-                  }}
-                </v-btn>
-
-                <div v-if="selectedCreateFile" class="csv-field__selection">
-                  <span class="form-note hs-text-sm">
-                    Selected:
-                    <strong>{{ selectedCreateFile.name }}</strong>
-                    ({{ formatFileSize(selectedCreateFile.size) }})
-                  </span>
-                  <v-spacer />
-                  <v-btn
-                    variant="text"
-                    size="small"
-                    :disabled="saving"
-                    @click="clearCreateFile"
-                  >
-                    Clear
-                  </v-btn>
-                </div>
-
-                <v-alert
-                  v-if="createFileValidationError"
-                  type="error"
-                  variant="tonal"
-                  density="compact"
-                >
-                  {{ createFileValidationError }}
-                </v-alert>
-                <p
-                  v-else-if="createFileValidationPending"
-                  class="form-note hs-text-sm"
-                >
-                  Validating rating curve CSV…
-                </p>
-              </div>
-
-              <v-text-field
-                v-model="createCurveName"
-                label="Rating curve name"
-                class="required-label"
-                :rules="rules.requiredAndMaxLength255"
-              />
-              <v-textarea
-                v-model="createCurveDescription"
-                label="Description"
-                rows="2"
-              />
-              <v-select
-                v-model="createFittingMethod"
-                :items="fittingMethodOptions"
-                item-title="title"
-                item-value="value"
-                label="Fitting method"
-                class="required-label"
-                :rules="rules.required"
-              />
-            </template>
+            <RatingCurveFields
+              v-else
+              v-model:file="createCurveFile"
+              v-model:name="createCurveName"
+              v-model:fitting-method="createFittingMethod"
+              v-model:description="createCurveDescription"
+              :file-error="createFileValidationError"
+              :validating-file="createFileValidationPending"
+              :disabled="saving"
+            />
           </TaskFormSection>
         </TaskFormLayout>
       </v-card-text>
@@ -239,6 +177,7 @@ import {
   toRatingCurveFileValidationMessage,
 } from '@/utils/orchestration/ratingCurveFile'
 import DatastreamCardSelector from '../shared/DatastreamCardSelector.vue'
+import RatingCurveFields from './RatingCurveFields.vue'
 import RatingCurvePreview from './RatingCurvePreview.vue'
 import ScheduleFields from '../shared/ScheduleFields.vue'
 import TaskFormLayout from '../shared/TaskFormLayout.vue'
@@ -282,7 +221,6 @@ const selectedRatingCurveId = ref<string | null>(null)
 const ratingCurveInputMode = ref<'existing' | 'create'>('existing')
 const existingTransformationId = ref<string | null>(null)
 
-const createFileInput = ref<HTMLInputElement | null>(null)
 const createCurveFile = ref<File | null>(null)
 const createCurveName = ref('')
 const createCurveDescription = ref('')
@@ -292,10 +230,6 @@ const createFileValidationPending = ref(false)
 const createCurvePoints = ref<[number, number][]>([])
 let createValidationRunId = 0
 
-const fittingMethodOptions = [
-  { title: 'Linear', value: 'linear' },
-  { title: 'Power law', value: 'power_law' },
-]
 const selectedMonitoringSiteId = computed(
   () => props.initialMonitoringSiteId ?? null
 )
@@ -319,8 +253,6 @@ const selectedRatingCurve = computed(() =>
     (curve) => String(curve.id) === String(selectedRatingCurveId.value)
   )
 )
-
-const selectedCreateFile = computed(() => createCurveFile.value)
 
 async function loadOptions() {
   const workspaceId = selectedWorkspaceId.value
@@ -403,30 +335,6 @@ async function loadRatingCurves(monitoringSiteId: string) {
   }
 }
 
-function openCreateFilePicker() {
-  createFileInput.value?.click()
-}
-
-function onCreateFileSelected(event: Event) {
-  const target = event.target as HTMLInputElement | null
-  createCurveFile.value = target?.files?.[0] ?? null
-}
-
-function clearCreateFile() {
-  createValidationRunId += 1
-  createCurveFile.value = null
-  createCurvePoints.value = []
-  createFileValidationError.value = ''
-  createFileValidationPending.value = false
-  if (createFileInput.value) createFileInput.value.value = ''
-}
-
-function formatFileSize(sizeBytes: number) {
-  if (sizeBytes < 1024) return `${sizeBytes} B`
-  if (sizeBytes < 1024 * 1024) return `${(sizeBytes / 1024).toFixed(1)} KB`
-  return `${(sizeBytes / (1024 * 1024)).toFixed(1)} MB`
-}
-
 async function validateCreateFile(file: File | null): Promise<boolean> {
   const runId = ++createValidationRunId
   createFileValidationError.value = ''
@@ -461,7 +369,7 @@ async function resolveRatingCurveId() {
   if (ratingCurveInputMode.value === 'existing')
     return selectedRatingCurveId.value
 
-  const file = selectedCreateFile.value
+  const file = createCurveFile.value
   if (
     !selectedMonitoringSiteId.value ||
     !file ||
@@ -626,9 +534,8 @@ watch(selectedMonitoringSiteId, (monitoringSiteId) => {
   if (monitoringSiteId) void loadRatingCurves(monitoringSiteId)
 })
 
-watch(selectedCreateFile, (file) => {
-  if (!file) return
-  if (!createCurveName.value.trim()) createCurveName.value = file.name
+watch(createCurveFile, (file) => {
+  if (file && !createCurveName.value.trim()) createCurveName.value = file.name
   void validateCreateFile(file)
 })
 
@@ -652,21 +559,5 @@ onMounted(async () => {
 .form-note {
   margin: 0;
   color: var(--hs-text-secondary);
-}
-
-.csv-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--hs-space-8);
-}
-
-.csv-field__label {
-  color: var(--hs-text-secondary);
-}
-
-.csv-field__selection {
-  display: flex;
-  gap: var(--hs-space-8);
-  align-items: center;
 }
 </style>

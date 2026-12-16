@@ -131,6 +131,7 @@
     <HsEmptyState
       v-else-if="total === 0 && !uploadingPhotos"
       :title="hasFilters ? 'No matching resources' : 'No linked resources yet'"
+      class="linked-resources-empty"
       compact
     >
       <template v-if="!hasFilters && canEdit && fileUploadEnabled">
@@ -248,7 +249,13 @@ import LoadMoreRow from '@/components/base/LoadMoreRow.vue'
 import { usePagedList } from '@/composables/usePagedList'
 import { settings } from '@/config/settings'
 import { downloadBlob } from '@/utils/download'
-import { linkedResourceView, urlFilename, webUrl } from '@/utils/linkedResources'
+import {
+  linkedResourceTooLargeMessage,
+  linkedResourceView,
+  PHOTO_MIME_TYPES,
+  urlFilename,
+  webUrl,
+} from '@/utils/linkedResources'
 import { Snackbar } from '@/utils/notifications'
 import {
   parseSiteResourceQuery,
@@ -530,7 +537,7 @@ async function saveResource(data: FormData) {
         response.status === 409
           ? 'A linked resource with this name already exists on the site.'
           : response.status === 413
-            ? 'The selected file is too large for this server.'
+            ? linkedResourceTooLargeMessage(data, resource?.type)
             : response.message || 'Unable to save linked resource.'
       return
     }
@@ -613,7 +620,7 @@ async function uploadDroppedPhotos(event: DragEvent) {
   if (!props.canEdit || !fileUploadEnabled || busy.value) return
   const files = Array.from(event.dataTransfer?.files ?? [])
   const images = files.filter(({ type }) =>
-    ['image/jpeg', 'image/png'].includes(type)
+    PHOTO_MIME_TYPES.includes(type)
   )
   if (images.length < files.length)
     Snackbar.error('Only JPEG and PNG images can be dropped here.')
@@ -648,9 +655,13 @@ async function uploadDroppedPhotos(event: DragEvent) {
 </script>
 
 <style scoped>
+.linked-resources-empty,
+.linked-resources-list {
+  margin-block-start: var(--hs-space-8);
+}
+
 .linked-resources-list {
   width: 100%;
-  margin-block-start: var(--hs-space-8);
   border-collapse: collapse;
 }
 
