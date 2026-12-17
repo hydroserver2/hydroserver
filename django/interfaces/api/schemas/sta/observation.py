@@ -109,41 +109,88 @@ class ObservationQueryParameters(ObservationFilterFields, CollectionQueryParamet
     )
     min_z: Optional[float] = Query(None, description="Observations with a z at or above this value.")
     max_z: Optional[float] = Query(None, description="Observations with a z at or below this value.")
+    workspace_id: list[uuid.UUID] = Query(
+        [], description="Observations of datastreams in this workspace. Matches `id` in `workspaces`."
+    )
+    monitoring_site_id: list[uuid.UUID] = Query(
+        [],
+        description="Observations of datastreams at this monitoring site. Matches `id` in `monitoring-sites`.",
+    )
+    observed_property_id: list[uuid.UUID] = Query(
+        [],
+        description="Observations of datastreams that observe this observed property. Matches `id` in "
+        "`observed-properties`.",
+    )
+    processing_level_id: list[uuid.UUID] = Query(
+        [],
+        description="Observations of datastreams at this processing level. Matches `id` in `processing-levels`.",
+    )
+    method_id: list[uuid.UUID] = Query(
+        [], description="Observations of datastreams produced by this method. Matches `id` in `methods`."
+    )
+    unit_id: list[uuid.UUID] = Query(
+        [], description="Observations of datastreams in this unit. Matches `id` in `units`."
+    )
+    type: list[DatastreamType] = Query([], description="Observations of datastreams of this type.")
+    datastream_status: list[str | Literal["null"]] = Query(
+        [],
+        description="Observations of datastreams with this status. Matches `name` in `datastream-statuses`. "
+        "`null` matches datastreams without a status.",
+    )
+    datastream_sampled_medium: list[str] = Query(
+        [],
+        description="Observations of datastreams with this sampled medium. Matches `name` in `sampled-mediums`.",
+    )
+    datastream_aggregation_statistic: list[str] = Query(
+        [],
+        description="Observations of datastreams with this aggregation statistic. Matches `name` in "
+        "`aggregation-statistics`.",
+    )
+    datastream_z_reference: list[str] = Query(
+        [],
+        description="Observations of profile coverage datastreams measuring z from this datum. Matches `name` in "
+        "`z-references`.",
+    )
+    datastream_tag: list[str] = Query(
+        [],
+        description="Observations of datastreams with this tag, as `{key}:{value}`. Repeat the parameter to "
+        "require several tags.",
+    )
+    monitoring_site_type: list[str] = Query(
+        [],
+        description="Observations at monitoring sites of this type. Matches `name` in `monitoring-site-types`.",
+    )
+    monitoring_site_country: list[str | Literal["null"]] = Query(
+        [],
+        description="Observations at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. "
+        "`null` matches sites without one.",
+    )
+    monitoring_site_admin_area_1: list[str | Literal["null"]] = Query(
+        [],
+        description="Observations at monitoring sites in this first-level administrative area, such as a state or "
+        "province. `null` matches sites without one.",
+    )
+    monitoring_site_admin_area_2: list[str | Literal["null"]] = Query(
+        [],
+        description="Observations at monitoring sites in this second-level administrative area, such as a county. "
+        "`null` matches sites without one.",
+    )
+    monitoring_site_tag: list[str] = Query(
+        [],
+        description="Observations at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to "
+        "require several tags.",
+    )
 
 
 class LatestObservationQueryParameters(ObservationQueryParameters):
     """
-    The observations filters, plus filters on the datastream each latest observation belongs to. The inherited
-    datetime filter matches datastreams whose latest observation falls in the interval.
+    The observations filters. The inherited datetime filter matches datastreams whose latest observation falls in
+    the interval.
     """
 
     datastream_id: list[uuid.UUID] = Query(
         [], description="The latest observation(s) of this datastream. Matches `id` in `datastreams`."
     )
-    workspace_id: list[uuid.UUID] = Query(
-        [], description="Latest observations of datastreams in this workspace. Matches `id` in `workspaces`."
-    )
-    monitoring_site_id: list[uuid.UUID] = Query(
-        [],
-        description="Latest observations of datastreams at this monitoring site. Matches `id` in `monitoring-sites`.",
-    )
-    observed_property_id: list[uuid.UUID] = Query(
-        [],
-        description="Latest observations of datastreams that observe this observed property. Matches `id` in "
-        "`observed-properties`.",
-    )
-    processing_level_id: list[uuid.UUID] = Query(
-        [],
-        description="Latest observations of datastreams at this processing level. Matches `id` in "
-        "`processing-levels`.",
-    )
-    method_id: list[uuid.UUID] = Query(
-        [], description="Latest observations of datastreams produced by this method. Matches `id` in `methods`."
-    )
-    unit_id: list[uuid.UUID] = Query(
-        [], description="Latest observations of datastreams in this unit. Matches `id` in `units`."
-    )
-    type: list[DatastreamType] = Query([], description="Latest observations of datastreams of this type.")
 
 
 class ObservationProperties(BaseGetResponse, ObservationFields):

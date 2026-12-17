@@ -291,6 +291,30 @@ def test_get_rating_curves_filters_by_workspace_id(client):
     assert [r["id"] for r in response.json()["data"]] == [str(curve_a.id)]
 
 
+def test_get_rating_curves_filters_by_monitoring_site_attributes(client):
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    site = MonitoringSiteFactory(
+        workspace=workspace, type="Lake", country="US", admin_area_1="UT", admin_area_2="Cache",
+        tags={"network": "LRO"},
+    )
+    curve = RatingCurveFactory(monitoring_site=site)
+    _make_rating_curve(workspace)
+    client.force_login(owner)
+
+    for params in (
+        {"monitoringSiteTag": "network:LRO"},
+        {"monitoringSiteType": "Lake"},
+        {"monitoringSiteCountry": "US"},
+        {"monitoringSiteAdminArea1": "UT"},
+        {"monitoringSiteAdminArea2": "Cache"},
+    ):
+        response = client.get(RATING_CURVES_URL, params)
+
+        assert response.status_code == 200, params
+        assert [r["id"] for r in response.json()["data"]] == [str(curve.id)], params
+
+
 @pytest.mark.parametrize(
     "sortby_value,expected_order",
     [

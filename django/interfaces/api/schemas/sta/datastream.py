@@ -246,10 +246,43 @@ class DatastreamQueryParameters(DatastreamFilterFields, CollectionQueryParameter
         description="Datastreams with this status. Matches `name` in `datastream-statuses`. `null` matches "
         "datastreams without a status.",
     )
+    aggregation_statistic: list[str] = Query(
+        [],
+        description="Datastreams with this aggregation statistic. Matches `name` in `aggregation-statistics`.",
+    )
     tag: list[str] = Query(
         [],
         description="Datastreams with this tag, as `{key}:{value}`. Repeat the parameter to require several "
         "tags.",
+    )
+    monitoring_site__type: list[str] = Query(
+        [],
+        description="Datastreams at monitoring sites of this type. Matches `name` in `monitoring-site-types`.",
+        alias="monitoringSiteType",
+    )
+    monitoring_site__country: list[str | Literal["null"]] = Query(
+        [],
+        description="Datastreams at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. "
+        "`null` matches sites without one.",
+        alias="monitoringSiteCountry",
+    )
+    monitoring_site__admin_area_1: list[str | Literal["null"]] = Query(
+        [],
+        description="Datastreams at monitoring sites in this first-level administrative area, such as a state or "
+        "province. `null` matches sites without one.",
+        alias="monitoringSiteAdminArea1",
+    )
+    monitoring_site__admin_area_2: list[str | Literal["null"]] = Query(
+        [],
+        description="Datastreams at monitoring sites in this second-level administrative area, such as a county. "
+        "`null` matches sites without one.",
+        alias="monitoringSiteAdminArea2",
+    )
+    monitoring_site__tag: list[str] = Query(
+        [],
+        description="Datastreams at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to "
+        "require several tags.",
+        alias="monitoringSiteTag",
     )
     is_private: Optional[QueryBool] = Query(
         None,

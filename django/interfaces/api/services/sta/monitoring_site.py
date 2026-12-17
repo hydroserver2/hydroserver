@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from core.iam.models import ServiceAccount
 from core.iam.permissions.anonymous import AnonymousPrincipal
-from interfaces.api.http.errors import BadRequestError, ConflictError, NotFoundError, PermissionDeniedError
+from interfaces.api.http.errors import ConflictError, NotFoundError, PermissionDeniedError
 from interfaces.api.service import APIService
 from core.sta.cache import (
     get_public_monitoring_site_markers_cache,
@@ -77,20 +77,6 @@ class MonitoringSiteAPIService(APIService):
             raise PermissionDeniedError(f"You do not have permission to {action} this MonitoringSite")
 
         return monitoring_site
-
-    @staticmethod
-    def apply_tag_filter(queryset, tags: list[str]):
-        if not tags:
-            return queryset
-
-        for tag in tags:
-            if ":" not in tag:
-                raise BadRequestError(f"Invalid tag format: '{tag}'. Must be 'key:value'.")
-
-            key, value = tag.split(":", 1)
-            queryset = queryset.filter(tags__contains={key: value})
-
-        return queryset
 
     @staticmethod
     def apply_marker_filters(queryset: QuerySet, filtering: Optional[dict] = None) -> QuerySet:

@@ -22,7 +22,7 @@ from core.sta.models import (
     Unit,
 )
 from core.sta.models.datastream import PROFILE_COVERAGE
-from interfaces.api.http.errors import BadRequestError, ConflictError, NotFoundError, PermissionDeniedError
+from interfaces.api.http.errors import ConflictError, NotFoundError, PermissionDeniedError
 from interfaces.api.service import APIService
 from interfaces.api.schemas import (
     BoundingBox,
@@ -112,20 +112,6 @@ class DatastreamAPIService(APIService):
 
         return select_paths, prefetch_paths
 
-    @staticmethod
-    def apply_tag_filter(queryset, tags: list[str]):
-        if not tags:
-            return queryset
-
-        for tag in tags:
-            if ":" not in tag:
-                raise BadRequestError(f"Invalid tag format: '{tag}'. Must be 'key:value'.")
-
-            key, value = tag.split(":", 1)
-            queryset = queryset.filter(tags__contains={key: value})
-
-        return queryset
-
     @classmethod
     def apply_site_bbox(
         cls,
@@ -177,6 +163,11 @@ class DatastreamAPIService(APIService):
             "z_reference",
             "sampled_medium",
             "status",
+            "aggregation_statistic",
+            "monitoring_site__type",
+            "monitoring_site__country",
+            "monitoring_site__admin_area_1",
+            "monitoring_site__admin_area_2",
             "is_private",
             "value_count__lte",
             "value_count__gte",
@@ -202,6 +193,7 @@ class DatastreamAPIService(APIService):
             queryset, datetime_interval, "phenomenon_begin_time", "phenomenon_end_time"
         )
         queryset = self.apply_tag_filter(queryset, filtering.get("tag"))
+        queryset = self.apply_tag_filter(queryset, filtering.get("monitoring_site__tag"), "monitoring_site__tags")
         queryset, has_search = self.apply_search(
             queryset,
             filtering.get("q"),

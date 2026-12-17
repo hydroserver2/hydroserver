@@ -3099,6 +3099,15 @@
       },
       "DatastreamQueryParameters": {
         "properties": {
+          "aggregationStatistic": {
+            "default": [],
+            "description": "Datastreams with this aggregation statistic. Matches `name` in `aggregation-statistics`.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Aggregation Statistic",
+            "type": "array"
+          },
           "bbox": {
             "description": "Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.",
             "items": {
@@ -3215,6 +3224,57 @@
             "description": "Datastreams with at least this many observations.",
             "title": "Value Count  Gte"
           },
+          "monitoringSiteAdminArea1": {
+            "default": [],
+            "description": "Datastreams at monitoring sites in this first-level administrative area, such as a state or province. `null` matches sites without one.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "const": "null",
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Monitoring Site  Admin Area 1",
+            "type": "array"
+          },
+          "monitoringSiteAdminArea2": {
+            "default": [],
+            "description": "Datastreams at monitoring sites in this second-level administrative area, such as a county. `null` matches sites without one.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "const": "null",
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Monitoring Site  Admin Area 2",
+            "type": "array"
+          },
+          "monitoringSiteCountry": {
+            "default": [],
+            "description": "Datastreams at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. `null` matches sites without one.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "const": "null",
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Monitoring Site  Country",
+            "type": "array"
+          },
           "monitoringSiteId": {
             "default": [],
             "description": "Datastreams at this monitoring site. Matches `id` in `monitoring-sites`.",
@@ -3223,6 +3283,24 @@
               "type": "string"
             },
             "title": "Monitoring Site ID",
+            "type": "array"
+          },
+          "monitoringSiteTag": {
+            "default": [],
+            "description": "Datastreams at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Monitoring Site  Tag",
+            "type": "array"
+          },
+          "monitoringSiteType": {
+            "default": [],
+            "description": "Datastreams at monitoring sites of this type. Matches `name` in `monitoring-site-types`.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Monitoring Site  Type",
             "type": "array"
           },
           "observedPropertyId": {
@@ -8177,7 +8255,7 @@
         "type": "object"
       },
       "LatestObservationQueryParameters": {
-        "description": "The observations filters, plus filters on the datastream each latest observation belongs to. The inherited\ndatetime filter matches datastreams whose latest observation falls in the interval.",
+        "description": "The observations filters. The inherited datetime filter matches datastreams whose latest observation falls in\nthe interval.",
         "properties": {
           "bbox": {
             "description": "Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.",
@@ -8197,6 +8275,15 @@
             "title": "Bbox",
             "type": "array"
           },
+          "datastreamAggregationStatistic": {
+            "default": [],
+            "description": "Observations of datastreams with this aggregation statistic. Matches `name` in `aggregation-statistics`.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Datastream Aggregation Statistic",
+            "type": "array"
+          },
           "datastreamId": {
             "default": [],
             "description": "The latest observation(s) of this datastream. Matches `id` in `datastreams`.",
@@ -8205,6 +8292,50 @@
               "type": "string"
             },
             "title": "Datastream ID",
+            "type": "array"
+          },
+          "datastreamSampledMedium": {
+            "default": [],
+            "description": "Observations of datastreams with this sampled medium. Matches `name` in `sampled-mediums`.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Datastream Sampled Medium",
+            "type": "array"
+          },
+          "datastreamStatus": {
+            "default": [],
+            "description": "Observations of datastreams with this status. Matches `name` in `datastream-statuses`. `null` matches datastreams without a status.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "const": "null",
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Datastream Status",
+            "type": "array"
+          },
+          "datastreamTag": {
+            "default": [],
+            "description": "Observations of datastreams with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Datastream Tag",
+            "type": "array"
+          },
+          "datastreamZReference": {
+            "default": [],
+            "description": "Observations of profile coverage datastreams measuring z from this datum. Matches `name` in `z-references`.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Datastream Z Reference",
             "type": "array"
           },
           "datetime": {
@@ -8273,7 +8404,7 @@
           },
           "methodId": {
             "default": [],
-            "description": "Latest observations of datastreams produced by this method. Matches `id` in `methods`.",
+            "description": "Observations of datastreams produced by this method. Matches `id` in `methods`.",
             "items": {
               "format": "uuid",
               "type": "string"
@@ -8293,9 +8424,60 @@
             "description": "Observations with a z at or above this value.",
             "title": "Minimum Z"
           },
+          "monitoringSiteAdminArea1": {
+            "default": [],
+            "description": "Observations at monitoring sites in this first-level administrative area, such as a state or province. `null` matches sites without one.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "const": "null",
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Monitoring Site Admin Area 1",
+            "type": "array"
+          },
+          "monitoringSiteAdminArea2": {
+            "default": [],
+            "description": "Observations at monitoring sites in this second-level administrative area, such as a county. `null` matches sites without one.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "const": "null",
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Monitoring Site Admin Area 2",
+            "type": "array"
+          },
+          "monitoringSiteCountry": {
+            "default": [],
+            "description": "Observations at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. `null` matches sites without one.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "const": "null",
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Monitoring Site Country",
+            "type": "array"
+          },
           "monitoringSiteId": {
             "default": [],
-            "description": "Latest observations of datastreams at this monitoring site. Matches `id` in `monitoring-sites`.",
+            "description": "Observations of datastreams at this monitoring site. Matches `id` in `monitoring-sites`.",
             "items": {
               "format": "uuid",
               "type": "string"
@@ -8303,9 +8485,27 @@
             "title": "Monitoring Site ID",
             "type": "array"
           },
+          "monitoringSiteTag": {
+            "default": [],
+            "description": "Observations at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Monitoring Site Tag",
+            "type": "array"
+          },
+          "monitoringSiteType": {
+            "default": [],
+            "description": "Observations at monitoring sites of this type. Matches `name` in `monitoring-site-types`.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Monitoring Site Type",
+            "type": "array"
+          },
           "observedPropertyId": {
             "default": [],
-            "description": "Latest observations of datastreams that observe this observed property. Matches `id` in `observed-properties`.",
+            "description": "Observations of datastreams that observe this observed property. Matches `id` in `observed-properties`.",
             "items": {
               "format": "uuid",
               "type": "string"
@@ -8329,7 +8529,7 @@
           },
           "processingLevelId": {
             "default": [],
-            "description": "Latest observations of datastreams at this processing level. Matches `id` in `processing-levels`.",
+            "description": "Observations of datastreams at this processing level. Matches `id` in `processing-levels`.",
             "items": {
               "format": "uuid",
               "type": "string"
@@ -8394,7 +8594,7 @@
           },
           "type": {
             "default": [],
-            "description": "Latest observations of datastreams of this type.",
+            "description": "Observations of datastreams of this type.",
             "items": {
               "enum": [
                 "timeSeriesCoverage",
@@ -8407,7 +8607,7 @@
           },
           "unitId": {
             "default": [],
-            "description": "Latest observations of datastreams in this unit. Matches `id` in `units`.",
+            "description": "Observations of datastreams in this unit. Matches `id` in `units`.",
             "items": {
               "format": "uuid",
               "type": "string"
@@ -8417,7 +8617,7 @@
           },
           "workspaceId": {
             "default": [],
-            "description": "Latest observations of datastreams in this workspace. Matches `id` in `workspaces`.",
+            "description": "Observations of datastreams in this workspace. Matches `id` in `workspaces`.",
             "items": {
               "format": "uuid",
               "type": "string"
@@ -12155,6 +12355,15 @@
             "title": "Bbox",
             "type": "array"
           },
+          "datastreamAggregationStatistic": {
+            "default": [],
+            "description": "Observations of datastreams with this aggregation statistic. Matches `name` in `aggregation-statistics`.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Datastream Aggregation Statistic",
+            "type": "array"
+          },
           "datastreamId": {
             "default": [],
             "description": "Observations in this datastream. Matches `id` in `datastreams`.",
@@ -12163,6 +12372,50 @@
               "type": "string"
             },
             "title": "Datastream ID",
+            "type": "array"
+          },
+          "datastreamSampledMedium": {
+            "default": [],
+            "description": "Observations of datastreams with this sampled medium. Matches `name` in `sampled-mediums`.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Datastream Sampled Medium",
+            "type": "array"
+          },
+          "datastreamStatus": {
+            "default": [],
+            "description": "Observations of datastreams with this status. Matches `name` in `datastream-statuses`. `null` matches datastreams without a status.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "const": "null",
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Datastream Status",
+            "type": "array"
+          },
+          "datastreamTag": {
+            "default": [],
+            "description": "Observations of datastreams with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Datastream Tag",
+            "type": "array"
+          },
+          "datastreamZReference": {
+            "default": [],
+            "description": "Observations of profile coverage datastreams measuring z from this datum. Matches `name` in `z-references`.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Datastream Z Reference",
             "type": "array"
           },
           "datetime": {
@@ -12229,6 +12482,16 @@
             "description": "Observations with a z at or below this value.",
             "title": "Maximum Z"
           },
+          "methodId": {
+            "default": [],
+            "description": "Observations of datastreams produced by this method. Matches `id` in `methods`.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Method ID",
+            "type": "array"
+          },
           "minZ": {
             "anyOf": [
               {
@@ -12240,6 +12503,95 @@
             ],
             "description": "Observations with a z at or above this value.",
             "title": "Minimum Z"
+          },
+          "monitoringSiteAdminArea1": {
+            "default": [],
+            "description": "Observations at monitoring sites in this first-level administrative area, such as a state or province. `null` matches sites without one.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "const": "null",
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Monitoring Site Admin Area 1",
+            "type": "array"
+          },
+          "monitoringSiteAdminArea2": {
+            "default": [],
+            "description": "Observations at monitoring sites in this second-level administrative area, such as a county. `null` matches sites without one.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "const": "null",
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Monitoring Site Admin Area 2",
+            "type": "array"
+          },
+          "monitoringSiteCountry": {
+            "default": [],
+            "description": "Observations at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. `null` matches sites without one.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "const": "null",
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Monitoring Site Country",
+            "type": "array"
+          },
+          "monitoringSiteId": {
+            "default": [],
+            "description": "Observations of datastreams at this monitoring site. Matches `id` in `monitoring-sites`.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Monitoring Site ID",
+            "type": "array"
+          },
+          "monitoringSiteTag": {
+            "default": [],
+            "description": "Observations at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Monitoring Site Tag",
+            "type": "array"
+          },
+          "monitoringSiteType": {
+            "default": [],
+            "description": "Observations at monitoring sites of this type. Matches `name` in `monitoring-site-types`.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Monitoring Site Type",
+            "type": "array"
+          },
+          "observedPropertyId": {
+            "default": [],
+            "description": "Observations of datastreams that observe this observed property. Matches `id` in `observed-properties`.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Observed Property ID",
+            "type": "array"
           },
           "offset": {
             "anyOf": [
@@ -12254,6 +12606,16 @@
             "default": 0,
             "description": "Number of items to skip.",
             "title": "Offset"
+          },
+          "processingLevelId": {
+            "default": [],
+            "description": "Observations of datastreams at this processing level. Matches `id` in `processing-levels`.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Processing Level ID",
+            "type": "array"
           },
           "properties": {
             "description": "Comma-separated list of properties to include in the response. All properties are returned if omitted.",
@@ -12308,6 +12670,39 @@
               "type": "string"
             },
             "title": "Sortby",
+            "type": "array"
+          },
+          "type": {
+            "default": [],
+            "description": "Observations of datastreams of this type.",
+            "items": {
+              "enum": [
+                "timeSeriesCoverage",
+                "profileCoverage"
+              ],
+              "type": "string"
+            },
+            "title": "Type",
+            "type": "array"
+          },
+          "unitId": {
+            "default": [],
+            "description": "Observations of datastreams in this unit. Matches `id` in `units`.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Unit ID",
+            "type": "array"
+          },
+          "workspaceId": {
+            "default": [],
+            "description": "Observations of datastreams in this workspace. Matches `id` in `workspaces`.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Workspace ID",
             "type": "array"
           }
         },
@@ -17374,6 +17769,57 @@
             "title": "Limit",
             "type": "integer"
           },
+          "monitoringSiteAdminArea1": {
+            "default": [],
+            "description": "Rating curves at monitoring sites in this first-level administrative area, such as a state or province. `null` matches sites without one.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "const": "null",
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Monitoring Site  Admin Area 1",
+            "type": "array"
+          },
+          "monitoringSiteAdminArea2": {
+            "default": [],
+            "description": "Rating curves at monitoring sites in this second-level administrative area, such as a county. `null` matches sites without one.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "const": "null",
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Monitoring Site  Admin Area 2",
+            "type": "array"
+          },
+          "monitoringSiteCountry": {
+            "default": [],
+            "description": "Rating curves at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. `null` matches sites without one.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "const": "null",
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Monitoring Site  Country",
+            "type": "array"
+          },
           "monitoringSiteId": {
             "default": [],
             "description": "Rating curves that belong to this monitoring site. Matches `id` in `monitoring-sites`.",
@@ -17382,6 +17828,24 @@
               "type": "string"
             },
             "title": "Monitoring Site ID",
+            "type": "array"
+          },
+          "monitoringSiteTag": {
+            "default": [],
+            "description": "Rating curves at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Monitoring Site  Tag",
+            "type": "array"
+          },
+          "monitoringSiteType": {
+            "default": [],
+            "description": "Rating curves at monitoring sites of this type. Matches `name` in `monitoring-site-types`.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Monitoring Site  Type",
             "type": "array"
           },
           "offset": {
@@ -21281,6 +21745,105 @@
             }
           },
           {
+            "description": "Rating curves at monitoring sites of this type. Matches `name` in `monitoring-site-types`.",
+            "in": "query",
+            "name": "monitoringSiteType",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Rating curves at monitoring sites of this type. Matches `name` in `monitoring-site-types`.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Monitoring Site  Type",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Rating curves at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. `null` matches sites without one.",
+            "in": "query",
+            "name": "monitoringSiteCountry",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Rating curves at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. `null` matches sites without one.",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "const": "null",
+                    "type": "string"
+                  }
+                ]
+              },
+              "title": "Monitoring Site  Country",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Rating curves at monitoring sites in this first-level administrative area, such as a state or province. `null` matches sites without one.",
+            "in": "query",
+            "name": "monitoringSiteAdminArea1",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Rating curves at monitoring sites in this first-level administrative area, such as a state or province. `null` matches sites without one.",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "const": "null",
+                    "type": "string"
+                  }
+                ]
+              },
+              "title": "Monitoring Site  Admin Area 1",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Rating curves at monitoring sites in this second-level administrative area, such as a county. `null` matches sites without one.",
+            "in": "query",
+            "name": "monitoringSiteAdminArea2",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Rating curves at monitoring sites in this second-level administrative area, such as a county. `null` matches sites without one.",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "const": "null",
+                    "type": "string"
+                  }
+                ]
+              },
+              "title": "Monitoring Site  Admin Area 2",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Rating curves at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.",
+            "in": "query",
+            "name": "monitoringSiteTag",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Rating curves at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Monitoring Site  Tag",
+              "type": "array"
+            }
+          },
+          {
             "description": "Response format. Overrides the Accept header.\n\n- `json` (`application/json`): JSON response documents.\n- `csv` (`text/csv`): CSV, one row per item. Links are in the Link header.\n- `csvw` (`application/csvm+json`): CSVW metadata describing the plain CSV that f=csv returns for the same request: its columns, datatypes and dialect. Not the items themselves.",
             "in": "query",
             "name": "f",
@@ -25129,6 +25692,21 @@
             }
           },
           {
+            "description": "Datastreams with this aggregation statistic. Matches `name` in `aggregation-statistics`.",
+            "in": "query",
+            "name": "aggregationStatistic",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Datastreams with this aggregation statistic. Matches `name` in `aggregation-statistics`.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Aggregation Statistic",
+              "type": "array"
+            }
+          },
+          {
             "description": "Datastreams with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.",
             "in": "query",
             "name": "tag",
@@ -25140,6 +25718,105 @@
                 "type": "string"
               },
               "title": "Tag",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Datastreams at monitoring sites of this type. Matches `name` in `monitoring-site-types`.",
+            "in": "query",
+            "name": "monitoringSiteType",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Datastreams at monitoring sites of this type. Matches `name` in `monitoring-site-types`.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Monitoring Site  Type",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Datastreams at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. `null` matches sites without one.",
+            "in": "query",
+            "name": "monitoringSiteCountry",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Datastreams at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. `null` matches sites without one.",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "const": "null",
+                    "type": "string"
+                  }
+                ]
+              },
+              "title": "Monitoring Site  Country",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Datastreams at monitoring sites in this first-level administrative area, such as a state or province. `null` matches sites without one.",
+            "in": "query",
+            "name": "monitoringSiteAdminArea1",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Datastreams at monitoring sites in this first-level administrative area, such as a state or province. `null` matches sites without one.",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "const": "null",
+                    "type": "string"
+                  }
+                ]
+              },
+              "title": "Monitoring Site  Admin Area 1",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Datastreams at monitoring sites in this second-level administrative area, such as a county. `null` matches sites without one.",
+            "in": "query",
+            "name": "monitoringSiteAdminArea2",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Datastreams at monitoring sites in this second-level administrative area, such as a county. `null` matches sites without one.",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "const": "null",
+                    "type": "string"
+                  }
+                ]
+              },
+              "title": "Monitoring Site  Admin Area 2",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Datastreams at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.",
+            "in": "query",
+            "name": "monitoringSiteTag",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Datastreams at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Monitoring Site  Tag",
               "type": "array"
             }
           },
@@ -29850,13 +30527,13 @@
             }
           },
           {
-            "description": "Latest observations of datastreams in this workspace. Matches `id` in `workspaces`.",
+            "description": "Observations of datastreams in this workspace. Matches `id` in `workspaces`.",
             "in": "query",
             "name": "workspaceId",
             "required": false,
             "schema": {
               "default": [],
-              "description": "Latest observations of datastreams in this workspace. Matches `id` in `workspaces`.",
+              "description": "Observations of datastreams in this workspace. Matches `id` in `workspaces`.",
               "items": {
                 "format": "uuid",
                 "type": "string"
@@ -29866,13 +30543,13 @@
             }
           },
           {
-            "description": "Latest observations of datastreams at this monitoring site. Matches `id` in `monitoring-sites`.",
+            "description": "Observations of datastreams at this monitoring site. Matches `id` in `monitoring-sites`.",
             "in": "query",
             "name": "monitoringSiteId",
             "required": false,
             "schema": {
               "default": [],
-              "description": "Latest observations of datastreams at this monitoring site. Matches `id` in `monitoring-sites`.",
+              "description": "Observations of datastreams at this monitoring site. Matches `id` in `monitoring-sites`.",
               "items": {
                 "format": "uuid",
                 "type": "string"
@@ -29882,13 +30559,13 @@
             }
           },
           {
-            "description": "Latest observations of datastreams that observe this observed property. Matches `id` in `observed-properties`.",
+            "description": "Observations of datastreams that observe this observed property. Matches `id` in `observed-properties`.",
             "in": "query",
             "name": "observedPropertyId",
             "required": false,
             "schema": {
               "default": [],
-              "description": "Latest observations of datastreams that observe this observed property. Matches `id` in `observed-properties`.",
+              "description": "Observations of datastreams that observe this observed property. Matches `id` in `observed-properties`.",
               "items": {
                 "format": "uuid",
                 "type": "string"
@@ -29898,13 +30575,13 @@
             }
           },
           {
-            "description": "Latest observations of datastreams at this processing level. Matches `id` in `processing-levels`.",
+            "description": "Observations of datastreams at this processing level. Matches `id` in `processing-levels`.",
             "in": "query",
             "name": "processingLevelId",
             "required": false,
             "schema": {
               "default": [],
-              "description": "Latest observations of datastreams at this processing level. Matches `id` in `processing-levels`.",
+              "description": "Observations of datastreams at this processing level. Matches `id` in `processing-levels`.",
               "items": {
                 "format": "uuid",
                 "type": "string"
@@ -29914,13 +30591,13 @@
             }
           },
           {
-            "description": "Latest observations of datastreams produced by this method. Matches `id` in `methods`.",
+            "description": "Observations of datastreams produced by this method. Matches `id` in `methods`.",
             "in": "query",
             "name": "methodId",
             "required": false,
             "schema": {
               "default": [],
-              "description": "Latest observations of datastreams produced by this method. Matches `id` in `methods`.",
+              "description": "Observations of datastreams produced by this method. Matches `id` in `methods`.",
               "items": {
                 "format": "uuid",
                 "type": "string"
@@ -29930,13 +30607,13 @@
             }
           },
           {
-            "description": "Latest observations of datastreams in this unit. Matches `id` in `units`.",
+            "description": "Observations of datastreams in this unit. Matches `id` in `units`.",
             "in": "query",
             "name": "unitId",
             "required": false,
             "schema": {
               "default": [],
-              "description": "Latest observations of datastreams in this unit. Matches `id` in `units`.",
+              "description": "Observations of datastreams in this unit. Matches `id` in `units`.",
               "items": {
                 "format": "uuid",
                 "type": "string"
@@ -29946,13 +30623,13 @@
             }
           },
           {
-            "description": "Latest observations of datastreams of this type.",
+            "description": "Observations of datastreams of this type.",
             "in": "query",
             "name": "type",
             "required": false,
             "schema": {
               "default": [],
-              "description": "Latest observations of datastreams of this type.",
+              "description": "Observations of datastreams of this type.",
               "items": {
                 "enum": [
                   "timeSeriesCoverage",
@@ -29961,6 +30638,188 @@
                 "type": "string"
               },
               "title": "Type",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations of datastreams with this status. Matches `name` in `datastream-statuses`. `null` matches datastreams without a status.",
+            "in": "query",
+            "name": "datastreamStatus",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations of datastreams with this status. Matches `name` in `datastream-statuses`. `null` matches datastreams without a status.",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "const": "null",
+                    "type": "string"
+                  }
+                ]
+              },
+              "title": "Datastream Status",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations of datastreams with this sampled medium. Matches `name` in `sampled-mediums`.",
+            "in": "query",
+            "name": "datastreamSampledMedium",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations of datastreams with this sampled medium. Matches `name` in `sampled-mediums`.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Datastream Sampled Medium",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations of datastreams with this aggregation statistic. Matches `name` in `aggregation-statistics`.",
+            "in": "query",
+            "name": "datastreamAggregationStatistic",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations of datastreams with this aggregation statistic. Matches `name` in `aggregation-statistics`.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Datastream Aggregation Statistic",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations of profile coverage datastreams measuring z from this datum. Matches `name` in `z-references`.",
+            "in": "query",
+            "name": "datastreamZReference",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations of profile coverage datastreams measuring z from this datum. Matches `name` in `z-references`.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Datastream Z Reference",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations of datastreams with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.",
+            "in": "query",
+            "name": "datastreamTag",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations of datastreams with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Datastream Tag",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations at monitoring sites of this type. Matches `name` in `monitoring-site-types`.",
+            "in": "query",
+            "name": "monitoringSiteType",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations at monitoring sites of this type. Matches `name` in `monitoring-site-types`.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Monitoring Site Type",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. `null` matches sites without one.",
+            "in": "query",
+            "name": "monitoringSiteCountry",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. `null` matches sites without one.",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "const": "null",
+                    "type": "string"
+                  }
+                ]
+              },
+              "title": "Monitoring Site Country",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations at monitoring sites in this first-level administrative area, such as a state or province. `null` matches sites without one.",
+            "in": "query",
+            "name": "monitoringSiteAdminArea1",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations at monitoring sites in this first-level administrative area, such as a state or province. `null` matches sites without one.",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "const": "null",
+                    "type": "string"
+                  }
+                ]
+              },
+              "title": "Monitoring Site Admin Area 1",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations at monitoring sites in this second-level administrative area, such as a county. `null` matches sites without one.",
+            "in": "query",
+            "name": "monitoringSiteAdminArea2",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations at monitoring sites in this second-level administrative area, such as a county. `null` matches sites without one.",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "const": "null",
+                    "type": "string"
+                  }
+                ]
+              },
+              "title": "Monitoring Site Admin Area 2",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.",
+            "in": "query",
+            "name": "monitoringSiteTag",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Monitoring Site Tag",
               "type": "array"
             }
           },
@@ -37608,6 +38467,303 @@
               ],
               "description": "Observations with a z at or below this value.",
               "title": "Maximum Z"
+            }
+          },
+          {
+            "description": "Observations of datastreams in this workspace. Matches `id` in `workspaces`.",
+            "in": "query",
+            "name": "workspaceId",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations of datastreams in this workspace. Matches `id` in `workspaces`.",
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "title": "Workspace ID",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations of datastreams at this monitoring site. Matches `id` in `monitoring-sites`.",
+            "in": "query",
+            "name": "monitoringSiteId",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations of datastreams at this monitoring site. Matches `id` in `monitoring-sites`.",
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "title": "Monitoring Site ID",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations of datastreams that observe this observed property. Matches `id` in `observed-properties`.",
+            "in": "query",
+            "name": "observedPropertyId",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations of datastreams that observe this observed property. Matches `id` in `observed-properties`.",
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "title": "Observed Property ID",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations of datastreams at this processing level. Matches `id` in `processing-levels`.",
+            "in": "query",
+            "name": "processingLevelId",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations of datastreams at this processing level. Matches `id` in `processing-levels`.",
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "title": "Processing Level ID",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations of datastreams produced by this method. Matches `id` in `methods`.",
+            "in": "query",
+            "name": "methodId",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations of datastreams produced by this method. Matches `id` in `methods`.",
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "title": "Method ID",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations of datastreams in this unit. Matches `id` in `units`.",
+            "in": "query",
+            "name": "unitId",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations of datastreams in this unit. Matches `id` in `units`.",
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "title": "Unit ID",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations of datastreams of this type.",
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations of datastreams of this type.",
+              "items": {
+                "enum": [
+                  "timeSeriesCoverage",
+                  "profileCoverage"
+                ],
+                "type": "string"
+              },
+              "title": "Type",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations of datastreams with this status. Matches `name` in `datastream-statuses`. `null` matches datastreams without a status.",
+            "in": "query",
+            "name": "datastreamStatus",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations of datastreams with this status. Matches `name` in `datastream-statuses`. `null` matches datastreams without a status.",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "const": "null",
+                    "type": "string"
+                  }
+                ]
+              },
+              "title": "Datastream Status",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations of datastreams with this sampled medium. Matches `name` in `sampled-mediums`.",
+            "in": "query",
+            "name": "datastreamSampledMedium",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations of datastreams with this sampled medium. Matches `name` in `sampled-mediums`.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Datastream Sampled Medium",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations of datastreams with this aggregation statistic. Matches `name` in `aggregation-statistics`.",
+            "in": "query",
+            "name": "datastreamAggregationStatistic",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations of datastreams with this aggregation statistic. Matches `name` in `aggregation-statistics`.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Datastream Aggregation Statistic",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations of profile coverage datastreams measuring z from this datum. Matches `name` in `z-references`.",
+            "in": "query",
+            "name": "datastreamZReference",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations of profile coverage datastreams measuring z from this datum. Matches `name` in `z-references`.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Datastream Z Reference",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations of datastreams with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.",
+            "in": "query",
+            "name": "datastreamTag",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations of datastreams with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Datastream Tag",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations at monitoring sites of this type. Matches `name` in `monitoring-site-types`.",
+            "in": "query",
+            "name": "monitoringSiteType",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations at monitoring sites of this type. Matches `name` in `monitoring-site-types`.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Monitoring Site Type",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. `null` matches sites without one.",
+            "in": "query",
+            "name": "monitoringSiteCountry",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. `null` matches sites without one.",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "const": "null",
+                    "type": "string"
+                  }
+                ]
+              },
+              "title": "Monitoring Site Country",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations at monitoring sites in this first-level administrative area, such as a state or province. `null` matches sites without one.",
+            "in": "query",
+            "name": "monitoringSiteAdminArea1",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations at monitoring sites in this first-level administrative area, such as a state or province. `null` matches sites without one.",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "const": "null",
+                    "type": "string"
+                  }
+                ]
+              },
+              "title": "Monitoring Site Admin Area 1",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations at monitoring sites in this second-level administrative area, such as a county. `null` matches sites without one.",
+            "in": "query",
+            "name": "monitoringSiteAdminArea2",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations at monitoring sites in this second-level administrative area, such as a county. `null` matches sites without one.",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "const": "null",
+                    "type": "string"
+                  }
+                ]
+              },
+              "title": "Monitoring Site Admin Area 2",
+              "type": "array"
+            }
+          },
+          {
+            "description": "Observations at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.",
+            "in": "query",
+            "name": "monitoringSiteTag",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Observations at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Monitoring Site Tag",
+              "type": "array"
             }
           },
           {

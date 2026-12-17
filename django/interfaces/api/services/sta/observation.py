@@ -45,6 +45,18 @@ DATASTREAM_FILTERS = {
     "method_id": "datastream__method_id",
     "unit_id": "datastream__unit_id",
     "type": "datastream__type",
+    "datastream_status": "datastream__status",
+    "datastream_sampled_medium": "datastream__sampled_medium",
+    "datastream_aggregation_statistic": "datastream__aggregation_statistic",
+    "datastream_z_reference": "datastream__z_reference",
+    "monitoring_site_type": "datastream__monitoring_site__type",
+    "monitoring_site_country": "datastream__monitoring_site__country",
+    "monitoring_site_admin_area_1": "datastream__monitoring_site__admin_area_1",
+    "monitoring_site_admin_area_2": "datastream__monitoring_site__admin_area_2",
+}
+DATASTREAM_TAG_FILTERS = {
+    "datastream_tag": "datastream__tags",
+    "monitoring_site_tag": "datastream__monitoring_site__tags",
 }
 
 
@@ -186,6 +198,9 @@ class ObservationAPIService(APIService):
             if filtering.get(name):
                 queryset = self.apply_filters(queryset, lookup, filtering[name])
 
+        for name, field_name in DATASTREAM_TAG_FILTERS.items():
+            queryset = self.apply_tag_filter(queryset, filtering.get(name), field_name)
+
         if "datastream_id" in filtering:
             queryset = self.apply_filters(queryset, "datastream_id", filtering["datastream_id"])
 
@@ -215,6 +230,7 @@ class ObservationAPIService(APIService):
 
         narrowed = (
             latest
+            or any(filtering.get(name) for name in (*DATASTREAM_FILTERS, *DATASTREAM_TAG_FILTERS))
             or datetime_interval is not None
             or bool(filtering.get("result_qualifiers"))
             or filtering.get("min_z") is not None
