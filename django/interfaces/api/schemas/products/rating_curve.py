@@ -103,6 +103,35 @@ class RatingCurveQueryParameters(RatingCurveFilterFields, CollectionQueryParamet
         description="Rating curves at monitoring sites in this workspace. Matches `id` in `workspaces`.",
         alias="workspaceId",
     )
+    monitoring_site__type: list[str] = Query(
+        [],
+        description="Rating curves at monitoring sites of this type. Matches `name` in `monitoring-site-types`.",
+        alias="monitoringSiteType",
+    )
+    monitoring_site__country: list[str | Literal["null"]] = Query(
+        [],
+        description="Rating curves at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. "
+        "`null` matches sites without one.",
+        alias="monitoringSiteCountry",
+    )
+    monitoring_site__admin_area_1: list[str | Literal["null"]] = Query(
+        [],
+        description="Rating curves at monitoring sites in this first-level administrative area, such as a state or "
+        "province. `null` matches sites without one.",
+        alias="monitoringSiteAdminArea1",
+    )
+    monitoring_site__admin_area_2: list[str | Literal["null"]] = Query(
+        [],
+        description="Rating curves at monitoring sites in this second-level administrative area, such as a county. "
+        "`null` matches sites without one.",
+        alias="monitoringSiteAdminArea2",
+    )
+    monitoring_site__tag: list[str] = Query(
+        [],
+        description="Rating curves at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to "
+        "require several tags.",
+        alias="monitoringSiteTag",
+    )
 
 
 class RatingCurveResponse(BaseGetResponse, RatingCurveFields, ItemId):

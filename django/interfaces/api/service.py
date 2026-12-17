@@ -71,6 +71,24 @@ class APIService:
             raise BadRequestError(e.message)
 
     @staticmethod
+    def apply_tag_filter(queryset: QuerySet, tags: Optional[list[str]], field_name: str = "tags"):
+        """
+        Filters to items whose tags field contains every given `{key}:{value}` tag.
+        """
+
+        if not tags:
+            return queryset
+
+        for tag in tags:
+            if ":" not in tag:
+                raise BadRequestError(f"Invalid tag format: '{tag}'. Must be 'key:value'.")
+
+            key, value = tag.split(":", 1)
+            queryset = queryset.filter(**{f"{field_name}__contains": {key: value}})
+
+        return queryset
+
+    @staticmethod
     def apply_filters(queryset: QuerySet, field_name: str, values: Optional[Any]):
         if values is None:
             return queryset

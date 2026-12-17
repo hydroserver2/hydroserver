@@ -116,6 +116,31 @@ def test_get_datastreams_returns_400_for_malformed_tag(client):
     assert response.status_code == 400
 
 
+def test_get_datastreams_filters_on_aggregation_statistic_and_monitoring_site_attributes(client):
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    site = MonitoringSiteFactory(
+        workspace=workspace, type="Lake", country="US", admin_area_1="UT", admin_area_2="Cache",
+        tags={"network": "LRO"},
+    )
+    datastream = DatastreamFactory(monitoring_site=site, aggregation_statistic="Maximum")
+    _make_datastream(workspace)
+    client.force_login(owner)
+
+    for params in (
+        {"aggregationStatistic": "Maximum"},
+        {"monitoringSiteTag": "network:LRO"},
+        {"monitoringSiteType": "Lake"},
+        {"monitoringSiteCountry": "US"},
+        {"monitoringSiteAdminArea1": "UT"},
+        {"monitoringSiteAdminArea2": "Cache"},
+    ):
+        response = client.get(DATASTREAMS_URL, params)
+
+        assert response.status_code == 200, params
+        assert [d["id"] for d in response.json()["data"]] == [str(datastream.id)], params
+
+
 @pytest.mark.parametrize("sortby", ["valueCount", "-valueCount"])
 def test_get_datastreams_sorts_missing_counts_as_zero_across_pages(client, sortby):
     workspace = WorkspaceFactory()

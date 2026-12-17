@@ -3381,6 +3381,12 @@ export interface components {
         /** DatastreamQueryParameters */
         DatastreamQueryParameters: {
             /**
+             * Aggregation Statistic
+             * @description Datastreams with this aggregation statistic. Matches `name` in `aggregation-statistics`.
+             * @default []
+             */
+            aggregationStatistic: string[];
+            /**
              * Bbox
              * @description Bounding box in WGS 84 longitude/latitude: min_lon,min_lat,max_lon,max_lat, or six values including min and max heights (heights are not used for filtering). A min_lon greater than max_lon crosses the antimeridian. Items without a location match any bounding box.
              */
@@ -3423,11 +3429,41 @@ export interface components {
              */
             minValueCount?: number | null;
             /**
+             * Monitoring Site  Admin Area 1
+             * @description Datastreams at monitoring sites in this first-level administrative area, such as a state or province. `null` matches sites without one.
+             * @default []
+             */
+            monitoringSiteAdminArea1: (string | "null")[];
+            /**
+             * Monitoring Site  Admin Area 2
+             * @description Datastreams at monitoring sites in this second-level administrative area, such as a county. `null` matches sites without one.
+             * @default []
+             */
+            monitoringSiteAdminArea2: (string | "null")[];
+            /**
+             * Monitoring Site  Country
+             * @description Datastreams at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. `null` matches sites without one.
+             * @default []
+             */
+            monitoringSiteCountry: (string | "null")[];
+            /**
              * Monitoring Site ID
              * @description Datastreams at this monitoring site. Matches `id` in `monitoring-sites`.
              * @default []
              */
             monitoringSiteId: string[];
+            /**
+             * Monitoring Site  Tag
+             * @description Datastreams at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.
+             * @default []
+             */
+            monitoringSiteTag: string[];
+            /**
+             * Monitoring Site  Type
+             * @description Datastreams at monitoring sites of this type. Matches `name` in `monitoring-site-types`.
+             * @default []
+             */
+            monitoringSiteType: string[];
             /**
              * Observed Property ID
              * @description Datastreams that observe this observed property. Matches `id` in `observed-properties`.
@@ -4925,8 +4961,8 @@ export interface components {
         };
         /**
          * LatestObservationQueryParameters
-         * @description The observations filters, plus filters on the datastream each latest observation belongs to. The inherited
-         *     datetime filter matches datastreams whose latest observation falls in the interval.
+         * @description The observations filters. The inherited datetime filter matches datastreams whose latest observation falls in
+         *     the interval.
          */
         LatestObservationQueryParameters: {
             /**
@@ -4935,11 +4971,41 @@ export interface components {
              */
             bbox?: number[] & (unknown | unknown);
             /**
+             * Datastream Aggregation Statistic
+             * @description Observations of datastreams with this aggregation statistic. Matches `name` in `aggregation-statistics`.
+             * @default []
+             */
+            datastreamAggregationStatistic: string[];
+            /**
              * Datastream ID
              * @description The latest observation(s) of this datastream. Matches `id` in `datastreams`.
              * @default []
              */
             datastreamId: string[];
+            /**
+             * Datastream Sampled Medium
+             * @description Observations of datastreams with this sampled medium. Matches `name` in `sampled-mediums`.
+             * @default []
+             */
+            datastreamSampledMedium: string[];
+            /**
+             * Datastream Status
+             * @description Observations of datastreams with this status. Matches `name` in `datastream-statuses`. `null` matches datastreams without a status.
+             * @default []
+             */
+            datastreamStatus: (string | "null")[];
+            /**
+             * Datastream Tag
+             * @description Observations of datastreams with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.
+             * @default []
+             */
+            datastreamTag: string[];
+            /**
+             * Datastream Z Reference
+             * @description Observations of profile coverage datastreams measuring z from this datum. Matches `name` in `z-references`.
+             * @default []
+             */
+            datastreamZReference: string[];
             /**
              * Datetime
              * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
@@ -4963,7 +5029,7 @@ export interface components {
             maxZ?: number | null;
             /**
              * Method ID
-             * @description Latest observations of datastreams produced by this method. Matches `id` in `methods`.
+             * @description Observations of datastreams produced by this method. Matches `id` in `methods`.
              * @default []
              */
             methodId: string[];
@@ -4973,14 +5039,44 @@ export interface components {
              */
             minZ?: number | null;
             /**
+             * Monitoring Site Admin Area 1
+             * @description Observations at monitoring sites in this first-level administrative area, such as a state or province. `null` matches sites without one.
+             * @default []
+             */
+            monitoringSiteAdminArea1: (string | "null")[];
+            /**
+             * Monitoring Site Admin Area 2
+             * @description Observations at monitoring sites in this second-level administrative area, such as a county. `null` matches sites without one.
+             * @default []
+             */
+            monitoringSiteAdminArea2: (string | "null")[];
+            /**
+             * Monitoring Site Country
+             * @description Observations at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. `null` matches sites without one.
+             * @default []
+             */
+            monitoringSiteCountry: (string | "null")[];
+            /**
              * Monitoring Site ID
-             * @description Latest observations of datastreams at this monitoring site. Matches `id` in `monitoring-sites`.
+             * @description Observations of datastreams at this monitoring site. Matches `id` in `monitoring-sites`.
              * @default []
              */
             monitoringSiteId: string[];
             /**
+             * Monitoring Site Tag
+             * @description Observations at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.
+             * @default []
+             */
+            monitoringSiteTag: string[];
+            /**
+             * Monitoring Site Type
+             * @description Observations at monitoring sites of this type. Matches `name` in `monitoring-site-types`.
+             * @default []
+             */
+            monitoringSiteType: string[];
+            /**
              * Observed Property ID
-             * @description Latest observations of datastreams that observe this observed property. Matches `id` in `observed-properties`.
+             * @description Observations of datastreams that observe this observed property. Matches `id` in `observed-properties`.
              * @default []
              */
             observedPropertyId: string[];
@@ -4992,7 +5088,7 @@ export interface components {
             offset: number | null;
             /**
              * Processing Level ID
-             * @description Latest observations of datastreams at this processing level. Matches `id` in `processing-levels`.
+             * @description Observations of datastreams at this processing level. Matches `id` in `processing-levels`.
              * @default []
              */
             processingLevelId: string[];
@@ -5020,19 +5116,19 @@ export interface components {
             sortby: ("phenomenonTime" | "z" | "datastreamId" | "-phenomenonTime" | "-z" | "-datastreamId" | "+phenomenonTime" | "+z" | "+datastreamId")[];
             /**
              * Type
-             * @description Latest observations of datastreams of this type.
+             * @description Observations of datastreams of this type.
              * @default []
              */
             type: ("timeSeriesCoverage" | "profileCoverage")[];
             /**
              * Unit ID
-             * @description Latest observations of datastreams in this unit. Matches `id` in `units`.
+             * @description Observations of datastreams in this unit. Matches `id` in `units`.
              * @default []
              */
             unitId: string[];
             /**
              * Workspace ID
-             * @description Latest observations of datastreams in this workspace. Matches `id` in `workspaces`.
+             * @description Observations of datastreams in this workspace. Matches `id` in `workspaces`.
              * @default []
              */
             workspaceId: string[];
@@ -6339,11 +6435,41 @@ export interface components {
              */
             bbox?: number[] & (unknown | unknown);
             /**
+             * Datastream Aggregation Statistic
+             * @description Observations of datastreams with this aggregation statistic. Matches `name` in `aggregation-statistics`.
+             * @default []
+             */
+            datastreamAggregationStatistic: string[];
+            /**
              * Datastream ID
              * @description Observations in this datastream. Matches `id` in `datastreams`.
              * @default []
              */
             datastreamId: string[];
+            /**
+             * Datastream Sampled Medium
+             * @description Observations of datastreams with this sampled medium. Matches `name` in `sampled-mediums`.
+             * @default []
+             */
+            datastreamSampledMedium: string[];
+            /**
+             * Datastream Status
+             * @description Observations of datastreams with this status. Matches `name` in `datastream-statuses`. `null` matches datastreams without a status.
+             * @default []
+             */
+            datastreamStatus: (string | "null")[];
+            /**
+             * Datastream Tag
+             * @description Observations of datastreams with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.
+             * @default []
+             */
+            datastreamTag: string[];
+            /**
+             * Datastream Z Reference
+             * @description Observations of profile coverage datastreams measuring z from this datum. Matches `name` in `z-references`.
+             * @default []
+             */
+            datastreamZReference: string[];
             /**
              * Datetime
              * @description Date-time or interval in RFC 3339 with a UTC offset: an instant (2024-01-01T00:00:00Z), a bounded interval (start/end), or a half-bounded interval with '..' or an empty value for the open end (../end, start/..). Items without a time match any datetime.
@@ -6366,16 +6492,70 @@ export interface components {
              */
             maxZ?: number | null;
             /**
+             * Method ID
+             * @description Observations of datastreams produced by this method. Matches `id` in `methods`.
+             * @default []
+             */
+            methodId: string[];
+            /**
              * Minimum Z
              * @description Observations with a z at or above this value.
              */
             minZ?: number | null;
+            /**
+             * Monitoring Site Admin Area 1
+             * @description Observations at monitoring sites in this first-level administrative area, such as a state or province. `null` matches sites without one.
+             * @default []
+             */
+            monitoringSiteAdminArea1: (string | "null")[];
+            /**
+             * Monitoring Site Admin Area 2
+             * @description Observations at monitoring sites in this second-level administrative area, such as a county. `null` matches sites without one.
+             * @default []
+             */
+            monitoringSiteAdminArea2: (string | "null")[];
+            /**
+             * Monitoring Site Country
+             * @description Observations at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. `null` matches sites without one.
+             * @default []
+             */
+            monitoringSiteCountry: (string | "null")[];
+            /**
+             * Monitoring Site ID
+             * @description Observations of datastreams at this monitoring site. Matches `id` in `monitoring-sites`.
+             * @default []
+             */
+            monitoringSiteId: string[];
+            /**
+             * Monitoring Site Tag
+             * @description Observations at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.
+             * @default []
+             */
+            monitoringSiteTag: string[];
+            /**
+             * Monitoring Site Type
+             * @description Observations at monitoring sites of this type. Matches `name` in `monitoring-site-types`.
+             * @default []
+             */
+            monitoringSiteType: string[];
+            /**
+             * Observed Property ID
+             * @description Observations of datastreams that observe this observed property. Matches `id` in `observed-properties`.
+             * @default []
+             */
+            observedPropertyId: string[];
             /**
              * Offset
              * @description Number of items to skip.
              * @default 0
              */
             offset: number | null;
+            /**
+             * Processing Level ID
+             * @description Observations of datastreams at this processing level. Matches `id` in `processing-levels`.
+             * @default []
+             */
+            processingLevelId: string[];
             /**
              * Properties
              * @description Comma-separated list of properties to include in the response. All properties are returned if omitted.
@@ -6398,6 +6578,24 @@ export interface components {
              * @default []
              */
             sortby: ("phenomenonTime" | "z" | "datastreamId" | "-phenomenonTime" | "-z" | "-datastreamId" | "+phenomenonTime" | "+z" | "+datastreamId")[];
+            /**
+             * Type
+             * @description Observations of datastreams of this type.
+             * @default []
+             */
+            type: ("timeSeriesCoverage" | "profileCoverage")[];
+            /**
+             * Unit ID
+             * @description Observations of datastreams in this unit. Matches `id` in `units`.
+             * @default []
+             */
+            unitId: string[];
+            /**
+             * Workspace ID
+             * @description Observations of datastreams in this workspace. Matches `id` in `workspaces`.
+             * @default []
+             */
+            workspaceId: string[];
         };
         /** ObservationResponse */
         ObservationResponse: {
@@ -7939,11 +8137,41 @@ export interface components {
              */
             limit: number;
             /**
+             * Monitoring Site  Admin Area 1
+             * @description Rating curves at monitoring sites in this first-level administrative area, such as a state or province. `null` matches sites without one.
+             * @default []
+             */
+            monitoringSiteAdminArea1: (string | "null")[];
+            /**
+             * Monitoring Site  Admin Area 2
+             * @description Rating curves at monitoring sites in this second-level administrative area, such as a county. `null` matches sites without one.
+             * @default []
+             */
+            monitoringSiteAdminArea2: (string | "null")[];
+            /**
+             * Monitoring Site  Country
+             * @description Rating curves at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. `null` matches sites without one.
+             * @default []
+             */
+            monitoringSiteCountry: (string | "null")[];
+            /**
              * Monitoring Site ID
              * @description Rating curves that belong to this monitoring site. Matches `id` in `monitoring-sites`.
              * @default []
              */
             monitoringSiteId: string[];
+            /**
+             * Monitoring Site  Tag
+             * @description Rating curves at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to require several tags.
+             * @default []
+             */
+            monitoringSiteTag: string[];
+            /**
+             * Monitoring Site  Type
+             * @description Rating curves at monitoring sites of this type. Matches `name` in `monitoring-site-types`.
+             * @default []
+             */
+            monitoringSiteType: string[];
             /**
              * Offset
              * @description Number of items to skip.
@@ -9384,6 +9612,16 @@ export interface operations {
                 monitoringSiteId?: string[];
                 /** @description Rating curves at monitoring sites in this workspace. Matches `id` in `workspaces`. */
                 workspaceId?: string[];
+                /** @description Rating curves at monitoring sites of this type. Matches `name` in `monitoring-site-types`. */
+                monitoringSiteType?: string[];
+                /** @description Rating curves at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. `null` matches sites without one. */
+                monitoringSiteCountry?: (string | "null")[];
+                /** @description Rating curves at monitoring sites in this first-level administrative area, such as a state or province. `null` matches sites without one. */
+                monitoringSiteAdminArea1?: (string | "null")[];
+                /** @description Rating curves at monitoring sites in this second-level administrative area, such as a county. `null` matches sites without one. */
+                monitoringSiteAdminArea2?: (string | "null")[];
+                /** @description Rating curves at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to require several tags. */
+                monitoringSiteTag?: string[];
                 /**
                  * @description Response format. Overrides the Accept header.
                  *
@@ -10831,8 +11069,20 @@ export interface operations {
                 sampledMedium?: string[];
                 /** @description Datastreams with this status. Matches `name` in `datastream-statuses`. `null` matches datastreams without a status. */
                 status?: (string | "null")[];
+                /** @description Datastreams with this aggregation statistic. Matches `name` in `aggregation-statistics`. */
+                aggregationStatistic?: string[];
                 /** @description Datastreams with this tag, as `{key}:{value}`. Repeat the parameter to require several tags. */
                 tag?: string[];
+                /** @description Datastreams at monitoring sites of this type. Matches `name` in `monitoring-site-types`. */
+                monitoringSiteType?: string[];
+                /** @description Datastreams at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. `null` matches sites without one. */
+                monitoringSiteCountry?: (string | "null")[];
+                /** @description Datastreams at monitoring sites in this first-level administrative area, such as a state or province. `null` matches sites without one. */
+                monitoringSiteAdminArea1?: (string | "null")[];
+                /** @description Datastreams at monitoring sites in this second-level administrative area, such as a county. `null` matches sites without one. */
+                monitoringSiteAdminArea2?: (string | "null")[];
+                /** @description Datastreams at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to require several tags. */
+                monitoringSiteTag?: string[];
                 /** @description `false` returns only datastreams that are public at every level: the datastream, its monitoring site, and its workspace. `true` returns only datastreams that are private at every level. */
                 isPrivate?: boolean | null;
                 /** @description Datastreams with at most this many observations. */
@@ -12678,20 +12928,40 @@ export interface operations {
                 minZ?: number | null;
                 /** @description Observations with a z at or below this value. */
                 maxZ?: number | null;
-                /** @description Latest observations of datastreams in this workspace. Matches `id` in `workspaces`. */
+                /** @description Observations of datastreams in this workspace. Matches `id` in `workspaces`. */
                 workspaceId?: string[];
-                /** @description Latest observations of datastreams at this monitoring site. Matches `id` in `monitoring-sites`. */
+                /** @description Observations of datastreams at this monitoring site. Matches `id` in `monitoring-sites`. */
                 monitoringSiteId?: string[];
-                /** @description Latest observations of datastreams that observe this observed property. Matches `id` in `observed-properties`. */
+                /** @description Observations of datastreams that observe this observed property. Matches `id` in `observed-properties`. */
                 observedPropertyId?: string[];
-                /** @description Latest observations of datastreams at this processing level. Matches `id` in `processing-levels`. */
+                /** @description Observations of datastreams at this processing level. Matches `id` in `processing-levels`. */
                 processingLevelId?: string[];
-                /** @description Latest observations of datastreams produced by this method. Matches `id` in `methods`. */
+                /** @description Observations of datastreams produced by this method. Matches `id` in `methods`. */
                 methodId?: string[];
-                /** @description Latest observations of datastreams in this unit. Matches `id` in `units`. */
+                /** @description Observations of datastreams in this unit. Matches `id` in `units`. */
                 unitId?: string[];
-                /** @description Latest observations of datastreams of this type. */
+                /** @description Observations of datastreams of this type. */
                 type?: ("timeSeriesCoverage" | "profileCoverage")[];
+                /** @description Observations of datastreams with this status. Matches `name` in `datastream-statuses`. `null` matches datastreams without a status. */
+                datastreamStatus?: (string | "null")[];
+                /** @description Observations of datastreams with this sampled medium. Matches `name` in `sampled-mediums`. */
+                datastreamSampledMedium?: string[];
+                /** @description Observations of datastreams with this aggregation statistic. Matches `name` in `aggregation-statistics`. */
+                datastreamAggregationStatistic?: string[];
+                /** @description Observations of profile coverage datastreams measuring z from this datum. Matches `name` in `z-references`. */
+                datastreamZReference?: string[];
+                /** @description Observations of datastreams with this tag, as `{key}:{value}`. Repeat the parameter to require several tags. */
+                datastreamTag?: string[];
+                /** @description Observations at monitoring sites of this type. Matches `name` in `monitoring-site-types`. */
+                monitoringSiteType?: string[];
+                /** @description Observations at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. `null` matches sites without one. */
+                monitoringSiteCountry?: (string | "null")[];
+                /** @description Observations at monitoring sites in this first-level administrative area, such as a state or province. `null` matches sites without one. */
+                monitoringSiteAdminArea1?: (string | "null")[];
+                /** @description Observations at monitoring sites in this second-level administrative area, such as a county. `null` matches sites without one. */
+                monitoringSiteAdminArea2?: (string | "null")[];
+                /** @description Observations at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to require several tags. */
+                monitoringSiteTag?: string[];
                 /**
                  * @description Response format. Overrides the Accept header.
                  *
@@ -15673,6 +15943,40 @@ export interface operations {
                 minZ?: number | null;
                 /** @description Observations with a z at or below this value. */
                 maxZ?: number | null;
+                /** @description Observations of datastreams in this workspace. Matches `id` in `workspaces`. */
+                workspaceId?: string[];
+                /** @description Observations of datastreams at this monitoring site. Matches `id` in `monitoring-sites`. */
+                monitoringSiteId?: string[];
+                /** @description Observations of datastreams that observe this observed property. Matches `id` in `observed-properties`. */
+                observedPropertyId?: string[];
+                /** @description Observations of datastreams at this processing level. Matches `id` in `processing-levels`. */
+                processingLevelId?: string[];
+                /** @description Observations of datastreams produced by this method. Matches `id` in `methods`. */
+                methodId?: string[];
+                /** @description Observations of datastreams in this unit. Matches `id` in `units`. */
+                unitId?: string[];
+                /** @description Observations of datastreams of this type. */
+                type?: ("timeSeriesCoverage" | "profileCoverage")[];
+                /** @description Observations of datastreams with this status. Matches `name` in `datastream-statuses`. `null` matches datastreams without a status. */
+                datastreamStatus?: (string | "null")[];
+                /** @description Observations of datastreams with this sampled medium. Matches `name` in `sampled-mediums`. */
+                datastreamSampledMedium?: string[];
+                /** @description Observations of datastreams with this aggregation statistic. Matches `name` in `aggregation-statistics`. */
+                datastreamAggregationStatistic?: string[];
+                /** @description Observations of profile coverage datastreams measuring z from this datum. Matches `name` in `z-references`. */
+                datastreamZReference?: string[];
+                /** @description Observations of datastreams with this tag, as `{key}:{value}`. Repeat the parameter to require several tags. */
+                datastreamTag?: string[];
+                /** @description Observations at monitoring sites of this type. Matches `name` in `monitoring-site-types`. */
+                monitoringSiteType?: string[];
+                /** @description Observations at monitoring sites in this country, as an ISO 3166-1 alpha-2 code such as `US`. `null` matches sites without one. */
+                monitoringSiteCountry?: (string | "null")[];
+                /** @description Observations at monitoring sites in this first-level administrative area, such as a state or province. `null` matches sites without one. */
+                monitoringSiteAdminArea1?: (string | "null")[];
+                /** @description Observations at monitoring sites in this second-level administrative area, such as a county. `null` matches sites without one. */
+                monitoringSiteAdminArea2?: (string | "null")[];
+                /** @description Observations at monitoring sites with this tag, as `{key}:{value}`. Repeat the parameter to require several tags. */
+                monitoringSiteTag?: string[];
                 /**
                  * @description Response format. Overrides the Accept header.
                  *

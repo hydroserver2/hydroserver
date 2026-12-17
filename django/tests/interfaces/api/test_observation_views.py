@@ -263,6 +263,51 @@ def test_get_observations_number_matched_exact_for_datastream_id_filter(client):
     assert response.json()["meta"]["numberMatched"] == 2
 
 
+def test_get_observations_filters_on_datastream_and_monitoring_site_attributes(client):
+    """numberMatched must stay exact: these filters fall outside the datastreamId value_count shortcut."""
+    owner = UserFactory()
+    workspace = WorkspaceFactory(owner=owner)
+    site = MonitoringSiteFactory(
+        workspace=workspace, type="Lake", country="US", admin_area_1="UT", admin_area_2="Cache",
+        tags={"network": "LRO"},
+    )
+    datastream = DatastreamFactory(
+        monitoring_site=site, profile=True, status="Ongoing", sampled_medium="Air",
+        aggregation_statistic="Maximum", tags={"project": "X"},
+    )
+    elsewhere = _make_datastream(WorkspaceFactory(owner=owner))
+    ObservationFactory.create_batch(2, datastream=datastream, z=1.0)
+    ObservationFactory.create_batch(3, datastream=elsewhere)
+    for stream in (datastream, elsewhere):
+        DatastreamAPIService.update_observation_statistics(stream, OBSERVATION_STATISTICS_FIELDS)
+    client.force_login(owner)
+
+    for params in (
+        {"workspaceId": str(workspace.id)},
+        {"monitoringSiteId": str(site.id)},
+        {"observedPropertyId": str(datastream.observed_property_id)},
+        {"processingLevelId": str(datastream.processing_level_id)},
+        {"methodId": str(datastream.method_id)},
+        {"unitId": str(datastream.unit_id)},
+        {"type": "profileCoverage"},
+        {"datastreamTag": "project:X"},
+        {"datastreamStatus": "Ongoing"},
+        {"datastreamSampledMedium": "Air"},
+        {"datastreamAggregationStatistic": "Maximum"},
+        {"datastreamZReference": datastream.z_reference},
+        {"monitoringSiteTag": "network:LRO"},
+        {"monitoringSiteType": "Lake"},
+        {"monitoringSiteCountry": "US"},
+        {"monitoringSiteAdminArea1": "UT"},
+        {"monitoringSiteAdminArea2": "Cache"},
+    ):
+        response = client.get(_observations_url(**params))
+
+        assert response.status_code == 200, params
+        assert {o["datastreamId"] for o in response.json()["data"]} == {str(datastream.id)}, params
+        assert response.json()["meta"]["numberMatched"] == 2, params
+
+
 def test_get_observations_number_matched_exact_for_phenomenon_time_filter(client):
     """A phenomenon_time filter isn't reflected in value_count, so this exercises
     the EXPLAIN-estimate/real-count path (resolve_count) instead -- on this small

@@ -75,9 +75,17 @@ class RatingCurveAPIService(APIService):
         requested_includes = self.resolve_include_set(include)
         queryset = RatingCurve.objects
 
-        for field in ["monitoring_site_id", "monitoring_site__workspace_id"]:
+        for field in [
+            "monitoring_site_id",
+            "monitoring_site__workspace_id",
+            "monitoring_site__type",
+            "monitoring_site__country",
+            "monitoring_site__admin_area_1",
+            "monitoring_site__admin_area_2",
+        ]:
             if field in filtering:
                 queryset = self.apply_filters(queryset, field, filtering[field])
+        queryset = self.apply_tag_filter(queryset, filtering.get("monitoring_site__tag"), "monitoring_site__tags")
 
         queryset, has_search = self.apply_search(queryset, filtering.get("q"))
         queryset = self.apply_sorting(
