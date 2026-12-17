@@ -55,45 +55,17 @@
       </div>
     </div>
 
-    <v-form
+    <TagForm
       v-if="formOpen && !editingKey"
-      :ref="setForm"
       class="site-tag-list__form"
-      validate-on="submit"
-      :disabled="saving"
+      tag-owner="site"
+      :tags="tags"
+      :suggestions="suggestions"
+      :saving="saving"
       data-testid="site-tag-form"
-      @submit.prevent="save"
-    >
-      <div class="site-tag-list__fields">
-        <v-combobox
-          v-model="key"
-          label="Key"
-          class="required-label"
-          :items="Object.keys(suggestions)"
-          :rules="keyRules"
-          autofocus
-          density="comfortable"
-          hide-details="auto"
-        />
-        <v-combobox
-          v-model="value"
-          label="Value"
-          class="required-label"
-          :items="suggestions[key?.trim() ?? ''] ?? []"
-          :rules="valueRules"
-          density="comfortable"
-          hide-details="auto"
-        />
-      </div>
-      <div class="site-tag-list__form-actions">
-        <v-btn-cancel :disabled="saving" @click="formOpen = false">
-          Cancel
-        </v-btn-cancel>
-        <v-btn-dialog-action type="submit" :loading="saving">
-          Save tag
-        </v-btn-dialog-action>
-      </div>
-    </v-form>
+      @cancel="formOpen = false"
+      @save="save"
+    />
 
     <dl v-if="filteredEntries.length" class="site-tag-list__items">
       <div
@@ -102,43 +74,19 @@
         class="site-tag-list__item"
         :data-testid="`site-tag-${tagKey}`"
       >
-        <v-form
+        <TagForm
           v-if="formOpen && editingKey === tagKey"
-          :ref="setForm"
-          class="site-tag-list__form site-tag-list__form--inline"
-          validate-on="submit"
-          :disabled="saving"
+          class="site-tag-list__form--inline"
+          tag-owner="site"
+          :original-key="tagKey"
+          :original-value="tagValue"
+          :tags="tags"
+          :suggestions="suggestions"
+          :saving="saving"
           data-testid="site-tag-form"
-          @submit.prevent="save"
-        >
-          <div class="site-tag-list__fields">
-            <v-text-field
-              :model-value="tagKey"
-              label="Key"
-              readonly
-              density="comfortable"
-              hide-details
-            />
-            <v-combobox
-              v-model="value"
-              label="Value"
-              class="required-label"
-              :items="suggestions[tagKey] ?? []"
-              :rules="valueRules"
-              autofocus
-              density="comfortable"
-              hide-details="auto"
-            />
-          </div>
-          <div class="site-tag-list__form-actions">
-            <v-btn-cancel :disabled="saving" @click="formOpen = false">
-              Cancel
-            </v-btn-cancel>
-            <v-btn-dialog-action type="submit" :loading="saving">
-              Save tag
-            </v-btn-dialog-action>
-          </div>
-        </v-form>
+          @cancel="formOpen = false"
+          @save="save"
+        />
 
         <template v-else>
           <div class="site-tag-list__text">
@@ -232,7 +180,7 @@ import hs, {
 } from '@hydroserver/client'
 import { HsSearchInput } from '@hydroserver/design-system/vue'
 import { mdiPencil, mdiTrashCanOutline } from '@mdi/js'
-import type { VForm } from 'vuetify/components'
+import TagForm from '@/components/Forms/TagForm.vue'
 import { webUrl } from '@/utils/linkedResources'
 import { Snackbar } from '@/utils/notifications'
 
@@ -305,38 +253,16 @@ function askDelete(tagKey: string, event: MouseEvent) {
   }
   deletingKey.value = tagKey
 }
-const form = ref<VForm>()
-// Only one form is open at a time; the edit form sits inside the v-for, so a
-// function ref keeps this a single form rather than an array.
-function setForm(el: unknown) {
-  form.value = (el as VForm | null) ?? undefined
-}
 const formOpen = ref(false)
 const editingKey = ref('')
 const deletingKey = ref('')
-const key = ref<string | null>('')
-const value = ref<string | null>('')
 const saving = ref(false)
 const suggestions = ref<Record<string, string[]>>({})
-let suggestionsLoaded = false
-
-const keyRules = [
-  (input: string | null) => !!input?.trim() || 'Enter a key.',
-  (input: string | null) =>
-    !!editingKey.value ||
-    !Object.hasOwn(props.tags ?? {}, input?.trim() ?? '') ||
-    'This site already has that key.',
-]
-const valueRules = [
-  (input: string | null) => !!input?.trim() || 'Enter a value.',
-]
 
 function openForm(tagKey = '') {
   editingKey.value = tagKey
-  key.value = tagKey
-  value.value = tagKey ? String(props.tags?.[tagKey] ?? '') : ''
   formOpen.value = true
-  if (!suggestionsLoaded) void loadSuggestions()
+  void loadSuggestions()
 }
 
 function stopManaging() {
@@ -346,12 +272,11 @@ function stopManaging() {
 
 // Suggestions are a convenience: typing a new key or value still works without them.
 async function loadSuggestions() {
-  suggestionsLoaded = true
+  if (!props.workspaceId) return
   const response = await hs.monitoringSites
     .getTagKeys({ workspaceId: props.workspaceId })
     .catch(() => null)
   if (response?.ok) suggestions.value = response.data
-  else suggestionsLoaded = false
 }
 
 async function persist(request: () => Promise<ApiResponse<MonitoringSite>>) {
@@ -371,14 +296,20 @@ async function persist(request: () => Promise<ApiResponse<MonitoringSite>>) {
   }
 }
 
-async function save() {
-  if (saving.value || !props.monitoringSiteId) return
-  if (!(await form.value?.validate())?.valid) return
-  const tagKey = editingKey.value || key.value!.trim()
-  const tagValue = value.value!.trim()
+async function save(tagKey: string, tagValue: string) {
   const id = props.monitoringSiteId
-  if (await persist(() => hs.monitoringSites.setTag(id, tagKey, tagValue)))
-    formOpen.value = false
+  if (saving.value || !id) return
+  const originalKey = editingKey.value
+  // The merge patch turns the omitted original key into a deletion.
+  const saved = await persist(() =>
+    originalKey && tagKey !== originalKey
+      ? hs.monitoringSites.update(
+          { id, tags: { [tagKey]: tagValue } },
+          { id, tags: { [originalKey]: props.tags?.[originalKey] ?? '' } }
+        )
+      : hs.monitoringSites.setTag(id, tagKey, tagValue)
+  )
+  if (saved) formOpen.value = false
 }
 
 async function remove() {
@@ -428,28 +359,11 @@ async function remove() {
 
 .site-tag-list__form {
   margin: var(--hs-space-12) var(--hs-space-16);
-  padding: var(--hs-space-16) var(--hs-space-12) var(--hs-space-12);
-  border: 1px solid var(--hs-border);
-  border-radius: var(--hs-radius-md);
 }
 
 .site-tag-list__form--inline {
   flex: 1;
   min-width: 0;
-  margin: 0;
-}
-
-.site-tag-list__fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  gap: var(--hs-space-12);
-}
-
-.site-tag-list__form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--hs-space-8);
-  margin-top: var(--hs-space-12);
 }
 
 .site-tag-list__items {

@@ -11,46 +11,17 @@
       </div>
     </div>
 
-    <v-form
-      v-if="formOpen"
-      ref="form"
-      class="datastream-tags__form"
-      validate-on="submit"
-      :disabled="saving"
-      @submit.prevent="save"
-    >
-      <div class="datastream-tags__fields">
-        <v-combobox
-          v-model="key"
-          label="Key"
-          class="required-label"
-          :items="Object.keys(suggestions)"
-          :readonly="!!editingKey"
-          :rules="keyRules"
-          :autofocus="!editingKey"
-          density="comfortable"
-          hide-details="auto"
-        />
-        <v-combobox
-          v-model="value"
-          label="Value"
-          class="required-label"
-          :items="suggestions[key?.trim() ?? ''] ?? []"
-          :rules="valueRules"
-          :autofocus="!!editingKey"
-          density="comfortable"
-          hide-details="auto"
-        />
-      </div>
-      <div class="datastream-tags__form-actions">
-        <v-btn-cancel :disabled="saving" @click="formOpen = false">
-          Cancel
-        </v-btn-cancel>
-        <v-btn-dialog-action type="submit" :loading="saving">
-          {{ editingKey ? 'Update tag' : 'Save tag' }}
-        </v-btn-dialog-action>
-      </div>
-    </v-form>
+    <TagForm
+      v-if="formOpen && !editingKey"
+      class="datastream-tags__form--add"
+      tag-owner="datastream"
+      :tags="datastream.tags"
+      :suggestions="suggestions"
+      :saving="saving"
+      data-testid="datastream-tag-form"
+      @cancel="formOpen = false"
+      @save="save"
+    />
 
     <HsEmptyState v-if="!entries.length && !formOpen" title="No tags yet" compact />
 
@@ -61,41 +32,58 @@
         class="datastream-tags__item"
         :data-testid="`datastream-tag-${tagKey}`"
       >
-        <div class="datastream-tags__text">
-          <dt class="datastream-tags__key hs-font-data hs-text-2xs">
-            {{ tagKey }}
-          </dt>
-          <dd class="datastream-tags__value hs-text-sm">
-            <a
-              v-if="webUrl(tagValue)"
-              class="text-primary"
-              :href="tagValue"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {{ tagValue }}
-            </a>
-            <template v-else>{{ tagValue }}</template>
-          </dd>
-        </div>
-        <div v-if="canEdit" class="d-flex flex-shrink-0 ga-1">
-          <v-btn-icon
-            :icon="mdiPencil"
-            size="small"
-            class="hs-table-icon-action"
-            :aria-label="`Edit tag ${tagKey}`"
-            :disabled="saving"
-            @click="openForm(tagKey)"
-          />
-          <v-btn-icon
-            :icon="mdiTrashCanOutline"
-            size="small"
-            class="hs-table-icon-action hs-table-icon-action--danger"
-            :aria-label="`Delete tag ${tagKey}`"
-            :disabled="saving"
-            @click="deletingKey = tagKey"
-          />
-        </div>
+        <TagForm
+          v-if="formOpen && editingKey === tagKey"
+          class="datastream-tags__form--inline"
+          tag-owner="datastream"
+          submit-label="Update tag"
+          :original-key="tagKey"
+          :original-value="tagValue"
+          :tags="datastream.tags"
+          :suggestions="suggestions"
+          :saving="saving"
+          data-testid="datastream-tag-form"
+          @cancel="formOpen = false"
+          @save="save"
+        />
+
+        <template v-else>
+          <div class="datastream-tags__text">
+            <dt class="datastream-tags__key hs-font-data hs-text-2xs">
+              {{ tagKey }}
+            </dt>
+            <dd class="datastream-tags__value hs-text-sm">
+              <a
+                v-if="webUrl(tagValue)"
+                class="text-primary"
+                :href="tagValue"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {{ tagValue }}
+              </a>
+              <template v-else>{{ tagValue }}</template>
+            </dd>
+          </div>
+          <div v-if="canEdit" class="d-flex flex-shrink-0 ga-1">
+            <v-btn-icon
+              :icon="mdiPencil"
+              size="small"
+              class="hs-table-icon-action"
+              :aria-label="`Edit tag ${tagKey}`"
+              :disabled="saving || formOpen"
+              @click="openForm(tagKey)"
+            />
+            <v-btn-icon
+              :icon="mdiTrashCanOutline"
+              size="small"
+              class="hs-table-icon-action hs-table-icon-action--danger"
+              :aria-label="`Delete tag ${tagKey}`"
+              :disabled="saving || formOpen"
+              @click="deletingKey = tagKey"
+            />
+          </div>
+        </template>
       </div>
     </dl>
 
@@ -128,7 +116,7 @@ import { computed, ref } from 'vue'
 import hs, { type ApiResponse, type Datastream } from '@hydroserver/client'
 import { HsEmptyState } from '@hydroserver/design-system/vue'
 import { mdiPencil, mdiTrashCanOutline } from '@mdi/js'
-import type { VForm } from 'vuetify/components'
+import TagForm from '@/components/Forms/TagForm.vue'
 import { webUrl } from '@/utils/linkedResources'
 import { Snackbar } from '@/utils/notifications'
 
@@ -143,43 +131,24 @@ const entries = computed(() =>
     )
 )
 
-const form = ref<VForm>()
 const formOpen = ref(false)
 const editingKey = ref('')
 const deletingKey = ref('')
-const key = ref<string | null>('')
-const value = ref<string | null>('')
 const saving = ref(false)
 const suggestions = ref<Record<string, string[]>>({})
-let suggestionsLoaded = false
-
-const keyRules = [
-  (input: string | null) => !!input?.trim() || 'Enter a key.',
-  (input: string | null) =>
-    !!editingKey.value ||
-    !Object.hasOwn(props.datastream.tags ?? {}, input?.trim() ?? '') ||
-    'This datastream already has that key.',
-]
-const valueRules = [
-  (input: string | null) => !!input?.trim() || 'Enter a value.',
-]
 
 function openForm(tagKey = '') {
   editingKey.value = tagKey
-  key.value = tagKey
-  value.value = tagKey ? String(props.datastream.tags[tagKey] ?? '') : ''
   formOpen.value = true
-  if (!suggestionsLoaded) void loadSuggestions()
+  void loadSuggestions()
 }
 
 // Suggestions are a convenience: typing a new key or value still works without them.
 async function loadSuggestions() {
-  suggestionsLoaded = true
   const response = await hs.datastreams
     .getTagKeys({ workspaceId: props.datastream.workspaceId })
     .catch(() => null)
   if (response?.ok) suggestions.value = response.data
-  else suggestionsLoaded = false
 }
 
 async function persist(request: () => Promise<ApiResponse<Datastream>>) {
@@ -199,13 +168,20 @@ async function persist(request: () => Promise<ApiResponse<Datastream>>) {
   }
 }
 
-async function save() {
-  if (saving.value || !(await form.value?.validate())?.valid) return
-  const tagKey = editingKey.value || key.value!.trim()
-  const tagValue = value.value!.trim()
-  const { id } = props.datastream
-  if (await persist(() => hs.datastreams.setTag(id, tagKey, tagValue)))
-    formOpen.value = false
+async function save(tagKey: string, tagValue: string) {
+  if (saving.value) return
+  const originalKey = editingKey.value
+  const { id, tags } = props.datastream
+  // The merge patch turns the omitted original key into a deletion.
+  const saved = await persist(() =>
+    originalKey && tagKey !== originalKey
+      ? hs.datastreams.update(
+          { id, tags: { [tagKey]: tagValue } },
+          { id, tags: { [originalKey]: tags[originalKey] } }
+        )
+      : hs.datastreams.setTag(id, tagKey, tagValue)
+  )
+  if (saved) formOpen.value = false
 }
 
 async function remove() {
@@ -228,24 +204,13 @@ async function remove() {
   margin-bottom: var(--hs-space-8);
 }
 
-.datastream-tags__form {
+.datastream-tags__form--add {
   margin-bottom: var(--hs-space-12);
-  padding: var(--hs-space-16) var(--hs-space-12) var(--hs-space-12);
-  border: 1px solid var(--hs-border);
-  border-radius: var(--hs-radius-md);
 }
 
-.datastream-tags__fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  gap: var(--hs-space-12);
-}
-
-.datastream-tags__form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--hs-space-8);
-  margin-top: var(--hs-space-12);
+.datastream-tags__form--inline {
+  flex: 1;
+  min-width: 0;
 }
 
 .datastream-tags__items {

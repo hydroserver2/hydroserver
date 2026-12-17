@@ -83,7 +83,7 @@
             "
             color="red-darken-3"
             data-testid="delete-site-button"
-            @click="isDeleteModalOpen = true"
+            @click="openDeleteModal"
           >
             Delete site
           </v-btn>
@@ -92,10 +92,13 @@
         <v-dialog
           v-model="isDeleteModalOpen"
           v-if="monitoringSite"
+          :persistent="deletingSite"
           width="40rem"
         >
           <SiteDeleteModal
             :monitoringSite="monitoringSite"
+            :deleting="deletingSite"
+            :delete-error="deleteError"
             @switch-to-access-control="switchToAccessControlModal"
             @close="isDeleteModalOpen = false"
             @delete="onDeleteMonitoringSite"
@@ -537,6 +540,8 @@ const canEditMonitoringSite = computed(() =>
 
 const isRegisterModalOpen = ref(false)
 const isDeleteModalOpen = ref(false)
+const deletingSite = ref(false)
+const deleteError = ref('')
 const isAccessControlModalOpen = ref(false)
 // Fetched on load so the tab chip shows on every tab; DatastreamTable keeps it
 // current as datastreams are added or removed. null hides the chip until known.
@@ -571,6 +576,11 @@ const locationDetails = computed(() => {
     },
   ]
 })
+
+function openDeleteModal() {
+  deleteError.value = ''
+  isDeleteModalOpen.value = true
+}
 
 function switchToAccessControlModal() {
   isDeleteModalOpen.value = false
@@ -663,12 +673,27 @@ function formatLocationValue(value?: string | number | null) {
 }
 
 async function onDeleteMonitoringSite() {
+  if (deletingSite.value) return
+
+  const fallbackError = 'Unable to delete the site. Please try again.'
+  deletingSite.value = true
+  deleteError.value = ''
   try {
-    await hs.monitoringSites.delete(monitoringSiteId)
-    await router.push('/browse')
+    const response = await hs.monitoringSites.delete(monitoringSiteId)
+    if (!response.ok) {
+      deleteError.value = response.message || fallbackError
+      return
+    }
   } catch (error) {
     console.error('Error deleting monitoringSite', error)
+    deleteError.value = fallbackError
+    return
+  } finally {
+    deletingSite.value = false
   }
+
+  isDeleteModalOpen.value = false
+  await router.push('/browse')
 }
 
 onMounted(async () => {
