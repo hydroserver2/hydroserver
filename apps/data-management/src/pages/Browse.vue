@@ -74,12 +74,15 @@
 
     <v-dialog
       v-model="showDeleteSiteDialog"
+      :persistent="isDeletingSite"
       width="40rem"
       max-width="calc(100vw - var(--hs-space-32))"
     >
       <SiteDeleteModal
         v-if="deletingSite"
         :monitoringSite="deletingSite"
+        :deleting="isDeletingSite"
+        :delete-error="deleteSiteError"
         @switch-to-access-control="switchToAccessControl"
         @close="closeSiteDeletion"
         @delete="deleteSite"
@@ -146,6 +149,8 @@ const showEditSiteForm = ref(false)
 const editingSite = ref<MonitoringSiteMapSummary>()
 const showDeleteSiteDialog = ref(false)
 const deletingSite = ref<MonitoringSite>()
+const isDeletingSite = ref(false)
+const deleteSiteError = ref('')
 const showAccessControlDialog = ref(false)
 
 interface MarkerColorSettings {
@@ -305,6 +310,7 @@ const openSiteDeletion = async (site: MonitoringSiteMapSummary) => {
 
   storedMonitoringSite.value = monitoringSite
   deletingSite.value = monitoringSite
+  deleteSiteError.value = ''
   showDeleteSiteDialog.value = true
 }
 
@@ -314,21 +320,30 @@ const closeSiteDeletion = () => {
 }
 
 const deleteSite = async () => {
-  if (!deletingSite.value) return
+  if (!deletingSite.value || isDeletingSite.value) return
 
   const siteId = deletingSite.value.id
+  const fallbackError = 'Unable to delete the site. Please try again.'
+  isDeletingSite.value = true
+  deleteSiteError.value = ''
   try {
     const response = await hs.monitoringSites.delete(siteId)
-    if (!response.ok) throw new Error(response.message)
-
-    if (selectedMonitoringSiteId.value === siteId) selectedMonitoringSiteId.value = undefined
-    closeSiteDeletion()
-    await loadMonitoringSites()
-    Snackbar.success('Site deleted.')
+    if (!response.ok) {
+      deleteSiteError.value = response.message || fallbackError
+      return
+    }
   } catch (error) {
     console.error('Error deleting site', error)
-    Snackbar.error('Unable to delete the site. Please try again.')
+    deleteSiteError.value = fallbackError
+    return
+  } finally {
+    isDeletingSite.value = false
   }
+
+  if (selectedMonitoringSiteId.value === siteId) selectedMonitoringSiteId.value = undefined
+  closeSiteDeletion()
+  Snackbar.success('Site deleted.')
+  await loadMonitoringSites()
 }
 
 const switchToAccessControl = () => {
